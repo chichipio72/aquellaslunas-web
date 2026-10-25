@@ -5,33 +5,33 @@ declare(strict_types=1);
 require_once __DIR__ . '/web-database.php';
 require_once __DIR__ . '/store-admin-auth.php';
 
-/** @return array<string,array{id:string,label:string,url:?string,swipe_enabled:bool,swipe_order?:int,type?:string}> */
+/** @return array<string,array{id:string,label:string,icon:string,description:string,url:?string,swipe_enabled:bool,swipe_order?:int,type?:string}> */
 function astronomySiteSectionCatalog(): array
 {
     return [
-        'home' => ['id' => 'home', 'label' => 'Inicio', 'url' => 'index.php', 'swipe_enabled' => true, 'swipe_order' => 10],
-        'today' => ['id' => 'today', 'label' => 'El cielo hoy', 'url' => 'cielo-de-hoy.php', 'swipe_enabled' => true, 'swipe_order' => 20],
-        'tonight' => ['id' => 'tonight', 'label' => 'El cielo esta noche', 'url' => 'cielo-de-esta-noche.php', 'swipe_enabled' => true, 'swipe_order' => 30],
-        'sun_moon' => ['id' => 'sun_moon', 'label' => 'Calendario solar y lunar', 'url' => 'sol-y-luna.php', 'swipe_enabled' => true, 'swipe_order' => 40],
-        'events' => ['id' => 'events', 'label' => 'Eventos lunares', 'url' => 'eventos.php', 'swipe_enabled' => true, 'swipe_order' => 50],
-        'eclipses' => ['id' => 'eclipses', 'label' => 'Eclipses', 'url' => 'eclipses.php', 'swipe_enabled' => true, 'swipe_order' => 60],
-        'planner' => ['id' => 'planner', 'label' => 'Planificador', 'url' => 'planificador.php', 'swipe_enabled' => true, 'swipe_order' => 70],
-        'photography' => ['id' => 'photography', 'label' => 'Fotografía', 'url' => 'fotografia.php', 'swipe_enabled' => false],
-        'favorite_moon' => ['id' => 'favorite_moon', 'label' => 'La Luna de tu fecha favorita', 'url' => 'luna-fecha-favorita.php', 'swipe_enabled' => false],
-        'interactive_moon' => ['id' => 'interactive_moon', 'label' => 'Luna interactiva', 'url' => 'luna-interactiva.php', 'swipe_enabled' => false],
-        'satellite_stations' => ['id' => 'satellite_stations', 'label' => 'ISS y Tiangong', 'url' => 'iss-y-tiangong.php', 'swipe_enabled' => false],
-        'explorer' => ['id' => 'explorer', 'label' => 'Explorador astronómico', 'url' => 'explorador/', 'swipe_enabled' => false],
-        'content' => ['id' => 'content', 'label' => 'Contenidos', 'url' => 'contenidos.php', 'swipe_enabled' => false],
-        'gallery' => ['id' => 'gallery', 'label' => 'Galería', 'url' => 'galeria.php', 'swipe_enabled' => false],
-        'visual_tests' => ['id' => 'visual_tests', 'label' => 'Pruebas visuales', 'url' => 'pruebas-visuales.php', 'swipe_enabled' => false],
-        'moon_songs' => ['id' => 'moon_songs', 'label' => 'Canciones a la Luna', 'url' => 'canciones-a-la-luna.php', 'swipe_enabled' => false],
-        'location' => ['id' => 'location', 'label' => 'Ubicación', 'url' => 'ubicacion.php', 'swipe_enabled' => false],
-        'notifications' => ['id' => 'notifications', 'label' => 'Configurar notificaciones', 'url' => 'notificaciones.php', 'swipe_enabled' => false],
-        'install' => ['id' => 'install', 'label' => 'Instalar Aquellas Lunas', 'url' => null, 'type' => 'install', 'swipe_enabled' => false],
-        'capabilities' => ['id' => 'capabilities', 'label' => 'Qué ofrece Aquellas Lunas', 'url' => 'que-podes-hacer.php', 'swipe_enabled' => false],
-        'sources_credits' => ['id' => 'sources_credits', 'label' => 'Fuentes y créditos', 'url' => 'fuentes-y-creditos.php', 'swipe_enabled' => false],
-        'about' => ['id' => 'about', 'label' => 'Acerca del sitio', 'url' => 'acerca-del-sitio.php', 'swipe_enabled' => false],
-        'administration' => ['id' => 'administration', 'label' => 'Administración', 'url' => 'admin/', 'swipe_enabled' => false],
+        'home' => ['id' => 'home', 'icon' => 'home', 'description' => 'El cielo y los próximos acontecimientos desde tu ubicación.', 'label' => 'Inicio', 'url' => 'index.php', 'swipe_enabled' => true, 'swipe_order' => 10],
+        'today' => ['id' => 'today', 'icon' => 'sun', 'description' => 'Luna, Sol y luz del día desde donde observás.', 'label' => 'El cielo hoy', 'url' => 'cielo-de-hoy.php', 'swipe_enabled' => true, 'swipe_order' => 20],
+        'tonight' => ['id' => 'tonight', 'icon' => 'stars', 'description' => 'Planetas, estrellas y recomendaciones para observar esta noche.', 'label' => 'El cielo esta noche', 'url' => 'cielo-de-esta-noche.php', 'swipe_enabled' => true, 'swipe_order' => 30],
+        'sun_moon' => ['id' => 'sun_moon', 'icon' => 'calendar', 'description' => 'Horarios del Sol y la Luna y próximas fases.', 'label' => 'Calendario solar y lunar', 'url' => 'sol-y-luna.php', 'swipe_enabled' => true, 'swipe_order' => 40],
+        'events' => ['id' => 'events', 'icon' => 'moon', 'description' => 'Conjunciones, fases y momentos lunares destacados.', 'label' => 'Eventos lunares', 'url' => 'eventos.php', 'swipe_enabled' => true, 'swipe_order' => 50],
+        'eclipses' => ['id' => 'eclipses', 'icon' => 'eclipse', 'description' => 'Próximos eclipses y su visibilidad desde tu ubicación.', 'label' => 'Eclipses', 'url' => 'eclipses.php', 'swipe_enabled' => true, 'swipe_order' => 60],
+        'planner' => ['id' => 'planner', 'icon' => 'compass', 'description' => 'Direcciones y horarios para planificar tus observaciones y fotos.', 'label' => 'Planificador', 'url' => 'planificador.php', 'swipe_enabled' => true, 'swipe_order' => 70],
+        'photography' => ['id' => 'photography', 'icon' => 'camera', 'description' => 'Prepará una fotografía con el Sol o la Luna en tu escena.', 'label' => 'Fotografía', 'url' => 'fotografia.php', 'swipe_enabled' => false],
+        'favorite_moon' => ['id' => 'favorite_moon', 'icon' => 'moon', 'description' => 'Descubrí la Luna de una fecha especial y creá tu wallpaper.', 'label' => 'La Luna de tu fecha favorita', 'url' => 'luna-fecha-favorita.php', 'swipe_enabled' => false],
+        'interactive_moon' => ['id' => 'interactive_moon', 'icon' => 'moon', 'description' => 'Recorré el relieve lunar, sus cráteres y los alunizajes.', 'label' => 'Luna interactiva', 'url' => 'luna-interactiva.php', 'swipe_enabled' => false],
+        'satellite_stations' => ['id' => 'satellite_stations', 'icon' => 'stars', 'description' => 'Seguí la ISS y Tiangong y sus próximos pasos visibles.', 'label' => 'ISS y Tiangong', 'url' => 'iss-y-tiangong.php', 'swipe_enabled' => false],
+        'explorer' => ['id' => 'explorer', 'icon' => 'compass', 'description' => 'Compará ciclos, posiciones y eventos del Sol y la Luna.', 'label' => 'Explorador astronómico', 'url' => 'explorador/', 'swipe_enabled' => false],
+        'content' => ['id' => 'content', 'icon' => 'book', 'description' => 'Artículos y curiosidades para entender el cielo.', 'label' => 'Contenidos', 'url' => 'contenidos.php', 'swipe_enabled' => false],
+        'gallery' => ['id' => 'gallery', 'icon' => 'camera', 'description' => 'Fotografías del cielo y de la Luna.', 'label' => 'Galería', 'url' => 'galeria.php', 'swipe_enabled' => false],
+        'visual_tests' => ['id' => 'visual_tests', 'icon' => 'eye', 'description' => 'Experiencias para explorar tu percepción visual.', 'label' => 'Pruebas visuales', 'url' => 'pruebas-visuales.php', 'swipe_enabled' => false],
+        'moon_songs' => ['id' => 'moon_songs', 'icon' => 'music', 'description' => 'Una selección de canciones inspiradas en la Luna.', 'label' => 'Canciones a la Luna', 'url' => 'canciones-a-la-luna.php', 'swipe_enabled' => false],
+        'location' => ['id' => 'location', 'icon' => 'pin', 'description' => 'Elegí desde dónde observás para ajustar los datos del sitio.', 'label' => 'Ubicación', 'url' => 'ubicacion.php', 'swipe_enabled' => false],
+        'notifications' => ['id' => 'notifications', 'icon' => 'bell', 'description' => 'Configurá los avisos astronómicos de este navegador.', 'label' => 'Configurar notificaciones', 'url' => 'notificaciones.php', 'swipe_enabled' => false],
+        'install' => ['id' => 'install', 'icon' => 'download', 'description' => 'Tené Aquellas Lunas a mano en tu dispositivo.', 'label' => 'Instalar Aquellas Lunas', 'url' => null, 'type' => 'install', 'swipe_enabled' => false],
+        'capabilities' => ['id' => 'capabilities', 'icon' => 'compass', 'description' => 'Conocé las herramientas y posibilidades del sitio.', 'label' => 'Qué ofrece Aquellas Lunas', 'url' => 'que-podes-hacer.php', 'swipe_enabled' => false],
+        'sources_credits' => ['id' => 'sources_credits', 'icon' => 'book', 'description' => 'Consultá las fuentes de datos y los créditos del proyecto.', 'label' => 'Fuentes y créditos', 'url' => 'fuentes-y-creditos.php', 'swipe_enabled' => false],
+        'about' => ['id' => 'about', 'icon' => 'info', 'description' => 'La historia y el propósito de Aquellas Lunas.', 'label' => 'Acerca del sitio', 'url' => 'acerca-del-sitio.php', 'swipe_enabled' => false],
+        'administration' => ['id' => 'administration', 'icon' => 'settings', 'description' => 'Accedé a las herramientas de administración del sitio.', 'label' => 'Administración', 'url' => 'admin/', 'swipe_enabled' => false],
     ];
 }
 

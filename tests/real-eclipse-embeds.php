@@ -58,12 +58,6 @@ $spaceTotal=realSolarSpaceEclipsePayload(realEclipseInstance(['date'=>'2026-08-1
 realEclipseAssert(count($spaceTotal['eclipse']['samples'])===181&&realEclipseFiniteTree($spaceTotal['eclipse']['samples']),'La escena espacial total no entrega 181 muestras finitas.');
 realEclipseAssert(isset($spaceTotal['eclipse']['contacts']['C1'],$spaceTotal['eclipse']['contacts']['C2'],$spaceTotal['eclipse']['contacts']['C3'],$spaceTotal['eclipse']['contacts']['C4']),'La escena espacial total no deriva sus contactos globales desde los conos.');
 $spaceSamples=$spaceTotal['eclipse']['samples'];
-$spaceNorm=static fn(array $v):float=>sqrt($v['x']**2+$v['y']**2+$v['z']**2);
-$spaceCompressed=[];
-foreach([0,30,60,90,120,150,180] as $sampleIndex){$v=$spaceSamples[$sampleIndex]['moon_position_inertial_km'];$length=$spaceNorm($v);$spaceCompressed[]=[$v['x']/$length*$spaceDefaults['distance_scale'],$v['y']/$length*$spaceDefaults['distance_scale'],$v['z']/$length*$spaceDefaults['distance_scale']];}
-foreach($spaceCompressed as $v)realEclipseAssert(abs(sqrt($v[0]**2+$v[1]**2+$v[2]**2)-$spaceDefaults['distance_scale'])<1e-12,'La compresión visual Luna–Tierra dejó de ser constante.');
-$spaceSteps=[];for($i=1;$i<count($spaceCompressed);$i++)$spaceSteps[]=sqrt(($spaceCompressed[$i][0]-$spaceCompressed[$i-1][0])**2+($spaceCompressed[$i][1]-$spaceCompressed[$i-1][1])**2+($spaceCompressed[$i][2]-$spaceCompressed[$i-1][2])**2);
-realEclipseAssert(max($spaceSteps)/min($spaceSteps)<1.08,'La trayectoria inercial igualmente espaciada presenta un cambio artificial de velocidad.');
 $middleSample=$spaceSamples[90];$theta=deg2rad($middleSample['greenwich_sidereal_angle_degrees']);$inertial=$middleSample['moon_position_inertial_km'];$earthFixed=$middleSample['moon_position_earth_fixed_km'];
 realEclipseAssert(abs(cos($theta)*$inertial['x']+sin($theta)*$inertial['y']-$earthFixed['x'])<1e-6&&abs(-sin($theta)*$inertial['x']+cos($theta)*$inertial['y']-$earthFixed['y'])<1e-6,'Los marcos inercial y terrestre no conservan la rotación sidérea esperada.');
 $spaceMaximumGeometry=(new AstronomyEngine\SolarEclipseShadowGeometry())->calculate(new DateTimeImmutable($spaceTotal['eclipse']['maximum']));
@@ -73,6 +67,7 @@ $spaceAnnularGeometry=(new AstronomyEngine\SolarEclipseShadowGeometry())->calcul
 realEclipseAssert($spaceAnnular['eclipse']['classification']==='annular'&&$spaceAnnularGeometry['core_kind_at_earth_plane']==='antumbra','El eclipse anular no proyecta antumbra.');
 $solarRenderer=file_get_contents(__DIR__.'/../assets/js/real-solar-eclipse-widget.js');
 $spaceRenderer=file_get_contents(__DIR__.'/../assets/js/solar-eclipse-space-widget.js');
+$spaceEmbed=file_get_contents(__DIR__.'/../embeds/eclipse-solar-espacio.php');
 $admin=file_get_contents(__DIR__.'/../admin/widgets-lunares/index.php');
 $adminModule=file_get_contents(__DIR__.'/../assets/js/lunar-widget-admin.js');
 $timelineModule=file_get_contents(__DIR__.'/../assets/js/real-eclipse-controls.js');
@@ -84,9 +79,12 @@ realEclipseAssert(str_contains($solarRenderer,'totalityEffectReveal')&&str_conta
 realEclipseAssert(is_string($admin)&&str_contains($admin,'data-option="corona_level"')&&str_contains($admin,'data-option="prominence_level"')&&str_contains($admin,'data-option="baily_level"'),'Administración no expone los tres niveles visuales.');
 realEclipseAssert(str_contains($admin,'data-option="totality_effects_before_seconds"')&&str_contains($admin,'data-option="totality_effects_after_seconds"'),'Administración no expone los márgenes temporales de totalidad.');
 realEclipseAssert(is_string($spaceRenderer)&&str_contains($spaceRenderer,'diskOverlap')&&str_contains($spaceRenderer,'eclipseSunPosition')&&str_contains($spaceRenderer,'eclipseMoonPosition'),'La sombra superficial espacial no deriva de los discos aparentes reales.');
-realEclipseAssert(str_contains($spaceRenderer,'createFrustum')&&str_contains($spaceRenderer,"coreKind === 'antumbra'")&&str_contains($spaceRenderer,'Distancias no a escala')===false,'El renderer espacial no distingue los conos o contiene texto de presentación incorrectamente.');
-realEclipseAssert(str_contains($spaceRenderer,'interpolateAtTime')&&str_contains($spaceRenderer,'moon_position_inertial_km')&&str_contains($spaceRenderer,'.normalize().multiplyScalar(Number(options.distance_scale))'),'La Luna espacial no sigue la cadena inercial → interpolación temporal → compresión constante.');
+realEclipseAssert(str_contains($spaceRenderer,'float solarAltitude = dot(normalize(vEarthPoint), normalize(eclipseSunDirection))')&&str_contains($spaceRenderer,'smoothstep(0.0, 0.025, max(solarAltitude, 0.0))')&&!str_contains($spaceRenderer,'smoothstep(-0.015, 0.025'),'La sombra superficial espacial no está limitada estrictamente al hemisferio diurno.');
+realEclipseAssert(str_contains($spaceRenderer,'THREE.NormalBlending')&&str_contains($spaceRenderer,'fillWeight + contourWeight * silhouette')&&!str_contains($spaceRenderer,'THREE.AdditiveBlending'),'Los conos espaciales no usan el tratamiento híbrido de sombra con contorno dominante.');
+realEclipseAssert(str_contains($spaceRenderer,'createShadowSurface')&&str_contains($spaceRenderer,'geometry.antumbra')&&str_contains($spaceRenderer,'Distancias no a escala')===false,'El renderer espacial no distingue los conos o contiene texto de presentación incorrectamente.');
+realEclipseAssert(str_contains($spaceRenderer,'interpolateAtTime')&&str_contains($spaceRenderer,'solarSpacePhysicalFrame(sample)')&&str_contains($spaceRenderer,'solarSpaceSceneGeometry(physical, options.distance_scale)'),'La escena espacial no separa el frame físico de la geometría didáctica.');
 realEclipseAssert(str_contains($spaceRenderer,'earth.rotation.y')&&str_contains($spaceRenderer,'moonRelativePosition')&&!str_contains($spaceRenderer,'shadowPoint.clone().addScaledVector'),'La rotación terrestre sigue contaminando la trayectoria lunar o falta el diagnóstico de cámara fija.');
+realEclipseAssert(is_string($spaceEmbed)&&str_contains($spaceEmbed,'solar-space-eclipse__actions')&&str_contains($spaceEmbed,'solar-space-eclipse__transport')&&str_contains($spaceEmbed,'solar-space-eclipse__timeline')&&strpos($spaceEmbed,'solar-space-eclipse__scale-note')<strpos($spaceEmbed,'solar-space-eclipse__controls'),'El eclipse espacial no conserva el layout inferior en dos filas o la leyenda dentro de la escena.');
 realEclipseAssert(str_contains($admin,'data-widget-options="solar-space-eclipse"')&&str_contains($admin,'data-option="penumbra_opacity"')&&str_contains($admin,'data-option="follow_shadow"'),'Administración no integra el eclipse solar desde el espacio.');
 realEclipseAssert(str_contains($admin,'data-option="exposure"')&&str_contains($admin,'data-option="sun_intensity"')&&str_contains($admin,'data-option="corona_brightness"')&&str_contains($admin,'data-option="baily_color"'),'Administración no expone los ajustes finos solares.');
 realEclipseAssert(is_string($adminModule)&&str_contains($adminModule,"previewParameters.set('_preview_progress'")&&str_contains($adminModule,'dataset.eclipseProgress'),'La preview no preserva el instante al cambiar ajustes.');

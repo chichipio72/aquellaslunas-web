@@ -92,9 +92,8 @@ function astronomyPushSuggestedDeviceName(?string $userAgent): string
 function astronomyPushPublicNotificationTypes(PDO $connection, int $subscriptionId): array
 {
     $statement = $connection->prepare(
-        'SELECT t.notification_type, t.display_name, t.description, t.default_schedule_mode, '
-        . 't.default_lead_minutes, t.default_delivery_time, t.default_delivery_day_offset, '
-        . 'p.enabled, p.schedule_mode, p.lead_minutes, p.delivery_local_time, p.delivery_day_offset '
+        'SELECT t.*, '
+        . 'p.enabled, p.schedule_mode, p.lead_minutes, p.delivery_local_time, p.delivery_day_offset, p.parameters_json '
         . 'FROM web_push_notification_types t LEFT JOIN web_push_notification_preferences p '
         . 'ON p.notification_type = t.notification_type AND p.subscription_id = :subscription_id '
         . 'WHERE t.available = 1 AND t.admin_only = 0 ORDER BY t.sort_order, t.display_name'
@@ -140,6 +139,7 @@ function astronomyPushCurrentDeviceState(PDO $connection, array $subscriptionPay
                 'display_name' => (string) $type['display_name'],
                 'description' => (string) ($type['description'] ?? ''),
                 'enabled' => (int) ($type['enabled'] ?? 0) === 1,
+                'schedule_description' => astronomyPushScheduleDescription($type),
                 'schedule_mode' => (string) ($type['schedule_mode'] ?? $type['default_schedule_mode']),
                 'lead_minutes' => $lead,
                 'delivery_time' => $type['delivery_local_time'] !== null

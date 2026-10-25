@@ -50,28 +50,10 @@ function astronomySiteSectionUrl(string $sectionId, string $rootPrefix = ''): st
     return $section !== null ? astronomyInternalUrl($rootPrefix . $section['url']) : astronomyInternalUrl($rootPrefix . 'index.php');
 }
 
-function renderAstronomySiteNavigation(string $currentSectionId, string $rootPrefix = '', ?bool $adminContext = null): void
+function renderAstronomySiteNavigation(string $currentSectionId, string $rootPrefix = '', ?bool $adminContext = null, ?string $indexGroup = null): void
 {
-    ?><nav class="site-nav" aria-label="Navegación principal"><?php
-    $currentGroup = null;
-    foreach (astronomySiteSections($adminContext) as $section) {
-        if ($section['menu_enabled'] !== true) {
-            continue;
-        }
-        if ($section['id'] !== 'home' && $section['group_id'] !== $currentGroup) {
-            $currentGroup = $section['group_id'];
-            ?><span class="site-nav__group-title"><?= htmlspecialchars((string) $section['group_label'], ENT_QUOTES, 'UTF-8') ?></span><?php
-        }
-        if (($section['type'] ?? '') === 'install') {
-            ?><button class="site-nav__action site-nav__group-item" type="button" data-install-trigger data-install-source="menu" aria-label="Instalar Aquellas Lunas" hidden>Instalar Aquellas Lunas</button><?php
-            continue;
-        }
-        $isCurrent = $section['id'] === $currentSectionId;
-        $linkClass = trim(($section['id'] === 'home' ? '' : 'site-nav__group-item ') . ($isCurrent ? 'is-active' : ''));
-        ?>
-        <a href="<?= htmlspecialchars(astronomyInternalUrl($rootPrefix . $section['url']), ENT_QUOTES, 'UTF-8') ?>"<?= $linkClass !== '' ? ' class="' . htmlspecialchars($linkClass, ENT_QUOTES, 'UTF-8') . '"' : '' ?><?= $isCurrent ? ' aria-current="page"' : '' ?>><?= htmlspecialchars($section['label']) ?></a><?php
-    }
-    ?></nav><?php
+    require_once __DIR__ . '/site-navigation.php';
+    renderAstronomyResponsiveNavigation($currentSectionId, $rootPrefix, $indexGroup, $adminContext);
 }
 
 function astronomyMobileSwipeFeatureEnabled(): bool

@@ -65,6 +65,16 @@ No asumir que las extensiones PHP disponibles en Docker también existen en prod
 
 ---
 
+Antes de diagnosticar producción MySQL, verificar host lógico, `@@hostname`,
+`DATABASE()` y zona de sesión. El hosting vigente usa `167.250.5.107`,
+`roma.mariadb` y `aquellaslunascom_web`; el nombre de base solo no identifica el
+entorno. Usar `scripts/diagnose-web-push.php` para investigar una suscripción:
+valida esa identidad y sólo ejecuta lecturas. La conexión `WEB_DB` local es de
+solo lectura por defecto (`WEB_DB_READ_ONLY=true`); habilitar escritura local
+únicamente sobre una base de desarrollo separada. Un cambio de `.env` no altera
+el entorno ya cargado de Docker: recrear el servicio y verificarlo. Nunca imprimir
+credenciales, endpoints ni claves Push durante estas comprobaciones.
+
 ## 3. Compatibilidad PHP
 
 Esta regla es especialmente importante.
@@ -344,6 +354,17 @@ administrativa. `Inicio` es siempre la primera entrada y queda fuera de los grup
 No volver a hardcodear agrupaciones en `site-sections.php`, no usar las claves legadas
 `menu.*.enabled` para renderizar y no eliminar un grupo mientras contenga secciones.
 La visibilidad del menú nunca debe convertirse por sí sola en control de acceso.
+La navegación responsive conserva cinco destinos: Inicio, Eventos, Explorar,
+Ajustes y Sobre, con índices en `seccion.php` y renderer en
+`includes/site-navigation.php`. Las herramientas, sus metadatos, agrupación, orden
+y visibilidad proceden del catálogo común y de `site_menu_*`; los grupos adicionales
+se muestran dentro de Explorar. No duplicar catálogos para tarjetas o favoritos.
+Los favoritos son elecciones ordenadas de IDs en localStorage más predeterminados
+sin duplicados, hasta cinco; no persistirlos en MySQL. El origen de enlaces internos
+se conserva en sessionStorage sin reescribir parámetros de herramientas, con regreso
+al grupo administrado como fallback. Reservar la barra inferior y su safe area en
+móvil/tablet; no superponerla a ubicación, controles o al pie.
+
 
 ---
 
@@ -474,6 +495,7 @@ El MVP Web Push conserva estas separaciones:
 - las migraciones automáticas compatibles se incorporan mediante la lista explícita y ordenada de `scripts/migrations/registry.php`; las destructivas o irreversibles deben marcarse manuales y nunca ejecutarse automáticamente.
 - los tipos, disponibilidad global, plantillas, URL y valores predeterminados de avisos astronómicos viven en `web_push_notification_types`; `moonrise` y `test` deben renderizarse con los marcadores controlados del módulo común, sin volver a fijar textos o destinos en los procesadores;
 - `moonrise`, `eclipse`, `lunar_conjunction` y `satellite_transit` comparten el contrato de proveedores y el procesador de `includes/web-push-astronomy.php`; no bifurcar programación, No molestar, deduplicación, render, envío ni historial por tipo;
+- `eclipse` y `lunar_conjunction` usan por defecto `fixed_local_slots`: último turno local estrictamente anterior al evento, inicialmente 08:00/20:00. Los defaults viven en `default_local_slots_json` del catálogo y cada preferencia conserva sus turnos en `parameters_json.local_slots`. Procesador y agenda comparten `astronomyPushLongSchedule()` para No molestar, límite de 12 horas y entrega anterior al evento; preservar los modos personalizados anteriores y no reescribir migraciones aplicadas.
 - `available`, la preferencia `enabled`, la habilitación general del dispositivo y el estado técnico de la suscripción son capas independientes; desactivar un tipo global nunca debe borrar preferencias existentes.
 - las campanas contextuales de portada sólo enlazan la configuración completa de
   `moonrise`, `eclipse`, `lunar_conjunction` o `satellite_transit`; nunca activan una
@@ -594,6 +616,21 @@ widget como página, entrada de menú o elemento de sitemap.
 En su animación, fijar el norte celeste del instante inicial: la Luna debe variar
 sólo por libración y el eje terrestre no debe oscilar con la rotación diaria del
 campo local.
+El widget educativo `embeds/mareas-luna.php` mantiene sus IDs v=2 estables:
+1 atracción, 2 complemento del baricentro, 3 aceleración relativa y 4 deformación.
+La navegación principal sólo recorre 1, 3 y 4, numerados visualmente 1, 2 y 3;
+el baricentro es una explicación opcional con regreso al recorrido. Las URLs sin
+versión conservan los tres pasos originales; no renumerar los IDs v=2 existentes.
+Mantener la Δ visual compartida entre atracción y aceleración relativa.
+La altura de mareas se centraliza en `--lunar-tides-embed-height` y se comparte
+entre iframe generado, preview administrativa y el modificador específico que
+asigna el renderer de Contenidos al host y ruta validados. No cambiar la altura
+genérica de los demás embeds ni permitir dimensiones editoriales en la directiva.
+El complemento del baricentro sólo traslada la Tierra con orientación fija; la
+envolvente oceánica independiente acompaña esa traslación y alinea su eje mayor
+con la Luna. Separa órbita de giro diario y declara la compresión visual de la
+órbita lunar; no usar esa distancia comprimida para calcular aceleraciones ni
+explicar el segundo abultamiento.
 Las URLs y los iframes se construyen desde `admin/widgets-lunares/` y no constituyen
 configuración persistente.
 `embeds/escena-lunar.php` es una superficie interna configurable desde ese generador:
@@ -811,8 +848,13 @@ en cliente; fecha, hora, sensor, orientación y selección que requieren nuevo e
 servidor autoenvían el formulario con debounce y restauran la posición de scroll. El
 submit visible queda sólo como fallback cuando JavaScript no está disponible.
 La hora editable de Fotografía es siempre la base y `time_offset` conserva por separado
-el desplazamiento exploratorio en minutos; el cálculo usa su suma y los enlaces de
-eventos parten de offset cero. Los presets de sensor ocultan sus dimensiones, que sólo
+el desplazamiento exploratorio en minutos; el cálculo usa su suma en tiempo transcurrido.
+Los accesos de salida/puesta inicializan un offset calculado respecto del cruce; los
+de conjunciones y eclipses usan la oportunidad observable como base y offset cero.
+Fecha y hora sólo autoactualizan al confirmar (`change`,
+`blur` o Enter), nunca durante cada pulsación; las efemérides diarias actúan como accesos
+rápidos con offset cero, y salida/puesta solar sólo son accionables si la Luna es visible.
+Los presets de sensor ocultan sus dimensiones, que sólo
 se editan en Personalizado, y el zoom combina la focal real exacta con un slider de
 progresión logarítmica sincronizado; ninguno de estos controles duplica astronomía en
 el navegador.
@@ -821,27 +863,46 @@ recentrado puntual al cambiar fecha, hora u offset y al restablecer el encuadre;
 de cada disparo, el drag vuelve a ser manual sin desactivar esa preferencia. Seleccionar
 elementos, cambiar focal, sensor u orientación nunca recentra por sí solo. El objetivo
 del disparo se deriva siempre del conjunto Luna + horizonte + astros seleccionado.
-La orientación inicial de enlaces con `scene` o `event_type` y sin `orientation`
+La orientación inicial, desde menú o enlaces sin `orientation`
 explícita se elige una sola vez por el bounding box angular de la composición; una
 relación de predominio 1,15 decide horizontal/vertical y la preferencia local sólo
 desempata. Esta decisión temporal no se persiste como preferencia de equipo, salvo que
 el usuario cambie después la orientación manualmente.
-Los enlaces de eventos hacia Fotografía distinguen el instante canónico del fenómeno
-(`event_time`) del instante local sugerido para representarlo (`observation_time`). Las
-conjunciones reutilizan posiciones topocéntricas del planner y, si el máximo no es
-simultáneamente visible, eligen el instante más cercano con ambos cuerpos al menos 3°
-sobre el horizonte y separación todavía próxima. Salidas y puestas nunca se desplazan:
-usan la convención compartida de limbo superior aparente, refracción estándar de 34′ y
-radio lunar variable. En ese contexto, el renderer ubica además la línea del horizonte
-en −34′ geométricos para que cruce el limbo superior cuyo centro está a
-`−34′ − semidiámetro`; fuera de rise/set el horizonte conserva 0° geométrico. Los
-eclipses conservan su instante/etapa explícita.
+La inicialización automática se concentra en `includes/photography-initial-scene.php`:
+4° para desplazar una Luna oculta cercana o preparar la próxima salida desde menú,
+Sol ≤ −6° para añadir planetas/estrellas, horizonte por debajo de 10° y cercanías
+menores de 10° acumulativas. Sólo Luna usa 600 mm; el conjunto reutiliza centrado,
+orientación y focal sugerida con factor 0,82 de `photography-geometry.php`.
+`initial_scene_resolved=1` y las URLs anteriores con focal/orientación explícitas
+preservan la edición; no restaurar una focal de equipo sobre esos defaults iniciales.
+Los enlaces reutilizan los mismos criterios temporales; no volver a duplicarlos en
+las vistas. Las apariciones que no alcanzan 4° deben informar esa limitación.
+Las acciones contextuales de Planificador y Fotografía comparten exclusivamente
+`includes/event-tool-context.php`, integrado por `includes/photography-links.php`.
+Sólo se ofrecen para cruces lunares reales, conjunciones Luna–planeta/estrella con
+oportunidad local y eclipses con visibilidad y ventana locales conocidas. Conservar
+separados `event_time` (referencia) y `observation_time` (representación); Planificador
+recibe la referencia exacta y Fotografía puede recibir una oportunidad distinta.
+Las reglas, límites de búsqueda, parámetros y evidencia están consolidados en
+[Funcionalidades y motor — Navegación contextual a herramientas](docs/funcionalidades-y-motor.md#navegación-contextual-a-herramientas).
+No volver a imponer márgenes fijos de minutos para salida/puesta, aplicarles a los
+eclipses el desplazamiento hacia 4° ni decidir disponibilidad desde cada tarjeta.
+La selección temporal no modifica la convención de limbo superior, refracción y
+radio lunar del renderer ni reemplaza las circunstancias astronómicas normalizadas.
+
+La presentación pública de conjunciones distingue el máximo observable de una ventana
+observable cercana: sólo el primero muestra la hora canónica y puede referirse a “esa
+hora”; la segunda conserva el evento, usa su fecha observacional y un texto administrable
+sin presentar la hora del máximo como recomendación. Las conjunciones sin simultaneidad
+observable mantienen su estado no observable. Inicio y Eventos deben resolver esta regla
+exclusivamente mediante `includes/event-presentation.php`.
 
 Los astros seleccionables de Fotografía se derivan de `ConjunctionCatalog`; no
 mantener efemérides ni coordenadas estelares paralelas. El estado de eclipse se
 consume exclusivamente desde `astronomyEvents()` y sus circunstancias locales
-normalizadas. Los enlaces desde Lo próximo y Eventos Lunares se construyen con
-`includes/photography-links.php`, sin imponer focales editoriales.
+normalizadas. Inicio, Lo próximo, Eventos Lunares y Esta noche reutilizan el módulo
+de enlaces anterior, sin imponer focales editoriales ni duplicar acciones dentro
+de una misma tarjeta.
 
 Las imágenes de ejemplo de escenas y variantes son referencias fotográficas reales
 y completamente opcionales. Un valor `NULL` o ausente no reserva espacio, no muestra

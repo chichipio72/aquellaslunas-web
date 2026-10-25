@@ -43,6 +43,13 @@ function photographyMoonHorizonVisibility(float $geometricCenterAltitude, float 
     ];
 }
 
+/** Curated catalogue targets supported by this scene, without a parallel star catalogue. */
+function photographySelectableObjectIds(): array
+{
+    return array_values(array_map(static fn($target): string => $target->id,
+        array_filter(ConjunctionCatalog::targets(), static fn($target): bool => in_array($target->kind, ['planet', 'star'], true))));
+}
+
 /** Estado físico continuo compartido por los renders Esquema y Simulado. */
 function photographyAstronomicalScene(DateTimeImmutable $instant, array $location, array $requestedObjects = [], ?array $eclipseState = null, ?array $eventContext = null): array
 {
@@ -69,7 +76,7 @@ function photographyAstronomicalScene(DateTimeImmutable $instant, array $locatio
         $sunPosition->altitudeDegrees, $sunPosition->azimuthDegrees
     );
 
-    $allowed = ['mercury', 'venus', 'mars', 'jupiter', 'saturn', 'aldebaran', 'pollux', 'regulus', 'spica', 'antares'];
+    $allowed = photographySelectableObjectIds();
     $selected = array_values(array_intersect($allowed, array_unique(array_map('strval', $requestedObjects))));
     $names = ConjunctionCatalog::names();
     $planetCalculator = new ApproximatePlanetCalculator();

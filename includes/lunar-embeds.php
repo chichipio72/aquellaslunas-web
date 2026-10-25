@@ -32,16 +32,84 @@ function lunarEmbedColor(mixed $value, string $default): string
     return is_string($value) && preg_match('/^#[0-9a-fA-F]{6}$/', $value) === 1 ? strtolower($value) : $default;
 }
 
-/** @return array{illumination:string,autoplay:bool,speed:float,zoom:float,controls:bool} */
-function lunarLibrationEmbedOptions(array $query): array
+/** @return array<string,mixed> */
+function lunarLibrationCustomProfileDefaults(): array
 {
     return [
+        'base' => 'nasa',
+        'sun_intensity' => 2.6,
+        'sun_color' => '#fffaf2',
+        'ambient_intensity' => 0.125,
+        'ambient_color' => '#9098a6',
+        'exposure' => 1.2,
+        'texture_brightness' => 1.29,
+        'texture_contrast' => 1.09,
+        'texture_gamma' => 0.93,
+        'texture_saturation' => 0.73,
+        'normal_scale' => 1.0,
+        'roughness' => 1.0,
+        'metalness' => 0.11,
+        'glow_scale' => 0.0,
+        'glow_mode' => 'sky_diffusion',
+        'glow_color' => '#dbe5ff',
+        'glow_radius' => 1.65,
+        'glow_softness' => 0.75,
+        'background_brightness' => 0.0,
+        'background_gradient' => 0.0,
+        'topography' => false,
+        'displacement_scale' => 0.9,
+        'shadows' => true,
+    ];
+}
+
+/** @return array<string,mixed> */
+function lunarLibrationEmbedOptions(array $query): array
+{
+    $profile = is_string($query['profile'] ?? null) ? $query['profile'] : '';
+    $options = [
+        'view' => ($query['view'] ?? '') === 'geocentric' ? 'geocentric' : 'topocentric',
+        'orientation' => in_array(($query['orientation'] ?? ''), ['north', 'south'], true) ? (string) $query['orientation'] : 'auto',
+        'profile' => in_array($profile, ['nasa', 'nasa_topography', 'telescope', 'custom'], true) ? $profile : 'enhanced',
+        'angular_size' => lunarEmbedBoolean($query['angular_size'] ?? null, true),
+        'period_view' => ($query['period'] ?? '') === 'night' ? 'night' : 'month',
+        'progress' => lunarEmbedFloat($query['progress'] ?? null, 0.0, 0.0, 1.0),
         'illumination' => ($query['mode'] ?? '') === 'full' ? 'full' : 'realistic',
         'autoplay' => lunarEmbedBoolean($query['autoplay'] ?? null, true),
         'speed' => lunarEmbedFloat($query['speed'] ?? null, 1.0, 0.25, 8.0),
         'zoom' => lunarEmbedFloat($query['zoom'] ?? null, 1.0, 0.65, 1.35),
+        'watermark' => lunarEmbedBoolean($query['watermark'] ?? null, true),
         'controls' => lunarEmbedBoolean($query['controls'] ?? null, true),
     ];
+    if ($options['profile'] === 'custom') {
+        $defaults = lunarLibrationCustomProfileDefaults();
+        $base = is_string($query['custom_base'] ?? null) ? $query['custom_base'] : '';
+        $options['custom'] = [
+            'base' => in_array($base, ['enhanced', 'nasa', 'nasa_topography', 'telescope'], true) ? $base : $defaults['base'],
+            'sun_intensity' => lunarEmbedFloat($query['custom_sun'] ?? null, $defaults['sun_intensity'], 0.0, 8.0),
+            'sun_color' => lunarEmbedColor($query['custom_sun_color'] ?? null, $defaults['sun_color']),
+            'ambient_intensity' => lunarEmbedFloat($query['custom_ambient'] ?? null, $defaults['ambient_intensity'], 0.0, 1.0),
+            'ambient_color' => lunarEmbedColor($query['custom_ambient_color'] ?? null, $defaults['ambient_color']),
+            'exposure' => lunarEmbedFloat($query['custom_exposure'] ?? null, $defaults['exposure'], 0.5, 2.0),
+            'texture_brightness' => lunarEmbedFloat($query['custom_brightness'] ?? null, $defaults['texture_brightness'], 0.5, 1.5),
+            'texture_contrast' => lunarEmbedFloat($query['custom_contrast'] ?? null, $defaults['texture_contrast'], 0.5, 2.0),
+            'texture_gamma' => lunarEmbedFloat($query['custom_gamma'] ?? null, $defaults['texture_gamma'], 0.5, 2.0),
+            'texture_saturation' => lunarEmbedFloat($query['custom_saturation'] ?? null, $defaults['texture_saturation'], 0.0, 2.0),
+            'normal_scale' => lunarEmbedFloat($query['custom_normal'] ?? null, $defaults['normal_scale'], 0.0, 4.0),
+            'roughness' => lunarEmbedFloat($query['custom_roughness'] ?? null, $defaults['roughness'], 0.0, 1.0),
+            'metalness' => lunarEmbedFloat($query['custom_metalness'] ?? null, $defaults['metalness'], 0.0, 1.0),
+            'glow_scale' => lunarEmbedFloat($query['custom_glow'] ?? null, $defaults['glow_scale'], 0.0, 2.0),
+            'glow_mode' => in_array(($query['custom_glow_mode'] ?? ''), ['off', 'halo', 'sky_diffusion'], true) ? (string) $query['custom_glow_mode'] : $defaults['glow_mode'],
+            'glow_color' => lunarEmbedColor($query['custom_glow_color'] ?? null, $defaults['glow_color']),
+            'glow_radius' => lunarEmbedFloat($query['custom_glow_radius'] ?? null, $defaults['glow_radius'], 1.05, 3.0),
+            'glow_softness' => lunarEmbedFloat($query['custom_glow_softness'] ?? null, $defaults['glow_softness'], 0.1, 1.0),
+            'background_brightness' => lunarEmbedFloat($query['custom_background_brightness'] ?? null, $defaults['background_brightness'], 0.0, 0.3),
+            'background_gradient' => lunarEmbedFloat($query['custom_background_gradient'] ?? null, $defaults['background_gradient'], 0.0, 0.3),
+            'topography' => lunarEmbedBoolean($query['custom_topography'] ?? null, $defaults['topography']),
+            'displacement_scale' => lunarEmbedFloat($query['custom_displacement'] ?? null, $defaults['displacement_scale'], 0.5, 1.5),
+            'shadows' => lunarEmbedBoolean($query['custom_shadows'] ?? null, $defaults['shadows']),
+        ];
+    }
+    return $options;
 }
 
 /** @return array<string,mixed> */
@@ -169,49 +237,82 @@ function lunarLibrationEmbedPayload(DateTimeImmutable $instant, AstronomyObserve
 {
     $configuration ??= favoriteMoonThreeRenderConfigurationLoad();
     $payload = moonThreeRenderPayload($instant, $observer, $configuration, 'favorite.moon_three.');
-    $calculator = new MoonDiskAppearanceCalculator();
+    if (($payload['appearance']['relief_mode'] ?? '') === 'normal') {
+        $payload['textures']['relief'] = versionedAssetUrl('assets/images/moon-three/lola_16ppd_physical_normal_4k.png');
+        $payload['appearance']['normal_map_variant'] = 'physical_slope';
+    }
     $cycle = lunarLibrationCycleBounds($instant);
     $cycleStart = $cycle['start'];
     $cycleEnd = $cycle['end'];
-    $durationSeconds = $cycleEnd->getTimestamp() - $cycleStart->getTimestamp();
+    if (($options['period_view'] ?? 'month') === 'night') {
+        $cycleStart = $instant;
+        $cycleEnd = $instant->modify('+12 hours');
+    }
+    $samples = lunarLibrationSamples($cycleStart, $cycleEnd, $observer, ($options['view'] ?? '') === 'geocentric');
+    unset($payload['geometry']);
+    $payload['textures']['topography_height'] = versionedAssetUrl('assets/images/moon-three/lola_16ppd_height_4k.png');
+    $payload['topography'] = [
+        'segments_width' => 512,
+        'segments_height' => 256,
+        'datum_radius_meters' => 1727400.0,
+        'reference_radius_meters' => 1737400.0,
+        'meters_per_encoded_unit' => 0.5,
+        'encoded_maximum' => 65535,
+        'texture_width' => 4096,
+        'texture_height' => 2048,
+        'shadow_map_size' => 2048,
+    ];
+    $payload['samples'] = $samples;
+    $presentationOrientation = (string) ($options['orientation'] ?? 'auto');
+    $presentationRotation = $presentationOrientation === 'south'
+        || ($presentationOrientation === 'auto' && $observer->latitudeDegrees < 0.0)
+        ? 180.0
+        : 0.0;
+    $payload['animation'] = $options + [
+        'custom_defaults' => lunarLibrationCustomProfileDefaults(),
+        'cycle_seconds' => 30.0,
+        'loop_blend_fraction' => 0.02,
+        'timezone' => $observer->timezone->getName(),
+        'reference_date' => $instant->setTimezone($observer->timezone)->format('Y-m-d'),
+        'reference_time' => $instant->setTimezone($observer->timezone)->format('H:i'),
+        'reference_diameter' => rad2deg(2.0 * atan(1737.4 / 384400.0)) * 60.0,
+        'period' => 'luna nueva a luna nueva',
+        'cycle_start' => $cycleStart->format(DateTimeInterface::ATOM),
+        'cycle_end' => $cycleEnd->format(DateTimeInterface::ATOM),
+        'sampling' => 'Muestras cada cinco minutos; norte celeste fijo, libración y distancia según perspectiva',
+        'observer_latitude' => $observer->latitudeDegrees,
+        'presentation_rotation_degrees' => $presentationRotation,
+    ];
+    return $payload;
+}
+
+/** Compact server-calculated geometry shared by interactive continuation and video. */
+function lunarLibrationSamples(DateTimeImmutable $start, DateTimeImmutable $end, AstronomyObserver $observer, bool $geocentric): array
+{
+    $calculator = new MoonDiskAppearanceCalculator();
+    $durationSeconds = $end->getTimestamp() - $start->getTimestamp();
+    if ($durationSeconds <= 0 || $durationSeconds > 32 * 86400) throw new InvalidArgumentException('Intervalo de apariencia lunar inválido.');
     $samples = [];
-    $sampleCount = 121;
-    $cycleStartGeometry = $calculator->calculate($cycleStart, $observer);
-    $fixedCelestialNorthScreenAngle = (float) $cycleStartGeometry['orientation']['celestial_north_screen_angle_degrees'];
-    $signedAngle = static function (float $angle): float {
-        $normalized = fmod($angle + 180.0, 360.0);
-        if ($normalized < 0.0) $normalized += 360.0;
-        return $normalized - 180.0;
-    };
+    // Five-minute sampling resolves diurnal libration. Celestial north stays fixed.
+    $sampleCount = (int) ceil($durationSeconds / 300) + 1;
     for ($index = 0; $index < $sampleCount; $index++) {
-        $sampleInstant = $cycleStart->modify('+' . (string) (int) round($durationSeconds * $index / ($sampleCount - 1)) . ' seconds');
-        $geometry = $calculator->calculate($sampleInstant, $observer);
+        $sampleInstant = $start->modify('+' . (string) (int) round($durationSeconds * $index / ($sampleCount - 1)) . ' seconds');
+        $geometry = $calculator->calculate($sampleInstant, $observer, $geocentric);
         $samples[] = [
             'progress' => $index / ($sampleCount - 1),
             'datetime' => $sampleInstant->format(DateTimeInterface::ATOM),
             'longitude' => (float) $geometry['surface_geometry']['subobserver']['longitude_degrees'],
             'latitude' => (float) $geometry['surface_geometry']['subobserver']['latitude_degrees'],
-            // Conserva la orientación local inicial sin comprimir en segundos la
-            // rotación diaria del campo; sólo evoluciona el eje lunar calculado.
-            'disk_angle' => $signedAngle(
-                $fixedCelestialNorthScreenAngle - (float) $geometry['orientation']['axis_position_angle_degrees'],
-            ),
+            // The pole position angle is celestial: exclude the observer horizon rotation.
+            'disk_angle' => -(float) $geometry['orientation']['axis_position_angle_degrees'],
             'sun' => $geometry['surface_geometry']['subsolar']['body_fixed_unit_vector'],
             'illumination' => (float) $geometry['phase']['illumination_fraction'],
+            'distance' => $geometry['distance_km'],
+            'diameter' => $geometry['diameter_arcminutes'],
             'phase' => (string) $geometry['phase']['name'],
         ];
     }
-    unset($payload['geometry']);
-    $payload['samples'] = $samples;
-    $payload['animation'] = $options + [
-        'cycle_seconds' => 30.0,
-        'loop_blend_fraction' => 0.02,
-        'period' => 'luna nueva a luna nueva',
-        'cycle_start' => $cycleStart->format(DateTimeInterface::ATOM),
-        'cycle_end' => $cycleEnd->format(DateTimeInterface::ATOM),
-        'sampling' => '121 muestras entre lunas nuevas calculadas; referencia topocéntrica local inicial fija, eje lunar variable, tiempo siempre hacia adelante y blend visual corto de cierre',
-    ];
-    return $payload;
+    return $samples;
 }
 
 /** @return array<string,mixed> */

@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/site-sections.php';
+require_once __DIR__ . '/site-navigation.php';
 require_once __DIR__ . '/location-context.php';
 require_once __DIR__ . '/current-datetime.php';
 require_once __DIR__ . '/content-debug.php';
@@ -11,7 +11,7 @@ function astronomyHeaderLocalDate(DateTimeImmutable $date): string
     return (int) $date->format('j') . ' de ' . $months[(int) $date->format('n')] . ' de ' . $date->format('Y');
 }
 
-function renderAstronomySiteHeader(string $currentSectionId, ?array $location = null, string $rootPrefix = ''): void
+function renderAstronomySiteHeader(string $currentSectionId, ?array $location = null, string $rootPrefix = '', ?string $indexGroup = null): void
 {
     $location ??= astronomyLocationContext();
     $locationConfirmed = ($location['confirmed'] ?? false) === true;
@@ -89,9 +89,6 @@ function renderAstronomySiteHeader(string $currentSectionId, ?array $location = 
                     <span aria-hidden="true"> · </span><?= htmlspecialchars($localDate->format('H:i'), ENT_QUOTES, 'UTF-8') ?>
                 </time>
             </div>
-            <button class="menu-toggle" type="button" aria-controls="site-menu-panel" aria-expanded="false" data-swipe-navigation-ignore>
-                <span aria-hidden="true">☰</span><span class="visually-hidden">Abrir menú</span>
-            </button>
         </div>
     </header>
         <?php if ($locationIsInitial): ?>
@@ -116,11 +113,7 @@ function renderAstronomySiteHeader(string $currentSectionId, ?array $location = 
             <p class="location-intro__status" role="status" aria-live="polite" data-location-intro-status></p>
         </section>
         <?php endif; ?>
-    <div class="menu-backdrop" data-menu-close data-swipe-navigation-ignore hidden></div>
-    <aside id="site-menu-panel" class="site-menu-panel" aria-label="Menú del sitio" aria-hidden="true" data-swipe-navigation-ignore>
-        <button class="menu-close" type="button" data-menu-close aria-label="Cerrar menú">×</button>
-        <?php renderAstronomySiteNavigation($currentSectionId, $rootPrefix); ?>
-    </aside>
+    <?php renderAstronomySiteNavigation($currentSectionId, $rootPrefix, null, $indexGroup); ?>
     <script>window.siteTimeContext=<?= json_encode([
         'simulated' => $simulationActive,
         'now' => $localDate->format(DateTimeInterface::ATOM),

@@ -1,24 +1,24 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
 base_url="${1:-http://127.0.0.1:18080}"
 work_dir="$(mktemp -d)"
 trap 'rm -rf "$work_dir"' EXIT
-
-curl -fsS "$base_url/index.php" -o "$work_dir/public"
-grep -q 'class="site-nav__group-title"' "$work_dir/public"
-grep -q '>Inicio</a>' "$work_dir/public"
-grep -q '>Eventos</span>' "$work_dir/public"
-grep -q 'data-install-trigger data-install-source="menu"' "$work_dir/public"
-! grep -q '>Galería</a>' "$work_dir/public"
-! grep -q '>Pruebas visuales</a>' "$work_dir/public"
-
-session_id="$(docker exec -i --user www-data web-astro php -r 'require "/var/www/html/includes/store-admin-auth.php"; session_id("site-menu-http-" . bin2hex(random_bytes(12))); startStoreAdminSession(); $_SESSION[STORE_ADMIN_SESSION_KEY] = true; session_write_close(); echo session_id();')"
-curl -fsS -H "Cookie: aquellas_lunas_admin=$session_id" "$base_url/index.php" -o "$work_dir/admin"
-grep -q '>Galería</a>' "$work_dir/admin"
-grep -q '>Pruebas visuales</a>' "$work_dir/admin"
-
-grep -Fq '.site-menu-panel .site-nav__group-title' assets/css/styles.css
-grep -Fq 'overflow-y: auto' assets/css/styles.css
-
-echo 'site menu HTTP: ok'
+curl -fsS "$base_url/seccion.php?grupo=events" -o "$work_dir/events"
+curl -fsS "$base_url/seccion.php?grupo=explore" -o "$work_dir/explore"
+curl -fsS "$base_url/seccion.php?grupo=configuration" -o "$work_dir/settings"
+python3 - "$work_dir" <<'PY'
+import json, re, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+for name in ['events', 'explore', 'settings']:
+    html = (root / name).read_text()
+    assert re.findall(r'data-navigation-group="([^"]+)"', html) == ['home', 'events', 'explore', 'configuration', 'about']
+    assert 'site-menu-panel' not in html
+    data = json.loads(re.search(r'<script type="application/json" data-navigation-catalog>(.*?)</script>', html, re.S).group(1))
+    assert 'administration' not in data['tools']
+    assert data['defaults'] == [key for key in ['tonight', 'events', 'planner', 'interactive_moon', 'sun_moon'] if key in data['tools']]
+assert 'data-install-trigger data-install-source="menu"' in (root / 'settings').read_text()
+print('site menu HTTP: ok (read-only)')
+PY
+invalid_status="$(curl -sS -o "$work_dir/invalid" -w '%{http_code}' "$base_url/seccion.php?grupo=no-existe")"
+[[ "$invalid_status" == '404' ]]

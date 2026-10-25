@@ -33,9 +33,12 @@ interactiveMoonAssert(abs((float) $byName['Apolo 11']['lat'] - 0.67408) < 1e-9 &
 interactiveMoonAssert((float) $byName['Chang’e 4']['lon'] > 170, 'Chang’e 4 no quedó en la cara oculta.');
 
 $page = file_get_contents(__DIR__ . '/../luna-interactiva.php');
+$moonRenderHelper = file_get_contents(__DIR__ . '/../includes/moon-three-render.php');
 $module = file_get_contents(__DIR__ . '/../assets/js/interactive-moon.js');
 $styles = file_get_contents(__DIR__ . '/../assets/css/interactive-moon.css');
 $sitemap = file_get_contents(__DIR__ . '/../sitemap.php');
+$enhancedAlbedoSize = getimagesize(__DIR__ . '/../assets/images/moon-three/lroc_color_4k.jpg');
+$physicalNormalSize = getimagesize(__DIR__ . '/../assets/images/moon-three/lola_16ppd_physical_normal_4k.png');
 interactiveMoonAssert(is_string($page) && str_contains($page, 'data-interactive-moon') && str_contains($page, "moonThreeRenderPayload("), 'La página no reutiliza el render astronómico validado.');
 interactiveMoonAssert(str_contains($page, "if (!\$options['embed'])") && str_contains($page, 'data-moon-layer="landings"'), 'La página no implementa embed o capas.');
 interactiveMoonAssert(is_string($module) && str_contains($module, 'localToWorld') && str_contains($module, 'normal.dot(toCamera)'), 'Las etiquetas no se proyectan desde la superficie ni se ocultan detrás del limbo.');
@@ -47,6 +50,21 @@ interactiveMoonAssert(str_contains($module, "url.searchParams.set('yaw'") && str
 interactiveMoonAssert(str_contains($module, "query.get('feature')") && str_contains($module, 'if (requested) choose(requested)'), 'La Luna interactiva no abre objetos indicados mediante feature=.');
 interactiveMoonAssert(str_contains($module, "container.addEventListener('pointermove'") && (str_contains($module, 'inspectionGroup.rotation') || str_contains($module, 'inspectionGroup.quaternion')), 'La Luna ya no permite explorar la esfera mediante rotación controlada.');
 interactiveMoonAssert(str_contains($page, 'data-moon-zoom-in') && str_contains($module, "querySelector('[data-moon-zoom-in]')"), 'El zoom no tiene controles accesibles para pantallas táctiles.');
+interactiveMoonAssert(str_contains($page, "['maximum_zoom'] = 3.2") && str_contains($module, 'maximumViewZoom'), 'La página interactiva no amplía su zoom sin modificar las otras superficies.');
+interactiveMoonAssert(
+    str_contains($page, 'moonThreeRenderWithProgressivePhysicalMaps')
+    && is_string($moonRenderHelper)
+    && str_contains($moonRenderHelper, 'lroc_color_4k.jpg')
+    && str_contains($moonRenderHelper, 'lola_16ppd_physical_normal_4k.png'),
+    'La página no publica los recursos progresivos mejorados mediante el helper compartido.',
+);
+interactiveMoonAssert(str_contains($page, "(\$_GET['moon_render'] ?? '') === 'legacy'") && str_contains($page, '!$legacyRender') && str_contains($module, "render_variant === 'enhanced'"), 'No se conserva la comparación local entre el render anterior y el mejorado.');
+interactiveMoonAssert(str_contains($module, 'navigator.deviceMemory') && str_contains($module, 'maxTextureSize >= 4096'), 'La carga 4K no contempla capacidad gráfica y memoria limitada.');
+interactiveMoonAssert(str_contains($module, 'EXPERIMENTAL_PHYSICAL_NORMAL_SCALE = 1') && str_contains($module, '? EXPERIMENTAL_PHYSICAL_NORMAL_SCALE'), 'El normal map físico mejorado no usa temporalmente escala unitaria.');
+interactiveMoonAssert(str_contains($module, 'material.normalScale.set(initialNormalScaleX, initialNormalScaleY)'), 'El fallback 2K mejorado no conserva la escala física unitaria.');
+interactiveMoonAssert(str_contains($module, ': Number(highResolution.normal_scale_x) || 0') && str_contains($module, ': Number(highResolution.normal_scale_y) || 0'), 'La variante legacy dejó de respetar las escalas configuradas.');
+interactiveMoonAssert($enhancedAlbedoSize !== false && $enhancedAlbedoSize[0] === 4096 && $enhancedAlbedoSize[1] === 2048, 'El albedo progresivo no conserva su resolución 4K.');
+interactiveMoonAssert($physicalNormalSize !== false && $physicalNormalSize[0] === 4096 && $physicalNormalSize[1] === 2048, 'El normal map físico no conserva su resolución 4K.');
 interactiveMoonAssert(str_contains($page, 'Volver a vista desde la Tierra') && str_contains($page, 'conserva la fecha, hora e iluminación elegidas'), 'El restablecimiento de la vista no explica su alcance.');
 interactiveMoonAssert(str_contains($page, 'data-moon-illumination') && str_contains($module, "illumination === 'full'") && str_contains($module, "sunlight.position.set(0, 0, 5)"), 'La iluminación completa no mantiene la luz junto a la cámara.');
 interactiveMoonAssert(is_string($styles) && str_contains($styles, '.interactive-moon-page--embed'), 'El modo embed no tiene presentación propia.');

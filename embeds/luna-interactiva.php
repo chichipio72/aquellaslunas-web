@@ -14,11 +14,13 @@ $options = lunarInteractiveEmbedOptions($_GET);
 $payload = null;
 try {
     $interactiveConfiguration = interactiveMoonThreeRenderConfigurationLoad();
-    $payload = moonThreeRenderPayload($selection['instant'], lunarEmbedObserver($location), $interactiveConfiguration, 'interactive.moon_three.');
+    $payload = moonThreeRenderPayload($selection['instant'], lunarEmbedObserver($location), $interactiveConfiguration, 'interactive.moon_three.', true);
+    $payload = moonThreeRenderWithProgressivePhysicalMaps($payload);
     $payload['features'] = interactiveMoonFeatureCatalog();
     $payload['catalogs'] = ['gazetteer' => '../' . ltrim(versionedAssetUrl('assets/data/moon-gazetteer.json'), '/')];
     $payload['interactive'] = $options;
-    foreach (['albedo', 'relief'] as $textureKey) {
+    $payload['interactive']['render_variant'] = 'enhanced';
+    foreach (['albedo', 'relief', 'albedo_enhanced', 'relief_physical'] as $textureKey) {
         if (is_string($payload['textures'][$textureKey] ?? null)) $payload['textures'][$textureKey] = '../' . ltrim($payload['textures'][$textureKey], '/');
     }
 } catch (Throwable $exception) {

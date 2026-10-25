@@ -77,7 +77,7 @@ try {
     $eventSettings = astronomyEventSourceSettings();
     $generalSettings = astronomyDataSourceSettings();
 } catch (Throwable $exception) {
-    $eventSettings = array_fill_keys(array_keys($eventCatalog), 'api');
+    $eventSettings = array_fill_keys(array_keys($eventCatalog), 'auto');
     $generalSettings = [];
     foreach ($generalCatalog as $functionality => $definition) {
         $generalSettings[$functionality] = $definition['default'];
@@ -98,9 +98,9 @@ foreach ($generalCatalog as $functionality => $definition) {
 $eventSources = [];
 foreach (['moon_phase', 'lunar_apsis', 'lunar_orbit', 'lunar_libration', 'lunar_conjunction'] as $eventGroup) {
     $eventSources[$eventGroup] = $eventCatalog[$eventGroup] + [
-        'current' => $eventSettings[$eventGroup] ?? 'api',
+        'current' => $eventSettings[$eventGroup] ?? 'auto',
         'configurable' => true,
-        'fallback' => 'Respeta el modo y los fallbacks de la capa de eventos.',
+        'fallback' => 'Automático: base con cobertura comprobada → PHP → API. Los modos manuales conservan su selección.',
     ];
 }
 $eventSources['earthshine'] = [
@@ -112,9 +112,9 @@ $eventSources['full_moon_observation'] = [
     'fallback' => 'PHP local; API como fallback técnico.',
 ];
 $eventSources['eclipse'] = $eventCatalog['eclipse'] + [
-    'current' => $eventSettings['eclipse'] ?? 'api',
+    'current' => $eventSettings['eclipse'] ?? 'auto',
     'configurable' => true,
-    'fallback' => 'API, MariaDB y PHP disponibles; auto y compare respetan la cobertura de base de datos.',
+    'fallback' => 'Automático: base con cobertura comprobada y geometría local PHP → PHP → API. Comparar conserva base/PHP.',
 ];
 ?>
 <!doctype html>

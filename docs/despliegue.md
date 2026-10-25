@@ -15,9 +15,9 @@ funcionalidades migradas no dependen operativamente de ese servicio. El proxy
 
 - Hosting: cPanel.
 - PHP: 8.5 mediante Alt-PHP / CGI-FastCGI.
-- Ruta física: `/home8/aquellaslunascom/public_html/astro`.
+- Ruta física: `/home/aquellaslunascom/public_html/astro`.
 - URL: `https://aquellaslunas.com.ar/astro/`.
-- Servidor FTPS: `set.servidoraweb.net`.
+- Servidor: `167.250.5.107`; hostname FTPS: `roma.servidoraweb.net` (certificado TLS validado).
 - Puerto: `21`.
 - Usuario: `andres@aquellaslunas.com.ar`.
 
@@ -34,7 +34,7 @@ una sesión admin válida. La publicación editorial se controla mediante
 Crear fuera del directorio público:
 
 ```text
-/home8/aquellaslunascom/config/astronomia.php
+/home/aquellaslunascom/config/astronomia.php
 ```
 
 Contenido, sin incluir secretos en el repositorio:
@@ -48,9 +48,9 @@ return [
     'mobile_swipe_navigation_enabled' => true,
     'mobile_swipe_navigation_hint_enabled' => true,
     'mobile_swipe_navigation_debug_enabled' => false,
-    'store_originals_path' => '/home8/aquellaslunascom/fotos_tienda/originales',
-    'store_previews_path' => '/home8/aquellaslunascom/public_html/astro/assets/images/tienda/previews',
-    'store_catalog_path' => '/home8/aquellaslunascom/fotos_tienda/catalogo',
+    'store_originals_path' => '/home/aquellaslunascom/fotos_tienda/originales',
+    'store_previews_path' => '/home/aquellaslunascom/public_html/astro/assets/images/tienda/previews',
+    'store_catalog_path' => '/home/aquellaslunascom/fotos_tienda/catalogo',
     'store_admin_user' => 'usuario-administrativo',
     'store_admin_password_hash' => 'HASH_GENERADO_FUERA_DEL_REPOSITORIO',
     'web_db_host' => 'HOST_PRIVADO',
@@ -96,7 +96,7 @@ El usuario administrativo y el hash real se agregan únicamente al archivo exter
 
 Mercado Pago se configura en el mismo archivo privado con claves `mercado_pago_*`; agregar además `store_download_expiry_hours` y `store_download_max_count`. El secreto webhook puede omitirse sólo para mocks locales en `test` y es obligatorio en `production`. Publicar `webhooks/mercado-pago.php` y los includes asociados, pero mantener las compras productivas deshabilitadas hasta completar pruebas con credenciales de test. El access token y el secreto nunca deben incorporarse a HTML, JavaScript, logs o respuestas públicas. Los retornos siguen siendo informativos y no habilitan descargas.
 
-Tras publicar, verificar por HTTPS que un GET al webhook responda 405 con `Allow: POST`, sin detalles internos. Recién entonces registrar `https://aquellaslunas.com.ar/astro/webhooks/mercado-pago.php` como URL de prueba en **Tus integraciones → Webhooks**, activar el evento Pagos, guardar, revelar la firma generada y almacenarla como `mercado_pago_webhook_secret` en `/home8/aquellaslunascom/config/astronomia.php`. Las preferencias no envían `notification_url`: el único canal es el configurado en el panel, con validación obligatoria de `x-signature`. Usar primero el simulador; no registrar todavía la URL productiva ni cambiar `mercado_pago_mode` a `production`.
+Tras publicar, verificar por HTTPS que un GET al webhook responda 405 con `Allow: POST`, sin detalles internos. Recién entonces registrar `https://aquellaslunas.com.ar/astro/webhooks/mercado-pago.php` como URL de prueba en **Tus integraciones → Webhooks**, activar el evento Pagos, guardar, revelar la firma generada y almacenarla como `mercado_pago_webhook_secret` en `/home/aquellaslunascom/config/astronomia.php`. Las preferencias no envían `notification_url`: el único canal es el configurado en el panel, con validación obligatoria de `x-signature`. Usar primero el simulador; no registrar todavía la URL productiva ni cambiar `mercado_pago_mode` a `production`.
 
 Una simulación firmada con un ID ficticio debe devolver HTTP 200 y `{"status":"ignored"}` cuando la API confirme que el pago no existe mediante 404. Un 503 sigue indicando conectividad, credenciales, límite, error del proveedor o respuesta inválida y debe investigarse en los logs sanitizados.
 
@@ -265,7 +265,7 @@ curl -fsSI "https://aquellaslunas.com.ar/astro/assets/images/eclipses/<local_fil
 
 El primer comando confirma el archivo en el árbol que se desplegó y el segundo debe devolver una respuesta HTTP satisfactoria desde `/astro/assets/images/eclipses/`. No usar `source_url` para esta comprobación ni como URL pública de la imagen.
 
-El archivo real `/home8/aquellaslunascom/config/astronomia.php` no forma parte del repositorio ni del despliegue.
+El archivo real `/home/aquellaslunascom/config/astronomia.php` no forma parte del repositorio ni del despliegue.
 
 Las exclusiones del script son una defensa de despliegue, no una autorización para publicar todo el árbol. Antes y después de cada publicación comprobar desde Internet que `/.env`, `/.git/HEAD`, `/docs/`, `/tests/`, `/scripts/`, `/local-tools/`, `/Dockerfile`, `/docker-compose.yml`, backups y logs respondan 403 o 404. El `.htaccess` versionado no cubre por sí solo todas esas rutas.
 

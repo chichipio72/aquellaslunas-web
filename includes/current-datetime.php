@@ -68,17 +68,19 @@ function astronomyTimeSimulationCsrfIsValid(mixed $token): bool
     return is_string($token) && is_string($stored) && $stored !== '' && hash_equals($stored, $token);
 }
 
-function astronomyValidLocalWallTime(string $date, string $time): ?string
+function astronomyValidLocalWallTime(string $date, string $time, bool $allowSeconds = false): ?string
 {
-    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !preg_match('/^\d{2}:\d{2}$/', $time)) {
+    $format = $allowSeconds && strlen($time) === 8 ? 'Y-m-d H:i:s' : 'Y-m-d H:i';
+    $pattern = $allowSeconds ? '/^\d{2}:\d{2}(?::\d{2})?$/' : '/^\d{2}:\d{2}$/';
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !preg_match($pattern, $time)) {
         return null;
     }
-    $parsed = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $date . ' ' . $time, new DateTimeZone('UTC'));
+    $parsed = DateTimeImmutable::createFromFormat('!' . $format, $date . ' ' . $time, new DateTimeZone('UTC'));
     $errors = DateTimeImmutable::getLastErrors();
     if ($parsed === false || (is_array($errors) && (($errors['warning_count'] ?? 0) > 0 || ($errors['error_count'] ?? 0) > 0))) {
         return null;
     }
-    return $parsed->format('Y-m-d H:i') === $date . ' ' . $time ? $date . ' ' . $time : null;
+    return $parsed->format($format) === $date . ' ' . $time ? $date . ' ' . $time : null;
 }
 
 function astronomyTimeSimulationRedirect(): never

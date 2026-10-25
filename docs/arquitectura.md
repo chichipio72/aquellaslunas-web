@@ -31,8 +31,16 @@ Los objetos brillantes del esquema son una selección de `ConjunctionCatalog` y
 conservan las coordenadas calculadas por el motor. Los eclipses se consultan mediante
 `astronomyEvents()` y Fotografía sólo clasifica el contrato local normalizado. Las
 escenas y variantes activas se relacionan por `primary_scene` sin reemplazar el
-estado continuo; `includes/photography-links.php` prepara URLs desde Lo próximo y
-Eventos Lunares sin trasladar una focal artística.
+estado continuo. La navegación desde acontecimientos se concentra en
+`includes/event-tool-context.php` (oportunidad local e instantes) y
+`includes/photography-links.php` (URLs y acciones de ambas herramientas).
+Inicio, Lo próximo, Eventos Lunares y Esta noche consumen ese mismo contrato.
+Planificador recibe el instante de referencia con segundos; Fotografía distingue
+referencia y observación; `includes/photography-initial-scene.php` resuelve una
+única composición inicial y reutiliza geometría y margen de encuadre existentes. La ubicación temporal
+reutiliza `astronomyToolLocationContext()` y no se persiste globalmente.
+Parámetros, reglas y validación se documentan únicamente en
+[Funcionalidades y motor — Navegación contextual a herramientas](funcionalidades-y-motor.md#navegación-contextual-a-herramientas).
 Las imágenes editoriales de escena y variante son referencias fotográficas reales
 opcionales: su ausencia no altera ningún contrato ni genera una superficie vacía en
 administración o en la página pública. Cuando ambas existen, la variante seleccionada
@@ -60,18 +68,64 @@ internas, pero se rechazan esquemas, hosts, rutas fuera de la instalación, frag
 y caracteres de control.
 
 `includes/site-menu.php` conserva el catálogo estable de secciones —identificador,
-etiqueta y URL— y carga desde `site_menu_groups` y `site_menu_sections` la agrupación,
-orden y visibilidades `public_visible`/`admin_visible`. `Inicio` queda fuera de esas
-tablas de asignación, siempre primero y visible. `includes/site-sections.php` compone
-ese estado con el contrato de swipe; `renderAstronomySiteNavigation()` omite grupos
-vacíos y aplica `class="is-active"` y `aria-current="page"` a la página actual.
+etiqueta, URL, icono y descripción— y carga desde `site_menu_groups` y
+`site_menu_sections` la agrupación, orden y visibilidades
+`public_visible`/`admin_visible`. `Inicio` queda fuera de esas tablas de asignación,
+siempre primero y visible. `includes/site-sections.php` compone ese estado con el
+contrato de swipe y delega el renderer público a `includes/site-navigation.php`.
 La sesión administrativa se detecta sin abrir ni alterar la sesión pública.
+
+El encabezado común muestra cinco destinos permanentes: Inicio, Eventos, Explorar,
+Ajustes y Sobre. Inicio abre `index.php`; los demás abren
+`seccion.php?grupo=events|explore|configuration|about`. Los índices y los favoritos
+usan exclusivamente las herramientas visibles del catálogo común: mover Planificador
+a Explorar desde Administración cambia su tarjeta, su grupo activo y el regreso
+predeterminado sin tocar su URL. Los grupos adicionales se presentan dentro de
+Explorar, conservando la agrupación y el orden administrativo. Los destinos principales
+mantienen nombres y posiciones estables aunque un índice quede vacío. No hay nuevas
+tablas ni migraciones para este rediseño.
+
+El ancho CSS determina la presentación: barra inferior fija hasta 1099 px —con
+etiquetas horizontales desde 700 px— y barra superior desde 1100 px. Los favoritos
+se muestran en un desplegable entre 1100 y 1499 px y como enlaces desde 1500 px.
+El pie y el aviso de ubicación reservan espacio para la barra inferior y su safe area.
+Los componentes consumen las variables de la paleta; el sitio actual conserva su
+paleta oscura en ambos modos del sistema operativo. También se admite una paleta
+explícita `data-theme="light"` para los componentes nuevos, sin introducir otro
+selector global de tema ni alterar las herramientas.
+
+`assets/js/site-navigation.js` guarda sólo los IDs elegidos, en orden, en
+`localStorage` bajo `aquellasLunas.navigation.favorites.v1`. Las elecciones visibles
+aparecen primero; los predeterminados `tonight`, `events`, `planner`,
+`interactive_moon`, `sun_moon` completan hasta cinco, sin duplicados. Quitar una
+elección libera su prioridad: si es predeterminada puede reaparecer como relleno.
+Las elecciones temporalmente ocultas no generan enlaces ni se borran al cargar;
+una edición explícita reemplaza la selección. Administración e instalación no son
+herramientas favoritas. El editor permite agregar, quitar, subir, bajar y restaurar;
+se sincroniza entre pestañas y sigue navegando si falla el almacenamiento. Sin JS
+permanecen los cinco destinos, tarjetas, regresos de grupo y favoritos predeterminados.
+
+Los enlaces internos conservan su URL. El cliente registra en `sessionStorage` el
+origen inmediato —con consulta y fragmento— y el destino, y sólo lo aplica al destino
+exacto de la misma instalación. El regreso muestra ese origen y mantiene su grupo
+activo; sin origen disponible usa el grupo administrado de la herramienta. Los
+accesos principales y favoritos inician un recorrido directo. Esto complementa la
+navegación contextual de eventos y el retorno de ubicación existentes, sin reemplazar
+sus parámetros ni su validación. Las URLs de herramientas siguen siendo estables.
 
 El recorrido táctil continúa definido por `swipe_enabled` y no se reordena desde el
 menú administrativo. Ocultar una entrada afecta sólo la navegación: su URL y sus
 restricciones de acceso propias no cambian.
 
-Las vistas públicas invocan el encabezado común con la marca **Aquellas Lunas** y el subtítulo **Una Luna diferente cada noche**. El menú está centralizado en el registro de secciones.
+Validación del rediseño: `tests/site-navigation.php` usa fixtures de petición sin
+escribir en WEB_DB y también funciona con PHP base (`php -n`);
+`tests/site-menu-http.sh` comprueba índices HTTP sin escrituras; y
+`tests/site-navigation-browser.py` comprueba navegación, anchos, favoritos,
+persistencia, origen y degradación sin almacenamiento/JavaScript con Playwright.
+
+Las vistas públicas invocan el encabezado común con la marca **Aquellas Lunas** y el
+subtítulo **Una Luna diferente cada noche**. El menú está centralizado en el registro
+de secciones.
 
 ### Contenido de “Qué ofrece Aquellas Lunas”
 
@@ -91,7 +145,8 @@ y la configuración Apache local impiden descargarla directamente.
 - `current-datetime.php`: reloj editorial real/simulado. En el entorno local habilitado persiste una fecha y hora de pared en sesión; producción usa siempre el reloj real.
 - `astronomy-icon.php`: mapeo visual compartido para fases y eventos secundarios. Traduce `moon_phase/new_moon|first_quarter|full_moon|last_quarter`, `earthshine`, `conjunction`, `libration_*`, `apsis/perigee|apogee` y cualquier `eclipse` a clases `astro-icon--*`; los tipos desconocidos usan `astro-icon--generic`. Recibe la latitud para orientar los cuartos y la luz cenicienta según hemisferio.
 - `site-menu.php`: catálogo, grupos, orden y doble visibilidad del menú.
-- `site-sections.php`: composición del menú y contexto de swipe resuelto por PHP.
+- `site-sections.php`: composición del catálogo visible y contexto de swipe resuelto por PHP.
+- `site-navigation.php`: cinco destinos, tarjetas e índices y catálogo de favoritos del encabezado común.
 - `tonight.php`: contrato tolerante y presentación compartida de visibilidad nocturna.
 - `location-context.php`: lectura, validación, fallback y guardado de ubicación.
 - `site-header.php`, `site-footer.php` y `location-map.php`: interfaz compartida.
@@ -485,7 +540,7 @@ no configuración persistente ni valores compartidos con los otros widgets.
 `localStorage` la última configuración de cada widget y la selección activa para
 sobrevivir una recarga del navegador. Esta preferencia local no modifica widgets
 ya insertados ni constituye configuración global. El campo “URL del embed” también
-funciona como entrada: reconoce cualquiera de las nueve rutas del generador,
+funciona como entrada: reconoce cualquiera de las rutas del generador,
 selecciona el widget y aplica sus parámetros a los
 controles y a la preview; parámetros futuros sin control visible se conservan al
 regenerar la URL durante esa sesión. Estas superficies no forman parte del menú ni
@@ -499,6 +554,48 @@ descripción en `lunar_scene_presets`. El endpoint autenticado
 `admin/api/lunar-scene-presets.php` valida una lista cerrada de parámetros y permite
 crear, actualizar, duplicar o eliminar esos presets con CSRF. Guardarlos no publica
 el embed, no cambia la ubicación activa y no los convierte en configuración global.
+
+`embeds/mareas-luna.php` es un esquema educativo SVG sin efemérides, Three.js,
+ubicación ni reloj astronómico. El recorrido principal conserva tres etapas:
+atracción, aceleración relativa y deformación. Debajo de la explicación y separado de Anterior/Siguiente ofrece un bloque
+“Otra forma de entender las mareas”, con descripción y botón
+“Ver animación del baricentro”, con regreso al último paso
+principal consultado (al primero al ingresar directamente o sin JavaScript).
+Los IDs de URL v=2 son estables: `step=1` atracción, `step=2` complemento del
+baricentro, `step=3` aceleración relativa y `step=4` deformación. La numeración
+visible del recorrido principal es 1, 2, 3; su navegación nunca pasa por el complemento.
+Las URLs sin `v=2` conservan los tres pasos originales: `step=2` resuelve la
+aceleración relativa y `step=3` la deformación. El generador mantiene la migración
+histórica de `localStorage` y URLs importadas; emite v=2 y ofrece los tres estados
+principales más el complemento como estado inicial, sin renumerar URLs existentes.
+La escala didáctica comparte una única Δ: las flechas absolutas son B−Δ, B y B+Δ,
+y las relativas son −Δ y +Δ; sus puntas terminan en el extremo SVG para conservar
+la correspondencia. Los tres esquemas originales mantienen su geometría.
+El complemento del baricentro usa dos órbitas circulares con igual velocidad angular y
+centros opuestos. El baricentro permanece fijo y dentro de la Tierra, cuyo radio
+visual es 52 y cuyo centro describe un círculo de radio 38, aproximadamente la
+proporción 4.670/6.371 km. La órbita lunar se comprime a radio 112 para caber en
+el embed: esa proporción de radios orbitales no representa la relación de masas.
+Es un esquema sin escala, sin excentricidad, movimiento solar ni tiempo real.
+La Tierra sólo se traslada; el norte y la superficie no rotan frente al fondo fijo.
+El período visual es de 12 segundos (antes 18: velocidad multiplicada por 1,5).
+La envolvente oceánica es una elipse centrada en la posición terrestre, con radios
+visuales 66 y 54, alfa tenue y extremos simétricos. Es independiente de la superficie
+terrestre: acompaña su traslación y sólo ella gira para alinear su eje mayor con la
+Luna. No agrega cálculos astronómicos ni determina una predicción de mareas reales.
+El control reproduce o pausa; movimiento reducido inicia detenido y puede
+activarse por gesto explícito. La animación se suspende al salir del complemento,
+ocultar el documento o activar la preferencia de movimiento reducido.
+La altura técnica de este widget se centraliza en `--lunar-tides-embed-height`
+(1080 px) dentro de `assets/css/styles.css`: la preview y el iframe generado la
+consumen, y `astronomyContentEmbedHtml()` añade `content-embed--lunar-tides`
+sólo para el host propio y la ruta exacta validada del widget. Los demás embeds
+conservan sus alturas. Así el bloque completo cabe sin scroll interno en artículos
+y administración. Los iframes manuales anteriores con altura 700 deben regenerarse
+o actualizar su altura; la URL y su estado siguen siendo compatibles. Sin JavaScript se recorren los
+tres pasos y el complemento con enlaces; el baricentro tiene representación estática. Se inserta
+mediante la allowlist existente de Contenidos y conserva `noindex,nofollow,noarchive`,
+sin página pública, menú ni sitemap.
 
 Los eclipses reales se publican sólo como widgets en
 `embeds/eclipse-lunar-real.php` y `embeds/eclipse-solar-real.php`. Sus series,

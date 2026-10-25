@@ -323,7 +323,13 @@ function interactiveMoonThreeRenderConfigurationUpdate(PDO $connection, array $u
 }
 
 /** @return array<string,mixed> */
-function moonThreeRenderPayload(DateTimeImmutable $instant, AstronomyObserver $observer, ?array $configuration = null, string $configurationPrefix = 'home.moon_three.'): array
+function moonThreeRenderPayload(
+    DateTimeImmutable $instant,
+    AstronomyObserver $observer,
+    ?array $configuration = null,
+    string $configurationPrefix = 'home.moon_three.',
+    bool $physicalNormalMap = false,
+): array
 {
     $configuration ??= moonThreeRenderConfigurationLoad();
     $geometry = (new MoonDiskAppearanceCalculator())->calculate($instant, $observer);
@@ -359,6 +365,7 @@ function moonThreeRenderPayload(DateTimeImmutable $instant, AstronomyObserver $o
         'terminator_attenuation_minimum_percent' => $configuration[$configurationPrefix . 'terminator_attenuation_minimum_percent'] ?? 10.0,
         'terminator_attenuation_curve' => $configuration[$configurationPrefix . 'terminator_attenuation_curve'] ?? 1.5,
     ] : [];
+    $physicalNormalActive = $physicalNormalMap && $relief === 'normal';
     return [
         'geometry' => $geometry,
         'appearance' => [
@@ -368,6 +375,7 @@ function moonThreeRenderPayload(DateTimeImmutable $instant, AstronomyObserver $o
             'bump_scale' => $short('bump_scale'),
             'normal_scale_x' => $short('normal_scale_x'),
             'normal_scale_y' => $short('normal_scale_y'),
+            'normal_map_variant' => $physicalNormalActive ? 'physical_slope' : 'legacy',
             'texture_contrast' => $short('texture_contrast'),
             'texture_brightness' => $short('texture_brightness'),
             'texture_gamma' => $short('texture_gamma'),
@@ -378,7 +386,9 @@ function moonThreeRenderPayload(DateTimeImmutable $instant, AstronomyObserver $o
         ] + $interactiveTerminatorAttenuation,
         'textures' => [
             'albedo' => versionedAssetUrl('assets/images/moon-three/lroc_color_2k.jpg'),
-            'relief' => $relief === 'none' ? null : versionedAssetUrl($maps[$dem][$relief === 'bump' ? 'height' : 'normal']),
+            'relief' => $relief === 'none' ? null : versionedAssetUrl($physicalNormalActive
+                ? 'assets/images/moon-three/lola_16ppd_physical_normal_2k.png'
+                : $maps[$dem][$relief === 'bump' ? 'height' : 'normal']),
             'relief_high' => $highResolution !== null ? versionedAssetUrl('assets/images/moon-three/lola_64ppd_normal_8k.png') : null,
         ],
         'wallpaper' => [
@@ -396,4 +406,22 @@ function moonThreeRenderPayload(DateTimeImmutable $instant, AstronomyObserver $o
             'glow_full_moon_boost' => $configuration[$configurationPrefix . 'glow_full_moon_boost'] ?? 0.35,
         ],
     ];
+}
+
+/** @param array<string,mixed> $payload @return array<string,mixed> */
+function moonThreeRenderWithProgressivePhysicalMaps(array $payload): array
+{
+    $payload['textures']['albedo_enhanced'] = versionedAssetUrl('assets/images/moon-three/lroc_color_4k.jpg');
+    $payload['textures']['relief_physical'] = versionedAssetUrl('assets/images/moon-three/lola_16ppd_physical_normal_4k.png');
+    return $payload;
+}
+
+/** @param array<string,mixed> $payload @return array<string,mixed> */
+function moonThreeRenderWithFavoriteHighQualityMaps(array $payload): array
+{
+    $payload = moonThreeRenderWithProgressivePhysicalMaps($payload);
+    $payload['textures']['albedo_ultra'] = versionedAssetUrl('assets/images/moon-three/lroc_color_8k.jpg');
+    $payload['textures']['relief_physical_ultra'] = versionedAssetUrl('assets/images/moon-three/lola_64ppd_physical_normal_8k.png');
+    $payload['appearance']['quality_profile'] = 'favorite_high';
+    return $payload;
 }

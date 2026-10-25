@@ -147,7 +147,7 @@ no se gestionan ahí. La selección efectiva en producción no está comprobada.
 
 - Producción documentada: `https://aquellaslunas.com.ar/astro/`, cPanel, Apache,
   Alt-PHP 8.5/CGI-FastCGI, sin Docker.
-- Ruta documentada: `/home8/aquellaslunascom/public_html/astro`.
+- Ruta documentada: `/home/aquellaslunascom/public_html/astro`.
 - Mini PC: repos `web` y `api` bajo `/srv/proyectos/astronomia/`; Docker Compose.
 - Web: MySQL/MariaDB externas `WEB_DB` y `STORE_DB`.
 - API histórica: PostgreSQL 17; tabla principal `astronomical_events`.
@@ -181,14 +181,14 @@ El despliegue productivo es explícito y manual. El script real es
 `/srv/proyectos/astronomia/web/scripts/desplegar.sh`. Su propósito es publicar
 desde el árbol local `/srv/proyectos/astronomia/web/` hacia la raíz remota de la
 cuenta FTPS habitual, que corresponde físicamente a
-`/home8/aquellaslunascom/public_html/astro` y públicamente a
+`/home/aquellaslunascom/public_html/astro` y públicamente a
 `https://aquellaslunas.com.ar/astro/`. Producción no se actualiza al editar el
 repositorio local: primero se desarrolla y prueba en Docker/local, después se
 revisa el dry-run, se ejecuta manualmente la transferencia y finalmente se
 comprueba la URL pública. Nunca debe asumirse que un cambio local ya está
 desplegado.
 
-El script usa `lftp` contra `set.servidoraweb.net:21`, con FTP sobre TLS
+El script usa `lftp` contra `roma.servidoraweb.net:21` (IP `167.250.5.107`), con FTP sobre TLS
 explícito: obliga TLS, protege el canal de datos y verifica certificado y
 hostname. La contraseña principal sólo entra mediante la variable de entorno
 `ASTRONOMY_FTP_PASSWORD`, se entrega a `lftp` como `LFTP_PASSWORD` y se elimina
@@ -259,7 +259,7 @@ variables de la cuenta raíz, se publica mediante otra conexión en
 `/robots.txt`; sin ellas queda intacto. `vendor/` sólo se incluye deliberadamente,
 normalmente después de generar localmente las dependencias de Web Push. Cachés y
 temporales nunca forman parte del mirror. El archivo privado productivo
-`/home8/aquellaslunascom/config/astronomia.php`, los `.env`, credenciales,
+`/home/aquellaslunascom/config/astronomia.php`, los `.env`, credenciales,
 originales fotográficos y configuración Cloudflare están fuera del mirror y no
 deben incorporarse a él.
 
@@ -463,7 +463,7 @@ Analytics, Tunnel o Access actuales. Consultar la cuenta externa.
 | `web/.env` | local, ignorado | web/API/DB/Push/tienda/pagos |
 | `web/.env.example` | plantilla | nombres de variables |
 | `api/.env` | mini PC, ignorado | PostgreSQL/API |
-| `/home8/aquellaslunascom/config/astronomia.php` | producción, externo | configuración privada |
+| `/home/aquellaslunascom/config/astronomia.php` | producción, externo | configuración privada |
 | configuración Cloudflare | externa | DNS/proxy/Tunnel/Access |
 | credenciales FTPS | operación local | despliegue por script |
 

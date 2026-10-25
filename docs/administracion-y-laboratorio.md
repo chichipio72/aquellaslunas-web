@@ -201,6 +201,12 @@ sean tarjetas del panel.
 eliminarlos sólo cuando están vacíos. Para todas las secciones salvo Inicio —que
 permanece primera— asigna grupo, orden y visibilidad pública/administrativa. La
 visibilidad de menú no es control de acceso: una URL puede seguir siendo accesible.
+La navegación responsive mantiene los destinos Inicio, Eventos, Explorar, Ajustes y
+Sobre. Esta administración controla qué herramientas contiene cada índice, su orden
+y las dos visibilidades. Los grupos adicionales se muestran dentro de Explorar; mover
+una herramienta de grupo cambia también su regreso predeterminado, sin cambiar su URL.
+Los favoritos del navegador reutilizan ese catálogo y no se guardan en base de datos.
+
 Persiste en `site_menu_groups` y `site_menu_sections`; efecto en la próxima carga.
 
 En la misma pantalla se activan/desactivan Contenidos, trazabilidad y tarjetas de
@@ -379,7 +385,7 @@ actualización y parámetros SGP4 no tienen controles administrativos.
 
 DB hosts/usuarios/contraseñas, credenciales admin, VAPID, Mercado Pago, rutas de
 tienda y URL privada FastAPI viven en `.env` local o
-`/home8/aquellaslunascom/config/astronomia.php`. Variables de entorno pueden fijar
+`/home/aquellaslunascom/config/astronomia.php`. Variables de entorno pueden fijar
 fuentes de eventos y opciones operativas. No llegan como valores editables al admin.
 
 ### Cloudflare, cPanel y servicios

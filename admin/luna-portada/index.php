@@ -84,11 +84,12 @@ try {
             (string) $previewLocation['timezone'],
             (float) ($previewLocation['elevation_meters'] ?? 0.0),
     );
-    $previewPayloads['home'] = moonThreeRenderPayload($favoritePreviewInstant, $previewObserver, $values, 'home.moon_three.');
-    $previewPayloads['favorite'] = moonThreeRenderPayload($favoritePreviewInstant, $previewObserver, $favoriteValues, 'favorite.moon_three.');
+    $previewPayloads['home'] = moonThreeRenderPayload($favoritePreviewInstant, $previewObserver, $values, 'home.moon_three.', true);
+    $previewPayloads['favorite'] = moonThreeRenderPayload($favoritePreviewInstant, $previewObserver, $favoriteValues, 'favorite.moon_three.', true);
+    $previewPayloads['favorite'] = moonThreeRenderWithFavoriteHighQualityMaps($previewPayloads['favorite']);
     $previewPayloads['interactive'] = moonThreeRenderPayload($favoritePreviewInstant, $previewObserver, $interactiveValues, 'interactive.moon_three.');
     foreach ($previewPayloads as &$previewPayload) {
-        foreach (['albedo', 'relief', 'relief_high'] as $textureKey) {
+        foreach (['albedo', 'relief', 'relief_high', 'albedo_enhanced', 'relief_physical', 'albedo_ultra', 'relief_physical_ultra'] as $textureKey) {
             if (is_string($previewPayload['textures'][$textureKey] ?? null)) {
                 $previewPayload['textures'][$textureKey] = '../../' . ltrim($previewPayload['textures'][$textureKey], '/');
             }
@@ -119,7 +120,9 @@ if (($_GET['preview_json'] ?? '') === '1') {
 function renderMoonAdminFields(array $fieldCatalog, array $fieldValues): void
 {
     foreach ($fieldCatalog as $key => $definition) {
-        ?><label class="moon-render-admin__field">
+        $numeric = ($definition['type'] ?? '') === 'number';
+        $controlId = 'moon-setting-' . str_replace('.', '-', $key);
+        ?><label class="moon-render-admin__field<?= $numeric ? ' moon-render-admin__field--range' : '' ?>">
             <span><?= moonAdminHtml($definition['label']) ?></span>
             <?php if (($definition['type'] ?? '') === 'enum'): ?>
                 <select name="settings[<?= moonAdminHtml($key) ?>]" data-moon-setting-key="<?= moonAdminHtml($key) ?>">
@@ -128,7 +131,8 @@ function renderMoonAdminFields(array $fieldCatalog, array $fieldValues): void
             <?php elseif (($definition['type'] ?? '') === 'color'): ?>
                 <input type="color" name="settings[<?= moonAdminHtml($key) ?>]" value="<?= moonAdminHtml($fieldValues[$key] ?? $definition['default']) ?>" data-moon-setting-key="<?= moonAdminHtml($key) ?>" required>
             <?php else: ?>
-                <input type="number" name="settings[<?= moonAdminHtml($key) ?>]" value="<?= moonAdminHtml($fieldValues[$key] ?? $definition['default']) ?>" min="<?= moonAdminHtml($definition['min']) ?>" max="<?= moonAdminHtml($definition['max']) ?>" step="<?= moonAdminHtml($definition['step']) ?>" data-moon-setting-key="<?= moonAdminHtml($key) ?>" required>
+                <output for="<?= moonAdminHtml($controlId) ?>"><?= moonAdminHtml($fieldValues[$key] ?? $definition['default']) ?></output>
+                <input id="<?= moonAdminHtml($controlId) ?>" type="range" name="settings[<?= moonAdminHtml($key) ?>]" value="<?= moonAdminHtml($fieldValues[$key] ?? $definition['default']) ?>" min="<?= moonAdminHtml($definition['min']) ?>" max="<?= moonAdminHtml($definition['max']) ?>" step="<?= moonAdminHtml($definition['step']) ?>" data-moon-setting-key="<?= moonAdminHtml($key) ?>">
                 <small>Rango <?= moonAdminHtml($definition['min']) ?>–<?= moonAdminHtml($definition['max']) ?></small>
             <?php endif; ?>
         </label><?php
@@ -241,6 +245,7 @@ foreach ([
     </main>
     <script>
     const moonReliefTextures = <?= json_encode($adminReliefTextures, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES) ?>;
+    const moonPhysicalNormalTexture = <?= json_encode('../../' . ltrim(versionedAssetUrl('assets/images/moon-three/lola_16ppd_physical_normal_2k.png'), '/'), JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES) ?>;
     const moonPreviewStates = new Map();
     const clonePayload = (payload) => typeof structuredClone === 'function'
         ? structuredClone(payload)
@@ -255,7 +260,7 @@ foreach ([
         let resolution = 'medium';
         form.querySelectorAll('[data-moon-setting-key]').forEach((control) => {
             const suffix = control.dataset.moonSettingKey.replace(prefix, '');
-            const value = control.type === 'number' ? Number(control.value) : control.value;
+            const value = control.type === 'range' ? Number(control.value) : control.value;
             if (suffix === 'dem_resolution') resolution = String(value);
             else if (suffix.startsWith('background_') || suffix.startsWith('glow_')) payload.wallpaper[suffix] = value;
             else if (suffix.startsWith('high_res_')) {
@@ -266,7 +271,14 @@ foreach ([
             else payload.appearance[suffix] = value;
         });
         const reliefMode = String(payload.appearance.relief_mode || 'none');
-        payload.textures.relief = reliefMode === 'none' ? null : moonReliefTextures[resolution]?.[reliefMode] || null;
+        payload.textures.relief = reliefMode === 'none'
+            ? null
+            : ['home', 'favorite'].includes(form.dataset.moonScope) && reliefMode === 'normal'
+                ? moonPhysicalNormalTexture
+                : moonReliefTextures[resolution]?.[reliefMode] || null;
+        payload.appearance.normal_map_variant = ['home', 'favorite'].includes(form.dataset.moonScope) && reliefMode === 'normal'
+            ? 'physical_slope'
+            : 'legacy';
         if (form.dataset.moonScope === 'interactive' && reliefMode === 'normal'
             && payload.appearance.high_resolution?.enabled === 'on' && payload.appearance.high_resolution?.mode === 'high') {
             payload.textures.relief = payload.textures.relief_high;
@@ -277,6 +289,13 @@ foreach ([
     };
 
     document.querySelectorAll('[data-moon-settings-form]').forEach((form) => {
+        const refreshValues = () => form.querySelectorAll('input[type="range"][data-moon-setting-key]').forEach((control) => {
+            const output = control.closest('label')?.querySelector('output');
+            if (output) output.value = control.value;
+        });
+        refreshValues();
+        form.addEventListener('input', refreshValues);
+        form.addEventListener('change', refreshValues);
         const preview = document.getElementById(form.dataset.moonPreviewTarget || '');
         const payloadElement = preview?.querySelector('[data-moon-three-payload]');
         if (!payloadElement) return;

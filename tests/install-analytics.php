@@ -1,7 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../includes/analytics.php';
-require_once __DIR__ . '/../includes/site-sections.php';
+require_once __DIR__ . '/../includes/site-navigation.php';
 
 function installAnalyticsAssert(bool $condition, string $message): void
 {
@@ -11,15 +11,11 @@ function installAnalyticsAssert(bool $condition, string $message): void
 }
 
 ob_start();
-renderAstronomySiteNavigation('home');
+renderAstronomyNavigationCard(astronomySiteSectionCatalog()['install']);
 $navigation = ob_get_clean();
-
-$installPosition = strpos($navigation, '>Instalar Aquellas Lunas</button>');
-$aboutPosition = strpos($navigation, '>Acerca del sitio</a>');
-installAnalyticsAssert($installPosition !== false, 'El menú no usa Instalar Aquellas Lunas.');
-installAnalyticsAssert($aboutPosition !== false && $installPosition < $aboutPosition, 'Instalar Aquellas Lunas no está antes de Acerca del sitio.');
-installAnalyticsAssert(!str_contains($navigation, 'Guardar Aquellas Lunas'), 'El menú conserva el nombre anterior.');
-installAnalyticsAssert(str_contains($navigation, 'data-install-source="menu"'), 'El menú no identifica el origen de Analytics.');
+installAnalyticsAssert(str_contains($navigation, 'Instalar Aquellas Lunas'), 'La tarjeta de Ajustes perdió el nombre de instalación.');
+installAnalyticsAssert(!str_contains($navigation, 'Guardar Aquellas Lunas'), 'La instalación conserva el nombre anterior.');
+installAnalyticsAssert(str_contains($navigation, 'data-install-source="menu"'), 'La tarjeta no identifica el origen de Analytics.');
 
 ob_start();
 renderAnalyticsTracking();

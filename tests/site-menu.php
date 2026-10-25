@@ -65,15 +65,19 @@ try {
 
     ob_start(); renderAstronomySiteNavigation('today', '', false); $publicHtml = (string) ob_get_clean();
     ob_start(); renderAstronomySiteNavigation('tonight', '', true); $adminHtml = (string) ob_get_clean();
-    siteMenuAssert(strpos($publicHtml, '>Inicio<') < strpos($publicHtml, 'site-nav__group-title'), 'Inicio no quedó primero y fuera de grupos.');
-    siteMenuAssert(strpos($publicHtml, '>Explorar<') < strpos($publicHtml, '>Agenda<'), 'No se respetó el orden de grupos.');
-    siteMenuAssert(str_contains($publicHtml, '>El cielo hoy<') && !str_contains($publicHtml, '>El cielo esta noche<'), 'Falló el caso público sí/admin sí o público no/admin sí.');
-    siteMenuAssert(str_contains($adminHtml, '>El cielo hoy<'), 'Falló el caso público sí/admin sí en contexto administrativo.');
-    siteMenuAssert(strpos($publicHtml, '>El cielo hoy<') < strpos($publicHtml, '>Calendario solar y lunar<'), 'No se respetó el orden de secciones dentro del grupo.');
-    siteMenuAssert(str_contains($publicHtml, '>Eclipses<') && !str_contains($adminHtml, '>Eclipses<'), 'Falló el caso público sí/admin no.');
-    siteMenuAssert(!str_contains($publicHtml, '>Planificador<') && !str_contains($adminHtml, '>Planificador<'), 'Falló el caso público no/admin no.');
-    siteMenuAssert(str_contains($adminHtml, '>El cielo esta noche<') && str_contains($adminHtml, 'aria-current="page"'), 'El menú administrador no muestra su sección propia o perdió el estado activo.');
-    siteMenuAssert(str_contains($publicHtml, 'data-install-trigger data-install-source="menu"'), 'La instalación desde el menú cambió de contrato.');
+    // The primary destinations are permanent; the same configured catalog feeds indexes and favorites.
+    preg_match('/<script type="application\/json" data-navigation-catalog>(.*?)<\/script>/s', $publicHtml, $publicMatch);
+    preg_match('/<script type="application\/json" data-navigation-catalog>(.*?)<\/script>/s', $adminHtml, $adminMatch);
+    $publicTools = json_decode($publicMatch[1], true)['tools'];
+    $adminTools = json_decode($adminMatch[1], true)['tools'];
+    siteMenuAssert(str_contains($publicHtml, 'data-navigation-group="home"'), 'Inicio dejó de ser un destino permanente.');
+    siteMenuAssert(isset($publicTools['today']) && !isset($publicTools['tonight']), 'Falló la visibilidad pública del catálogo.');
+    siteMenuAssert(isset($adminTools['today']) && isset($adminTools['tonight']), 'Falló la visibilidad administrativa del catálogo.');
+    siteMenuAssert(isset($publicTools['eclipses']) && !isset($adminTools['eclipses']), 'Falló el caso público sí/admin no.');
+    siteMenuAssert(!isset($publicTools['planner']) && !isset($adminTools['planner']), 'Falló el caso público no/admin no.');
+    siteMenuAssert(str_contains($adminHtml, 'aria-current="true"'), 'Se perdió el grupo activo.');
+    $ordered = array_values(array_filter(astronomySiteSections(false), static fn(array $section): bool => $section['menu_enabled'] && $section['group_id'] === 'events'));
+    siteMenuAssert($ordered[0]['id'] === 'today', 'No se respetó el orden de secciones dentro del grupo.');
 
     $emptyGroupId = astronomySiteMenuCreateGroup($connection, 'Vacío');
     ob_start(); renderAstronomySiteNavigation('home', '', false); $emptyHtml = (string) ob_get_clean();

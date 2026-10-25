@@ -51,6 +51,17 @@ moonRenderAssert((float) ($payload['appearance']['size_percent'] ?? 0) === 100.0
 moonRenderAssert(str_contains((string) ($payload['textures']['albedo'] ?? ''), 'assets/images/moon-three/lroc_color_2k.jpg'), 'El payload no usa el albedo público.');
 moonRenderAssert(str_contains((string) ($payload['textures']['relief'] ?? ''), 'ldem_4_normal.png'), 'El payload no seleccionó el normal map medio.');
 moonRenderAssert(abs((float) ($payload['geometry']['phase']['illumination_percent'] ?? 0) - 19.83049) < 0.01, 'La geometría del componente no coincide con el caso auditado.');
+$physicalPayload = moonThreeRenderPayload(
+    new DateTimeImmutable('2026-08-16T22:01:00Z'),
+    new AstronomyObserver(-34.532989356165835, -58.537805002828605, 'America/Argentina/Buenos_Aires'),
+    $defaults,
+    'home.moon_three.',
+    true,
+);
+moonRenderAssert(str_contains((string) ($physicalPayload['textures']['relief'] ?? ''), 'lola_16ppd_physical_normal_2k.png'), 'La portada no selecciona el normal map de pendientes físicas.');
+moonRenderAssert(($physicalPayload['appearance']['normal_map_variant'] ?? null) === 'physical_slope', 'La portada no identifica la base física del normal map.');
+$progressivePayload = moonThreeRenderWithProgressivePhysicalMaps($payload);
+moonRenderAssert(str_contains((string) ($progressivePayload['textures']['albedo_enhanced'] ?? ''), 'lroc_color_4k.jpg') && str_contains((string) ($progressivePayload['textures']['relief_physical'] ?? ''), 'lola_16ppd_physical_normal_4k.png'), 'No se publican los mapas físicos progresivos reutilizables.');
 $interactiveDefaults = moonThreeRenderCatalogDefaults($interactiveCatalog);
 $interactiveDefaults['interactive.moon_three.sun_intensity'] = 4.1;
 $interactivePayload = moonThreeRenderPayload(
@@ -68,9 +79,20 @@ $favoritePayload = moonThreeRenderPayload(
     new AstronomyObserver(-34.532989356165835, -58.537805002828605, 'America/Argentina/Buenos_Aires'),
     $favoriteDefaults,
     'favorite.moon_three.',
+    true,
 );
+$favoritePayload = moonThreeRenderWithFavoriteHighQualityMaps($favoritePayload);
 moonRenderAssert(($favoritePayload['appearance']['high_resolution']['mode'] ?? null) === 'export', 'La fecha favorita no reserva el normal map 8K para exportación.');
-moonRenderAssert(str_contains((string) ($favoritePayload['textures']['relief_high'] ?? ''), 'lola_64ppd_normal_8k.png'), 'La exportación favorita no reutiliza el normal map 8K.');
+moonRenderAssert(($favoritePayload['appearance']['normal_map_variant'] ?? null) === 'physical_slope'
+    && str_contains((string) ($favoritePayload['textures']['relief'] ?? ''), 'lola_16ppd_physical_normal_2k.png'),
+    'La fecha favorita no inicia con el normal físico 2K.');
+moonRenderAssert(str_contains((string) ($favoritePayload['textures']['relief_physical'] ?? ''), 'lola_16ppd_physical_normal_4k.png')
+    && str_contains((string) ($favoritePayload['textures']['albedo_enhanced'] ?? ''), 'lroc_color_4k.jpg'),
+    'La fecha favorita no publica los recursos físicos progresivos 4K.');
+moonRenderAssert(($favoritePayload['appearance']['quality_profile'] ?? null) === 'favorite_high'
+    && str_contains((string) ($favoritePayload['textures']['relief_physical_ultra'] ?? ''), 'lola_64ppd_physical_normal_8k.png')
+    && str_contains((string) ($favoritePayload['textures']['albedo_ultra'] ?? ''), 'lroc_color_8k.jpg'),
+    'La fecha favorita no publica su escalón físico 8K exclusivo.');
 
 $homeSource = file_get_contents(__DIR__ . '/../index.php');
 $todaySource = file_get_contents(__DIR__ . '/../cielo-de-hoy.php');
@@ -87,14 +109,31 @@ $apiClientSource = file_get_contents(__DIR__ . '/../includes/api-client.php');
 $moonModuleSource = file_get_contents(__DIR__ . '/../assets/js/moon-three-render.js');
 $interactivePageSource = file_get_contents(__DIR__ . '/../luna-interactiva.php');
 $interactiveModuleSource = file_get_contents(__DIR__ . '/../assets/js/interactive-moon.js');
+$favoritePageSource = file_get_contents(__DIR__ . '/../luna-fecha-favorita.php');
+$moonAdminSource = file_get_contents(__DIR__ . '/../admin/luna-portada/index.php');
 moonRenderAssert(is_string($apiClientSource) && str_contains($apiClientSource, 'data-moon-three-diagnostic-status'), 'El diagnóstico debug no expone los tiempos de la Luna.');
 moonRenderAssert(is_string($moonModuleSource) && str_contains($moonModuleSource, 'resourcesMilliseconds') && str_contains($moonModuleSource, 'firstRenderMilliseconds'), 'El navegador no mide recursos y primer render lunar.');
 moonRenderAssert(str_contains($moonModuleSource, 'const showFallback = () =>') && str_contains($moonModuleSource, 'fallbackImage.src = fallbackImage.dataset.fallbackSrc'), 'El PNG no queda reservado exclusivamente para un fallo real de Three.js.');
 moonRenderAssert(str_contains($moonModuleSource, 'applyAppearance') && str_contains($moonModuleSource, 'appearanceUniforms.textureContrast.value'), 'La vista previa no actualiza la apariencia completa en vivo.');
+moonRenderAssert(is_string($favoritePageSource)
+    && str_contains($favoritePageSource, "'favorite.moon_three.',\n        true,")
+    && str_contains($favoritePageSource, 'moonThreeRenderWithFavoriteHighQualityMaps'),
+    'La página de fecha favorita no activa sus mapas físicos progresivos.');
+moonRenderAssert(is_string($moonAdminSource)
+    && str_contains($moonAdminSource, "\$previewPayloads['favorite'] = moonThreeRenderWithFavoriteHighQualityMaps")
+    && str_contains($moonAdminSource, "['home', 'favorite'].includes(form.dataset.moonScope)"),
+    'La previsualización administrativa no replica el render físico de fecha favorita.');
 moonRenderAssert(is_string($interactivePageSource) && str_contains($interactivePageSource, "'interactive.moon_three.'"), 'La Luna interactiva pública no usa su configuración independiente.');
 moonRenderAssert(is_string($interactiveModuleSource) && str_contains($interactiveModuleSource, 'view.zoom * configuredSize'), 'El tamaño base configurado no impacta en el visor interactivo.');
 moonRenderAssert(str_contains($interactiveModuleSource, 'maxTextureSize >= 8192') && str_contains($interactiveModuleSource, "moonHighResolution = 'ready'"), 'El visor no carga o no protege el normal map 8K.');
-moonRenderAssert(str_contains($moonModuleSource, 'activateHighResolution(exportRenderer)') && str_contains($moonModuleSource, 'paintWallpaperText'), 'La descarga no activa 8K o no compone el texto opcional.');
+moonRenderAssert(str_contains($moonModuleSource, 'activateHighResolution(exportRenderer)')
+    && str_contains($moonModuleSource, 'activateProgressiveResources')
+    && str_contains($moonModuleSource, "activateUltraResources(capabilityRenderer, 'export')")
+    && str_contains($moonModuleSource, "container.hasAttribute('data-moon-admin-preview')")
+    && str_contains($moonModuleSource, 'hardwareAccelerationAvailable')
+    && str_contains($moonModuleSource, 'Promise.allSettled(requests)')
+    && str_contains($moonModuleSource, 'paintWallpaperText'),
+    'La descarga no activa los recursos progresivos con fallback o no compone el texto opcional.');
 
 if (extension_loaded('pdo_mysql')) {
     $connection = getWebDatabaseConnection();

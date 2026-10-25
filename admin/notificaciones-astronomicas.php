@@ -421,7 +421,7 @@ usort($upcoming, static function (array $left, array $right): int {
         <div class="astronomy-notifications-admin__panel-heading"><p class="eyebrow">Catálogo global</p><h2>Tipos de notificación</h2></div>
         <?php if ($notificationTypes === []): ?><p class="store-admin-empty">No hay tipos registrados.</p><?php else: ?>
         <dl class="push-admin__device-state astronomy-notifications-admin__compact-state">
-            <?php foreach ($notificationTypes as $notificationType): ?><div><dt><?= astronomyPushAdminHtml($notificationType['display_name']) ?> <code><?= astronomyPushAdminHtml($notificationType['notification_type']) ?></code></dt><dd><?= (int) $notificationType['available'] === 1 ? 'Disponible' : 'No disponible' ?> · <?= (int) $notificationType['admin_only'] === 1 ? 'Sólo administración' : 'Dispositivos' ?> · <?= astronomyPushAdminHtml($notificationType['default_schedule_mode']) ?></dd></div><?php endforeach; ?>
+            <?php foreach ($notificationTypes as $notificationType): ?><div><dt><?= astronomyPushAdminHtml($notificationType['display_name']) ?> <code><?= astronomyPushAdminHtml($notificationType['notification_type']) ?></code></dt><dd><?= (int) $notificationType['available'] === 1 ? 'Disponible' : 'No disponible' ?> · <?= (int) $notificationType['admin_only'] === 1 ? 'Sólo administración' : 'Dispositivos' ?> · <?= astronomyPushAdminHtml(astronomyPushScheduleDescription($notificationType)) ?></dd></div><?php endforeach; ?>
         </dl><?php endif; ?>
         <a class="button compact-secondary-button" href="tipos-notificaciones.php">Ver y editar catálogo</a>
     </section>
@@ -582,7 +582,7 @@ usort($upcoming, static function (array $left, array $right): int {
                 <?php if (!empty($next['not_calculated'])): ?>cálculo omitido mientras está deshabilitada
                 <?php elseif (!empty($next['error'])): ?>error: <?= astronomyPushAdminHtml($next['error']) ?>
                 <?php elseif (!is_array($event)): ?>sin evento en el horizonte
-                <?php else: ?>evento <?= astronomyPushAdminHtml($event['event_time_local']->format('Y-m-d H:i T')) ?> · aviso <?= astronomyPushAdminHtml($next['notification_time_utc']->setTimezone(new DateTimeZone((string) $device['timezone']))->format('Y-m-d H:i T')) ?> · <?= $next['quiet'] ? ((string) $next['quiet_policy'] === 'postpone' ? 'se postergaría' : 'se omitiría') : 'fuera de No molestar' ?><?php endif; ?>
+                <?php else: ?>evento <?= astronomyPushAdminHtml($event['event_time_local']->format('Y-m-d H:i T')) ?> · aviso <?= astronomyPushAdminHtml(($next['effective_time_utc'] ?? $next['notification_time_utc'])->setTimezone(new DateTimeZone((string) $device['timezone']))->format('Y-m-d H:i T')) ?> · <?= $next['quiet'] ? ((string) $next['quiet_policy'] === 'postpone' ? 'se postergaría' : 'se omitiría') : 'fuera de No molestar' ?><?php endif; ?>
             </dd></div>
         <?php endforeach; ?>
         </dl><?php endif; ?>

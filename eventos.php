@@ -20,6 +20,7 @@ require_once __DIR__ . '/includes/calendar-event.php';
 require_once __DIR__ . '/includes/eclipse-detail-component.php';
 require_once __DIR__ . '/includes/photography-links.php';
 require_once __DIR__ . '/includes/event-infographic.php';
+require_once __DIR__ . '/includes/home-tonight-scene.php';
 require_once __DIR__ . '/includes/store-admin-auth.php';
 sendDynamicNoCacheHeaders();
 
@@ -102,10 +103,18 @@ foreach ($items as $event) {
         error_log('Aquellas Lunas API events invalid item: expected object.');
         continue;
     }
-    $date = astronomyEventDateTime($event['datetime'] ?? null, $timezoneName);
+    $date = astronomyEventPresentationDate($event, $timezoneName);
     $key = $date?->format('Y-m-d') ?? 'unknown';
     $groups[$key][] = $event;
 }
+ksort($groups);
+foreach ($groups as &$groupEvents) {
+    usort($groupEvents, static function (array $first, array $second) use ($timezoneName): int {
+        return (astronomyEventPresentationDate($first, $timezoneName)?->getTimestamp() ?? PHP_INT_MAX)
+            <=> (astronomyEventPresentationDate($second, $timezoneName)?->getTimestamp() ?? PHP_INT_MAX);
+    });
+}
+unset($groupEvents);
 $pageSeo = aquellasLunasSeoPage('Eventos lunares | Aquellas Lunas', 'Eventos lunares por fecha, ubicación y tipo.', '/eventos.php', 'webpage');
 if (canUseSiteDebugTools() && (string) ($_REQUEST['location_debug'] ?? '') === '1') {
     header('X-Astronomy-Location-Name: ' . rawurlencode($locationLabel));
@@ -168,7 +177,7 @@ if (canUseSiteDebugTools() && (string) ($_REQUEST['location_debug'] ?? '') === '
                 <h2 id="results-title" class="visually-hidden">Resultados de efemérides</h2>
                 <?php if ($emptyMessage !== null): ?><p class="card events-empty" role="status"><?= htmlspecialchars($emptyMessage) ?></p><?php endif; ?>
                 <?php foreach ($groups as $key => $events): ?>
-                    <?php $groupDate = astronomyEventDateTime($events[0]['datetime'] ?? null, $timezoneName); ?>
+                    <?php $groupDate = astronomyEventPresentationDate($events[0], $timezoneName); ?>
                     <section class="event-day" aria-labelledby="event-day-<?= htmlspecialchars($key) ?>">
                         <?php renderAstronomyEventDateHeader($groupDate, $today, eventsGroupDate($groupDate), ['class' => 'event-day__date', 'date_tag' => 'h2', 'id' => 'event-day-' . $key]); ?>
                         <div class="event-list">
@@ -182,17 +191,18 @@ if (canUseSiteDebugTools() && (string) ($_REQUEST['location_debug'] ?? '') === '
                                 $publicDetails = is_array($presentation['public_details'] ?? null) ? $presentation['public_details'] : [];
                                 $contactPoints = is_array($presentation['contact_points'] ?? null) ? $presentation['contact_points'] : [];
                                 $eventAlert = is_string($presentation['alert'] ?? null) ? trim((string) $presentation['alert']) : '';
-                                $eventDateTime = astronomyEventDateTime($event['datetime'] ?? null, $timezoneName);
+                                $eventDateTime = astronomyEventPresentationDate($event, $timezoneName);
                                 $observationMoment = astronomyFullMoonObservationMoment($event, $timezoneName);
                                 $cloudDateTime = $observation['cloud_time'] ?? $observationMoment['date'] ?? $eventDateTime;
                                 $popoverId = 'event-technical-' . substr(md5($key . '-' . $eventIndex . '-' . ($event['datetime'] ?? '')), 0, 12);
                                 $calendarEvent = astronomyCalendarEventData($event, $presentation, $timezoneName, $locationLabel, astronomyCalendarPageUrl('eventos.php'));
-                                $photographyUrl = photographyEventUrl($event, $location, $observation['start'] ?? $observationMoment['date'] ?? $eventDateTime);
+                                $conjunctionScene = astronomyConjunctionSceneModel($event, $location);
                                 $infographicUrl = astronomyEventInfographicIsEligible($event) ? astronomyEventInfographicUrl($event, $timezoneName) : null;
                                 ?>
                                 <article class="event-card event-card--<?= htmlspecialchars((string) ($event['type'] ?? 'unknown')) ?>"<?= $cloudDateTime !== null ? ' data-cloud-cover-event="' . htmlspecialchars($cloudDateTime->format(DateTimeInterface::ATOM), ENT_QUOTES, 'UTF-8') . '"' : '' ?>>
                                     <?php renderAstronomyIcon($event, $latitude, 'event-symbol'); ?>
-                                    <div class="event-content">
+                                    <div class="event-content<?= $conjunctionScene !== null ? ' event-content--with-scene' : '' ?>">
+                                        <div class="event-content__information">
                                         <div class="event-heading"><h3><?= htmlspecialchars($presentation['title']) ?></h3><?php if ($presentation['show_time']): ?><time><?= htmlspecialchars($presentation['time_label']) ?></time><?php endif; ?></div>
                                         <?php if ($presentation['summary'] !== ''): ?><p><?= htmlspecialchars($presentation['summary']) ?></p><?php endif; ?>
                                         <?php if ($observation !== null): ?><p class="event-observation-moment"><?= htmlspecialchars($observation['first_label']) ?> · <time datetime="<?= htmlspecialchars($observation['first_time']->format(DateTimeInterface::ATOM), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($observation['first_time']->format('H:i')) ?></time> · <?= htmlspecialchars($observation['second_label']) ?> · <time datetime="<?= htmlspecialchars($observation['second_time']->format(DateTimeInterface::ATOM), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($observation['second_time']->format('H:i')) ?></time></p><?php endif; ?>
@@ -229,8 +239,10 @@ if (canUseSiteDebugTools() && (string) ($_REQUEST['location_debug'] ?? '') === '
                                                 <dl><?php foreach ($presentation['technical_details'] as $label => $value): ?><div><dt><?= htmlspecialchars((string) $label) ?></dt><dd><?= htmlspecialchars((string) $value) ?></dd></div><?php endforeach; ?></dl>
                                             </div>
                                         <?php endif; ?>
-                                        <div class="event-actions"><?php renderAstronomyCalendarLink($calendarEvent); ?><?php renderPhotographyEventLink($photographyUrl); ?><?php if ($showEventInfographicLinks && $infographicUrl !== null): ?><a class="event-infographic-link" href="<?= htmlspecialchars($infographicUrl, ENT_QUOTES, 'UTF-8') ?>">Crear infografía</a><?php endif; ?></div>
+                                        <div class="event-actions"><?php renderAstronomyCalendarLink($calendarEvent); ?><?php renderAstronomyEventToolLinks($event, $location); ?><?php if ($showEventInfographicLinks && $infographicUrl !== null): ?><a class="event-infographic-link" href="<?= htmlspecialchars($infographicUrl, ENT_QUOTES, 'UTF-8') ?>">Crear infografía</a><?php endif; ?></div>
                                         <?php if ($eventType === 'eclipse'): ?><?php renderAstronomyEclipseDetailTrigger($event, 'Datos técnicos'); ?><?php renderAstronomyEclipseDetailTemplate($event, $timezoneName, $locationLabel, astronomyCalendarPageUrl('eclipses.php'), null, $location); ?><?php endif; ?>
+                                        </div>
+                                        <?php if ($conjunctionScene !== null): ?><div class="event-conjunction-scene"><?php renderHomeTonightMoonScene($conjunctionScene, false); ?></div><?php endif; ?>
                                     </div>
                                     <span class="visually-hidden">Tipo: <?= htmlspecialchars($accessibleType) ?></span>
                                 </article>

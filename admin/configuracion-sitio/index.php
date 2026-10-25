@@ -110,7 +110,7 @@ unset($sectionCatalog['home']);
     <main class="store-admin-main">
         <section class="card site-menu-admin">
             <h2>Menú principal</h2>
-            <p>Inicio permanece siempre primero. Para el resto podés definir grupo, orden y visibilidad independiente para público y administradores.</p>
+            <p>La navegación principal conserva Inicio, Eventos, Explorar, Ajustes y Sobre. Las herramientas de cada índice respetan las asignaciones, el orden y la visibilidad independiente para público y administradores de esta tabla. Los grupos adicionales aparecen dentro de Explorar, en el orden configurado; los cinco destinos principales conservan sus nombres y posiciones.</p>
 
             <?php if ($notice !== ''): ?>
                 <p class="status-info" role="status"><?= siteConfigHtml($notice) ?></p>

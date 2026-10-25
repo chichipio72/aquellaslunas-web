@@ -177,6 +177,9 @@ function overlaps(first, second, padding = 4) {
 }
 
 const MAXIMUM_LABEL_DETAIL_ZOOM = 1.62;
+const MINIMUM_VIEW_ZOOM = 0.8;
+const LEGACY_MAXIMUM_VIEW_ZOOM = 1.7;
+const EXPERIMENTAL_PHYSICAL_NORMAL_SCALE = 1;
 
 function automaticLabelBand(zoom) {
   if (zoom < 1.12) return { id: 'low', denseMinimumDiameter: Infinity, budgetArea: 45000, minimum: 8, maximum: 18 };
@@ -220,10 +223,11 @@ async function mountInteractiveMoon(container) {
   const standalone = payload.interactive?.standalone === true;
   const controlsRoot = standalone ? (container.closest('[data-home-moon-explorer-dialog]') || container.parentElement) : document;
   const query = standalone ? new URLSearchParams() : new URLSearchParams(window.location.search);
+  const maximumViewZoom = clamp(Number(payload.interactive?.maximum_zoom) || LEGACY_MAXIMUM_VIEW_ZOOM, 1, 4);
   const view = {
     yaw: clamp(Number(query.get('yaw')) || 0, -180, 180),
     pitch: clamp(Number(query.get('pitch')) || 0, -75, 75),
-    zoom: clamp(Number(query.get('zoom')) || 1, 0.8, 1.7),
+    zoom: clamp(Number(query.get('zoom')) || 1, MINIMUM_VIEW_ZOOM, maximumViewZoom),
   };
   const configuredSize = clamp(Number(payload.appearance?.size_percent) || 100, 85, 120) / 100;
   const focusQuaternion = new THREE.Quaternion();
@@ -258,20 +262,40 @@ async function mountInteractiveMoon(container) {
     if (payload.appearance.relief_mode === 'normal') materialOptions.normalMap = relief;
     if (payload.appearance.relief_mode === 'bump') materialOptions.bumpMap = relief;
     const material = new THREE.MeshStandardMaterial(materialOptions);
+    const enhancedVariant = payload.interactive?.render_variant === 'enhanced';
+    const initialNormalScaleX = enhancedVariant
+      ? EXPERIMENTAL_PHYSICAL_NORMAL_SCALE
+      : Number(payload.appearance.normal_scale_x);
+    const initialNormalScaleY = enhancedVariant
+      ? EXPERIMENTAL_PHYSICAL_NORMAL_SCALE
+      : Number(payload.appearance.normal_scale_y);
     material.bumpScale = Number(payload.appearance.bump_scale);
-    material.normalScale.set(Number(payload.appearance.normal_scale_x), Number(payload.appearance.normal_scale_y));
+    material.normalScale.set(initialNormalScaleX, initialNormalScaleY);
     addAppearanceShader(material, standalone
       ? { ...payload.appearance, terminator_attenuation_enabled: 'off' }
       : payload.appearance);
     const highResolution = payload.appearance.high_resolution || {};
+    const memoryLimit = Number(navigator.deviceMemory);
+    const resourceConstrained = (Number.isFinite(memoryLimit) && memoryLimit <= 2)
+      || navigator.connection?.saveData === true;
+    const enhancedResourcesSupported = renderer.capabilities.maxTextureSize >= 4096 && !resourceConstrained;
+    const progressiveRelief = enhancedVariant ? payload.textures.relief_physical : payload.textures.relief_high;
     const highResolutionAllowed = highResolution.enabled === 'on'
       && payload.appearance.relief_mode === 'normal'
       && highResolution.mode !== 'standard'
-      && typeof payload.textures.relief_high === 'string';
-    const highResolutionSupported = renderer.capabilities.maxTextureSize >= 8192;
+      && typeof progressiveRelief === 'string';
+    const highResolutionSupported = enhancedVariant
+      ? enhancedResourcesSupported
+      : renderer.capabilities.maxTextureSize >= 8192;
     let highResolutionActive = false;
     let highResolutionLoading = null;
+    let enhancedAlbedoActive = false;
+    let enhancedAlbedoLoading = null;
+    let enhancedAlbedoFinished = !enhancedVariant || typeof payload.textures.albedo_enhanced !== 'string';
     let expandedHighResolution = standalone && controlsRoot instanceof HTMLDialogElement && controlsRoot.open;
+    container.dataset.moonRenderVariant = enhancedVariant ? 'enhanced' : 'legacy';
+    container.dataset.moonAlbedoResolution = '2k';
+    container.dataset.moonNormalScale = `${material.normalScale.x},${material.normalScale.y}`;
 
     const moon = new THREE.Mesh(new THREE.SphereGeometry(1, 256, 128), material);
     moon.rotation.y = -Math.PI / 2;
@@ -525,30 +549,70 @@ async function mountInteractiveMoon(container) {
       updateInspection();
       renderer.render(scene, camera);
       placeLabels(width, height);
-      const threshold = clamp(Number(highResolution.zoom_threshold) || 1.3, 1, 1.7);
+      const threshold = clamp(Number(highResolution.zoom_threshold) || 1.3, 1, LEGACY_MAXIMUM_VIEW_ZOOM);
+      const enhancedAlbedoTrigger = highResolution.mode === 'high'
+        || expandedHighResolution
+        || view.zoom >= threshold;
+      const progressiveTrigger = highResolution.mode === 'high'
+        || (highResolution.mode !== 'standard' && (expandedHighResolution || view.zoom >= threshold));
+      if (enhancedVariant
+        && enhancedResourcesSupported
+        && typeof payload.textures.albedo_enhanced === 'string'
+        && enhancedAlbedoTrigger
+        && !enhancedAlbedoActive
+        && !enhancedAlbedoLoading) {
+        container.dataset.moonAlbedoResolution = 'loading-4k';
+        enhancedAlbedoLoading = loader.loadAsync(payload.textures.albedo_enhanced).then((texture) => {
+          configureTexture(texture, renderer, THREE.SRGBColorSpace);
+          const previous = material.map;
+          material.map = texture;
+          material.needsUpdate = true;
+          enhancedAlbedoActive = true;
+          container.dataset.moonAlbedoResolution = '4k';
+          if (previous && previous !== texture) previous.dispose();
+        }).catch((error) => {
+          container.dataset.moonAlbedoResolution = 'fallback-2k';
+          console.error('Luna interactiva: no se pudo cargar el albedo 4K.', error);
+        }).finally(() => {
+          enhancedAlbedoFinished = true;
+          render();
+        });
+      } else if (enhancedVariant && !enhancedResourcesSupported && !enhancedAlbedoLoading) {
+        container.dataset.moonAlbedoResolution = resourceConstrained ? 'limited-2k' : 'unsupported-2k';
+      }
       const shouldLoadHighResolution = highResolutionAllowed
         && highResolutionSupported
-        && (highResolution.mode === 'high' || (highResolution.mode === 'auto' && (expandedHighResolution || view.zoom >= threshold)));
+        && progressiveTrigger
+        && enhancedAlbedoFinished;
       if (shouldLoadHighResolution && !highResolutionActive && !highResolutionLoading) {
         container.dataset.moonHighResolution = 'loading';
-        highResolutionLoading = loader.loadAsync(payload.textures.relief_high).then((texture) => {
+        highResolutionLoading = loader.loadAsync(progressiveRelief).then((texture) => {
           configureTexture(texture, renderer, THREE.NoColorSpace);
           texture.generateMipmaps = false;
           texture.minFilter = THREE.LinearFilter;
           texture.needsUpdate = true;
+          const previous = material.normalMap;
           material.normalMap = texture;
           material.bumpMap = null;
+          const effectiveNormalScaleX = enhancedVariant
+            ? EXPERIMENTAL_PHYSICAL_NORMAL_SCALE
+            : Number(highResolution.normal_scale_x) || 0;
+          const effectiveNormalScaleY = enhancedVariant
+            ? EXPERIMENTAL_PHYSICAL_NORMAL_SCALE
+            : Number(highResolution.normal_scale_y) || 0;
           material.normalScale.set(
-            Number(highResolution.normal_scale_x) || 0,
-            Number(highResolution.normal_scale_y) || 0,
+            effectiveNormalScaleX,
+            effectiveNormalScaleY,
           );
+          container.dataset.moonNormalScale = `${effectiveNormalScaleX},${effectiveNormalScaleY}`;
           material.needsUpdate = true;
           highResolutionActive = true;
           container.dataset.moonHighResolution = 'ready';
+          if (enhancedVariant && previous && previous !== texture) previous.dispose();
           render();
         }).catch((error) => {
           container.dataset.moonHighResolution = 'fallback';
-          console.error('Luna interactiva: no se pudo cargar el normal map 8K.', error);
+          console.error('Luna interactiva: no se pudo cargar el normal map progresivo.', error);
         });
       } else if (highResolutionAllowed && !highResolutionSupported) {
         container.dataset.moonHighResolution = 'unsupported';
@@ -629,12 +693,12 @@ async function mountInteractiveMoon(container) {
       updateUrl();
     });
     controlsRoot.querySelector('[data-moon-zoom-out]')?.addEventListener('click', () => {
-      view.zoom = clamp(view.zoom / 1.16, 0.8, 1.7);
+      view.zoom = clamp(view.zoom / 1.16, MINIMUM_VIEW_ZOOM, maximumViewZoom);
       render();
       updateUrl();
     });
     controlsRoot.querySelector('[data-moon-zoom-in]')?.addEventListener('click', () => {
-      view.zoom = clamp(view.zoom * 1.16, 0.8, 1.7);
+      view.zoom = clamp(view.zoom * 1.16, MINIMUM_VIEW_ZOOM, maximumViewZoom);
       render();
       updateUrl();
     });
@@ -660,7 +724,7 @@ async function mountInteractiveMoon(container) {
       pointer.x = event.clientX;
       pointer.y = event.clientY;
       if (pointers.size >= 2 && pinch?.distance > 0) {
-        view.zoom = clamp(pinch.zoom * pointerDistance() / pinch.distance, 0.8, 1.7);
+        view.zoom = clamp(pinch.zoom * pointerDistance() / pinch.distance, MINIMUM_VIEW_ZOOM, maximumViewZoom);
         render();
         updateUrl();
         return;
@@ -679,7 +743,7 @@ async function mountInteractiveMoon(container) {
     container.addEventListener('pointercancel', releasePointer);
     container.addEventListener('wheel', (event) => {
       event.preventDefault();
-      view.zoom = clamp(view.zoom * Math.exp(-event.deltaY * 0.001), 0.8, 1.7);
+      view.zoom = clamp(view.zoom * Math.exp(-event.deltaY * 0.001), MINIMUM_VIEW_ZOOM, maximumViewZoom);
       render();
       updateUrl();
     }, { passive: false });
@@ -880,7 +944,8 @@ async function mountInteractiveMoon(container) {
       view.yaw = 0;
       view.pitch = 0;
       const size = Number(object.diameter_km);
-      view.zoom = !Number.isFinite(size) ? 1.45 : size < 25 ? 1.7 : size < 120 ? 1.55 : size < 500 ? 1.4 : 1.25;
+      const objectZoom = !Number.isFinite(size) ? 1.8 : size < 25 ? 2.6 : size < 120 ? 2.2 : size < 500 ? 1.7 : 1.35;
+      view.zoom = clamp(objectZoom, MINIMUM_VIEW_ZOOM, maximumViewZoom);
       renderObjectDetail(object, enrichment, automatic, sourceCatalogs);
       render();
       updateUrl();

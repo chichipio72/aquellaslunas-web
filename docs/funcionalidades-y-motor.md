@@ -157,6 +157,131 @@ assets específicos. No se observó una plataforma local de consentimiento ni un
 bandera que desactive GA4 en desarrollo. Cloudflare Analytics, si existe, es un
 sistema externo distinto y no verificable en el repo.
 
+## Navegación contextual a herramientas
+
+Contrato vigente de la implementación del 24/10/2026. Inicio (cruces lunares y
+destacados), «Lo próximo», Eventos lunares y El cielo esta noche ofrecen acciones
+Planificador/Fotografía donde existe una oportunidad real para la ubicación activa.
+Las acciones sustituyen/amplían el enlace fotográfico anterior, sin duplicarlo.
+Se reutilizan `calendar-action`, `event-actions` y el estilo fotográfico existentes.
+Las fases, ápsides y otros fenómenos sin preparación observacional definida no
+reciben estos enlaces. Visibilidad desconocida no equivale a una oportunidad.
+
+### Responsabilidades y contexto
+
+`includes/event-tool-context.php` centraliza elegibilidad y selección temporal en
+`astronomyEventToolContext()`, con caché por evento y observador durante el request.
+`includes/photography-links.php` conserva los constructores y renderers de enlaces.
+`includes/photography-initial-scene.php` concentra los criterios temporales y de
+observabilidad que reutilizan esos enlaces y la inicialización de Fotografía. Las vistas no hacen
+sus propias búsquedas ni deciden visibilidad con textos o una fecha global aislada.
+
+Los parámetros compartidos son `date`, `time` con segundos, `lat`, `lon`, `elevation`,
+`event_type`, `event_time`, `observation_time`, y `event_id`/`event_object` cuando
+están disponibles. Fotografía añade `scene`, `objects`, `horizon`, `aim` y
+`time_offset`; no impone una focal editorial. `photographySelectableObjectIds()`
+deriva los planetas y estrellas admitidos de `ConjunctionCatalog`, para que un
+objeto transmitido no desaparezca al preparar la escena.
+
+`astronomyToolLocationContext()` reutiliza el bloque central como fallback y admite
+coordenadas temporales completas en la URL. Resuelve su zona IANA geográfica en el
+servidor; no toma como autoridad una zona del navegador o de otro lugar y no guarda
+esa ubicación como preferencia global. La validación temporal común admite segundos
+sólo cuando la herramienta los solicita explícitamente; el contrato anterior de
+minutos sigue vigente para los demás consumidores.
+
+### Instantes y oportunidades
+
+- **Planificador:** `planificador.php` inicializa el formulario desde la fecha y hora
+  exactas de la referencia del evento; el request de direcciones conserva segundos.
+- **Salida/puesta:** acepta `moonrise`/`moonset` o el cruce de
+  `full_moon_observation` (`details.moon_event_time`). Mantiene ese cruce como
+  `event_time` y hora base. Busca hacia adelante en salidas y hacia atrás en puestas,
+  con la posición lunar existente, hasta alcanzar al menos 4° de altura geométrica.
+  Usa la primera muestra de un minuto que alcanza 4° y no usa una demora fija.
+  Si no alcanza esa altura, conserva la mayor altura muestreada de la misma
+  aparición dentro de un límite de 18 horas. Valida la cercanía al horizonte y la
+  dirección del cruce y termina al volver bajo el horizonte aparente.
+- **Conjunción:** conserva el máximo como referencia. Si no es observable, busca la
+  oportunidad más cercana en ±24 horas, con muestras de un minuto: al desplazar,
+  Luna y objetos al menos a 4°, Sol a −6° o menos y separación hasta 10°. Si el
+  instante recibido ya tiene Luna visible, objetos sobre el horizonte y cumple
+  oscuridad y separación, se conserva sin exigir el nuevo margen de altura.
+  Los umbrales existentes permanecen centralizados en el módulo fotográfico.
+- **Eclipse:** exige clasificación local visible y `first_visible_instant` /
+  `last_visible_instant` válidos y ordenados, provenientes del contrato normalizado
+  de eventos. Mantiene el máximo si pertenece a esa ventana; si no, lo acota a ella.
+  No inventa visibilidad desde el tipo global ni aplica el desplazamiento de 4°.
+- **Esquema de Esta noche:** valida los objetos en el instante real del esquema;
+  ese instante es la referencia de sus acciones. No sustituye la escena presentada
+  por otra hora ni atribuye a un esquema un máximo astronómico diferente.
+
+En Fotografía, salida/puesta usa `base = event_time` y un `time_offset` calculado;
+conjunciones/eclipses usan `base = observation_time` y offset inicial cero. El límite
+habitual del deslizador se amplía si hace falta incluir el offset recibido. El
+instante representado, la URL, la etiqueta horaria y el control se mantienen
+sincronizados; los segundos se conservan y el offset suma tiempo transcurrido,
+incluso al cambiar de fecha. El dominio de estos accesos es 1900–2050.
+
+Estas reglas seleccionan una oportunidad astronómica; no aseguran cielo despejado,
+ausencia de obstáculos ni éxito fotográfico. No modifican los algoritmos orbitales,
+los contactos de eclipse o la convención de horizonte del renderer.
+
+### Resolvedor de escena inicial
+
+`photographyResolveInitialScene()` es la fuente única para la primera entrada de
+`fotografia.php`. Primero resuelve tiempo y elementos; luego reutiliza
+`photographyCompositionOrientation()` y `photographyFraming()`. No cambia los
+cálculos astronómicos, las circunstancias locales de eclipses ni el centrado
+interactivo posterior.
+
+- **Escena externa:** conserva el instante recibido si la Luna está visible. Si
+  está oculta pero a no más de 20° del horizonte, busca el instante a 4° más cercano
+  dentro de 18 horas; salida sólo hacia adelante y puesta sólo hacia atrás. El
+  umbral de cercanía reutiliza la banda de horizonte ya existente en la herramienta.
+  Conserva la base recibida y expresa la corrección como `time_offset`. Para objetos
+  secundarios usa la misma oportunidad conjunta de los enlaces. Un eclipse nunca
+  se desplaza fuera de su oportunidad local para alcanzar esa altura.
+- **Menú:** conserva ahora si la Luna es visible. En caso contrario busca la próxima
+  salida real (hasta 28 días para ubicaciones polares), la usa como hora base y busca
+  4° como desplazamiento. Si no hay oportunidad, lo informa en las condiciones de
+  la tarjeta. Si la aparición no alcanza 4°, usa la mejor altura disponible con aviso.
+- **Reglas acumulativas:** Luna por debajo de 10° añade horizonte; cuerpos soportados
+  sobre el horizonte y a menos de 10° de separación añaden astros, sólo con Sol ≤ −6°.
+  Una escena baja y cercana a otro astro incluye todo el conjunto. Los elementos
+  expresamente sugeridos por una escena externa se conservan si tienen oportunidad
+  conjunta; si no la hay en ±24 horas se omiten con un aviso.
+- **Cámara:** sólo Luna usa 600 mm. Con horizonte o astros usa la focal sugerida por
+  el encuadre existente (`maximum_focal_mm × 0.82`, acotada a 1–3000 mm). El centro
+  automático incluye todos los elementos; la orientación conserva el predominio
+  angular 1,15 y usa la preferencia sólo como desempate. Respeta orientación explícita.
+- **Una sola inicialización:** `initial_scene_resolved=1` queda en formulario y URL;
+  las URLs antiguas con focal y orientación explícitas también se consideran
+  configuradas. Así, editar fecha, offset, elementos o cámara no vuelve a imponer
+  los defaults. El equipo guardado restaura sensor y orientación preferida, pero
+  no una focal que contradiga la composición inicial. El offset admite los límites
+  combinados de búsqueda y el deslizador se amplía para representarlo.
+
+El límite solar es una condición geométrica conservadora, no una predicción de
+contraste, meteorología, contaminación lumínica ni horizonte obstruido.
+
+### Validación realizada en desarrollo
+
+En la entrega pasaron `tests/photography-links.php` con PHP normal y `php -n`,
+`tests/photography-planner.php`, sintaxis PHP de los archivos afectados y sintaxis
+JavaScript. Los fixtures cubren salida, puesta, referencia canónica, offsets hacia
+4°, Luna rasante de Tromsø (máximo aproximado 0,24°), cruce 30/09 → 01/10, conjunción
+con máximo oculto, eclipse con ventana local y casos sin oportunidad o con datos
+incompletos. No se ejecutó una suite completa ni una validación orbital exhaustiva.
+
+La navegación real en navegador local comprobó cinco contextos (salida, puesta,
+medianoche, conjunción y eclipse): formulario/request exactos de Planificador y
+coincidencia escena/deslizador/hora/ubicación de Fotografía. Inicio, Eventos y Esta
+noche se comprobaron en anchos de 390 y 1280 px, sin desbordamientos ni acciones
+repetidas dentro del mismo grupo. No se generaron capturas ni se probó/desplegó en
+producción. Esta actualización documental registra esa evidencia; no vuelve a
+ejecutar pruebas ni implica publicación de los cambios.
+
 ## Ubicación y tiempo
 
 `astronomyLocationContext()` es la fuente única: bloque atómico de latitud,

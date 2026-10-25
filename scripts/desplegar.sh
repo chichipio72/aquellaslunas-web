@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 
 readonly EXPECTED_ROOT='/srv/proyectos/astronomia/web'
-readonly FTP_HOST='set.servidoraweb.net'
+readonly FTP_HOST='roma.servidoraweb.net'
 readonly FTP_PORT='21'
 readonly FTP_USER='andres@aquellaslunas.com.ar'
 readonly ROOT_ROBOTS_REMOTE_PATH='robots.txt'
@@ -11,6 +11,7 @@ readonly -a DEPLOY_EXPLICIT_FILES=(
     'scripts/run-scheduled-tasks.php'
     'scripts/update-satellite-tles.php'
     'scripts/migrations/registry.php'
+    'scripts/migrations/create-web-push-local-slots.php'
     'scripts/migrations/web-push-astronomy-config.sql'
     'scripts/migrations/create-web-push-astronomy-config.php'
     'scripts/migrations/web-push-notification-types.sql'
@@ -39,6 +40,8 @@ readonly -a DEPLOY_EXPLICIT_FILES=(
     'scripts/migrations/create-lunar-scene-presets.php'
     'scripts/migrations/publish-lunar-nodes.sql'
     'scripts/migrations/publish-lunar-nodes.php'
+    'scripts/migrations/update-moonrise-title-template.sql'
+    'scripts/migrations/update-moonrise-title-template.php'
     'scripts/cleanup-astronomy-request-log.php'
 )
 
@@ -153,13 +156,25 @@ fi
 export LFTP_PASSWORD="$ASTRONOMY_FTP_PASSWORD"
 trap 'unset LFTP_PASSWORD' EXIT
 
+run_deployment_ftp() {
+    local status=0
+    lftp || status=$?
+    if (( status != 0 )); then
+        printf 'Error: falló la conexión o transferencia FTPS a %s.\n' "$FTP_HOST" >&2
+        printf 'Si aparece "421 Home directory not available", revisar en cPanel el directorio de la cuenta FTP tras la migración; debe existir y ser accesible.\n' >&2
+    fi
+    return "$status"
+}
+
 if [[ -n "${ASTRONOMY_ROOT_FTP_USER:-}" && -n "${ASTRONOMY_ROOT_FTP_PASSWORD:-}" ]]; then
     if [[ -n "$dry_run_option" ]]; then
         printf 'DRY RUN: se publicaría %s como /%s mediante la cuenta raíz.\n' "$local_root/robots.txt" "$ROOT_ROBOTS_REMOTE_PATH"
     else
         export LFTP_PASSWORD="$ASTRONOMY_ROOT_FTP_PASSWORD"
-        lftp <<LFTP_ROOT_COMMANDS
+        run_deployment_ftp <<LFTP_ROOT_COMMANDS
 set cmd:fail-exit yes
+set net:max-retries 1
+set net:timeout 30
 set ftp:ssl-force true
 set ftp:ssl-auth TLS
 set ftp:ssl-protect-data true
@@ -180,8 +195,10 @@ for pattern in "${DEPLOY_EXCLUDE_PATTERNS[@]}"; do
     mirror_excludes+=" --exclude '${pattern}'"
 done
 
-lftp <<LFTP_COMMANDS
+run_deployment_ftp <<LFTP_COMMANDS
 set cmd:fail-exit yes
+set net:max-retries 1
+set net:timeout 30
 set ftp:ssl-force true
 set ftp:ssl-auth TLS
 set ftp:ssl-protect-data true
@@ -197,8 +214,11 @@ if [[ -n "$dry_run_option" ]]; then
         printf 'DRY RUN: se publicaría explícitamente %s.\n' "$relative_path"
     done
 else
-    lftp <<LFTP_MIGRATION_COMMANDS
+    run_deployment_ftp <<LFTP_MIGRATION_COMMANDS
 set cmd:fail-exit yes
+set net:max-retries 1
+set net:timeout 30
+set cmd:trace yes
 set ftp:ssl-force true
 set ftp:ssl-auth TLS
 set ftp:ssl-protect-data true
@@ -234,10 +254,13 @@ put "${local_root}/scripts/migrations/lunar-scene-presets.sql" -o "/scripts/migr
 put "${local_root}/scripts/migrations/create-lunar-scene-presets.php" -o "/scripts/migrations/create-lunar-scene-presets.php"
 put "${local_root}/scripts/migrations/publish-lunar-nodes.sql" -o "/scripts/migrations/publish-lunar-nodes.sql"
 put "${local_root}/scripts/migrations/publish-lunar-nodes.php" -o "/scripts/migrations/publish-lunar-nodes.php"
+put "${local_root}/scripts/migrations/update-moonrise-title-template.sql" -o "/scripts/migrations/update-moonrise-title-template.sql"
+put "${local_root}/scripts/migrations/update-moonrise-title-template.php" -o "/scripts/migrations/update-moonrise-title-template.php"
 put "${local_root}/scripts/migrations/registry.php" -o "/scripts/migrations/registry.php"
 put "${local_root}/scripts/run-scheduled-tasks.php" -o "/scripts/run-scheduled-tasks.php"
 put "${local_root}/scripts/update-satellite-tles.php" -o "/scripts/update-satellite-tles.php"
 put "${local_root}/scripts/cleanup-astronomy-request-log.php" -o "/scripts/cleanup-astronomy-request-log.php"
 bye
 LFTP_MIGRATION_COMMANDS
+    printf 'DESPLIEGUE COMPLETADO: mirror general y archivos explícitos de scripts publicados.\n'
 fi

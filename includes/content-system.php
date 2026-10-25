@@ -88,7 +88,17 @@ function astronomyContentEmbedHtml(array $attributes): string
     if ($embed === null) {
         return '';
     }
-    return '<div class="content-embed" data-swipe-navigation-ignore>'
+    // La altura técnica pertenece al renderer, nunca al Markdown o a la query.
+    $isLunarTides = parse_url($embed['url'], PHP_URL_HOST) === 'aquellaslunas.com.ar'
+        && rawurldecode((string) parse_url($embed['url'], PHP_URL_PATH)) === '/astro/embeds/mareas-luna.php';
+    $isLunarAppearance = parse_url($embed['url'], PHP_URL_HOST) === 'aquellaslunas.com.ar'
+        && rawurldecode((string) parse_url($embed['url'], PHP_URL_PATH)) === '/astro/embeds/libracion-lunar.php';
+    $isMoonDailyMotion = parse_url($embed['url'], PHP_URL_HOST) === 'aquellaslunas.com.ar'
+        && rawurldecode((string) parse_url($embed['url'], PHP_URL_PATH)) === '/astro/embeds/luna-cambia-de-lugar.php';
+    $className = $isLunarTides ? 'content-embed content-embed--lunar-tides'
+        : ($isLunarAppearance ? 'content-embed content-embed--lunar-appearance'
+            : ($isMoonDailyMotion ? 'content-embed content-embed--moon-daily-motion' : 'content-embed'));
+    return '<div class="' . $className . '" data-swipe-navigation-ignore>'
         . '<iframe src="' . htmlspecialchars($embed['url'], ENT_QUOTES, 'UTF-8') . '"'
         . ' title="' . htmlspecialchars($embed['title'], ENT_QUOTES, 'UTF-8') . '"'
         . ' loading="lazy" sandbox="allow-scripts allow-same-origin allow-top-navigation-by-user-activation"'
@@ -280,7 +290,7 @@ function astronomyContentResolveImage($value, string $field, ?string $directory 
     static $cache = [];
     $directory ??= ASTRONOMY_CONTENT_IMAGE_DIRECTORY;
     $urlPrefix ??= ASTRONOMY_CONTENT_IMAGE_URL_PREFIX;
-    $cacheKey = $directory . "\0" . $urlPrefix . "\0" . get_debug_type($value) . "\0" . (is_scalar($value) ? (string) $value : '');
+    $cacheKey = (($GLOBALS['astronomy_content_deterministic_images'] ?? false) ? "stable\0" : "random\0") . $directory . "\0" . $urlPrefix . "\0" . get_debug_type($value) . "\0" . (is_scalar($value) ? (string) $value : '');
     if (isset($cache[$cacheKey])) {
         $cached = $cache[$cacheKey];
         $cached['errors'] = array_map(
@@ -309,7 +319,7 @@ function astronomyContentResolveImage($value, string $field, ?string $directory 
     $available = astronomyContentAvailableImages($directory);
     $selected = in_array($requested, $available, true)
         ? $requested
-        : ($available !== [] ? $available[array_rand($available)] : null);
+        : ($available !== [] ? $available[($GLOBALS['astronomy_content_deterministic_images'] ?? false) ? 0 : array_rand($available)] : null);
     if ($selected === null) {
         return $cache[$cacheKey] = $result;
     }

@@ -1,3 +1,5 @@
+@font-face { font-family: 'Gloria Hallelujah'; src: url('../fonts/gloria-hallelujah/GloriaHallelujah-Regular.ttf') format('truetype'); font-style: normal; font-weight: 400; font-display: swap; }
+
 html:has(.lunar-widget),
 body.lunar-widget { min-height: 100%; margin: 0; background: #02050c; color: #eef2ff; }
 .lunar-widget { overflow: hidden; }
@@ -18,9 +20,11 @@ body.lunar-widget { min-height: 100%; margin: 0; background: #02050c; color: #ee
 .lunar-widget__loading { position: absolute; z-index: 4; top: 50%; left: 50%; margin: 0; color: #aab3c9; transform: translate(-50%, -50%); }
 .libration-widget { position: relative; }
 .libration-widget__background,
-.libration-widget__canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.libration-widget__canvas,
+.libration-widget__watermark { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .libration-widget__background { z-index: 0; }
 .libration-widget__canvas { z-index: 1; }
+.libration-widget__watermark { z-index: 2; pointer-events: none; }
 .libration-widget.is-ready .lunar-widget__loading { display: none; }
 .libration-widget__readout { position: absolute; z-index: 3; right: .7rem; bottom: .65rem; display: grid; justify-items: end; gap: .15rem; padding: .38rem .5rem; border-radius: .4rem; background: rgba(0, 0, 0, .55); color: #dce4f8; font-size: .68rem; pointer-events: none; backdrop-filter: blur(4px); }
 .libration-widget__readout strong { color: #f4d985; font-size: .76rem; }
@@ -67,8 +71,35 @@ body.lunar-widget { min-height: 100%; margin: 0; background: #02050c; color: #ee
 .solar-space-eclipse__canvas { display: block; width: 100%; height: 100%; }
 .solar-space-eclipse__canvas { touch-action: none; cursor: grab; }
 .solar-space-eclipse__canvas:active { cursor: grabbing; }
-.solar-space-eclipse__scale-note { position: absolute; z-index: 4; right: .65rem; bottom: .18rem; margin: 0; color: #8f9ab1; font-size: .56rem; letter-spacing: .04em; }
+.solar-space-eclipse__scale-note { position: absolute; z-index: 4; right: .65rem; bottom: 6.6rem; margin: 0; padding: .18rem .35rem; border-radius: .3rem; background: rgba(2,5,12,.62); color: #8f9ab1; font-size: .56rem; letter-spacing: .04em; pointer-events: none; }
+.solar-space-eclipse:not(:has(.solar-space-eclipse__controls)) .solar-space-eclipse__scale-note { bottom: .65rem; }
 .solar-space-eclipse__controls button[aria-pressed="true"] { border-color: #d9bd71; color: #f4d985; }
+.solar-space-eclipse__sun { position: absolute; z-index: 4; top: 5rem; left: .65rem; display: grid; grid-template-columns: 1.4rem auto; align-items: center; gap: .15rem .35rem; max-width: calc(100% - 2.5rem); padding: .4rem .55rem; border: 1px solid rgba(224,192,119,.25); border-radius: .45rem; background: rgba(4,9,20,.8); color: #f0d294; font-size: .72rem; pointer-events: none; }
+.solar-space-eclipse__sun [data-space-sun-arrow] { display: inline-block; text-align: center; font-size: 1.15rem; }
+.solar-space-eclipse__sun small { grid-column: 1 / -1; color: #a8b3c8; font-size: .58rem; }
+.solar-space-eclipse__controls { bottom: .55rem; display: grid; align-items: stretch; gap: .42rem; }
+.solar-space-eclipse__actions { display: flex; align-items: center; gap: .4rem; min-width: 0; }
+.solar-space-eclipse__transport { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: end; gap: .5rem; min-width: 0; }
+.solar-space-eclipse__timeline { display: grid; min-width: 0; gap: 0; }
+.real-eclipse-widget__controls .solar-space-eclipse__timeline label { min-width: 0; gap: .08rem; }
+.solar-space-eclipse__timeline input { display: block; min-width: 0; margin: 0; }
+.real-eclipse-widget__controls .solar-space-eclipse__speed { width: max-content; min-width: 4.8rem; }
+.solar-space-eclipse__speed select { width: 100%; }
+.solar-space-eclipse__timeline .real-eclipse-widget__contacts { position: relative; right: auto; bottom: auto; left: auto; height: .72rem; margin: -.02rem .5rem 0; background: none; }
+.solar-space-eclipse__timeline .real-eclipse-widget__contacts span { top: .08rem; transform: translateX(-50%); }
+.solar-space-eclipse__timeline .real-eclipse-widget__contacts span::before { position: absolute; top: -.42rem; left: 50%; width: 1px; height: .3rem; background: #e3b765; content: ''; }
+.solar-space-eclipse__timeline .real-eclipse-widget__contacts span::after { display: none; }
+.solar-space-eclipse__controls button:hover { background: #192443; border-color: #8aa8e9; }
+.solar-space-eclipse__controls :is(button, select, input):focus-visible { outline: 2px solid #f4d985; outline-offset: 3px; }
+@media (max-width: 600px) {
+  .real-eclipse-widget__controls.solar-space-eclipse__controls { right: .4rem; bottom: .4rem; left: .4rem; }
+  .solar-space-eclipse__actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .3rem; }
+  .solar-space-eclipse__actions button { min-width: 0; padding-inline: .35rem; }
+  .solar-space-eclipse__transport { gap: .35rem; }
+  .solar-space-eclipse__scale-note { right: .45rem; bottom: 10.9rem; max-width: calc(100% - .9rem); font-size: .52rem; }
+  .solar-space-eclipse__sun { top: 5rem; font-size: .65rem; }
+}
+
 
 .earth-moon-widget { position: relative; width: 100%; height: 100%; min-height: 18rem; overflow: hidden; }
 .earth-moon-widget.is-ready .lunar-widget__loading { display: none; }
@@ -137,8 +168,8 @@ body.lunar-widget { min-height: 100%; margin: 0; background: #02050c; color: #ee
   .real-eclipse-widget__controls label:last-child { flex-basis: 5rem; }
 }
 
-.lunar-widget-admin { display: grid; grid-template-columns: minmax(18rem, 25rem) minmax(0, 1fr); align-items: start; gap: 1rem; }
-.lunar-widget-admin__settings { grid-column: 1; }
+.lunar-widget-admin { display: grid; grid-template-columns: minmax(22rem, 30rem) minmax(0, 1fr); align-items: start; gap: 1rem; }
+.lunar-widget-admin__settings { grid-column: 1; position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; scrollbar-gutter: stable; }
 .lunar-widget-admin__settings > h2,
 .lunar-widget-admin__preview h2 { margin-top: 0; }
 .lunar-widget-admin__settings > p,
@@ -158,6 +189,23 @@ body.lunar-widget { min-height: 100%; margin: 0; background: #02050c; color: #ee
 .lunar-widget-admin__grid fieldset label.lunar-widget-admin__range { grid-template-columns: 1fr auto; align-items: center; }
 .lunar-widget-admin__range span { grid-column: 1 / -1; }
 .lunar-widget-admin__range output { min-width: 3.2rem; color: var(--lunar); text-align: right; font-size: .72rem; }
+.lunar-widget-admin__custom { display: grid; grid-column: 1 / -1; gap: .45rem; margin-top: .2rem; padding-top: .65rem; border-top: 1px solid rgba(170, 178, 197, .18); }
+.lunar-widget-admin__custom-heading { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.lunar-widget-admin__custom-heading > div { display: grid; gap: .15rem; }
+.lunar-widget-admin__custom-heading strong { color: var(--lunar); font-size: .82rem; }
+.lunar-widget-admin__custom-heading span { color: var(--muted); font-size: .7rem; font-weight: 500; }
+.lunar-widget-admin__custom-heading button { flex: 0 0 auto; margin: 0; }
+.lunar-widget-admin__custom details { border: 1px solid rgba(170, 178, 197, .18); border-radius: .5rem; background: rgba(7, 14, 30, .42); }
+.lunar-widget-admin__custom summary { padding: .55rem .65rem; color: #e5eaf8; font-size: .78rem; font-weight: 800; cursor: pointer; }
+.lunar-widget-admin__parameter-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; padding: .15rem .65rem .65rem; }
+.lunar-widget-admin__parameter-grid label { grid-template-columns: minmax(0, 1fr) auto !important; align-items: center; }
+.lunar-widget-admin__parameter-grid label > span { min-width: 0; }
+.lunar-widget-admin__parameter-grid input[type="range"] { grid-column: 1 / -1; min-height: 1.35rem; padding: 0; }
+.lunar-widget-admin__parameter-grid input[type="color"] { width: 3rem; min-height: 2rem; padding: .1rem; }
+.lunar-widget-admin__parameter-grid output { min-width: 3.2rem; color: var(--lunar); text-align: right; font-size: .72rem; font-variant-numeric: tabular-nums; }
+.lunar-widget-admin__parameter-grid .lunar-widget-admin__check { display: flex; grid-template-columns: none !important; gap: .4rem; align-items: center; }
+.lunar-widget-admin__parameter-grid .lunar-widget-admin__check input { width: auto; min-height: auto; }
+.lunar-widget-admin__custom details > p { margin: 0; padding: 0 .65rem .65rem; color: var(--muted); font-size: .7rem; line-height: 1.45; }
 .lunar-widget-admin :is(input, select, textarea) { width: 100%; min-height: 2.25rem; padding: .42rem .5rem; border: 1px solid #405079; border-radius: .42rem; background: #0d1428; color: #fff; font: inherit; color-scheme: dark; }
 .lunar-widget-admin :is(input, select, textarea):focus-visible { border-color: #9ab4ff; outline: 2px solid rgba(154, 180, 255, .22); outline-offset: 1px; }
 .lunar-widget-admin__preview { min-width: 0; }
@@ -171,11 +219,17 @@ body.lunar-widget { min-height: 100%; margin: 0; background: #02050c; color: #ee
 .lunar-widget-admin__preset-actions { display: flex; flex-wrap: wrap; gap: .45rem; }
 .lunar-widget-admin__preset-actions button { margin: 0; }
 .lunar-widget-admin__presets [data-preset-status] { min-height: 1.3em; margin-bottom: 0; color: var(--muted); font-size: .76rem; }
-.lunar-widget-admin__preview { grid-column: 2; grid-row: 1; }
+.lunar-widget-admin__preview { grid-column: 2; grid-row: 1; position: sticky; top: 1rem; }
 .lunar-widget-admin__preview > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
 .lunar-widget-admin__video-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-bottom: .65rem; }
 .lunar-widget-admin__video-actions[hidden] { display: none; }
+.lunar-widget-admin__video-actions [hidden] { display: none; }
 .lunar-widget-admin__video-actions span { color: var(--muted); font-size: .75rem; }
+.lunar-widget-admin__export-lunations,
+.lunar-widget-admin__export-option { display: grid; grid-template-columns: auto minmax(8rem, 11rem); align-items: center; gap: .4rem; color: var(--muted); font-size: .75rem; font-weight: 700; }
+.lunar-widget-admin__export-lunations select,
+.lunar-widget-admin__export-option select { min-height: 2rem; padding-block: .3rem; }
+.lunar-widget-admin__video-actions [data-export-duration] { flex-basis: 100%; }
 .lunar-widget-admin__preview-frame { width: 100%; margin-inline: auto; }
 .lunar-widget-admin__preview-frame[data-aspect="16:9"] { aspect-ratio: 16 / 9; }
 .lunar-widget-admin__preview-frame[data-aspect="9:16"] { width: min(100%, 27rem); aspect-ratio: 9 / 16; }
@@ -193,13 +247,126 @@ body.lunar-widget { min-height: 100%; margin: 0; background: #02050c; color: #ee
   .lunar-widget-admin__presets,
   .lunar-widget-admin__preview,
   .lunar-widget-admin__output { grid-column: 1; grid-row: auto; }
+  .lunar-widget-admin__settings,
+  .lunar-widget-admin__preview { position: static; max-height: none; overflow: visible; }
   .lunar-widget-admin__preview-frame[data-aspect="default"] { height: 32rem; }
 }
 
 @media (max-width: 520px) {
   .lunar-widget-admin__grid fieldset { grid-template-columns: 1fr; }
   .lunar-widget-admin__body-settings { grid-template-columns: 1fr; }
+  .lunar-widget-admin__parameter-grid { grid-template-columns: 1fr; }
+  .lunar-widget-admin__custom-heading { align-items: stretch; flex-direction: column; }
+  .lunar-widget-admin__custom-heading button { width: 100%; }
   .lunar-widget-admin__output { grid-template-columns: 1fr; }
   .lunar-widget-admin__output label:nth-of-type(2) { grid-column: auto; }
   .lunar-widget-admin__output .button { width: 100%; }
 }
+
+/* Esquema educativo SVG, sin reloj ni contexto astronómico. */
+.tides-widget { box-sizing: border-box; display: flex; flex-direction: column; gap: .4rem; height: 100vh; min-height: 0; padding: clamp(.65rem, 2vw, 1.25rem); overflow-y: auto; font-size: .875rem; }
+.tides-widget > * { flex-shrink: 0; }
+.tides-widget [hidden] { display: none !important; }
+.tides-widget header, .tides-widget footer { text-align: center; }
+.tides-widget h1 { margin: 0; font-size: clamp(1rem, 2.5vw, 1.35rem); }
+.tides-widget header p { margin: .2rem 0 0; color: #aab7cf; font-size: .8rem; }
+.tides-widget__steps, .tides-widget__navigation { display: flex; justify-content: center; align-items: center; gap: .4rem; }
+.tides-widget a { display: inline-flex; justify-content: center; align-items: center; min-height: 2.5rem; padding: .35rem .65rem; border: 1px solid rgba(143,163,207,.45); border-radius: .4rem; background: rgba(7,14,30,.9); color: #edf2ff; font: inherit; text-decoration: none; text-align: center; }
+.tides-widget a:visited { color: #edf2ff; }
+.tides-widget a:hover, .tides-widget a:active { background: #192443; border-color: #8aa8e9; }
+.tides-widget a:focus-visible { outline: 2px solid #f4d985; outline-offset: 2px; }
+.tides-widget a[aria-current] { border-color: #d9bd71; color: #f4d985; }
+.tides-widget a[aria-disabled="true"] { opacity: .4; cursor: default; }
+.tides-widget__steps a { flex: 1; max-width: 15rem; font-size: .75rem; }
+.tides-widget__diagram { display: block; flex: 0 0 auto; width: 100%; max-height: 240px; height: clamp(145px, 32vw, 240px); min-height: 145px; }
+.tides-widget__svg-labels { fill: #eef2ff; font-size: 23px; font-weight: 650; }
+.tides-widget__legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; text-align: center; }
+.tides-widget__legend div { display: grid; align-content: start; gap: .25rem; }
+.tides-widget__legend strong { font-size: .78rem; color: #b9c9e3; }
+.tides-widget__legend span { color: #f4d985; font-size: .75rem; }
+.tides-widget__explanation { min-height: 7.2rem; padding: .65rem .8rem; border: 1px solid rgba(143,163,207,.22); border-radius: .5rem; background: rgba(7,14,30,.75); }
+.tides-widget__explanation h2 { margin: 0 0 .3rem; font-size: .95rem; color: #f4d985; }
+.tides-widget__explanation p { margin: 0; line-height: 1.5; }
+.tides-widget__navigation { justify-content: space-between; }
+.tides-widget__navigation span { color: #aab7cf; font-size: .75rem; }
+.tides-widget footer p { margin: .2rem 0; color: #9eabc3; font-size: .7rem; line-height: 1.45; }
+@media (max-width: 420px) {
+  .tides-widget { gap: .55rem; }
+  .tides-widget__steps a { padding-inline: .25rem; font-size: .68rem; }
+  .tides-widget__explanation { min-height: 11rem; }
+  .tides-widget__legend { min-height: 3.5rem; }
+}
+
+.lunar-widget-admin__preview-frame[data-aspect="tides"] { height: var(--lunar-tides-embed-height); }
+
+.tides-widget button { min-height: 2.5rem; padding: .35rem .65rem; border: 1px solid rgba(143,163,207,.45); border-radius: .4rem; background: rgba(7,14,30,.9); color: #edf2ff; font: inherit; cursor: pointer; }
+.tides-widget button:hover, .tides-widget button:active { background: #192443; border-color: #8aa8e9; }
+.tides-widget button:focus-visible { outline: 2px solid #f4d985; outline-offset: 2px; }
+.tides-widget button[aria-pressed="true"] { border-color: #d9bd71; color: #f4d985; }
+.tides-widget__legend[data-tides-layer="2"] { min-height: 3.5rem; }
+@media (max-width: 420px) {
+  .tides-widget { gap: .4rem; }
+  .tides-widget__steps { display: flex; }
+  .tides-widget__steps a { box-sizing: border-box; height: 100%; max-width: none; min-height: 2rem; padding: .2rem; line-height: 1.2; }
+  .tides-widget__diagram { min-height: 130px; height: 130px; }
+  .tides-widget[data-step="2"] { gap: .25rem; }
+  .tides-widget[data-step="2"] .tides-widget__explanation h2 { font-size: .85rem; }
+  .tides-widget[data-step="2"] .tides-widget__explanation p { font-size: .8rem; line-height: 1.4; }
+  .tides-widget[data-step="2"] footer p { font-size: .65rem; }
+}
+
+.tides-widget__supplement { min-height: 0; margin-top: .35rem; border-color: rgba(143,163,207,.3); }
+.tides-widget__supplement h2 { color: #dce4f8; }
+.tides-widget__supplement p { color: #b9c9e3; font-size: .8rem; }
+.tides-widget__supplement a { margin-top: .65rem; min-height: 2.5rem; font-size: .8rem; line-height: 1.3; }
+.lunar-widget-admin__grid [data-widget-options="tides"] > label { grid-column: 1 / -1; }
+
+/* Appearance simulator: compact settings stay inside the widget. */
+.libration-widget__settings { position: absolute; z-index: 4; top: .5rem; left: .5rem; right: .5rem; display: flex; flex-wrap: wrap; align-items: end; gap: .4rem; padding: .5rem; border-radius: .4rem; background: rgba(7,14,30,.9); color: #dce4f8; font-size: .7rem; }
+.libration-widget__settings label { display: grid; gap: .2rem; }
+.libration-widget__settings label:has([type=checkbox]) { display: flex; align-items: center; }
+.libration-widget__settings select, .libration-widget__settings input, .libration-widget__settings button { min-height: 1.8rem; max-width: 100%; border: 1px solid #657491; border-radius: .3rem; background: #111a2b; color: #edf2ff; font: inherit; padding: .2rem; color-scheme: dark; accent-color: #e7c96e; }
+.libration-widget__settings p { flex-basis: 100%; margin: 0; }
+.libration-widget__settings button:hover { background: #293955; }
+.libration-widget__settings :focus-visible, .libration-widget__controls :focus-visible { outline: 2px solid #e7c96e; outline-offset: 2px; }
+.libration-widget.is-exporting .libration-widget__settings { display: none; }
+
+.libration-widget__settings { display: block; }
+.libration-widget__settings summary { cursor: pointer; color: #f4d985; min-height: 1.5rem; }
+.libration-widget__settings-form { display: flex; flex-wrap: wrap; align-items: end; gap: .4rem; padding-top: .4rem; }
+.libration-widget__custom { flex-basis: 100%; display: grid; gap: .35rem; margin-top: .15rem; padding-top: .45rem; border-top: 1px solid rgba(151,166,198,.28); }
+.libration-widget__custom-heading { display: flex; align-items: center; justify-content: space-between; gap: .5rem; }
+.libration-widget__custom-heading strong { color: #f4d985; }
+.libration-widget__custom details { border: 1px solid rgba(101,116,145,.55); border-radius: .35rem; background: rgba(10,18,34,.62); }
+.libration-widget__custom summary { padding: .35rem .45rem; min-height: auto; color: #dce4f8; font-weight: 750; }
+.libration-widget__parameter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: .45rem .65rem; padding: .25rem .45rem .5rem; }
+.libration-widget__parameter-grid label { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.libration-widget__parameter-grid input[type="range"] { grid-column: 1 / -1; width: 100%; padding: 0; }
+.libration-widget__parameter-grid input[type="color"] { width: 3.2rem; padding: .1rem; }
+.libration-widget__parameter-grid output { min-width: 3.2rem; color: #f4d985; text-align: right; font-variant-numeric: tabular-nums; }
+.libration-widget__parameter-grid .libration-widget__check { display: flex; grid-template-columns: none; gap: .35rem; align-items: center; }
+.libration-widget__custom details > p { padding: 0 .45rem .5rem; color: #b8c3da; }
+
+/* The appearance simulator reserves independent rows for UI and the lunar viewport. */
+.lunar-widget--libration .lunar-widget__frame { overflow: auto; }
+.libration-widget { display: grid; grid-template-rows: auto minmax(12rem, 1fr) auto auto; gap: .5rem; padding: .5rem; box-sizing: border-box; }
+.libration-widget__stage { grid-row: 2; position: relative; min-width: 0; min-height: 12rem; overflow: hidden; }
+.libration-widget__settings { position: static; grid-row: 1; margin: 0; }
+
+@media (max-width: 520px) {
+  .libration-widget__custom-heading { align-items: stretch; flex-direction: column; }
+  .libration-widget__parameter-grid { grid-template-columns: 1fr; }
+}
+.libration-widget__readout { position: static; grid-row: 3; justify-items: center; text-align: center; pointer-events: auto; }
+.libration-widget:has(.libration-widget__controls) .libration-widget__readout { position: static; }
+.libration-widget__controls { position: static; grid-row: 4; width: auto; max-width: none; flex-wrap: wrap; }
+.libration-widget__controls label { min-width: 5rem; }
+.libration-widget__status { margin: 0; color: #f4d985; }
+.lunar-widget--admin-preview .libration-widget { grid-template-rows: minmax(12rem, 1fr) auto auto; }
+.lunar-widget--admin-preview .libration-widget__settings { display: none; }
+.lunar-widget--admin-preview .libration-widget__stage { grid-row: 1; }
+.lunar-widget--admin-preview .libration-widget__readout { grid-row: 2; }
+.lunar-widget--admin-preview .libration-widget__controls { grid-row: 3; }
+.lunar-widget-admin__preview-frame[data-aspect="libration"] { aspect-ratio: 1; width: min(100%, 48rem); }
+
+.lunar-widget-admin__preview-frame[data-aspect="daily-motion"] { height: var(--moon-motion-embed-height); }

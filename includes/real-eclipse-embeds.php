@@ -207,6 +207,6 @@ function realSolarSpaceEclipsePayload(array $instance, array $options): array
             'animation' => $options,
             'calculation_models' => [$event->calculationModel, 'meeus-eclipse-inertial-trajectory-earth-fixed-shadow-v2'],
         ],
-        'scale_note' => 'Distancias no a escala',
+        'scale_note' => 'Escena ilustrativa · sombra terrestre real',
     ];
 }

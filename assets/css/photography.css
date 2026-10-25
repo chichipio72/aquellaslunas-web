@@ -15,6 +15,9 @@
 .photography-day-events dd { display: flex; flex-wrap: wrap; gap: .25rem .7rem; margin: 0; color: var(--muted,#bbb3a0); font-size: .8rem; }
 .photography-day-events dd span { white-space: nowrap; }
 .photography-day-events time { color: #f4f1e8; font-variant-numeric: tabular-nums; font-weight: 700; }
+.photography-day-event-action { appearance: none; padding: 0; border: 0; border-bottom: 1px dotted rgba(234,212,146,.7); color: #f4f1e8; background: transparent; font: inherit; font-weight: 700; font-variant-numeric: tabular-nums; cursor: pointer; }
+.photography-day-event-action:hover { color: #ead492; border-bottom-color: currentColor; }
+.photography-day-event-action:focus-visible { outline: 2px solid #d8bd72; outline-offset: 3px; border-radius: 2px; }
 .photography-workspace { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(280px,.55fr); gap: 1.25rem; }
 .photography-workspace > * { min-width: 0; max-width: 100%; }
 .photography-frame-wrap { display: grid; place-items: center; align-content: start; gap: .7rem; min-width: 0; }

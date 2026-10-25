@@ -106,3 +106,17 @@ contentEmbedAssert(is_string($styles) && str_contains($styles, '.content-embed {
 contentEmbedAssert(str_contains((string) $styles, '.content-embed iframe') && str_contains((string) $styles, 'max-width: 100%;'), 'El iframe no está limitado al ancho disponible.');
 
 fwrite(STDOUT, "content embed tests: ok\n");
+
+$tidesUrl = 'https://aquellaslunas.com.ar/astro/embeds/mareas-luna.php?step=2';
+contentEmbedAssert(str_contains(astronomyContentRenderMarkdown('[[embed url="' . $tidesUrl . '"]]'), 'src="' . $tidesUrl . '"'), 'El widget de mareas no se puede insertar en contenidos.');
+
+contentEmbedAssert(str_contains(astronomyContentRenderMarkdown('[[embed url="' . $tidesUrl . '"]]'), 'content-embed--lunar-tides'), 'El widget de mareas debe usar su altura específica controlada por el renderer.');
+contentEmbedAssert(!str_contains($lunarWidgetHtml, 'content-embed--lunar-tides'), 'La altura de mareas no debe trasladarse a otros widgets.');
+
+$appearanceHtml = astronomyContentRenderMarkdown('[[embed url="https://aquellaslunas.com.ar/astro/embeds/libracion-lunar.php?period=night"]]');
+contentEmbedAssert(str_contains($appearanceHtml, 'content-embed--lunar-appearance'), 'El simulador debe usar su encuadre propio.');
+contentEmbedAssert(!str_contains(astronomyContentRenderMarkdown('[[embed url="https://chichipiosblog.com.ar/astronomia/libracion-lunar.php"]]'), 'content-embed--lunar-appearance'), 'No asignar el encuadre a otro proveedor.');
+
+$dailyMotionEmbed = astronomyContentEmbedHtml(['url' => 'https://aquellaslunas.com.ar/astro/embeds/luna-cambia-de-lugar.php?date=2026-10-17']);
+contentEmbedAssert(str_contains($dailyMotionEmbed, 'content-embed--moon-daily-motion'), 'El planetario diario no recibe su altura compacta específica.');
+contentEmbedAssert(!str_contains($dailyMotionEmbed, 'allow-forms') && !str_contains($dailyMotionEmbed, 'allowfullscreen'), 'El planetario no debe ampliar permisos del sandbox de artículos.');

@@ -18,6 +18,11 @@ Documentación complementaria:
 
 ## Arquitectura por entorno
 
+Para diagnosticar Web Push, usar `scripts/diagnose-web-push.php AL-XXXXXXXX`
+dentro de Docker: verifica la identidad del MySQL vigente antes de leer datos.
+`WEB_DB` local usa solo lectura por defecto; las escrituras de desarrollo requieren
+una base separada. Ver [conexión y diagnóstico local](docs/entorno-local.md).
+
 ### Desarrollo local
 
 - Ruta del repositorio: `/srv/proyectos/astronomia/web`.
@@ -34,7 +39,7 @@ Documentación complementaria:
 ### Producción
 
 - Hosting cPanel con PHP 8.5 mediante Alt-PHP / CGI-FastCGI.
-- Ruta física: `/home8/aquellaslunascom/public_html/astro`.
+- Ruta física: `/home/aquellaslunascom/public_html/astro`.
 - URL: `https://aquellaslunas.com.ar/astro/`.
 - Producción no usa Docker.
 
@@ -138,7 +143,7 @@ en debug respeta la fecha/hora simulada fija y en uso normal toma el reloj real.
 `includes/api-config.php` resuelve y valida la URL base en este orden:
 
 1. `ASTRONOMY_API_BASE_URL`, si contiene un valor.
-2. `/home8/aquellaslunascom/config/astronomia.php`.
+2. `/home/aquellaslunascom/config/astronomia.php`.
 
 Solo acepta URLs HTTP o HTTPS válidas y elimina barras finales. En Docker Compose se usa:
 
@@ -165,9 +170,9 @@ return [
     'mobile_swipe_navigation_enabled' => true,
     'mobile_swipe_navigation_hint_enabled' => true,
     'mobile_swipe_navigation_debug_enabled' => false,
-    'store_originals_path' => '/home8/aquellaslunascom/fotos_tienda/originales',
-    'store_previews_path' => '/home8/aquellaslunascom/public_html/astro/assets/images/tienda/previews',
-    'store_catalog_path' => '/home8/aquellaslunascom/fotos_tienda/catalogo',
+    'store_originals_path' => '/home/aquellaslunascom/fotos_tienda/originales',
+    'store_previews_path' => '/home/aquellaslunascom/public_html/astro/assets/images/tienda/previews',
+    'store_catalog_path' => '/home/aquellaslunascom/fotos_tienda/catalogo',
     'store_admin_user' => 'usuario-administrativo',
     'store_admin_password_hash' => 'HASH_GENERADO_FUERA_DEL_REPOSITORIO',
     'web_db_host' => 'HOST_PRIVADO',

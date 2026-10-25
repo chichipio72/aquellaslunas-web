@@ -33,7 +33,9 @@ try {
         $observer,
         favoriteMoonThreeRenderConfigurationLoad(),
         'favorite.moon_three.',
+        true,
     );
+    $payload = moonThreeRenderWithFavoriteHighQualityMaps($payload);
 } catch (Throwable $exception) {
     error_log('Aquellas Lunas favorite Moon render error: ' . $exception->getMessage());
     $renderError = 'No pudimos recrear la Luna para ese momento.';
@@ -46,8 +48,8 @@ $pagePath = '/luna-fecha-favorita.php';
 $locationReturnPath = favoriteMoonReturnPath((string) (parse_url($_SERVER['SCRIPT_NAME'] ?? $pagePath, PHP_URL_PATH) ?: $pagePath), $selection['date'], $selection['time']);
 $locationUrl = astronomyInternalUrl('ubicacion.php') . (str_contains(astronomyInternalUrl('ubicacion.php'), '?') ? '&' : '?') . 'return=' . rawurlencode($locationReturnPath);
 $pageSeo = aquellasLunasSeoPage(
-    'La Luna de tu fecha favorita | Aquellas Lunas',
-    'Elegí una fecha y una hora para recrear la Luna desde tu ubicación.',
+    '¿Cómo estaba la Luna en una fecha? | Aquellas Lunas',
+    'Descubrí cómo estaba la Luna en cualquier fecha entre 1900 y 2050. Elegí el día y la hora, consultá su fase lunar y recreá cómo se veía.',
     $pagePath,
     'website',
 );
@@ -69,8 +71,8 @@ $pageSeo = aquellasLunasSeoPage(
         <div class="container favorite-moon-container">
             <header class="favorite-moon-heading">
                 <p class="eyebrow">Una fecha, una Luna</p>
-                <h1>La Luna de tu fecha favorita</h1>
-                <p>Elegí un día y una hora para descubrir cómo se veía la Luna.</p>
+                <h1>¿Cómo estaba la Luna en una fecha determinada?</h1>
+                <p>Elegí un día y una hora para descubrir cómo se veía la Luna desde tu ubicación. Consultá su fase, iluminación y apariencia, y descargá una imagen para recordar ese momento.</p>
             </header>
 
             <?php if ($selection['corrected']): ?><p class="status-info is-error" role="status">La fecha o la hora no eran válidas. Mostramos el momento actual.</p><?php endif; ?>
@@ -108,19 +110,19 @@ $pageSeo = aquellasLunasSeoPage(
                     <p class="favorite-moon-note">Imagen recreada a partir de la fase, orientación y libración calculadas para esa fecha.</p>
                     <?php if ($payload !== null): ?>
                         <div class="favorite-moon-downloads">
-                            <button class="button button-primary favorite-moon-download" type="button" data-moon-wallpaper-download data-moon-target="favorite-moon-render" data-wallpaper-width="1440" data-wallpaper-height="2560" data-filename="luna-<?= htmlspecialchars($selection['date'] . '-' . str_replace(':', '', $selection['time']), ENT_QUOTES, 'UTF-8') ?>-celular-1440x2560.png">Descargar para celular</button>
-                            <button class="button compact-secondary-button favorite-moon-share" type="button" data-moon-wallpaper-share data-moon-target="favorite-moon-render" data-wallpaper-width="1440" data-wallpaper-height="2560" data-filename="luna-<?= htmlspecialchars($selection['date'] . '-' . str_replace(':', '', $selection['time']), ENT_QUOTES, 'UTF-8') ?>-celular-1440x2560.png" hidden>Compartir para celular</button>
-                            <button class="button compact-secondary-button favorite-moon-download" type="button" data-moon-wallpaper-download data-moon-target="favorite-moon-render" data-wallpaper-width="2560" data-wallpaper-height="1440" data-filename="luna-<?= htmlspecialchars($selection['date'] . '-' . str_replace(':', '', $selection['time']), ENT_QUOTES, 'UTF-8') ?>-pc-2560x1440.png">Descargar para PC</button>
+                            <button class="button button-primary favorite-moon-download" type="button" data-moon-wallpaper-download data-moon-target="favorite-moon-render" data-wallpaper-width="2160" data-wallpaper-height="3840" data-filename="luna-<?= htmlspecialchars($selection['date'] . '-' . str_replace(':', '', $selection['time']), ENT_QUOTES, 'UTF-8') ?>-celular-2160x3840.png">Descargar para celular</button>
+                            <button class="button compact-secondary-button favorite-moon-share" type="button" data-moon-wallpaper-share data-moon-target="favorite-moon-render" data-wallpaper-width="2160" data-wallpaper-height="3840" data-filename="luna-<?= htmlspecialchars($selection['date'] . '-' . str_replace(':', '', $selection['time']), ENT_QUOTES, 'UTF-8') ?>-celular-2160x3840.png" hidden>Compartir para celular</button>
+                            <button class="button compact-secondary-button favorite-moon-download" type="button" data-moon-wallpaper-download data-moon-target="favorite-moon-render" data-wallpaper-width="3840" data-wallpaper-height="2160" data-filename="luna-<?= htmlspecialchars($selection['date'] . '-' . str_replace(':', '', $selection['time']), ENT_QUOTES, 'UTF-8') ?>-pc-3840x2160.png">Descargar para PC</button>
                         </div>
                         <label class="favorite-moon-text-option interactive-choice"><input type="checkbox" data-moon-wallpaper-text-toggle checked><span>Incluir texto en la imagen</span></label>
                         <script type="application/json" data-moon-wallpaper-copy><?= json_encode([
-                            'eyebrow' => 'ASÍ SE VEÍA',
+                            'identity' => 'aquellas_lunas',
                             'phase' => $phaseLabel,
                             'illumination' => $illumination !== null ? $illumination . '% iluminada' : '',
                             'date' => $instant->format('d/m/Y'),
                             'time' => $instant->format('H:i'),
                         ], JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
-                        <small class="favorite-moon-download-sizes">Celular: 1440 × 2560 · PC: 2560 × 1440</small>
+                        <small class="favorite-moon-download-sizes">Celular: 2160 × 3840 · PC: 3840 × 2160</small>
                         <p class="favorite-moon-download-status" data-moon-wallpaper-status role="status" aria-live="polite"></p>
                     <?php endif; ?>
                 </div>
