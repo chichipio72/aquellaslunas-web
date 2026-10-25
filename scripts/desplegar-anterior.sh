@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 
 readonly EXPECTED_ROOT='/srv/proyectos/astronomia/web'
-readonly FTP_HOST='set.servidoraweb.net'
+readonly FTP_HOST='roma.servidoraweb.net'
 readonly FTP_PORT='21'
 readonly FTP_USER='andres@aquellaslunas.com.ar'
 
@@ -51,7 +51,7 @@ set ftp:ssl-auth TLS
 set ftp:ssl-protect-data true
 set ssl:verify-certificate true
 set ssl:check-hostname true
-open --env-password -u "${FTP_USER}" -p ${FTP_PORT} ftp://${FTP_HOST}
+open --env-password -u "${FTP_USER}" -p ${FTP_PORT} ftp://${FTP_TLS_HOSTNAME}
 mirror --reverse ${dry_run_option} --verbose \
     --exclude '^\\.git(/|$)' \
     --exclude '^\\.github(/|$)' \

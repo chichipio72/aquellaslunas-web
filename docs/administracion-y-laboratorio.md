@@ -379,7 +379,7 @@ actualización y parámetros SGP4 no tienen controles administrativos.
 
 DB hosts/usuarios/contraseñas, credenciales admin, VAPID, Mercado Pago, rutas de
 tienda y URL privada FastAPI viven en `.env` local o
-`/home8/aquellaslunascom/config/astronomia.php`. Variables de entorno pueden fijar
+`/home/aquellaslunascom/config/astronomia.php`. Variables de entorno pueden fijar
 fuentes de eventos y opciones operativas. No llegan como valores editables al admin.
 
 ### Cloudflare, cPanel y servicios

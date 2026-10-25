@@ -162,3 +162,17 @@ function astronomySaveLocationRequest(array $input, ?callable $timezoneResolver 
     astronomyStoreLocation($latitude, $longitude, $elevation, $timezone, $mode, $name);
     return ['ok' => true, 'message' => 'Ubicación guardada.'];
 }
+
+/** A tool URL may carry a temporary observer; the geographic resolver remains authoritative. */
+function astronomyToolLocationContext(array $fallback, array $request): array
+{
+    if (!isset($request['lat'], $request['lon'])) return $fallback;
+    $lat = astronomyLocationCoordinate($request['lat'], -90, 90);
+    $lon = astronomyLocationCoordinate($request['lon'], -180, 180);
+    $elevation = astronomyLocationElevation($request['elevation'] ?? 0);
+    if ($lat === null || $lon === null || $elevation === null) return $fallback;
+    try {
+        return ['name' => astronomyLocationCoordinateLabel($lat, $lon), 'latitude' => $lat, 'longitude' => $lon,
+            'elevation_meters' => $elevation, 'timezone' => astronomyResolveTimezone($lat, $lon), 'mode' => 'url', 'confirmed' => true];
+    } catch (Throwable) { return $fallback; }
+}

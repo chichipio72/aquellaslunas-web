@@ -64,7 +64,7 @@ La referencia completa de prioridad, claves externas y validación está en [con
 
 Inicio, Esta noche, Sol y Luna, Planificador, Eventos, Eclipses, Ubicación, Galería y Acerca invocan `renderAnalyticsTracking()` con el ID `G-GFZJ3D3MF3`. No hay una opción local para deshabilitarlo: localhost intenta descargar `gtag.js` cuando tiene red.
 
-Si la variable no existe o está vacía, el cargador intenta `/home8/aquellaslunascom/config/astronomia.php`. Esta segunda ruta corresponde a producción.
+Si la variable no existe o está vacía, el cargador intenta `/home/aquellaslunascom/config/astronomia.php`. Esta segunda ruta corresponde a producción.
 
 ## Diagnóstico de tiempos
 
@@ -176,7 +176,42 @@ Sólo después de estas pruebas, completar credenciales de prueba, mantener `MER
 
 Después de desplegar el receptor, comprobar primero que `GET https://aquellaslunas.com.ar/astro/webhooks/mercado-pago.php` responda 405 y `Allow: POST`. Luego, en **Tus integraciones → aplicación → Webhooks → Configurar notificaciones**, registrar esa URL en el entorno de prueba y seleccionar el evento **Pagos**. Las preferencias no incluyen `notification_url`, por lo que este registro central es el único canal. Al guardar, Mercado Pago genera la firma secreta: revelarla y copiarla sólo a `MERCADO_PAGO_WEBHOOK_SECRET` local o `mercado_pago_webhook_secret` en la configuración privada del hosting. Recrear el contenedor cuando corresponda y usar el simulador de Mercado Pago antes de una compra de prueba.
 
-### MySQL de la tienda
+### WEB_DB: identidad y acceso de diagnóstico
+
+El hosting vigente es `167.250.5.107`, identificado por MySQL como
+`roma.mariadb`; la base es `aquellaslunascom_web`. Un nombre de base coincidente
+no demuestra que se esté consultando el servidor vigente. El entorno efectivo
+del contenedor puede conservar valores anteriores aunque `.env` ya haya cambiado.
+
+Actualmente local reutiliza datos de producción para contenidos, configuración y
+catálogo de eventos. Se adopta acceso controlado de solo lectura: `.env` y Compose
+usan `WEB_DB_READ_ONLY=true`, y `includes/web-database.php` aplica
+`SET SESSION TRANSACTION READ ONLY` a la sesión PDO. La conexión local también
+usa ese modo por defecto si la variable está ausente. Producción sin esa variable
+conserva su comportamiento habitual. No es un reemplazo de permisos SQL: conviene
+aprovisionar un usuario diagnóstico sin privilegios de escritura cuando sea posible.
+Los scripts que crean conexiones propias no quedan protegidos por este helper.
+
+Las acciones administrativas locales que escriben o ejecutan DDL no deben usarse
+contra esa conexión. Para desarrollarlas se necesita una base de desarrollo
+separada y sólo entonces `WEB_DB_READ_ONLY=false`. No se creó ni pobló una base
+de desarrollo como parte de esta configuración.
+
+Después de modificar las variables del servicio:
+
+```bash
+docker compose up -d --no-deps --force-recreate web
+docker exec web-astro php /var/www/html/scripts/diagnose-web-push.php AL-XXXXXXXX
+```
+
+El diagnóstico es exclusivamente CLI, imprime primero host lógico, servidor,
+base y timezone de sesión, y aborta ante una identidad distinta de producción
+vigente. Después lee la suscripción en una transacción de solo lectura; no hace
+bootstrap, migraciones, cálculos con caché, pruebas Push ni envíos. Omite endpoints,
+hashes y claves, y sanitiza errores. Este script no forma parte del despliegue
+habitual. Su salida contiene datos del dispositivo: no publicarla en la UI pública.
+
+### Configuración de MySQL de la tienda
 
 Completar `STORE_DB_USER` y `STORE_DB_PASSWORD` únicamente en `.env`, que está ignorado por Git. Después de recrear el servicio, verificar la carga sin imprimir ningún valor:
 
@@ -494,11 +529,11 @@ unset ASTRONOMY_FTP_PASSWORD
 
 ## Diferencias con producción
 
-Producción usa cPanel y PHP 8.5 mediante Alt-PHP / CGI-FastCGI en `/home8/aquellaslunascom/public_html/astro`, publicado como `https://aquellaslunas.com.ar/astro/`. No usa Docker.
+Producción usa cPanel y PHP 8.5 mediante Alt-PHP / CGI-FastCGI en `/home/aquellaslunascom/public_html/astro`, publicado como `https://aquellaslunas.com.ar/astro/`. No usa Docker.
 
-La configuración se lee desde `/home8/aquellaslunascom/config/astronomia.php`; no se usa `.htaccess SetEnv` como única fuente porque no propagó de forma confiable la variable a PHP bajo FastCGI.
+La configuración se lee desde `/home/aquellaslunascom/config/astronomia.php`; no se usa `.htaccess SetEnv` como única fuente porque no propagó de forma confiable la variable a PHP bajo FastCGI.
 
-El archivo debe permanecer fuera de `/home8/aquellaslunascom/public_html`:
+El archivo debe permanecer fuera de `/home/aquellaslunascom/public_html`:
 
 ```php
 <?php
@@ -509,9 +544,9 @@ return [
     'mobile_swipe_navigation_enabled' => true,
     'mobile_swipe_navigation_hint_enabled' => true,
     'mobile_swipe_navigation_debug_enabled' => false,
-    'store_originals_path' => '/home8/aquellaslunascom/fotos_tienda/originales',
-    'store_previews_path' => '/home8/aquellaslunascom/public_html/astro/assets/images/tienda/previews',
-    'store_catalog_path' => '/home8/aquellaslunascom/fotos_tienda/catalogo',
+    'store_originals_path' => '/home/aquellaslunascom/fotos_tienda/originales',
+    'store_previews_path' => '/home/aquellaslunascom/public_html/astro/assets/images/tienda/previews',
+    'store_catalog_path' => '/home/aquellaslunascom/fotos_tienda/catalogo',
     'store_admin_user' => 'usuario-administrativo',
     'store_admin_password_hash' => 'HASH_GENERADO_FUERA_DEL_REPOSITORIO',
     'web_db_host' => 'HOST_PRIVADO',

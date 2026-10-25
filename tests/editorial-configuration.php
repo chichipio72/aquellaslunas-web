@@ -10,6 +10,7 @@ function editorialRejects(callable $callback, string $message): void { try { $ca
 $unavailable = static function (): PDO { throw new RuntimeException('unavailable'); };
 editorialAssert(astronomyEditorialNumber('home.altitude.very_low_max', $unavailable) === 15.0, 'El fallback no devolvió el umbral histórico.');
 editorialAssert(astronomyEditorialText('event.conjunction.visible', [], $unavailable) === 'Se podrán ver juntos alrededor de esa hora.', 'El fallback no devolvió el texto histórico.');
+editorialAssert(astronomyEditorialText('event.conjunction.visible_nearby', [], $unavailable) === 'Podrán verse juntos durante la noche.', 'El fallback no devolvió el texto para la ventana observable.');
 editorialAssert(astronomyEditorialText('event.node.ascending.title', [], $unavailable) === 'La Luna cruza hacia el norte', 'El fallback editorial perdió el título del nodo ascendente.');
 editorialAssert(astronomyEditorialText('event.node.descending.label', [], $unavailable) === 'Nodo descendente', 'El fallback editorial perdió la etiqueta corta del nodo descendente.');
 editorialAssert(astronomyEditorialText('tonight.moon_encounter.section_title', [], $unavailable) === 'Objetos cerca de la Luna', 'El título de encuentros lunares no quedó disponible en la configuración editorial.');

@@ -14,13 +14,25 @@ require_once __DIR__ . '/includes/site-sections.php';
 require_once __DIR__ . '/includes/explore-sky.php';
 sendDynamicNoCacheHeaders();
 
-$location = astronomyLocationContext();
+$location = astronomyToolLocationContext(astronomyLocationContext(), $_GET);
 $plannerScriptPath = (string) ($_SERVER['SCRIPT_NAME'] ?? '/planificador.php');
 $plannerReturnPath = astronomyLocationReturnPath($plannerScriptPath, $plannerScriptPath) ?? '/planificador.php';
 $locationSelectionUrl = astronomyInternalUrl('ubicacion.php');
 $locationSelectionUrl .= (str_contains($locationSelectionUrl, '?') ? '&' : '?')
     . 'return=' . rawurlencode($plannerReturnPath);
 $now = get_current_datetime($location['timezone']);
+$initialMoment = $now;
+$dateInput = is_string($_GET['date'] ?? null) ? $_GET['date'] : '';
+$timeInput = is_string($_GET['time'] ?? null) ? $_GET['time'] : '';
+if (astronomyValidLocalWallTime($dateInput, $timeInput, true) !== null && $dateInput >= '1900-01-01' && $dateInput <= '2050-12-31') {
+    $initialMoment = new DateTimeImmutable($dateInput . ' ' . $timeInput, new DateTimeZone($location['timezone']));
+    try {
+        if (is_string($_GET['event_time'] ?? null)) {
+            $exact = (new DateTimeImmutable($_GET['event_time']))->setTimezone(new DateTimeZone($location['timezone']));
+            if ($exact->format('Y-m-d H:i:s') === $initialMoment->format('Y-m-d H:i:s')) $initialMoment = $exact;
+        }
+    } catch (Throwable) { /* Valid date and time remain usable without event metadata. */ }
+}
 $featuredDates = ['upcoming' => [], 'recent' => []];
 $featuredDatesAvailable = true;
 try {
@@ -78,8 +90,8 @@ $pageSeo = aquellasLunasSeoPage(
                     data-location-name="<?= htmlspecialchars($location['name'], ENT_QUOTES, 'UTF-8') ?>"
                     data-current-date="<?= $now->format('Y-m-d') ?>"
                     data-current-time="<?= $now->format('H:i') ?>">
-                    <label class="control-field"><span>Fecha</span><input type="date" name="date" min="1900-01-01" max="2050-12-31" value="<?= $now->format('Y-m-d') ?>" required></label>
-                    <label class="control-field"><span>Hora</span><input type="time" name="time" step="60" value="<?= $now->format('H:i') ?>" required></label>
+                    <label class="control-field"><span>Fecha</span><input type="date" name="date" min="1900-01-01" max="2050-12-31" value="<?= $initialMoment->format('Y-m-d') ?>" required></label>
+                    <label class="control-field"><span>Hora</span><input type="time" name="time" step="1" value="<?= $initialMoment->format('H:i:s') ?>" required></label>
                     <div class="control-field planner-featured-field">
                         <label for="planner-featured-date">Ir a una fecha destacada</label>
                         <select id="planner-featured-date"<?= $featuredDatesAvailable ? '' : ' disabled' ?>>

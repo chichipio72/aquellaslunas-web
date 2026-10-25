@@ -166,7 +166,7 @@ function astronomyContentDbLoadArticleRaw(PDO $connection, string $slug): ?array
     $triviaRows = $triviaStatement->fetchAll();
 
     $optionStatement = $connection->prepare(
-        'SELECT texto, correcta, explicacion, orden FROM contenido_trivia_opciones WHERE trivia_id = :trivia_id ORDER BY orden ASC, id ASC'
+        'SELECT id, texto, correcta, explicacion, orden FROM contenido_trivia_opciones WHERE trivia_id = :trivia_id ORDER BY orden ASC, id ASC'
     );
 
     $trivias = [];
@@ -179,6 +179,9 @@ function astronomyContentDbLoadArticleRaw(PDO $connection, string $slug): ?array
         foreach ($optionRows as $optionRow) {
             $option = [
                 'texto' => (string) ($optionRow['texto'] ?? ''),
+                '_database_id' => (int) ($optionRow['id'] ?? 0),
+                '_correct' => ((int) ($optionRow['correcta'] ?? 0)) === 1,
+                '_explanation' => $optionRow['explicacion'] !== null ? (string) $optionRow['explicacion'] : null,
                 '_orden' => (int) ($optionRow['orden'] ?? 0),
             ];
             if ((int) ($optionRow['correcta'] ?? 0) === 1) {
@@ -189,6 +192,7 @@ function astronomyContentDbLoadArticleRaw(PDO $connection, string $slug): ?array
 
         $trivias[] = [
             'id' => (string) ($triviaRow['codigo'] ?? ''),
+            '_database_id' => $triviaId,
             'visible' => ((int) ($triviaRow['visible'] ?? 0)) === 1,
             'pregunta' => (string) ($triviaRow['pregunta'] ?? ''),
             'imagen' => astronomyContentDbNullableText($triviaRow['imagen'] ?? null),
@@ -198,7 +202,7 @@ function astronomyContentDbLoadArticleRaw(PDO $connection, string $slug): ?array
     }
 
     $factStatement = $connection->prepare(
-        'SELECT codigo, frase, detalle, imagen, visible, orden FROM contenido_sabias_que WHERE articulo_id = :articulo_id ORDER BY orden ASC, id ASC'
+        'SELECT id, codigo, frase, detalle, imagen, visible, orden FROM contenido_sabias_que WHERE articulo_id = :articulo_id ORDER BY orden ASC, id ASC'
     );
     $factStatement->execute(['articulo_id' => $articleId]);
     $factRows = $factStatement->fetchAll();
@@ -207,6 +211,7 @@ function astronomyContentDbLoadArticleRaw(PDO $connection, string $slug): ?array
     foreach ($factRows as $factRow) {
         $sabiasQue[] = [
             'id' => (string) ($factRow['codigo'] ?? ''),
+            '_database_id' => (int) ($factRow['id'] ?? 0),
             'visible' => ((int) ($factRow['visible'] ?? 0)) === 1,
             'titulo' => (string) ($factRow['frase'] ?? ''),
             'respuesta' => (string) ($factRow['detalle'] ?? ''),

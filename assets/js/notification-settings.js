@@ -59,6 +59,7 @@
   };
 
   const scheduleText = (type) => {
+    if (type.schedule_description) return type.schedule_description;
     if (type.schedule_mode === 'before_event' && Number.isInteger(type.lead_minutes)) {
       return `Se enviará ${type.lead_minutes} minutos antes del evento.`;
     }

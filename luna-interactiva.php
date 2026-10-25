@@ -22,6 +22,7 @@ $options = interactiveMoonOptions($_GET);
 $instant = $selection['instant'];
 $payload = null;
 $renderError = null;
+$legacyRender = isLocalEnvironment() && ($_GET['moon_render'] ?? '') === 'legacy';
 try {
     $interactiveConfiguration = interactiveMoonThreeRenderConfigurationLoad();
     $payload = moonThreeRenderPayload(
@@ -34,7 +35,9 @@ try {
         ),
         $interactiveConfiguration,
         'interactive.moon_three.',
+        !$legacyRender,
     );
+    $payload = moonThreeRenderWithProgressivePhysicalMaps($payload);
     $payload['features'] = interactiveMoonFeatureCatalog();
     $payload['landings'] = interactiveMoonLandingCatalog();
     $payload['catalogs'] = [
@@ -44,6 +47,8 @@ try {
         'geology_presentation' => versionedAssetUrl('assets/data/moon-geology-es.json'),
     ];
     $payload['interactive'] = $options;
+    $payload['interactive']['maximum_zoom'] = 3.2;
+    $payload['interactive']['render_variant'] = $legacyRender ? 'legacy' : 'enhanced';
 } catch (Throwable $exception) {
     error_log('Aquellas Lunas interactive Moon error: ' . $exception->getMessage());
     $renderError = 'No pudimos preparar la Luna interactiva para ese momento.';
@@ -85,6 +90,7 @@ $html = static fn(mixed $value): string => htmlspecialchars((string) $value, ENT
                     <?php foreach (['craters', 'maria', 'other', 'landings'] as $layer): ?><input type="hidden" name="<?= $layer ?>" value="<?= $options[$layer] ? '1' : '0' ?>" data-layer-state-input="<?= $layer ?>"><?php endforeach; ?>
                     <input type="hidden" name="detail" value="<?= $html($options['detail']) ?>" data-detail-state-input>
                     <input type="hidden" name="illumination" value="<?= $html($options['illumination']) ?>" data-illumination-state-input>
+                    <?php if (isLocalEnvironment() && ($payload['interactive']['render_variant'] ?? '') === 'legacy'): ?><input type="hidden" name="moon_render" value="legacy"><?php endif; ?>
                     <?php if ($options['embed']): ?><input type="hidden" name="embed" value="1"><?php endif; ?>
                     <span class="interactive-moon-time-actions">
                         <button class="button button-primary" type="submit">Actualizar cielo</button>

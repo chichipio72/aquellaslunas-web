@@ -88,7 +88,7 @@ grep -q '"baily_intensity":1.4' "$work_dir/real-solar-eclipse"
 
 curl -fsS "$base_url/embeds/eclipse-solar-espacio.php?date=2026-08-12&autoplay=0&show_moon=1&penumbra_opacity=0.31&core_opacity=0.72&distance_scale=4.2&follow_shadow=1" -o "$work_dir/solar-space-eclipse"
 grep -q 'data-solar-space-eclipse' "$work_dir/solar-space-eclipse"
-grep -q 'Distancias no a escala' "$work_dir/solar-space-eclipse"
+grep -q 'Escena ilustrativa' "$work_dir/solar-space-eclipse"
 grep -q '"classification":"total"' "$work_dir/solar-space-eclipse"
 grep -q '"penumbra_opacity":0.31' "$work_dir/solar-space-eclipse"
 grep -q '"distance_scale":4.2' "$work_dir/solar-space-eclipse"

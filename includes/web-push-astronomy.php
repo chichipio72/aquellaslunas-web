@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/api-client.php';
 require_once __DIR__ . '/web-push.php';
 require_once __DIR__ . '/web-push-support-id.php';
+require_once __DIR__ . '/web-push-scheduling.php';
 require_once __DIR__ . '/web-push-astronomy-providers.php';
 
 const ASTRONOMY_PUSH_MOONRISE_TYPE = 'moonrise';
@@ -147,9 +148,11 @@ function astronomyPushValidateNotificationType(array $input): array
     $targetUrl = astronomyWebPushNormalizeTargetUrl($input['target_url'] ?? '');
     if (strlen($targetUrl) > 500) throw new InvalidArgumentException('La URL no puede superar 500 caracteres.');
     $scheduleMode = (string) ($input['default_schedule_mode'] ?? '');
-    if (!in_array($scheduleMode, ['before_event', 'fixed_time', 'fixed_local_time'], true)) {
+    if (!in_array($scheduleMode, ['before_event', 'fixed_time', 'fixed_local_time', 'fixed_local_slots'], true)) {
         throw new InvalidArgumentException('El modo de programación predeterminado no es válido.');
     }
+    $slots = $scheduleMode === 'fixed_local_slots'
+        ? astronomyPushLocalSlots($input['default_local_slots_json'] ?? null) : null;
     $lead = $input['default_lead_minutes'] ?? null;
     if ($lead === '') $lead = null;
     if ($lead !== null) {
@@ -176,6 +179,7 @@ function astronomyPushValidateNotificationType(array $input): array
         'body_template' => $body,
         'target_url' => $targetUrl,
         'default_schedule_mode' => $scheduleMode,
+        'default_local_slots_json' => $slots === null ? null : json_encode($slots, JSON_THROW_ON_ERROR),
         'default_lead_minutes' => $lead === null ? null : (int) $lead,
         'default_delivery_time' => $deliveryTime,
         'default_delivery_day_offset' => (int) $dayOffset,
@@ -211,7 +215,7 @@ function astronomyPushSaveNotificationType(PDO $connection, string $notification
         . 'available = :available, admin_only = :admin_only, title_template = :title_template, '
         . 'body_template = :body_template, target_url = :target_url, '
         . 'default_schedule_mode = :default_schedule_mode, default_lead_minutes = :default_lead_minutes, '
-        . 'default_delivery_time = :default_delivery_time, '
+        . 'default_delivery_time = :default_delivery_time, default_local_slots_json = :default_local_slots_json, '
         . 'default_delivery_day_offset = :default_delivery_day_offset, '
         . 'default_quiet_policy = :default_quiet_policy, sort_order = :sort_order '
         . 'WHERE notification_type = :notification_type'
@@ -298,6 +302,20 @@ function astronomyPushScheduledNotificationTime(DateTimeImmutable $eventTimeUtc,
     array $device): DateTimeImmutable
 {
     $mode = (string) ($preference['schedule_mode'] ?? 'before_event');
+    if ($mode === 'fixed_local_slots') {
+        $timezone = new DateTimeZone((string) $device['timezone']);
+        $local = astronomyPushUtc($eventTimeUtc)->setTimezone($timezone);
+        $slots = astronomyPushScheduleSlots($preference);
+        $best = null;
+        foreach ([$local->format('Y-m-d'), $local->modify('-1 day')->format('Y-m-d')] as $date) {
+            foreach ($slots as $slot) {
+                $candidate = new DateTimeImmutable($date . ' ' . $slot . ':00', $timezone);
+                if ($candidate < $eventTimeUtc && ($best === null || $candidate > $best)) $best = $candidate;
+            }
+        }
+        if ($best === null) throw new RuntimeException('No se encontró un turno anterior al evento.');
+        return astronomyPushUtc($best);
+    }
     if ($mode === 'before_event') {
         return astronomyPushNotificationTime($eventTimeUtc, (int) ($preference['lead_minutes'] ?? 0));
     }
@@ -414,7 +432,7 @@ function astronomyPushConfiguredDevices(PDO $connection, ?int $subscriptionId = 
                 throw new RuntimeException('El tipo astronómico guardado no es compatible.');
             }
             $schedule = (string) $row['schedule_mode'];
-            if (!in_array($schedule, ['before_event', 'fixed_local_time', 'fixed_time'], true)) {
+            if (!in_array($schedule, ['before_event', 'fixed_local_time', 'fixed_time', 'fixed_local_slots'], true)) {
                 throw new RuntimeException('La programación guardada no es compatible.');
             }
             $lead = $row['lead_minutes'] === null ? null : filter_var($row['lead_minutes'], FILTER_VALIDATE_INT,
@@ -427,6 +445,7 @@ function astronomyPushConfiguredDevices(PDO $connection, ?int $subscriptionId = 
                 throw new RuntimeException('La política de silencio guardada no es válida.');
             }
             astronomyPushEventParameters($row);
+            if ($schedule === 'fixed_local_slots') astronomyPushScheduleSlots($row);
         } catch (Throwable $exception) {
             $devices[] = array_replace($row, ['_configuration_error' => 'Configuración astronómica no válida.']);
             continue;
@@ -484,8 +503,9 @@ function astronomyPushDeviceNotificationPreferences(PDO $connection, int $subscr
 }
 
 /** @return list<array<string,mixed>> */
-function astronomyPushAdminUpcomingEvents(array $device, array $preferences, DateTimeImmutable $nowUtc): array
+function astronomyPushAdminUpcomingEvents(array $device, array $preferences, DateTimeImmutable $nowUtc, ?callable $eventResolver = null): array
 {
+    $eventResolver ??= 'astronomyPushProviderEvents';
     $results = [];
     foreach ($preferences as $preference) {
         if ((int) ($preference['available'] ?? 0) !== 1) continue;
@@ -499,7 +519,7 @@ function astronomyPushAdminUpcomingEvents(array $device, array $preferences, Dat
             continue;
         }
         try {
-            $events = astronomyPushProviderEvents($configured, $nowUtc);
+            $events = $eventResolver($configured, $nowUtc);
             usort($events, static fn(array $a, array $b): int => $a['event_time_utc'] <=> $b['event_time_utc']);
             $event = null;
             foreach ($events as $candidate) {
@@ -508,16 +528,20 @@ function astronomyPushAdminUpcomingEvents(array $device, array $preferences, Dat
             $schedule = null;
             $quiet = false;
             $effective = null;
+            $decision = null;
             if (is_array($event)) {
                 $schedule = astronomyPushScheduledNotificationTime($event['event_time_utc'], $configured, $configured);
                 $quiet = astronomyPushIsQuietAt($schedule, $configured);
                 $effective = (string) ($configured['quiet_policy'] ?? 'omit') === 'postpone' && $quiet
                     ? astronomyPushQuietEnd($schedule, $configured) : $schedule;
+                $decision = in_array($type, ['eclipse', 'lunar_conjunction'], true)
+                    ? astronomyPushLongSchedule($event['event_time_utc'], $configured, $configured) : null;
+                if ($decision !== null) $effective = $decision['effective'];
             }
             $results[] = ['notification_type' => $type, 'display_name' => $preference['display_name'],
                 'enabled' => (int) ($preference['enabled'] ?? 0) === 1, 'event' => $event,
                 'notification_time_utc' => $schedule, 'effective_time_utc' => $effective,
-                'quiet' => $quiet, 'quiet_policy' => $configured['quiet_policy'], 'error' => null];
+                'quiet' => $quiet, 'quiet_policy' => $configured['quiet_policy'], 'skip_reason' => $decision['reason'] ?? null, 'error' => null];
         } catch (Throwable $exception) {
             $results[] = ['notification_type' => $type, 'display_name' => $preference['display_name'],
                 'enabled' => (int) ($preference['enabled'] ?? 0) === 1, 'event' => null,
@@ -567,6 +591,10 @@ function astronomyPushSaveDevice(PDO $connection, int $subscriptionId, array $in
             $typeCode = (string) $notificationType['notification_type'];
             $enabled = isset($input['notification_preferences'][$typeCode])
                 || ($typeCode === 'moonrise' && filter_var($input['moonrise_enabled'] ?? false, FILTER_VALIDATE_BOOL));
+            $defaults = astronomyPushDefaultParameters($typeCode);
+            if ($notificationType['default_schedule_mode'] === 'fixed_local_slots') {
+                $defaults['local_slots'] = astronomyPushLocalSlots($notificationType['default_local_slots_json'] ?? null);
+            }
             $preference->execute([
                 'subscription_id' => $subscriptionId, 'notification_type' => $typeCode,
                 'enabled' => $enabled ? 1 : 0,
@@ -575,7 +603,7 @@ function astronomyPushSaveDevice(PDO $connection, int $subscriptionId, array $in
                 'delivery_local_time' => $notificationType['default_delivery_time'],
                 'delivery_day_offset' => $notificationType['default_delivery_day_offset'],
                 'quiet_policy' => $notificationType['default_quiet_policy'],
-                'parameters_json' => ($defaults = astronomyPushDefaultParameters($typeCode)) === []
+                'parameters_json' => $defaults === []
                     ? null : json_encode($defaults, JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR),
             ]);
         }
@@ -705,18 +733,22 @@ function astronomyPushProcess(PDO $connection, array $devices, DateTimeImmutable
             $nominalUtc = astronomyPushScheduledNotificationTime($event['event_time_utc'], $device, $device);
             $quietPolicy = (string) ($device['quiet_policy'] ?? 'omit');
             $notificationUtc = $nominalUtc;
-            if ($quietPolicy === 'postpone' && astronomyPushIsQuietAt($nominalUtc, $device)) {
-                $notificationUtc = astronomyPushQuietEnd($nominalUtc, $device);
-                if ($notificationUtc->getTimestamp() - $nominalUtc->getTimestamp() > 12 * 3600
-                    || $notificationUtc >= $event['event_time_utc']) {
-                    $output('Decisión: la postergación superaría 12 horas o el instante del evento.');
+            if (in_array($notificationType, [ASTRONOMY_PUSH_ECLIPSE_TYPE, ASTRONOMY_PUSH_LUNAR_CONJUNCTION_TYPE], true)) {
+                $schedule = astronomyPushLongSchedule($event['event_time_utc'], $device, $device);
+                if (($schedule['effective'] === null && $schedule['reason'] !== 'quiet_hours') || $nowUtc >= $event['event_time_utc']) {
+                    $output('Decisión: aviso omitido por silencio, límite de postergación o instante del evento.');
                     continue;
                 }
-            }
-            if (in_array($notificationType, [ASTRONOMY_PUSH_ECLIPSE_TYPE, ASTRONOMY_PUSH_LUNAR_CONJUNCTION_TYPE], true)
-                && $notificationUtc >= $event['event_time_utc']) {
-                $output('Decisión: el aviso fijo ya no tendría sentido temporal.');
-                continue;
+                $notificationUtc = $schedule['effective'] ?? $schedule['nominal'];
+            } else {
+                if ($quietPolicy === 'postpone' && astronomyPushIsQuietAt($nominalUtc, $device)) {
+                    $notificationUtc = astronomyPushQuietEnd($nominalUtc, $device);
+                    if ($notificationUtc->getTimestamp() - $nominalUtc->getTimestamp() > 12 * 3600
+                        || $notificationUtc >= $event['event_time_utc']) {
+                        $output('Decisión: la postergación superaría 12 horas o el instante del evento.');
+                        continue;
+                    }
+                }
             }
             $output('Evento ' . $event['event_time_local']->format('Y-m-d H:i:s T') . '; aviso nominal '
                 . $nominalUtc->setTimezone(new DateTimeZone((string) $device['timezone']))->format('Y-m-d H:i:s T')

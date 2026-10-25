@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/api-client.php';
 require_once __DIR__ . '/web-database.php';
 require_once __DIR__ . '/astronomy-trace.php';
+require_once __DIR__ . '/astronomy-event-coverage.php';
 require_once dirname(__DIR__) . '/vendor/autoload.php';
 
 use AstronomyEngine\Facade\AstronomyEventsFacade;
@@ -79,7 +80,7 @@ function astronomyEventSourceFallback(array $definition): string
             return $environmentSource;
         }
     }
-    return 'api';
+    return 'auto';
 }
 
 /** @return array<string,string> */
@@ -110,7 +111,8 @@ function astronomyEventSourcesForGroups(array $eventGroups): array
             $statement->execute($parameters);
             $persisted = $statement->fetchAll(PDO::FETCH_KEY_PAIR);
         } catch (Throwable $exception) {
-            // La configuración persistida es opcional; cada grupo conserva entorno/default.
+            astronomyEventsSourceTransition('configuration', 'settings', 'database', 'environment/default',
+                'configuration_unavailable', $exception);
         }
         if (($GLOBALS['home_upcoming_profile_enabled'] ?? false) === true) {
             homeUpcomingProfileCount('consulta por lote de resolución de fuentes');
@@ -194,9 +196,10 @@ function astronomyEventSourceUpdate(PDO $connection, array $updates): void
  * Punto de entrada único para eventos astronómicos de la web.
  *
  * @param array<string,mixed> $request Contrato compatible con /v1/astronomy/events.
+ * @param array<string,callable> $providers Optional adapters for isolated orchestration tests.
  * @return array{items:list<array<string,mixed>>}
  */
-function astronomyEventsUntraced(array $request, string $context = 'events', int $timeout = 35): array
+function astronomyEventsUntraced(array $request, string $context = 'events', int $timeout = 35, array $providers = []): array
 {
     $upcomingProfile = str_starts_with($context, 'home v2 upcoming ');
     $rangeStarted = hrtime(true);
@@ -215,7 +218,7 @@ function astronomyEventsUntraced(array $request, string $context = 'events', int
             $requestedEventGroups[] = $eventGroup;
         }
     }
-    astronomyEventSourcesForGroups($requestedEventGroups);
+    $sources = ($providers['sources'] ?? 'astronomyEventSourcesForGroups')($requestedEventGroups);
     foreach ($requestedTypes as $publicType) {
         if (in_array($publicType, ['earthshine', 'full_moon_observation'], true)) {
             $phpFacadeTypes[] = $publicType;
@@ -223,7 +226,7 @@ function astronomyEventsUntraced(array $request, string $context = 'events', int
         }
         $eventGroup = astronomyEventGroupFromPublicType($publicType);
         $sourceStarted = hrtime(true);
-        $source = $eventGroup !== null ? astronomyEventSourceFor($eventGroup) : 'api';
+        $source = $eventGroup !== null ? $sources[$eventGroup] : 'api';
         if ($upcomingProfile) {
             homeUpcomingProfileAdd('resolución de fuentes por grupo · ' . $context, (hrtime(true) - $sourceStarted) / 1_000_000);
             homeUpcomingProfileCount('fuente resuelta: ' . ($eventGroup ?? $publicType));
@@ -250,14 +253,15 @@ function astronomyEventsUntraced(array $request, string $context = 'events', int
                 $derivedLabel,
                 'php',
                 'php',
-                static fn(): array => astronomyEventsFromPhpFacade($request, $phpFacadeTypes)
+                static fn(): array => astronomyEventsPrepareItems(
+                    ($providers['derived'] ?? 'astronomyEventsFromPhpFacade')($request, $phpFacadeTypes), $startUtc, $endUtc, $request)
             );
             if ($upcomingProfile) {
                 homeUpcomingProfileAdd('eventos derivados · ' . $context, (hrtime(true) - $derivedStarted) / 1_000_000);
                 homeUpcomingProfileCount('eventos derivados obtenidos', count($items));
             }
         } catch (Throwable $phpException) {
-            error_log('Aquellas Lunas PHP derived events error; using API fallback: ' . $phpException->getMessage());
+            astronomyEventsSourceTransition($context, implode(',', $phpFacadeTypes), 'php', 'api', 'derived_php_unavailable', $phpException);
             $apiTypes = array_merge($apiTypes, $phpFacadeTypes);
             $apiTypesWithoutFallback = array_merge($apiTypesWithoutFallback, $phpFacadeTypes);
         }
@@ -267,23 +271,19 @@ function astronomyEventsUntraced(array $request, string $context = 'events', int
         $apiRequest['types'] = implode(',', $apiTypes);
         try {
             $apiStarted = hrtime(true);
-            $items = astronomyEventsFromApi($apiRequest, $context . ' API groups', $timeout);
+            $apiItems = ($providers['api'] ?? 'astronomyEventsFromApi')($apiRequest, $context . ' API groups', $timeout);
+            $apiItems = astronomyEventsPrepareItems($apiItems, $startUtc, $endUtc, $request);
+            $items = array_merge($items, $apiItems);
+            astronomyEventsRecordDiagnostic($context, ['group' => 'api', 'requested' => 'api', 'used' => 'api',
+                'types' => $apiTypes, 'result_count' => count($apiItems)]);
             if ($upcomingProfile) {
                 homeUpcomingProfileAdd('llamada grupos API · ' . $context, (hrtime(true) - $apiStarted) / 1_000_000);
-                homeUpcomingProfileCount('eventos API obtenidos', count($items));
+                homeUpcomingProfileCount('eventos API obtenidos', count($apiItems));
             }
         } catch (Throwable $apiException) {
-            if ($apiGroups === []) {
+            if ($apiGroups === [] || $apiTypesWithoutFallback !== []) {
+                astronomyEventsSourceTransition($context, implode(',', $apiTypesWithoutFallback), 'api', 'unavailable', 'api_unavailable_no_fallback', $apiException);
                 throw $apiException;
-            }
-            if ($apiTypesWithoutFallback !== []) {
-                astronomyEventsRecordDiagnostic($context, [
-                    'group' => 'api_only',
-                    'requested' => 'api',
-                    'used' => 'unavailable',
-                    'reason' => 'api_unavailable_no_fallback',
-                    'types' => $apiTypesWithoutFallback,
-                ]);
             }
             foreach (array_keys($apiGroups) as $eventGroup) {
                 $items = array_merge($items, astronomyEventsForApiFallback(
@@ -294,7 +294,9 @@ function astronomyEventsUntraced(array $request, string $context = 'events', int
                     (float) ($request['longitude'] ?? 0.0),
                     (string) ($request['timezone'] ?? 'UTC'),
                     $context,
-                    $apiException
+                    $apiException,
+                    $request,
+                    $providers
                 ));
             }
         }
@@ -309,38 +311,16 @@ function astronomyEventsUntraced(array $request, string $context = 'events', int
             (float) ($request['latitude'] ?? 0.0),
             (float) ($request['longitude'] ?? 0.0),
             (string) ($request['timezone'] ?? 'UTC'),
-            $context
+            $context,
+            $request,
+            $timeout,
+            $providers
         ));
         if ($upcomingProfile) homeUpcomingProfileAdd('llamada grupo local: ' . $eventGroup . ' · ' . $context, (hrtime(true) - $localStarted) / 1_000_000);
     }
 
-    if (in_array('eclipse', $requestedTypes, true)) {
-        $normalizationStarted = hrtime(true);
-        $items = astronomyNormalizeEclipseItems(
-            $items,
-            $startUtc,
-            $endUtc,
-            (float) ($request['latitude'] ?? 0.0),
-            (float) ($request['longitude'] ?? 0.0),
-            (string) ($request['timezone'] ?? 'UTC')
-        );
-        if ($upcomingProfile) homeUpcomingProfileAdd('normalización y enriquecimiento local de eclipses', (hrtime(true) - $normalizationStarted) / 1_000_000);
-    }
-
-    if (in_array('conjunction', $requestedTypes, true)) {
-        $normalizationStarted = hrtime(true);
-        $items = astronomyNormalizeConjunctionItems(
-            $items,
-            $startUtc,
-            $endUtc,
-            (float) ($request['latitude'] ?? 0.0),
-            (float) ($request['longitude'] ?? 0.0),
-            (string) ($request['timezone'] ?? 'UTC')
-        );
-        if ($upcomingProfile) homeUpcomingProfileAdd('enriquecimiento local de conjunciones', (hrtime(true) - $normalizationStarted) / 1_000_000);
-    }
-
     $sortStarted = hrtime(true);
+    $items = astronomyEventsUniqueItems($items);
     usort($items, 'astronomyEventsChronologicalComparison');
     if ($upcomingProfile) {
         homeUpcomingProfileAdd('ordenamiento por operación', (hrtime(true) - $sortStarted) / 1_000_000);
@@ -360,7 +340,8 @@ function astronomyEvents(array $request, string $context = 'events', int $timeou
     ];
     return astronomyTraceExecute('events', $context, [
         'parameters' => $request, 'timeout_seconds' => $timeout,
-    ], $location, static fn(): array => astronomyEventsUntraced($request, $context, $timeout));
+    ], $location, static fn(): array => astronomyEventsUntraced($request, $context, $timeout),
+        static fn(array $result): array => $result + ['source_diagnostics' => $GLOBALS['astronomy_event_diagnostics'][$context] ?? []]);
 }
 
 /** @param list<string> $types @return list<array<string,mixed>> */
@@ -387,7 +368,95 @@ function astronomyEventsFromPhpFacade(array $request, array $types): array
     return array_values(array_filter($result['items'], 'is_array'));
 }
 
-/** @return list<array<string,mixed>> */
+/** @return array<string,mixed> */
+function astronomyEventsRequestForRange(DateTimeImmutable $start, DateTimeImmutable $end,
+    float $latitude, float $longitude, string $timezone): array
+{
+    $zone = new DateTimeZone($timezone);
+    return ['start_date' => $start->setTimezone($zone)->format('Y-m-d'),
+        'days' => (int) $start->setTimezone($zone)->diff($end->setTimezone($zone))->days,
+        'latitude' => $latitude, 'longitude' => $longitude, 'timezone' => $timezone];
+}
+
+/** Normalization belongs to each attempt, so an unusable local result can fall back. */
+function astronomyEventsPrepareItems(array $items, DateTimeImmutable $start, DateTimeImmutable $end, array $request): array
+{
+    foreach ($items as $item) {
+        if (!is_array($item) || !is_string($item['type'] ?? null)
+            || astronomyEventTimestamp($item['datetime'] ?? null) === null) {
+            throw new UnexpectedValueException('La fuente de eventos devolvió un contrato inválido.');
+        }
+    }
+    $types = array_column($items, 'type');
+    $latitude = (float) ($request['latitude'] ?? 0.0);
+    $longitude = (float) ($request['longitude'] ?? 0.0);
+    $timezone = (string) ($request['timezone'] ?? 'UTC');
+    if (in_array('eclipse', $types, true)) $items = astronomyNormalizeEclipseItems($items, $start, $end, $latitude, $longitude, $timezone);
+    if (in_array('conjunction', $types, true)) $items = astronomyNormalizeConjunctionItems($items, $start, $end, $latitude, $longitude, $timezone);
+    return $items;
+}
+
+/** Exact identity only: never merge nearby events from different scientific models. */
+function astronomyEventsUniqueItems(array $items): array
+{
+    $unique = [];
+    foreach ($items as $item) {
+        $instant = (new DateTimeImmutable($item['datetime']))->setTimezone(new DateTimeZone('UTC'))->format('U.u');
+        $key = json_encode([$item['type'], $item['subtype'] ?? '', $instant], JSON_THROW_ON_ERROR);
+        if (!isset($unique[$key])) {
+            $unique[$key] = $item;
+        } else {
+            // Preserve the first provider's canonical values, filling missing metadata only.
+            $unique[$key]['details'] = array_replace($item['details'] ?? [], $unique[$key]['details'] ?? []);
+        }
+    }
+    return array_values($unique);
+}
+
+function astronomyEventsSourceTransition(string $context, string $group, string $from, string $to,
+    string $reason, ?Throwable $error = null): void
+{
+    $transition = ['group' => $group, 'from' => $from, 'to' => $to, 'reason' => $reason];
+    if ($error !== null) $transition['technical_error'] = get_debug_type($error) . ': ' . $error->getMessage();
+    $GLOBALS['astronomy_event_diagnostics'][$context]['transitions'][] = $transition;
+    error_log('Aquellas Lunas events source transition: ' . json_encode($transition, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
+}
+
+/** Callables allow exercising the actual orchestration without network or database writes. */
+function astronomyEventsResolveLocalFirst(string $group, DateTimeImmutable $start, DateTimeImmutable $end,
+    float $latitude, float $longitude, string $timezone, string $context, array $request, int $timeout,
+    array $providers = [], bool $allowApi = true, string $requested = 'auto', ?Throwable $priorError = null): array
+{
+    $request += astronomyEventsRequestForRange($start, $end, $latitude, $longitude, $timezone);
+    $prepare = static fn(array $items): array => astronomyEventsPrepareItems($items, $start, $end, $request);
+    $from = $requested === 'api' ? 'api' : 'database';
+    try {
+        if (($providers['coverage'] ?? 'astronomyEventDatabaseCovers')($start, $end, $group)) {
+            if ($priorError !== null) astronomyEventsSourceTransition($context, $group, 'api', 'database', 'api_unavailable', $priorError);
+            return astronomyEventsTimedSource($context, $group, $requested, 'database',
+                static fn(): array => $prepare(($providers['database'] ?? 'astronomyEventsFromDatabase')($group, $start, $end)),
+                $requested === 'api' ? 'api' : null);
+        }
+        astronomyEventsSourceTransition($context, $group, $from, 'php', 'database_coverage_unverified', $priorError);
+    } catch (Throwable $error) {
+        astronomyEventsSourceTransition($context, $group, 'database', 'php', 'database_unavailable', $error);
+    }
+    try {
+        return astronomyEventsTimedSource($context, $group, $requested, 'php',
+            static fn(): array => $prepare(($providers['php'] ?? 'astronomyEventsFromPhp')($group, $start, $end, $latitude, $longitude, $timezone)), $from);
+    } catch (Throwable $error) {
+        if (!$allowApi) {
+            astronomyEventsSourceTransition($context, $group, 'php', 'unavailable', 'local_fallback_failed', $error);
+            throw $error;
+        }
+        astronomyEventsSourceTransition($context, $group, 'php', 'api', 'php_unavailable', $error);
+    }
+    // Restrict the last resort to this group; preserve the caller's clock window and options.
+    $request['types'] = astronomyEventPublicTypeForGroup($group);
+    return astronomyEventsTimedSource($context, $group, $requested, 'api',
+        static fn(): array => $prepare(($providers['api'] ?? 'astronomyEventsFromApi')($request, $context . ' ' . $group . ' API fallback', $timeout)), 'php');
+}
+
 function astronomyEventsForApiFallback(
     string $eventGroup,
     DateTimeImmutable $startUtc,
@@ -396,45 +465,12 @@ function astronomyEventsForApiFallback(
     float $longitude,
     string $timezone,
     string $context,
-    Throwable $apiException
+    Throwable $apiException,
+    array $request = [],
+    array $providers = []
 ): array {
-    $supportsPhp = in_array('php', astronomyEventSourceCatalog()[$eventGroup]['sources'] ?? [], true);
-    if (astronomyEventDatabaseCovers($startUtc, $endUtc)) {
-        try {
-            $items = astronomyEventsTimedSource($context, $eventGroup, 'api', 'database', static fn(): array => astronomyEventsFromDatabase($eventGroup, $startUtc, $endUtc), 'api');
-            astronomyEventsRecordDiagnostic($context, [
-                'group' => $eventGroup,
-                'requested' => 'api',
-                'used' => 'database',
-                'reason' => 'api_unavailable',
-            ]);
-            return $items;
-        } catch (Throwable $databaseException) {
-            if (!$supportsPhp) {
-                throw $apiException;
-            }
-            $items = astronomyEventsTimedSource($context, $eventGroup, 'api', 'php', static fn(): array => astronomyEventsFromPhp($eventGroup, $startUtc, $endUtc, $latitude, $longitude, $timezone), 'database');
-            astronomyEventsRecordDiagnostic($context, [
-                'group' => $eventGroup,
-                'requested' => 'api',
-                'used' => 'php',
-                'reason' => 'api_unavailable_database_unavailable',
-            ]);
-            return $items;
-        }
-    }
-
-    if (!$supportsPhp) {
-        throw $apiException;
-    }
-    $items = astronomyEventsTimedSource($context, $eventGroup, 'api', 'php', static fn(): array => astronomyEventsFromPhp($eventGroup, $startUtc, $endUtc, $latitude, $longitude, $timezone), 'api');
-    astronomyEventsRecordDiagnostic($context, [
-        'group' => $eventGroup,
-        'requested' => 'api',
-        'used' => 'php',
-        'reason' => 'api_unavailable_database_out_of_coverage',
-    ]);
-    return $items;
+    return astronomyEventsResolveLocalFirst($eventGroup, $startUtc, $endUtc, $latitude, $longitude,
+        $timezone, $context, $request, 35, $providers, false, 'api', $apiException);
 }
 
 function astronomyEventGroupFromPublicType(string $publicType): ?string
@@ -498,6 +534,8 @@ function astronomyEventsTimedSource(
     try {
         $items = $operation();
         $elapsed = (hrtime(true) - $started) / 1_000_000;
+        astronomyEventsRecordDiagnostic($context, ['group' => $eventGroup, 'requested' => $requestedSource,
+            'used' => $usedSource, 'result_count' => count($items)]);
         astronomyRecordDiagnostic([
             'label' => $context . ' · ' . $eventGroup,
             'requested_source' => $requestedSource,
@@ -511,6 +549,8 @@ function astronomyEventsTimedSource(
         return $items;
     } catch (Throwable $exception) {
         $elapsed = (hrtime(true) - $started) / 1_000_000;
+        error_log('Aquellas Lunas events ' . $eventGroup . ' source ' . $usedSource . ' failed: '
+            . get_debug_type($exception) . ': ' . $exception->getMessage());
         astronomyRecordDiagnostic([
             'label' => $context . ' · ' . $eventGroup,
             'requested_source' => $requestedSource,
@@ -535,33 +575,29 @@ function astronomyEventsForGroup(
     float $latitude,
     float $longitude,
     string $timezone,
-    string $context
+    string $context,
+    array $request = [],
+    int $timeout = 35,
+    array $providers = []
 ): array {
+    $request += astronomyEventsRequestForRange($startUtc, $endUtc, $latitude, $longitude, $timezone);
+    $prepare = static fn(array $items): array => astronomyEventsPrepareItems($items, $startUtc, $endUtc, $request);
+    $database = static fn(): array => $prepare(($providers['database'] ?? 'astronomyEventsFromDatabase')($eventGroup, $startUtc, $endUtc));
+    $php = static fn(): array => $prepare(($providers['php'] ?? 'astronomyEventsFromPhp')($eventGroup, $startUtc, $endUtc, $latitude, $longitude, $timezone));
     if ($source === 'database') {
-        return astronomyEventsTimedSource($context, $eventGroup, 'database', 'database', static fn(): array => astronomyEventsFromDatabase($eventGroup, $startUtc, $endUtc));
+        return astronomyEventsTimedSource($context, $eventGroup, 'database', 'database', $database);
     }
     if ($source === 'php') {
-        return astronomyEventsTimedSource($context, $eventGroup, 'php', 'php', static fn(): array => astronomyEventsFromPhp($eventGroup, $startUtc, $endUtc, $latitude, $longitude, $timezone));
+        return astronomyEventsTimedSource($context, $eventGroup, 'php', 'php', $php);
     }
     if ($source === 'auto') {
-        if (astronomyEventDatabaseCovers($startUtc, $endUtc)) {
-            try {
-                return astronomyEventsTimedSource($context, $eventGroup, 'auto', 'database', static fn(): array => astronomyEventsFromDatabase($eventGroup, $startUtc, $endUtc));
-            } catch (Throwable $exception) {
-                astronomyEventsRecordDiagnostic($context, [
-                    'group' => $eventGroup,
-                    'mode' => 'auto',
-                    'fallback' => 'php',
-                    'reason' => 'database_unavailable',
-                ]);
-            }
-        }
-        return astronomyEventsTimedSource($context, $eventGroup, 'auto', 'php', static fn(): array => astronomyEventsFromPhp($eventGroup, $startUtc, $endUtc, $latitude, $longitude, $timezone), astronomyEventDatabaseCovers($startUtc, $endUtc) ? 'database' : null);
+        return astronomyEventsResolveLocalFirst($eventGroup, $startUtc, $endUtc, $latitude, $longitude,
+            $timezone, $context, $request, $timeout, $providers);
     }
     if ($source === 'compare') {
-        $phpItems = astronomyEventsTimedSource($context . ' compare', $eventGroup, 'compare', 'php', static fn(): array => astronomyEventsFromPhp($eventGroup, $startUtc, $endUtc, $latitude, $longitude, $timezone));
+        $phpItems = astronomyEventsTimedSource($context . ' compare', $eventGroup, 'compare', 'php', $php);
         try {
-            $databaseItems = astronomyEventsTimedSource($context, $eventGroup, 'compare', 'database', static fn(): array => astronomyEventsFromDatabase($eventGroup, $startUtc, $endUtc));
+            $databaseItems = astronomyEventsTimedSource($context, $eventGroup, 'compare', 'database', $database);
             astronomyEventsRecordDiagnostic($context, [
                 'group' => $eventGroup,
                 'mode' => 'compare',
@@ -1030,13 +1066,6 @@ function astronomyEventTitle(string $eventGroup, string $subtype): string
     return $titles[$eventGroup][$subtype] ?? ($eventGroup === 'lunar_conjunction' ? 'Conjunción lunar' : $subtype);
 }
 
-function astronomyEventDatabaseCovers(DateTimeImmutable $startUtc, DateTimeImmutable $endUtc): bool
-{
-    $coverageStart = new DateTimeImmutable(ASTRONOMY_EVENT_DATABASE_START);
-    $coverageEnd = new DateTimeImmutable(ASTRONOMY_EVENT_DATABASE_END);
-    return $startUtc >= $coverageStart && $endUtc <= $coverageEnd;
-}
-
 /** @return list<array<string,mixed>> */
 function astronomyCompareEvents(string $eventGroup, array $databaseItems, array $phpItems): array
 {
@@ -1163,7 +1192,8 @@ function astronomyEventsRecordDiagnostic(string $context, array $diagnostic): vo
     $groups = is_array($existing['groups'] ?? null) ? $existing['groups'] : [];
     $eventGroup = is_string($diagnostic['group'] ?? null) ? $diagnostic['group'] : 'unknown';
     $groups[$eventGroup] = $diagnostic;
-    $GLOBALS['astronomy_event_diagnostics'][$context] = $diagnostic + ['groups' => $groups];
+    $GLOBALS['astronomy_event_diagnostics'][$context] = $diagnostic + ['groups' => $groups,
+        'transitions' => $existing['transitions'] ?? []];
 }
 
 /** @return array<string,mixed> */

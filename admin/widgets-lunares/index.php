@@ -33,16 +33,81 @@ $html = static fn(mixed $value): string => htmlspecialchars((string) $value, ENT
             <h2>Generador de embeds</h2>
             <p>Configurá una variante, comprobala en la vista previa y copiá la URL o el iframe. Estos widgets no aparecen en el sitio público.</p>
             <div class="lunar-widget-admin__grid">
-                <label><span>Widget</span><select data-widget-kind><option value="libration">Libración lunar</option><option value="lunar-scene">Escena lunar configurable</option><option value="interactive">Luna interactiva</option><option value="earth-moon">Fases Tierra–Luna</option><option value="full-moon-sizes">Tamaño de próximas lunas llenas</option><option value="eclipse">Eclipse lunar</option><option value="real-lunar-eclipse">Eclipse lunar real</option><option value="real-solar-eclipse">Eclipse solar real</option><option value="solar-space-eclipse">Eclipse solar desde el espacio</option></select></label>
+                <label><span>Widget</span><select data-widget-kind><option value="libration">Libración lunar</option><option value="lunar-scene">Escena lunar configurable</option><option value="interactive">Luna interactiva</option><option value="lunar-globe">Globo lunar · Eje y rotación</option><option value="earth-moon">Fases Tierra–Luna</option><option value="tides">La Luna y las dos mareas altas</option><option value="daily-motion">La Luna, noche tras noche, a la misma hora</option><option value="full-moon-sizes">Tamaño de próximas lunas llenas</option><option value="eclipse">Eclipse lunar</option><option value="real-lunar-eclipse">Eclipse lunar real</option><option value="real-solar-eclipse">Eclipse solar real</option><option value="solar-space-eclipse">Eclipse solar desde el espacio</option></select></label>
 
                 <fieldset data-widget-options="libration">
-                    <legend>Libración lunar</legend>
+                    <legend>Apariencia lunar</legend>
+                    <label><span>Perspectiva</span><select data-option="view"><option value="topocentric">Topocéntrica</option><option value="geocentric">Geocéntrica</option></select></label>
+                    <label><span>Orientación de presentación</span><select data-option="orientation" data-libration-admin-orientation><option value="auto">Automática según hemisferio</option><option value="north">Norte celeste arriba</option><option value="south">Sur celeste arriba</option></select></label>
+                    <label><span>Perfil visual</span><select data-option="profile" data-libration-admin-profile><option value="enhanced">Colores realzados</option><option value="nasa">Natural NASA · experimental</option><option value="nasa_topography">Natural NASA · topografía experimental</option><option value="telescope">Natural telescópica · experimental</option><option value="custom">Personalizado</option></select></label>
+                    <label><span>Tamaño angular variable</span><select data-option="angular_size"><option value="1">Activado</option><option value="0">Desactivado</option></select></label>
+                    <label><span>Intervalo</span><select data-option="period"><option value="month">Mes lunar</option><option value="night">12 horas</option></select></label>
                     <p class="lunar-widget-admin__appearance-note">La apariencia usa la configuración guardada en <a href="../luna-portada/">La Luna de tu fecha favorita</a>.</p>
                     <label><span>Iluminación</span><select data-option="mode"><option value="realistic">Realista</option><option value="full">Totalmente iluminada</option></select></label>
                     <label><span>Reproducción automática</span><select data-option="autoplay"><option value="1">Activada</option><option value="0">Desactivada</option></select></label>
                     <label><span>Velocidad</span><input type="number" min="0.25" max="8" step="0.25" value="1" data-option="speed"></label>
                     <label class="lunar-widget-admin__range"><span>Zoom</span><input type="range" min="0.65" max="1.35" step="0.05" value="1" data-option="zoom" data-libration-zoom><output data-libration-zoom-value>100 %</output></label>
+                    <label><span>Marca de agua</span><select data-option="watermark" data-libration-admin-watermark><option value="1">Activada</option><option value="0">Desactivada</option></select></label>
                     <label><span>Controles</span><select data-option="controls"><option value="1">Visibles</option><option value="0">Ocultos</option></select></label>
+                    <section class="lunar-widget-admin__custom" data-libration-admin-custom>
+                        <div class="lunar-widget-admin__custom-heading">
+                            <div><strong>Parámetros Three.js</strong><span>Los cambios se aplican sobre la escena actual.</span></div>
+                            <button type="button" class="button compact-secondary-button" data-libration-admin-reset>Restablecer perfil de partida</button>
+                        </div>
+                        <details open>
+                            <summary>Iluminación</summary>
+                            <div class="lunar-widget-admin__parameter-grid">
+                                <label><span>Luz direccional</span><input type="range" min="0" max="8" step="0.05" data-libration-admin-param="sunIntensity"><output data-libration-admin-output="sunIntensity"></output></label>
+                                <label><span>Color direccional</span><input type="color" data-libration-admin-param="sunColor"></label>
+                                <label><span>Luz ambiente</span><input type="range" min="0" max="1" step="0.005" data-libration-admin-param="ambientIntensity"><output data-libration-admin-output="ambientIntensity"></output></label>
+                                <label><span>Color ambiente</span><input type="color" data-libration-admin-param="ambientColor"></label>
+                                <label><span>Exposición</span><input type="range" min="0.5" max="2" step="0.01" data-libration-admin-param="exposure"><output data-libration-admin-output="exposure"></output></label>
+                            </div>
+                        </details>
+                        <details>
+                            <summary>Material y textura</summary>
+                            <div class="lunar-widget-admin__parameter-grid">
+                                <label><span>Rugosidad</span><input type="range" min="0" max="1" step="0.01" data-libration-admin-param="roughness"><output data-libration-admin-output="roughness"></output></label>
+                                <label><span>Metallicidad</span><input type="range" min="0" max="1" step="0.01" data-libration-admin-param="metalness"><output data-libration-admin-output="metalness"></output></label>
+                                <label><span>Brillo</span><input type="range" min="0.5" max="1.5" step="0.01" data-libration-admin-param="textureBrightness"><output data-libration-admin-output="textureBrightness"></output></label>
+                                <label><span>Contraste</span><input type="range" min="0.5" max="2" step="0.01" data-libration-admin-param="textureContrast"><output data-libration-admin-output="textureContrast"></output></label>
+                                <label><span>Gamma</span><input type="range" min="0.5" max="2" step="0.01" data-libration-admin-param="textureGamma"><output data-libration-admin-output="textureGamma"></output></label>
+                                <label><span>Saturación</span><input type="range" min="0" max="2" step="0.01" data-libration-admin-param="textureSaturation"><output data-libration-admin-output="textureSaturation"></output></label>
+                            </div>
+                        </details>
+                        <details>
+                            <summary>Normal map</summary>
+                            <div class="lunar-widget-admin__parameter-grid">
+                                <label><span>Intensidad</span><input type="range" min="0" max="4" step="0.05" data-libration-admin-param="normalScale"><output data-libration-admin-output="normalScale"></output></label>
+                            </div>
+                        </details>
+                        <details>
+                            <summary>Resplandor</summary>
+                            <div class="lunar-widget-admin__parameter-grid">
+                                <label><span>Tipo</span><select data-libration-admin-param="glowMode"><option value="off">Desactivado</option><option value="halo">Halo</option><option value="sky_diffusion">Difusión de cielo</option></select></label>
+                                <label><span>Intensidad</span><input type="range" min="0" max="2" step="0.01" data-libration-admin-param="glowScale"><output data-libration-admin-output="glowScale"></output></label>
+                                <label><span>Color</span><input type="color" data-libration-admin-param="glowColor"></label>
+                                <label><span>Extensión</span><input type="range" min="1.05" max="3" step="0.05" data-libration-admin-param="glowRadius"><output data-libration-admin-output="glowRadius"></output></label>
+                                <label><span>Suavidad</span><input type="range" min="0.1" max="1" step="0.01" data-libration-admin-param="glowSoftness"><output data-libration-admin-output="glowSoftness"></output></label>
+                            </div>
+                        </details>
+                        <details>
+                            <summary>Fondo</summary>
+                            <div class="lunar-widget-admin__parameter-grid">
+                                <label><span>Brillo</span><input type="range" min="0" max="0.3" step="0.01" data-libration-admin-param="backgroundBrightness"><output data-libration-admin-output="backgroundBrightness"></output></label>
+                                <label><span>Degradado horizontal</span><input type="range" min="0" max="0.3" step="0.01" data-libration-admin-param="backgroundGradient"><output data-libration-admin-output="backgroundGradient"></output></label>
+                            </div>
+                        </details>
+                        <details>
+                            <summary>Topografía experimental</summary>
+                            <div class="lunar-widget-admin__parameter-grid">
+                                <label class="lunar-widget-admin__check"><input type="checkbox" data-libration-admin-param="topography"><span>Desplazamiento geométrico LOLA</span></label>
+                                <label><span>Escala (1 = física)</span><input type="range" min="0.5" max="1.5" step="0.01" data-libration-admin-param="displacementScale"><output data-libration-admin-output="displacementScale"></output></label>
+                                <label class="lunar-widget-admin__check"><input type="checkbox" data-libration-admin-param="shadows"><span>Sombras proyectadas</span></label>
+                            </div>
+                            <p>El normal map modifica la luz por píxel. El desplazamiento cambia la malla; las sombras proyectadas requieren esa topografía.</p>
+                        </details>
+                    </section>
                 </fieldset>
 
                 <fieldset data-widget-options="lunar-scene" hidden>
@@ -70,6 +135,20 @@ $html = static fn(mixed $value): string => htmlspecialchars((string) $value, ENT
                     <label><span>Color del borde</span><input type="color" value="#263f62" data-option="sky_edge_color"></label>
                     <label><span>Brillo del borde</span><input type="number" min="0" max="2" step="0.05" value="1" data-option="sky_edge_brightness"></label>
                     <label><span>Extensión del gradiente (%)</span><input type="number" min="25" max="100" step="1" value="64" data-option="sky_gradient_radius"></label>
+                </fieldset>
+
+                <fieldset data-widget-options="tides" hidden>
+                    <legend>La Luna y las dos mareas altas</legend>
+                    <input type="hidden" data-option="v" value="2">
+                    <label><span>Estado inicial</span><select data-option="step"><option value="1">1. Atracción gravitatoria</option><option value="3">2. Aceleración relativa</option><option value="4">3. Deformación idealizada</option><option value="2">Complemento: baricentro Tierra–Luna</option></select></label>
+                    <p class="lunar-widget-admin__appearance-note">Esquema educativo con deformación exagerada. El visitante puede recorrer los tres pasos y consultar el complemento del baricentro.</p>
+                </fieldset>
+
+                <fieldset data-widget-options="daily-motion" hidden>
+                    <legend>Desplazamiento diario de la Luna</legend>
+                    <p class="lunar-widget-admin__appearance-note">Compara un ciclo lunar a la misma hora local. El visitante puede elegir otra noche y horario; el enlace compartible del widget conserva también su ubicación.</p>
+                    <label><span>Noche de referencia (vacía: hoy)</span><input type="date" min="1900-01-01" max="2050-12-31" value="" data-option="date"></label>
+                    <label><span>Hora local inicial</span><input type="time" value="21:00" data-option="time"></label>
                 </fieldset>
 
                 <fieldset data-widget-options="full-moon-sizes" hidden>
@@ -200,7 +279,7 @@ $html = static fn(mixed $value): string => htmlspecialchars((string) $value, ENT
 
                 <fieldset data-widget-options="solar-space-eclipse" hidden>
                     <legend>Eclipse solar desde el espacio</legend>
-                    <p class="lunar-widget-admin__appearance-note">La sombra y el terminador usan geometría geocéntrica real. Sólo la distancia visual Tierra–Luna está comprimida.</p>
+                    <p class="lunar-widget-admin__appearance-note">Sol, Luna y conos forman una escena didáctica con distancias comprimidas. La sombra sobre la Tierra se calcula por separado con posiciones astronómicas reales; los conos visibles no predicen sus límites.</p>
                     <label><span>Fecha del eclipse</span><input type="date" value="2026-08-12" data-option="date"></label>
                     <label><span>Reproducción automática</span><select data-option="autoplay"><option value="0">Desactivada</option><option value="1">Activada</option></select></label>
                     <label><span>Velocidad inicial</span><input type="number" min="0.25" max="8" step="0.25" value="1" data-option="speed"></label>
@@ -240,11 +319,15 @@ $html = static fn(mixed $value): string => htmlspecialchars((string) $value, ENT
         <section class="card lunar-widget-admin__preview">
             <div><h2>Vista previa</h2><p data-widget-preview-status role="status">Actualización automática.</p></div>
             <div class="lunar-widget-admin__video-actions" data-libration-video-actions>
-                <button type="button" class="button compact-secondary-button" data-export-video="16:9">Exportar video 16:9</button>
+                <label class="lunar-widget-admin__export-lunations"><span>Extensión del video</span><select data-export-lunations><option value="1">1 lunación</option><option value="2">2 lunaciones</option><option value="3">3 lunaciones</option><option value="4">4 lunaciones</option></select></label>
+                <label class="lunar-widget-admin__export-option"><span>Fecha en el video</span><select data-export-date><option value="0">Desactivada</option><option value="1">Activada</option></select></label>
+                <span data-export-duration>Duración estimada: —</span>
+                <button type="button" class="button compact-secondary-button" data-export-video="4:5">Exportar video feed 4:5</button>
                 <button type="button" class="button compact-secondary-button" data-export-video="9:16">Exportar video 9:16</button>
+                <button type="button" class="button compact-secondary-button" data-cancel-video hidden>Cancelar exportación</button>
                 <span data-video-export-status role="status" aria-live="polite"></span>
             </div>
-            <div class="lunar-widget-admin__preview-frame" data-widget-preview-frame data-aspect="16:9">
+            <div class="lunar-widget-admin__preview-frame" data-widget-preview-frame data-aspect="libration">
                 <iframe title="Vista previa del widget lunar" data-widget-preview loading="eager"></iframe>
             </div>
         </section>

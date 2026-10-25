@@ -68,16 +68,18 @@ function moonApparentRotation(
     DateTimeImmutable $instant,
     float $latitude,
     float $longitude,
-    string $timezone
+    string $timezone,
+    float $elevationMeters = 0.0
 ): ?array {
     try {
         $geometry = (new MoonBrightLimbCalculator())->calculate(
             $instant,
-            new AstronomyObserver($latitude, $longitude, $timezone)
+            new AstronomyObserver($latitude, $longitude, $timezone, $elevationMeters)
         );
         $rendererDegrees = (float) $geometry['rotation_degrees'];
         return [
             'renderer_degrees' => $rendererDegrees,
+            'bright_limb_angle_degrees' => (float) $geometry['bright_limb_angle_degrees'],
             // GD rota positivo en sentido antihorario; CSS lo hace en sentido horario.
             'css_degrees' => -$rendererDegrees,
         ];

@@ -1,0 +1,10 @@
+.lunar-globe__view { position: absolute; inset: 3.5rem 0 2.8rem; touch-action: none; cursor: grab; }
+.lunar-globe__view:active { cursor: grabbing; }
+.lunar-globe__view canvas { display: block; width: 100%; height: 100%; }
+.lunar-globe__help { position: absolute; bottom: .7rem; left: .5rem; right: .5rem; margin: 0; text-align: center; color: #b9c7df; font-size: .72rem; }
+.lunar-globe__pole { position: absolute; pointer-events: none; white-space: nowrap; transform: translate(-50%, -50%); color: #f4d985; font-size: .8rem; font-weight: 700; text-shadow: 0 1px 4px #000; }
+.lunar-globe .lunar-widget__toolbar button { min-height: 2.75rem; }
+.lunar-globe .lunar-widget__toolbar button:disabled { opacity: .45; cursor: default; }
+.lunar-globe button:focus-visible, .lunar-globe__view:focus-visible { outline: 2px solid #f4d985; outline-offset: 2px; }
+.lunar-globe button[aria-pressed="true"] { border-color: #f4d985; }
+@media (max-width: 360px) { .lunar-globe__help { font-size: .65rem; } }

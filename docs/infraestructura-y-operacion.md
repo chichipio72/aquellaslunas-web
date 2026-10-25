@@ -56,10 +56,10 @@ la máquina.
 ## Producción y despliegue
 
 - URL y ruta documentadas: `https://aquellaslunas.com.ar/astro/` y
-  `/home8/aquellaslunascom/public_html/astro`.
+  `/home/aquellaslunascom/public_html/astro`.
 - Servidor documentado: cPanel/Apache, Alt-PHP 8.5 mediante CGI/FastCGI.
 - Configuración privada esperada:
-  `/home8/aquellaslunascom/config/astronomia.php`, fuera de `public_html`.
+  `/home/aquellaslunascom/config/astronomia.php`, fuera de `public_html`.
 - Publicación: `scripts/desplegar.sh`, FTPS explícito, sin `--delete` y con dry
   run. `vendor/` sólo se incluye con `--include-vendor` para Web Push.
 - No se verificaron hosting ni rutas externas durante esta auditoría.
@@ -71,7 +71,7 @@ la máquina.
 | `web/.env` | local | entorno, API, DB, Push, tienda, Mercado Pago y opciones | fuera de Git por `.gitignore` |
 | `web/.env.example` | plantilla | nombres y ejemplos no sensibles | versionado |
 | `api/.env` | mini PC | PostgreSQL y opciones API | fuera de Git por el `.gitignore` de API |
-| `/home8/aquellaslunascom/config/astronomia.php` | producción | API, DB, VAPID, administración, tienda y pagos | externo al repo y document root |
+| `/home/aquellaslunascom/config/astronomia.php` | producción | API, DB, VAPID, administración, tienda y pagos | externo al repo y document root |
 | credenciales FTPS consumidas por `scripts/desplegar.sh` | operación local | publicación cPanel | consultar el script/documentación; no registrar valores |
 | configuración Cloudflare/Tunnel/Access | cuenta Cloudflare | DNS, proxy y posible acceso a API | externa; no hay archivo local verificable |
 | `astronomy-engine/cache/satellite/tle-cache.json` | runtime | TLE públicos, no credenciales | ignorado por Git |

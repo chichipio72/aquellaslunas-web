@@ -27,15 +27,17 @@
   const initialUrl = new URL(window.location.href);
   try {
     const saved = JSON.parse(localStorage.getItem('photography.equipment') || 'null');
-    const sceneEntry = !initialUrl.searchParams.has('orientation') && (initialUrl.searchParams.has('scene') || initialUrl.searchParams.has('event_type'));
+    const automaticEntry = initialUrl.searchParams.get('initial_scene_resolved') !== '1'
+      && !(initialUrl.searchParams.has('focal') && initialUrl.searchParams.has('orientation'));
     let restoreUrl = false;
-    if (sceneEntry && !initialUrl.searchParams.has('preferred_orientation') && ['horizontal', 'vertical'].includes(saved?.orientation)) {
+    if (automaticEntry && !initialUrl.searchParams.has('preferred_orientation') && ['horizontal', 'vertical'].includes(saved?.orientation)) {
       initialUrl.searchParams.set('preferred_orientation', saved.orientation);
       restoreUrl = true;
     }
-    if (!initialUrl.searchParams.has('sensor') && saved?.sensor && saved?.focal && saved?.orientation) {
-      Object.entries(saved).forEach(([key, value]) => {
-        if (value === undefined || value === null || value === '' || (sceneEntry && key === 'orientation')) return;
+    if (!initialUrl.searchParams.has('sensor') && saved?.sensor) {
+      ['sensor', 'sensor_width', 'sensor_height'].forEach((key) => {
+        const value = saved[key];
+        if (initialUrl.searchParams.has(key) || value === undefined || value === null || value === '') return;
         initialUrl.searchParams.set(key, value);
       });
       restoreUrl = true;
@@ -321,6 +323,14 @@
     fovOutput.textContent = `${state.fov.horizontal.toFixed(2).replace('.', ',')}° × ${state.fov.vertical.toFixed(2).replace('.', ',')}°`;
     if (!replaceUrl) return;
     const url = new URL(window.location.href);
+    url.searchParams.set('initial_scene_resolved', '1');
+    url.searchParams.set('date', form.elements.date.value); url.searchParams.set('time', form.elements.time.value);
+    url.searchParams.set('time_offset', timeOffsetInput?.value || '0');
+    url.searchParams.set('horizon', horizonInput?.checked ? '1' : '0');
+    url.searchParams.set('objects', [...form.querySelectorAll('[data-object]:checked')].map((input) => input.value).join(','));
+    url.searchParams.set('orientation', form.querySelector('[name="orientation"]:checked')?.value || 'horizontal');
+    url.searchParams.set('orientation_auto', orientationAutoInput?.value || '0');
+    url.searchParams.set('sensor', form.querySelector('[data-sensor]')?.value || 'full_frame');
     url.searchParams.set('focal', focalInput.value); url.searchParams.set('aim', state.aim); url.searchParams.set('centering', state.centering ? '1' : '0'); url.searchParams.set('roll', String(state.roll)); url.searchParams.set('mode', state.displayMode);
     if (state.aim === 'manual') {
       url.searchParams.set('offset_x', offsetXInput.value); url.searchParams.set('offset_y', offsetYInput.value);
@@ -618,12 +628,19 @@
     const dateValue = form.elements.date?.value || '';
     const timeValue = form.elements.time?.value || '';
     const dateMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateValue);
-    const timeMatch = /^(\d{2}):(\d{2})$/.exec(timeValue);
-    if (dateMatch && timeMatch) {
-      const effective = new Date(Date.UTC(Number(dateMatch[1]), Number(dateMatch[2]) - 1, Number(dateMatch[3]), Number(timeMatch[1]), Number(timeMatch[2]) + offset));
+    const timeMatch = /^(\d{2}):(\d{2})(?::(\d{2}))?$/.exec(timeValue);
+    if (dateValue === form.dataset.baseDate && timeValue === form.dataset.baseTime && form.dataset.baseInstant) {
+      const effective = new Date(Date.parse(form.dataset.baseInstant) + offset * 60000);
+      const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: payload.astronomy.location.timezone,
+        year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }).formatToParts(effective).map(({type,value}) => [type,value]));
+      const effectiveDate = `${parts.year}-${parts.month}-${parts.day}`;
+      const clock = `${parts.hour}:${parts.minute}:${parts.second}`;
+      effectiveTimeOutput.textContent = effectiveDate === dateValue ? clock : `${parts.day}/${parts.month} ${clock}`;
+    } else if (dateMatch && timeMatch) {
+      const effective = new Date(Date.UTC(Number(dateMatch[1]), Number(dateMatch[2]) - 1, Number(dateMatch[3]), Number(timeMatch[1]), Number(timeMatch[2]) + offset, Number(timeMatch[3] || 0)));
       const two = (value) => String(value).padStart(2, '0');
       const effectiveDate = `${effective.getUTCFullYear()}-${two(effective.getUTCMonth() + 1)}-${two(effective.getUTCDate())}`;
-      const effectiveClock = `${two(effective.getUTCHours())}:${two(effective.getUTCMinutes())}`;
+      const effectiveClock = `${two(effective.getUTCHours())}:${two(effective.getUTCMinutes())}:${two(effective.getUTCSeconds())}`;
       effectiveTimeOutput.textContent = effectiveDate === dateValue ? effectiveClock : `${two(effective.getUTCDate())}/${two(effective.getUTCMonth() + 1)} ${effectiveClock}`;
     }
     const url = new URL(window.location.href);
@@ -637,10 +654,30 @@
     state.center = centerForAim();
     syncState(); render();
   };
+  let confirmedTemporalValue = `${form.elements.date?.value || ''}|${form.elements.time?.value || ''}`;
+  const confirmTemporalEdit = () => {
+    const nextValue = `${form.elements.date?.value || ''}|${form.elements.time?.value || ''}`;
+    if (nextValue === confirmedTemporalValue) return;
+    confirmedTemporalValue = nextValue;
+    updateEffectiveTime(); recenterForTimedChange(); requestAutomaticSubmit();
+  };
   form.querySelectorAll('input[name="date"],input[name="time"]').forEach((input) => {
-    input.addEventListener('input', () => { updateEffectiveTime(); recenterForTimedChange(); requestAutomaticSubmit(500); });
-    input.addEventListener('change', () => { updateEffectiveTime(); recenterForTimedChange(); requestAutomaticSubmit(); });
+    input.addEventListener('change', confirmTemporalEdit);
+    input.addEventListener('blur', confirmTemporalEdit);
+    input.addEventListener('keydown', (event) => {
+      if (event.key !== 'Enter') return;
+      event.preventDefault();
+      confirmTemporalEdit();
+    });
   });
+  document.querySelectorAll('[data-day-event-time]').forEach((button) => button.addEventListener('click', () => {
+    if (!(button instanceof HTMLButtonElement)) return;
+    if (form.elements.date && button.dataset.dayEventDate) form.elements.date.value = button.dataset.dayEventDate;
+    if (form.elements.time && button.dataset.dayEventTime) form.elements.time.value = button.dataset.dayEventTime;
+    if (timeOffsetInput) timeOffsetInput.value = '0';
+    confirmedTemporalValue = '';
+    confirmTemporalEdit();
+  }));
   timeOffsetInput?.addEventListener('input', () => { updateEffectiveTime(); recenterForTimedChange(); requestAutomaticSubmit(180); });
   timeOffsetInput?.addEventListener('change', () => { updateEffectiveTime(); recenterForTimedChange(); requestAutomaticSubmit(); });
   updateEffectiveTime();
@@ -685,5 +722,5 @@
     localStorage.setItem('photography.equipment', JSON.stringify(equipment));
   });
 
-  syncState(false); render(); ensureMoonThree();
+  syncState(); render(); ensureMoonThree();
 })();

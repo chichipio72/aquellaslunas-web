@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/includes/photography-scene.php';
+require_once __DIR__ . '/includes/photography-initial-scene.php';
 require_once __DIR__ . '/includes/astronomy-events.php';
 require_once __DIR__ . '/includes/photography-geometry.php';
 require_once __DIR__ . '/includes/photography-editorial.php';
@@ -27,35 +28,25 @@ function photographyNumber(mixed $value, float $minimum, float $maximum, float $
     return is_numeric($value) && is_finite((float) $value) && (float) $value >= $minimum && (float) $value <= $maximum ? (float) $value : $fallback;
 }
 
-function photographyDailyEventClock(mixed $value, DateTimeZone $timezone): ?string
+function photographyDailyEventMoment(mixed $value, DateTimeZone $timezone): ?DateTimeImmutable
 {
     if (!is_string($value) || trim($value) === '') return null;
     try {
-        return (new DateTimeImmutable($value))->setTimezone($timezone)->format('H:i');
+        return (new DateTimeImmutable($value))->setTimezone($timezone);
     } catch (Throwable) {
         return null;
     }
 }
 
-$location = astronomyLocationContext();
-if (isset($_GET['lat'], $_GET['lon'])) {
-    $latitude = photographyNumber($_GET['lat'], -90, 90, (float) $location['latitude']);
-    $longitude = photographyNumber($_GET['lon'], -180, 180, (float) $location['longitude']);
-    $elevation = photographyNumber($_GET['elevation'] ?? null, -500, 10000, 0.0);
-    try {
-        $location = ['name' => astronomyLocationCoordinateLabel($latitude, $longitude), 'latitude' => $latitude, 'longitude' => $longitude, 'elevation_meters' => $elevation, 'timezone' => astronomyResolveTimezone($latitude, $longitude), 'mode' => 'url', 'confirmed' => true];
-    } catch (Throwable $exception) {
-        // Una ubicación URL incompleta nunca reemplaza el contexto central válido.
-    }
-}
+$location = astronomyToolLocationContext(astronomyLocationContext(), $_GET);
 $now = get_current_datetime((string) $location['timezone']);
 $date = is_string($_GET['date'] ?? null) ? $_GET['date'] : $now->format('Y-m-d');
 $time = is_string($_GET['time'] ?? null) ? $_GET['time'] : $now->format('H:i');
-$wallTime = astronomyValidLocalWallTime($date, $time);
+$wallTime = astronomyValidLocalWallTime($date, $time, true);
 if ($wallTime === null || $date < '1900-01-01' || $date > '2050-12-31') {
     $date = $now->format('Y-m-d'); $time = $now->format('H:i'); $wallTime = $date . ' ' . $time;
 }
-$timeOffset = (int) round(photographyNumber($_GET['time_offset'] ?? null, -120, 120, 0.0));
+$timeOffset = (int) round(photographyNumber($_GET['time_offset'] ?? null, -(PHOTOGRAPHY_OBSERVABLE_SEARCH_MINUTES + PHOTOGRAPHY_MOON_CLEAR_SEARCH_MINUTES), PHOTOGRAPHY_OBSERVABLE_SEARCH_MINUTES + PHOTOGRAPHY_MOON_CLEAR_SEARCH_MINUTES, 0.0));
 $eventType = is_string($_GET['event_type'] ?? null) && in_array($_GET['event_type'], ['moonrise', 'moonset', 'conjunction', 'eclipse'], true) ? $_GET['event_type'] : null;
 $eventTime = null; $observationTime = null;
 try {
@@ -64,11 +55,14 @@ try {
 } catch (Throwable) {
     $eventTime = null; $observationTime = null; $eventType = null;
 }
-$observationMatchesForm = $observationTime instanceof DateTimeImmutable && $observationTime->format('Y-m-d H:i') === $date . ' ' . $time;
-$baseInstant = $observationMatchesForm ? $observationTime : new DateTimeImmutable($wallTime, new DateTimeZone((string) $location['timezone']));
-$instant = $timeOffset === 0 ? $baseInstant : $baseInstant->modify(($timeOffset > 0 ? '+' : '') . $timeOffset . ' minutes');
-$eventContext = $timeOffset === 0 && $observationMatchesForm && $eventType !== null ? ['type' => $eventType, 'canonical_time' => $eventTime?->format(DateTimeInterface::ATOM), 'observation_time' => $observationTime->format(DateTimeInterface::ATOM)] : null;
-$effectiveTimeLabel = $instant->format('Y-m-d') === $date ? $instant->format('H:i') : $instant->format('d/m H:i');
+$isHorizonEvent = in_array($eventType, ['moonrise', 'moonset'], true);
+$entryBase = $isHorizonEvent ? $eventTime : $observationTime;
+$observationMatchesForm = $entryBase instanceof DateTimeImmutable
+    && $entryBase->format(strlen($time) === 8 ? 'Y-m-d H:i:s' : 'Y-m-d H:i') === $date . ' ' . $time;
+$baseInstant = $observationMatchesForm ? $entryBase : new DateTimeImmutable($wallTime, new DateTimeZone((string) $location['timezone']));
+$instant = $baseInstant->setTimestamp($baseInstant->getTimestamp() + $timeOffset * 60);
+$eventContext = $observationMatchesForm && $eventType !== null ? ['type' => $eventType, 'canonical_time' => $eventTime?->format(DateTimeInterface::ATOM), 'observation_time' => $instant->format(DateTimeInterface::ATOM)] : null;
+$effectiveTimeLabel = $instant->format('Y-m-d') === $date ? $instant->format('H:i:s') : $instant->format('d/m H:i:s');
 $sensors = photographySensorPresets();
 $sensorId = is_string($_GET['sensor'] ?? null) && isset($sensors[$_GET['sensor']]) ? $_GET['sensor'] : 'full_frame';
 $sensorWidth = $sensorId === 'custom' ? photographyNumber($_GET['sensor_width'] ?? null, 1, 100, 36) : (float) $sensors[$sensorId]['width_mm'];
@@ -87,6 +81,24 @@ $objectIds = isset($_GET['objects']) && is_string($_GET['objects']) ? array_filt
 $aim = $hasExplicitAim ? (string) $_GET['aim'] : (($includeHorizon || $objectIds !== []) ? 'automatic' : 'moon');
 $manualOffsetX = $aim === 'manual' ? photographyNumber($_GET['offset_x'] ?? null, -180, 180, 0.0) : 0.0;
 $manualOffsetY = $aim === 'manual' ? photographyNumber($_GET['offset_y'] ?? null, -180, 180, 0.0) : 0.0;
+$initialSceneWarnings = [];
+$resolveInitialScene = photographyNeedsInitialScene($_GET);
+if ($resolveInitialScene) {
+    $initialScene = photographyResolveInitialScene($baseInstant, $location, array_replace($_GET, ['object_ids' => $objectIds, 'time_offset' => $timeOffset, 'event_type' => $eventType]), [
+        'sensor_width' => $sensorWidth, 'sensor_height' => $sensorHeight, 'roll' => $roll,
+        'preferred_orientation' => $preferredOrientation,
+        'explicit_orientation' => $hasExplicitOrientation ? $orientation : null,
+    ]);
+    $baseInstant = $initialScene['base']; $instant = $initialScene['instant'];
+    $date = $baseInstant->format('Y-m-d'); $time = $baseInstant->format('H:i:s');
+    $timeOffset = $initialScene['time_offset'];
+    $objectIds = $initialScene['objects']; $includeHorizon = $initialScene['horizon'];
+    $orientation = $initialScene['orientation']; $focal = $initialScene['focal']; $aim = $initialScene['aim'];
+    $manualOffsetX = $manualOffsetY = 0.0;
+    $initialSceneWarnings = $initialScene['warnings'];
+    if ($eventContext !== null) $eventContext['observation_time'] = $instant->format(DateTimeInterface::ATOM);
+    $effectiveTimeLabel = $instant->format('Y-m-d') === $date ? $instant->format('H:i:s') : $instant->format('d/m H:i:s');
+}
 $eclipseState = ['active' => false, 'type' => null, 'stage' => null, 'source' => 'astronomy_events'];
 try {
     $eclipseResponse = astronomyEvents([
@@ -98,26 +110,38 @@ try {
     error_log('Aquellas Lunas photography eclipse state unavailable: ' . $exception->getMessage());
 }
 $state = photographyAstronomicalScene($instant, $location, $objectIds, $eclipseState, $eventContext);
-if ($hasExplicitSceneEntry) {
+if (!$resolveInitialScene && $hasExplicitSceneEntry) {
     $orientation = photographyCompositionOrientation($state, $objectIds, $includeHorizon, $preferredOrientation);
 }
 $orientationSource = ($_GET['orientation_auto'] ?? '') === '1'
     ? 'scene_auto'
-    : ($hasExplicitOrientation ? 'explicit' : ($hasExplicitSceneEntry ? 'scene_auto' : 'preference'));
+    : ($hasExplicitOrientation ? 'explicit' : (($hasExplicitSceneEntry || $resolveInitialScene) ? 'scene_auto' : 'preference'));
 $dailyEventTimes = ['sunrise' => null, 'sunset' => null, 'moonrise' => null, 'moonset' => null];
 try {
     $dailyAstronomy = astronomyDataDaily($location, $date, false, 'photography daily events', 15);
     $eventTimezone = new DateTimeZone((string) $location['timezone']);
     $dailyEventTimes = [
-        'sunrise' => photographyDailyEventClock($dailyAstronomy['sun']['rise'] ?? null, $eventTimezone),
-        'sunset' => photographyDailyEventClock($dailyAstronomy['sun']['set'] ?? null, $eventTimezone),
-        'moonrise' => photographyDailyEventClock($dailyAstronomy['moon']['rise'] ?? null, $eventTimezone),
-        'moonset' => photographyDailyEventClock($dailyAstronomy['moon']['set'] ?? null, $eventTimezone),
+        'sunrise' => photographyDailyEventMoment($dailyAstronomy['sun']['rise'] ?? null, $eventTimezone),
+        'sunset' => photographyDailyEventMoment($dailyAstronomy['sun']['set'] ?? null, $eventTimezone),
+        'moonrise' => photographyDailyEventMoment($dailyAstronomy['moon']['rise'] ?? null, $eventTimezone),
+        'moonset' => photographyDailyEventMoment($dailyAstronomy['moon']['set'] ?? null, $eventTimezone),
     ];
+    foreach (['sunrise', 'sunset'] as $solarEventKey) {
+        $solarEventMoment = $dailyEventTimes[$solarEventKey];
+        if (!$solarEventMoment instanceof DateTimeImmutable) continue;
+        $solarEventScene = photographyAstronomicalScene($solarEventMoment, $location);
+        $dailyEventTimes[$solarEventKey] = ['moment' => $solarEventMoment, 'selectable' => $solarEventScene['moon']['visibility_state'] !== 'below_horizon'];
+    }
+    foreach (['moonrise', 'moonset'] as $lunarEventKey) {
+        if ($dailyEventTimes[$lunarEventKey] instanceof DateTimeImmutable) {
+            $dailyEventTimes[$lunarEventKey] = ['moment' => $dailyEventTimes[$lunarEventKey], 'selectable' => true];
+        }
+    }
 } catch (Throwable $exception) {
     error_log('Aquellas Lunas photography daily events unavailable: ' . $exception->getMessage());
 }
 $classification = photographySceneClassification($state, $includeHorizon);
+$classification['conditions'] = array_merge($classification['conditions'], $initialSceneWarnings);
 $elementCandidates = photographyElementCandidates($state, $includeHorizon);
 $selectedEditorialScene = null;
 try {
@@ -175,21 +199,22 @@ $pageSeo = aquellasLunasSeoPage($pageTitle, $pageDescription, '/fotografia.php')
   <header class="page-heading"><p class="eyebrow">Fotografía</p><h1>Planificador fotográfico lunar</h1><p>Nosotros ponemos la astronomía, la geometría y algunas referencias. La fotografía la hacés vos.</p></header>
   <section class="card photography-mode" aria-label="Modo de representación y horarios del día">
     <div class="photography-mode__buttons" data-photography-mode-selector><button type="button" data-display-mode="scheme" aria-pressed="<?= $displayMode === 'scheme' ? 'true' : 'false' ?>"<?= $displayMode === 'scheme' ? ' class="photography-mode__active"' : '' ?>>Esquema</button><button type="button" data-display-mode="simulated" aria-pressed="<?= $displayMode === 'simulated' ? 'true' : 'false' ?>"<?= $displayMode === 'simulated' ? ' class="photography-mode__active"' : '' ?>>Simulado <small>Cielo inicial</small></button></div>
-    <dl class="photography-day-events" aria-label="Salidas y puestas para el día seleccionado"><div><dt>Sol</dt><dd><span>Salida <time><?= htmlspecialchars($dailyEventTimes['sunrise'] ?? '—', ENT_QUOTES, 'UTF-8') ?></time></span><span>Puesta <time><?= htmlspecialchars($dailyEventTimes['sunset'] ?? '—', ENT_QUOTES, 'UTF-8') ?></time></span></dd></div><div><dt>Luna</dt><dd><span>Salida <time><?= htmlspecialchars($dailyEventTimes['moonrise'] ?? '—', ENT_QUOTES, 'UTF-8') ?></time></span><span>Puesta <time><?= htmlspecialchars($dailyEventTimes['moonset'] ?? '—', ENT_QUOTES, 'UTF-8') ?></time></span></dd></div></dl>
+    <dl class="photography-day-events" aria-label="Salidas y puestas para el día seleccionado"><?php foreach ([['Sol', 'sunrise', 'sunset'], ['Luna', 'moonrise', 'moonset']] as [$bodyLabel, $riseKey, $setKey]): ?><div><dt><?= $bodyLabel ?></dt><dd><?php foreach ([['Salida', $riseKey], ['Puesta', $setKey]] as [$eventLabel, $eventKey]): ?><?php $dailyEvent = $dailyEventTimes[$eventKey]; ?><span><?= $eventLabel ?> <?php if (is_array($dailyEvent) && $dailyEvent['selectable']): ?><button type="button" class="photography-day-event-action" data-day-event-time="<?= htmlspecialchars($dailyEvent['moment']->format('H:i'), ENT_QUOTES, 'UTF-8') ?>" data-day-event-date="<?= htmlspecialchars($dailyEvent['moment']->format('Y-m-d'), ENT_QUOTES, 'UTF-8') ?>" aria-label="Usar <?= strtolower($eventLabel) ?> de <?= strtolower($bodyLabel) ?> como hora base"><?= htmlspecialchars($dailyEvent['moment']->format('H:i'), ENT_QUOTES, 'UTF-8') ?></button><?php else: ?><time><?= is_array($dailyEvent) ? htmlspecialchars($dailyEvent['moment']->format('H:i'), ENT_QUOTES, 'UTF-8') : '—' ?></time><?php endif; ?></span><?php endforeach; ?></dd></div><?php endforeach; ?></dl>
   </section>
   <section class="card photography-workspace">
     <div class="photography-frame-wrap">
       <div class="photography-frame photography-frame--<?= $orientation ?>" data-photography-frame data-thirds="1" role="img" aria-label="Esquema del encuadre fotográfico"></div>
       <div class="photography-viewer-controls"><label class="photography-check"><input type="checkbox" data-thirds-toggle checked> Guías de tercios</label><input type="hidden" name="centering" value="0" form="photography-controls-form"><label class="photography-check"><input type="checkbox" name="centering" value="1" form="photography-controls-form" data-centering-toggle<?= $centeringEnabled ? ' checked' : '' ?>> Centrado <span class="photography-check__state" data-centering-status><?= $centeringEnabled ? 'Activado' : 'Desactivado' ?></span></label></div>
     </div>
-    <form id="photography-controls-form" class="photography-controls" method="get" data-photography-form>
+    <form id="photography-controls-form" class="photography-controls" method="get" data-photography-form data-base-instant="<?= htmlspecialchars($baseInstant->format(DateTimeInterface::ATOM), ENT_QUOTES, 'UTF-8') ?>" data-base-date="<?= htmlspecialchars($date, ENT_QUOTES, 'UTF-8') ?>" data-base-time="<?= htmlspecialchars($time, ENT_QUOTES, 'UTF-8') ?>">
       <input type="hidden" name="mode" value="<?= htmlspecialchars($displayMode, ENT_QUOTES, 'UTF-8') ?>" data-display-mode-value>
+      <input type="hidden" name="initial_scene_resolved" value="1">
       <input type="hidden" name="orientation_auto" value="<?= $orientationSource === 'scene_auto' ? '1' : '0' ?>" data-orientation-auto>
-      <?php if ($observationMatchesForm && $eventType !== null): ?><input type="hidden" name="event_type" value="<?= htmlspecialchars((string) $eventType, ENT_QUOTES, 'UTF-8') ?>"><input type="hidden" name="event_time" value="<?= htmlspecialchars((string) ($_GET['event_time'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"><input type="hidden" name="observation_time" value="<?= htmlspecialchars((string) ($_GET['observation_time'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"><?php if (is_string($_GET['event_object'] ?? null)): ?><input type="hidden" name="event_object" value="<?= htmlspecialchars($_GET['event_object'], ENT_QUOTES, 'UTF-8') ?>"><?php endif; ?><?php endif; ?>
+      <?php if ($observationMatchesForm && $eventType !== null): ?><input type="hidden" name="event_type" value="<?= htmlspecialchars((string) $eventType, ENT_QUOTES, 'UTF-8') ?>"><input type="hidden" name="event_time" value="<?= htmlspecialchars((string) ($_GET['event_time'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"><input type="hidden" name="observation_time" value="<?= htmlspecialchars((string) ($_GET['observation_time'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"><?php if (is_scalar($_GET['event_id'] ?? null)): ?><input type="hidden" name="event_id" value="<?= htmlspecialchars((string) $_GET['event_id'], ENT_QUOTES, 'UTF-8') ?>"><?php endif; ?><?php if (is_string($_GET['event_object'] ?? null)): ?><input type="hidden" name="event_object" value="<?= htmlspecialchars($_GET['event_object'], ENT_QUOTES, 'UTF-8') ?>"><?php endif; ?><?php endif; ?>
       <div class="photography-control-grid">
         <label>Fecha<input type="date" name="date" min="1900-01-01" max="2050-12-31" value="<?= htmlspecialchars($date, ENT_QUOTES, 'UTF-8') ?>" required></label>
-        <label>Hora base<input type="time" name="time" value="<?= htmlspecialchars($time, ENT_QUOTES, 'UTF-8') ?>" required></label>
-        <div class="photography-field photography-time-offset"><span class="photography-control-value"><label for="photography-time-offset">Desplazamiento temporal</label><output for="photography-time-offset" data-time-offset-value><?= $timeOffset > 0 ? '+' : '' ?><?= $timeOffset ?> min</output></span><input id="photography-time-offset" type="range" name="time_offset" min="-120" max="120" step="1" value="<?= $timeOffset ?>" data-time-offset><small>Hora mostrada: <time data-effective-time><?= htmlspecialchars($effectiveTimeLabel, ENT_QUOTES, 'UTF-8') ?></time></small></div>
+        <label>Hora base<input type="time" step="1" name="time" value="<?= htmlspecialchars($time, ENT_QUOTES, 'UTF-8') ?>" required></label>
+        <div class="photography-field photography-time-offset"><span class="photography-control-value"><label for="photography-time-offset">Desplazamiento temporal</label><output for="photography-time-offset" data-time-offset-value><?= $timeOffset > 0 ? '+' : '' ?><?= $timeOffset ?> min</output></span><input id="photography-time-offset" type="range" name="time_offset" min="<?= min(-120, $timeOffset) ?>" max="<?= max(120, $timeOffset) ?>" step="1" value="<?= $timeOffset ?>" data-time-offset><small>Hora mostrada: <time data-effective-time><?= htmlspecialchars($effectiveTimeLabel, ENT_QUOTES, 'UTF-8') ?></time></small></div>
         <label>Sensor<select name="sensor" data-sensor><?php foreach ($sensors as $id => $sensor): ?><option value="<?= $id ?>"<?= $id === $sensorId ? ' selected' : '' ?>><?= htmlspecialchars($sensor['label'], ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?></select></label>
         <div class="photography-field photography-focal-field">
           <span class="photography-field__label"><label for="photography-focal">Focal real (mm)</label><span class="photography-field-help" data-field-help><button type="button" class="photography-field-help__trigger" aria-label="Ayuda sobre focal real" aria-describedby="photography-focal-help" aria-expanded="false" data-field-help-trigger>i</button><span id="photography-focal-help" class="photography-field-help__tooltip" role="tooltip" data-field-help-tooltip hidden>Ingresá la distancia focal real indicada en el objetivo. El tamaño del sensor ya se tiene en cuenta.</span></span></span>

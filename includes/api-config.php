@@ -1,6 +1,6 @@
 <?php
 
-const ASTRONOMY_PRODUCTION_CONFIG_PATH = '/home8/aquellaslunascom/config/astronomia.php';
+const ASTRONOMY_PRODUCTION_CONFIG_PATH = '/home/aquellaslunascom/config/astronomia.php';
 const DEFAULT_ALTITUDE_PROFILE_INTERVAL_MINUTES = 15;
 const MIN_ALTITUDE_PROFILE_INTERVAL_MINUTES = 5;
 const MAX_ALTITUDE_PROFILE_INTERVAL_MINUTES = 60;

@@ -143,4 +143,24 @@ return [
             runPublishLunarNodesMigration($connection);
         },
     ],
+    [
+        'id' => '20260907_moonrise_title_template',
+        'mode' => 'automatic',
+        'blocks_tasks' => false,
+        'checksum_file' => __DIR__ . '/update-moonrise-title-template.sql',
+        'run' => static function (PDO $connection): void {
+            require_once __DIR__ . '/update-moonrise-title-template.php';
+            runUpdateMoonriseTitleTemplateMigration($connection);
+        },
+    ],
+    [
+        'id' => '20261024_web_push_local_slots',
+        'mode' => 'automatic',
+        'blocks_tasks' => true,
+        'checksum_file' => __DIR__ . '/create-web-push-local-slots.php',
+        'run' => static function (PDO $connection): void {
+            require_once __DIR__ . '/create-web-push-local-slots.php';
+            runWebPushLocalSlotsMigration($connection);
+        },
+    ],
 ];

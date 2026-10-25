@@ -233,7 +233,7 @@ function canvasBlob(canvas) {
   ));
 }
 
-function paintWallpaperText(context, width, height, copy) {
+function paintWallpaperText(context, width, height, copy, includeText) {
   if (!copy || typeof copy !== 'object') return;
   const portrait = height > width;
   const unit = Math.min(width, height);
@@ -246,9 +246,43 @@ function paintWallpaperText(context, width, height, copy) {
   context.shadowColor = 'rgba(0, 0, 0, .72)';
   context.shadowBlur = unit * 0.018;
   context.fillStyle = 'rgba(218, 229, 248, .74)';
-  context.font = `600 ${Math.round(unit * 0.026)}px system-ui, sans-serif`;
-  context.letterSpacing = `${Math.round(unit * 0.004)}px`;
-  context.fillText(String(copy.eyebrow || '').toUpperCase(), left, top);
+  // Match the site's monochrome Instagram glyph in a 24-unit coordinate system.
+  context.save();
+  const fontSize = Math.round(unit * (portrait ? 0.028 : 0.022));
+  context.font = `400 ${fontSize}px Georgia, serif`;
+  context.letterSpacing = '0px';
+  context.textBaseline = 'alphabetic';
+  context.fillStyle = 'rgba(215, 217, 222, .65)';
+  const metrics = context.measureText(String(copy.identity || ''));
+  const margin = unit * 0.055;
+  const iconSize = unit * (portrait ? 0.024 : 0.019);
+  const textLeft = width - margin - metrics.width;
+  const baseline = height - margin - metrics.actualBoundingBoxDescent;
+  const iconLeft = textLeft - unit * 0.01 - iconSize;
+  const iconTop = baseline + (metrics.actualBoundingBoxDescent - metrics.actualBoundingBoxAscent - iconSize) / 2;
+  context.save();
+  context.translate(iconLeft, iconTop);
+  context.scale(iconSize / 18, iconSize / 18);
+  context.translate(-3, -3);
+  context.strokeStyle = context.fillStyle;
+  context.lineWidth = 1.5;
+  context.lineJoin = 'round';
+  context.beginPath();
+  context.roundRect(3, 3, 18, 18, 5);
+  context.stroke();
+  context.beginPath();
+  context.arc(12, 12, 4.25, 0, Math.PI * 2);
+  context.stroke();
+  context.beginPath();
+  context.arc(17.4, 6.8, 1, 0, Math.PI * 2);
+  context.fill();
+  context.restore();
+  context.fillText(String(copy.identity || ''), textLeft, baseline);
+  context.restore();
+  if (!includeText) {
+    context.restore();
+    return;
+  }
   context.letterSpacing = '0px';
   context.fillStyle = '#f1d995';
   context.font = `500 ${Math.round(unit * (portrait ? 0.065 : 0.052))}px Georgia, serif`;
@@ -345,13 +379,158 @@ async function mountMoon(container) {
     material.normalScale.set(Number(payload.appearance.normal_scale_x), Number(payload.appearance.normal_scale_y));
     const appearanceUniforms = addAppearanceShader(material, payload.appearance);
     const highResolution = payload.appearance.high_resolution || {};
-    const highResolutionAllowed = highResolution.enabled === 'on'
+    const memoryLimit = Number(navigator.deviceMemory);
+    const resourceConstrained = (Number.isFinite(memoryLimit) && memoryLimit <= 2)
+      || navigator.connection?.saveData === true;
+    const progressiveResourcesConfigured = () => payload.appearance.normal_map_variant === 'physical_slope'
+      && payload.appearance.relief_mode === 'normal'
+      && (typeof payload.textures.albedo_enhanced === 'string'
+        || typeof payload.textures.relief_physical === 'string');
+    const progressiveResourcesSupported = (capabilityRenderer) => capabilityRenderer.capabilities.maxTextureSize >= 4096
+      && !resourceConstrained;
+    const hardwareAccelerationAvailable = (capabilityRenderer) => {
+      const context = capabilityRenderer.getContext();
+      const debugInfo = context.getExtension('WEBGL_debug_renderer_info');
+      const rendererName = String(debugInfo
+        ? context.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL)
+        : context.getParameter(context.RENDERER));
+      return !/(swiftshader|llvmpipe|software rasterizer)/i.test(rendererName);
+    };
+    const ultraResourcesConfigured = () => payload.appearance.quality_profile === 'favorite_high'
+      && payload.appearance.normal_map_variant === 'physical_slope'
+      && payload.appearance.relief_mode === 'normal'
+      && (typeof payload.textures.albedo_ultra === 'string'
+        || typeof payload.textures.relief_physical_ultra === 'string');
+    const ultraResourcesSupported = (capabilityRenderer, purpose) => {
+      if (capabilityRenderer.capabilities.maxTextureSize < 8192
+        || resourceConstrained
+        || !hardwareAccelerationAvailable(capabilityRenderer)) return false;
+      if (purpose === 'screen' && container.hasAttribute('data-moon-admin-preview')) return false;
+      if (!Number.isFinite(memoryLimit)) return purpose === 'export';
+      return memoryLimit >= (purpose === 'screen' ? 8 : 4);
+    };
+    const highResolutionAllowed = () => highResolution.enabled === 'on'
       && payload.appearance.relief_mode === 'normal'
       && typeof payload.textures.relief_high === 'string';
+    let progressiveAlbedoMap = null;
+    let progressiveReliefMap = null;
+    let progressiveResourcesLoading = null;
+    let ultraAlbedoMap = null;
+    let ultraReliefMap = null;
+    let ultraResourcesLoading = null;
     let highResolutionMap = null;
     let highResolutionLoading = null;
+
+    container.dataset.moonAlbedoResolution = '2k';
+    container.dataset.moonNormalResolution = payload.appearance.normal_map_variant === 'physical_slope' ? 'physical-2k' : 'legacy';
+
+    const activateProgressiveResources = async (capabilityRenderer) => {
+      if (!progressiveResourcesConfigured()) return false;
+      if (!progressiveResourcesSupported(capabilityRenderer)) {
+        container.dataset.moonProgressiveResources = resourceConstrained ? 'limited' : 'unsupported';
+        return false;
+      }
+      if (!progressiveResourcesLoading) {
+        container.dataset.moonProgressiveResources = 'loading';
+        const requests = [];
+        if (typeof payload.textures.albedo_enhanced === 'string') {
+          requests.push(loader.loadAsync(payload.textures.albedo_enhanced).then((texture) => ({ type: 'albedo', texture })));
+        }
+        if (typeof payload.textures.relief_physical === 'string') {
+          requests.push(loader.loadAsync(payload.textures.relief_physical).then((texture) => ({ type: 'relief', texture })));
+        }
+        progressiveResourcesLoading = Promise.allSettled(requests).then((results) => {
+          results.forEach((result) => {
+            if (result.status === 'rejected') {
+              console.error('Luna Three.js: no se pudo cargar un recurso físico 4K; se conserva el mapa 2K.', result.reason);
+              return;
+            }
+            const { type, texture } = result.value;
+            configureTexture(texture, capabilityRenderer, type === 'albedo' ? THREE.SRGBColorSpace : THREE.NoColorSpace);
+            if (type === 'albedo') progressiveAlbedoMap = texture;
+            else progressiveReliefMap = texture;
+          });
+          const loaded = Number(progressiveAlbedoMap !== null) + Number(progressiveReliefMap !== null);
+          container.dataset.moonProgressiveResources = loaded === requests.length
+            ? 'ready'
+            : loaded > 0 ? 'partial' : 'fallback';
+        });
+      }
+      await progressiveResourcesLoading;
+      let changed = false;
+      if (progressiveAlbedoMap && material.map !== progressiveAlbedoMap) {
+        material.map = progressiveAlbedoMap;
+        container.dataset.moonAlbedoResolution = '4k';
+        changed = true;
+      }
+      if (progressiveReliefMap && payload.appearance.relief_mode === 'normal' && material.normalMap !== progressiveReliefMap) {
+        material.normalMap = progressiveReliefMap;
+        material.bumpMap = null;
+        material.normalScale.set(Number(payload.appearance.normal_scale_x), Number(payload.appearance.normal_scale_y));
+        container.dataset.moonNormalResolution = 'physical-4k';
+        changed = true;
+      }
+      if (changed) material.needsUpdate = true;
+      return progressiveAlbedoMap !== null || progressiveReliefMap !== null;
+    };
+
+    const activateUltraResources = async (capabilityRenderer, purpose = 'screen') => {
+      if (!ultraResourcesConfigured()) return false;
+      if (!ultraResourcesSupported(capabilityRenderer, purpose)) {
+        container.dataset.moonUltraResources = resourceConstrained ? 'limited' : 'unsupported';
+        return false;
+      }
+      if (!ultraResourcesLoading) {
+        container.dataset.moonUltraResources = 'loading';
+        const requests = [];
+        if (typeof payload.textures.albedo_ultra === 'string') {
+          requests.push(loader.loadAsync(payload.textures.albedo_ultra).then((texture) => ({ type: 'albedo', texture })));
+        }
+        if (typeof payload.textures.relief_physical_ultra === 'string') {
+          requests.push(loader.loadAsync(payload.textures.relief_physical_ultra).then((texture) => ({ type: 'relief', texture })));
+        }
+        ultraResourcesLoading = Promise.allSettled(requests).then((results) => {
+          results.forEach((result) => {
+            if (result.status === 'rejected') {
+              console.error('Luna Three.js: no se pudo cargar un recurso físico 8K; se conserva el mejor mapa disponible.', result.reason);
+              return;
+            }
+            const { type, texture } = result.value;
+            configureTexture(texture, capabilityRenderer, type === 'albedo' ? THREE.SRGBColorSpace : THREE.NoColorSpace);
+            if (type === 'albedo') ultraAlbedoMap = texture;
+            else ultraReliefMap = texture;
+          });
+          const loaded = Number(ultraAlbedoMap !== null) + Number(ultraReliefMap !== null);
+          container.dataset.moonUltraResources = loaded === requests.length
+            ? 'ready'
+            : loaded > 0 ? 'partial' : 'fallback';
+        });
+      }
+      await ultraResourcesLoading;
+      let changed = false;
+      if (ultraAlbedoMap && material.map !== ultraAlbedoMap) {
+        material.map = ultraAlbedoMap;
+        container.dataset.moonAlbedoResolution = '8k';
+        changed = true;
+      }
+      if (ultraReliefMap && payload.appearance.relief_mode === 'normal' && material.normalMap !== ultraReliefMap) {
+        material.normalMap = ultraReliefMap;
+        material.bumpMap = null;
+        material.normalScale.set(Number(payload.appearance.normal_scale_x), Number(payload.appearance.normal_scale_y));
+        container.dataset.moonNormalResolution = 'physical-8k';
+        changed = true;
+      }
+      if (changed) material.needsUpdate = true;
+      return ultraAlbedoMap !== null || ultraReliefMap !== null;
+    };
+
     const activateHighResolution = async (capabilityRenderer) => {
-      if (!highResolutionAllowed) return false;
+      if (progressiveResourcesConfigured()) {
+        const progressiveActivated = await activateProgressiveResources(capabilityRenderer);
+        const ultraActivated = await activateUltraResources(capabilityRenderer, 'export');
+        return ultraActivated || progressiveActivated;
+      }
+      if (!highResolutionAllowed()) return false;
       if (capabilityRenderer.capabilities.maxTextureSize < 8192) {
         container.dataset.moonHighResolution = 'unsupported';
         return false;
@@ -378,6 +557,7 @@ async function mountMoon(container) {
       material.normalScale.set(Number(highResolution.normal_scale_x) || 0, Number(highResolution.normal_scale_y) || 0);
       material.needsUpdate = true;
       container.dataset.moonHighResolution = 'ready';
+      container.dataset.moonNormalResolution = 'legacy-8k';
       return true;
     };
 
@@ -427,7 +607,10 @@ async function mountMoon(container) {
         reliefMap = nextReliefUrl ? configureTexture(await loader.loadAsync(nextReliefUrl), renderer, THREE.NoColorSpace) : null;
       }
       material.bumpMap = payload.appearance.relief_mode === 'bump' ? reliefMap : null;
-      material.normalMap = payload.appearance.relief_mode === 'normal' ? reliefMap : null;
+      material.normalMap = payload.appearance.relief_mode === 'normal'
+        ? progressiveResourcesConfigured() && progressiveReliefMap ? progressiveReliefMap : reliefMap
+        : null;
+      if (progressiveAlbedoMap) material.map = progressiveAlbedoMap;
       material.bumpScale = Number(payload.appearance.bump_scale);
       material.normalScale.set(Number(payload.appearance.normal_scale_x), Number(payload.appearance.normal_scale_y));
       if (nextReliefUrl !== previousReliefUrl || payload.appearance.relief_mode !== previousReliefMode) material.needsUpdate = true;
@@ -476,14 +659,35 @@ async function mountMoon(container) {
       if (firstRenderMilliseconds === null) firstRenderMilliseconds = performance.now() - renderStartedAt;
     };
     container.append(renderer.domElement);
-    render();
     const wallpaperBlobCache = new Map();
+    render();
+    if (progressiveResourcesConfigured()) {
+      activateProgressiveResources(renderer).then(async (changed) => {
+        if (changed) {
+          wallpaperBlobCache.clear();
+          render();
+        }
+        const ultraChanged = await activateUltraResources(renderer, 'screen');
+        if (!ultraChanged) return;
+        wallpaperBlobCache.clear();
+        render();
+      }).catch((error) => {
+        container.dataset.moonProgressiveResources = 'fallback';
+        console.error('Luna Three.js: no se pudieron activar los recursos físicos progresivos.', error);
+      });
+    }
     container.addEventListener('moon-three-update', async (event) => {
       if (!event.detail?.geometry) return;
       try {
         await applyAppearance(event.detail);
         wallpaperBlobCache.clear();
         render();
+        if (progressiveResourcesConfigured()) {
+          const changed = await activateProgressiveResources(renderer);
+          if (changed) render();
+          const ultraChanged = await activateUltraResources(renderer, 'screen');
+          if (ultraChanged) render();
+        }
       } catch (error) {
         console.error('Luna Three.js: no se pudo actualizar la vista previa.', error);
       }
@@ -521,6 +725,10 @@ async function mountMoon(container) {
       if (wallpaperBlobCache.has(cacheKey)) return wallpaperBlobCache.get(cacheKey);
       const pending = (async () => {
       let exportRenderer = null;
+      let screenAlbedoMap = null;
+      let screenReliefMap = null;
+      let screenAlbedoResolution = null;
+      let screenNormalResolution = null;
       try {
         const { width, height } = options;
         const renderSize = Math.min(width, height);
@@ -530,7 +738,15 @@ async function mountMoon(container) {
         exportRenderer.outputColorSpace = THREE.SRGBColorSpace;
         exportRenderer.toneMapping = THREE.ACESFilmicToneMapping;
         exportRenderer.toneMappingExposure = Number(payload.appearance.exposure);
+        screenAlbedoMap = material.map;
+        screenReliefMap = material.normalMap;
+        screenAlbedoResolution = container.dataset.moonAlbedoResolution || '2k';
+        screenNormalResolution = container.dataset.moonNormalResolution || 'configured';
         await activateHighResolution(exportRenderer);
+        container.dataset.moonExportAlbedoResolution = material.map === ultraAlbedoMap
+          ? '8k' : material.map === progressiveAlbedoMap ? '4k' : '2k';
+        container.dataset.moonExportNormalResolution = material.normalMap === ultraReliefMap
+          ? 'physical-8k' : material.normalMap === progressiveReliefMap ? 'physical-4k' : container.dataset.moonNormalResolution || 'configured';
         camera.aspect = 1;
         camera.updateProjectionMatrix();
         exportRenderer.render(scene, camera);
@@ -548,10 +764,16 @@ async function mountMoon(container) {
         const moonCenterY = includeText && height > width ? height * 0.39 : height / 2;
         paintMoonGlow(context, moonCenterX, moonCenterY, drawSize * 0.42, payload);
         context.drawImage(exportRenderer.domElement, moonCenterX - drawSize / 2, moonCenterY - drawSize / 2, drawSize, drawSize);
-        if (includeText && copyElement) paintWallpaperText(context, width, height, JSON.parse(copyElement.textContent || '{}'));
+        if (copyElement) paintWallpaperText(context, width, height, JSON.parse(copyElement.textContent || '{}'), includeText);
         return await canvasBlob(wallpaper);
       } finally {
         exportRenderer?.dispose();
+        if (screenAlbedoMap) material.map = screenAlbedoMap;
+        material.normalMap = screenReliefMap;
+        material.needsUpdate = true;
+        if (screenAlbedoResolution) container.dataset.moonAlbedoResolution = screenAlbedoResolution;
+        if (screenNormalResolution) container.dataset.moonNormalResolution = screenNormalResolution;
+        render();
       }
       })();
       wallpaperBlobCache.set(cacheKey, pending);

@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/event-presentation.php';
+
 const ASTRONOMY_CALENDAR_INSTANT_DURATION_MINUTES = 15;
 const ASTRONOMY_CALENDAR_OBSERVATION_DURATION_MINUTES = 30;
 const ASTRONOMY_CALENDAR_ECLIPSE_FALLBACK_DURATION_MINUTES = 60;
@@ -72,7 +74,9 @@ function astronomyCalendarEventData(
     } elseif ($type === 'eclipse') {
         [$start, $end] = astronomyCalendarEclipseInterval($event, $timezoneName) ?? [null, null];
     } elseif (in_array($type, ['moon_phase', 'conjunction', 'apsis', 'libration'], true)) {
-        $start = astronomyCalendarDateTime($event['datetime'] ?? null, $timezoneName);
+        $start = $type === 'conjunction'
+            ? astronomyEventPresentationDate($event, $timezoneName)
+            : astronomyCalendarDateTime($event['datetime'] ?? null, $timezoneName);
         $end = $start?->modify('+' . ASTRONOMY_CALENDAR_INSTANT_DURATION_MINUTES . ' minutes');
     }
 

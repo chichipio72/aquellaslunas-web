@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/editorial-configuration.php';
 require_once __DIR__ . '/event-date-header.php';
+require_once __DIR__ . '/event-presentation.php';
 
 function homeUpcomingProfileReset(): void
 {
@@ -61,7 +62,7 @@ function homeUpcomingValidEvents(array $events, DateTimeImmutable $now, string $
         if (!is_array($event)) {
             continue;
         }
-        $date = homeUpcomingEventDateTime($event['datetime'] ?? null, $timezoneName);
+        $date = astronomyEventPresentationDate($event, $timezoneName);
         $key = homeUpcomingEventKey($event);
         if (!astronomyEventIsFuture($date, $now) || $key === null || !astronomyEarthshineEventIsDisplayable($event)) {
             continue;
@@ -70,8 +71,8 @@ function homeUpcomingValidEvents(array $events, DateTimeImmutable $now, string $
     }
     $result = array_values($unique);
     usort($result, static function (array $first, array $second) use ($timezoneName): int {
-        $firstDate = homeUpcomingEventDateTime($first['datetime'] ?? null, $timezoneName);
-        $secondDate = homeUpcomingEventDateTime($second['datetime'] ?? null, $timezoneName);
+        $firstDate = astronomyEventPresentationDate($first, $timezoneName);
+        $secondDate = astronomyEventPresentationDate($second, $timezoneName);
         return ($firstDate?->getTimestamp() ?? PHP_INT_MAX) <=> ($secondDate?->getTimestamp() ?? PHP_INT_MAX);
     });
     return $result;

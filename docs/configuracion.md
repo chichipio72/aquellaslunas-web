@@ -5,7 +5,7 @@
 Salvo que se indique otra cosa, la prioridad es:
 
 1. variable de entorno no vacía;
-2. clave equivalente en `/home8/aquellaslunascom/config/astronomia.php`;
+2. clave equivalente en `/home/aquellaslunascom/config/astronomia.php`;
 3. valor predeterminado del código.
 
 El archivo externo está fuera de `public_html`. `loadAstronomyProductionConfig()` debe devolver un arreglo; las opciones inválidas producen una excepción que se registra y se maneja según el componente.
@@ -44,6 +44,7 @@ valor, `appEnvironment()` devuelve `production`.
 | `STORE_DB_USER` | `store_db_user` | sin valor | texto no vacío | usuario MySQL, secreto |
 | `STORE_DB_PASSWORD` | `store_db_password` | sin valor | texto no vacío | contraseña MySQL, secreto |
 | `WEB_DB_HOST` | `web_db_host` | sin valor | texto no vacío | MySQL de contenidos, configuración editorial y laboratorio |
+| `WEB_DB_READ_ONLY` | — | `true` en local; `false` en producción | booleano válido | sesiones de `getWebDatabaseConnection()` de solo lectura; desactivar en local únicamente con una base de desarrollo separada |
 | `WEB_DB_PORT` | `web_db_port` | `3306` | entero 1–65535 | puerto de `WEB_DB` |
 | `WEB_DB_NAME` | `web_db_name` | sin valor | texto no vacío | nombre de `WEB_DB` |
 | `WEB_DB_USER` | `web_db_user` | sin valor | texto no vacío | usuario de `WEB_DB`, secreto |
@@ -106,6 +107,7 @@ STORE_DB_NAME=BASE_TIENDA
 STORE_DB_USER=
 STORE_DB_PASSWORD=
 WEB_DB_HOST=
+WEB_DB_READ_ONLY=true
 WEB_DB_PORT=3306
 WEB_DB_NAME=
 WEB_DB_USER=
@@ -197,9 +199,9 @@ return [
     'mobile_swipe_navigation_enabled' => true,
     'mobile_swipe_navigation_hint_enabled' => true,
     'mobile_swipe_navigation_debug_enabled' => false,
-    'store_originals_path' => '/home8/aquellaslunascom/fotos_tienda/originales',
-    'store_previews_path' => '/home8/aquellaslunascom/public_html/astro/assets/images/tienda/previews',
-    'store_catalog_path' => '/home8/aquellaslunascom/fotos_tienda/catalogo',
+    'store_originals_path' => '/home/aquellaslunascom/fotos_tienda/originales',
+    'store_previews_path' => '/home/aquellaslunascom/public_html/astro/assets/images/tienda/previews',
+    'store_catalog_path' => '/home/aquellaslunascom/fotos_tienda/catalogo',
     'store_admin_user' => 'usuario-administrativo',
     'store_admin_password_hash' => 'HASH_GENERADO_FUERA_DEL_REPOSITORIO',
     'web_db_host' => 'HOST_PRIVADO',

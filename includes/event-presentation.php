@@ -62,6 +62,16 @@ function astronomyEventConjunctionObject(array $event): string
     return is_string($name) && $name !== '' && $name !== $title ? $name : astronomyEditorialText('event.fallback.object');
 }
 
+function astronomyEventPresentationDate(array $event, string $timezoneName): ?DateTimeImmutable
+{
+    $details = is_array($event['details'] ?? null) ? $event['details'] : [];
+    if (($event['type'] ?? null) === 'conjunction'
+        && ($details['visibility_classification'] ?? null) === 'visible_nearby') {
+        return astronomyEventDateTime($details['best_visible_time'] ?? null, $timezoneName);
+    }
+    return astronomyEventDateTime($event['datetime'] ?? null, $timezoneName);
+}
+
 function astronomyEventMinuteQuantity(int $minutes): string
 {
     return $minutes . ' ' . ($minutes === 1 ? 'minuto' : 'minutos');
@@ -468,11 +478,35 @@ function astronomyEventPresentation(array $event, string $timezoneName): array
         } elseif ($separation !== null) {
             $presentation['title'] = astronomyEditorialText('event.conjunction.other', ['objeto' => $objectName]);
         }
-        $bothVisible = ($details['both_above_horizon'] ?? false) === true;
-        $presentation['summary'] = $bothVisible ? astronomyEditorialText('event.conjunction.visible') : '';
-        $presentation['explanation'] = $bothVisible
-            ? astronomyEditorialText('event.conjunction.both_above')
-            : astronomyEditorialText('event.conjunction.not_together');
+        $classification = is_string($details['visibility_classification'] ?? null)
+            ? $details['visibility_classification']
+            : '';
+        $maximumVisible = $classification === 'visible_at_closest_approach';
+        $nearbyVisible = $classification === 'visible_nearby'
+            && astronomyEventDateTime($details['best_visible_time'] ?? null, $timezoneName) !== null;
+        $notObservable = $classification === 'not_observable';
+
+        if ($maximumVisible) {
+            $presentation['summary'] = astronomyEditorialText('event.conjunction.visible');
+            $presentation['explanation'] = astronomyEditorialText('event.conjunction.both_above');
+        } elseif ($nearbyVisible) {
+            $presentation['summary'] = astronomyEditorialText('event.conjunction.visible_nearby');
+            $presentation['explanation'] = '';
+            $presentation['show_time'] = false;
+            $presentation['time_label'] = '';
+        } elseif ($notObservable) {
+            $presentation['summary'] = '';
+            $presentation['explanation'] = astronomyEditorialText('event.conjunction.not_together');
+            $presentation['show_time'] = false;
+            $presentation['time_label'] = '';
+        } else {
+            // Compatibilidad con fuentes antiguas que todavía no entreguen la clasificación local.
+            $bothVisible = ($details['both_above_horizon'] ?? false) === true;
+            $presentation['summary'] = $bothVisible ? astronomyEditorialText('event.conjunction.visible') : '';
+            $presentation['explanation'] = $bothVisible
+                ? astronomyEditorialText('event.conjunction.both_above')
+                : astronomyEditorialText('event.conjunction.not_together');
+        }
         $presentation['technical_details'] = astronomyEventTechnicalDetails([
             'Separación angular' => ($value = astronomyEventNumber($details['separation_degrees'] ?? null, 2)) !== null ? $value . '°' : null,
             'Iluminación lunar' => astronomyEventPercent($details['illumination_percent'] ?? null),

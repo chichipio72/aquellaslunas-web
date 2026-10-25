@@ -25,12 +25,13 @@ services:
       STORE_ORIGINALS_PATH: ${STORE_ORIGINALS_PATH:-/srv/proyectos/astronomia/web/storage/tienda/originales}
       STORE_PREVIEWS_PATH: ${STORE_PREVIEWS_PATH:-/srv/proyectos/astronomia/web/assets/images/tienda/previews}
       STORE_CATALOG_PATH: ${STORE_CATALOG_PATH:-/srv/proyectos/astronomia/web/storage/tienda/catalogo}
-      STORE_DB_HOST: ${STORE_DB_HOST:-167.250.5.41}
+      STORE_DB_HOST: ${STORE_DB_HOST:-167.250.5.107}
       STORE_DB_PORT: ${STORE_DB_PORT:-3306}
       STORE_DB_NAME: ${STORE_DB_NAME:-aquellaslunascom_tienda_dev}
       STORE_DB_USER: ${STORE_DB_USER:-}
       STORE_DB_PASSWORD: ${STORE_DB_PASSWORD:-}
       WEB_DB_HOST: ${WEB_DB_HOST:-}
+      WEB_DB_READ_ONLY: ${WEB_DB_READ_ONLY:-true}
       WEB_DB_PORT: ${WEB_DB_PORT:-3306}
       WEB_DB_NAME: ${WEB_DB_NAME:-}
       WEB_DB_USER: ${WEB_DB_USER:-}

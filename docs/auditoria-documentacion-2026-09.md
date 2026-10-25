@@ -1,5 +1,9 @@
 # Auditoría de documentación — 2026-09-04
 
+Documento histórico: las rutas de hosting registradas aquí corresponden al
+servidor anterior a la migración de octubre de 2026. Para la operación actual,
+consultar `despliegue.md` e `infraestructura-y-operacion.md`.
+
 ## Alcance y criterio
 
 Esta auditoría comparó el árbol de trabajo actual de la web, el repositorio

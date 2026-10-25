@@ -27,7 +27,7 @@ final class MoonDiskAppearanceCalculator
     }
 
     /** @return array<string,mixed> */
-    public function calculate(DateTimeImmutable $instant, AstronomyObserver $observer): array
+    public function calculate(DateTimeImmutable $instant, AstronomyObserver $observer, bool $geocentricView = false): array
     {
         $utc = $instant->setTimezone(new DateTimeZone('UTC'));
         $moon = $this->moon->calculate(
@@ -40,10 +40,18 @@ final class MoonDiskAppearanceCalculator
         $geocentric = $this->libration->calculate($utc);
         $frame = $this->bodyFrame($moon, $geocentric);
         $topocentric = $this->topocentricOrientation($utc, $observer, $moon, $frame);
+        if ($geocentricView) {
+            $topocentric = $geocentric + [
+                'celestial_north_screen_angle_degrees' => 0.0,
+                'lunar_north_screen_angle_degrees' => -$geocentric['axis_position_angle_degrees'],
+            ];
+        }
         $subsolar = $this->subsolarGeometry($utc, $observer, $moon, $frame, $topocentric);
         $phaseIncidence = $subsolar['observer_sun_separation_degrees'];
 
         return [
+            'distance_km' => $geocentricView ? $moon->distanceKilometers : $moon->topocentricDistanceKilometers,
+            'diameter_arcminutes' => rad2deg(2.0 * atan(LunarPosition::RADIUS_KILOMETERS / ($geocentricView ? $moon->distanceKilometers : $moon->topocentricDistanceKilometers))) * 60.0,
             'phase' => [
                 'name' => $moon->phaseName,
                 'cycle_angle_degrees' => $moon->cycleAngleDegrees,
@@ -61,7 +69,7 @@ final class MoonDiskAppearanceCalculator
             ],
             'orientation' => [
                 'bright_limb_angle_degrees' => $subsolar['screen_position_angle_degrees'],
-                'bright_limb_legacy_horizontal_degrees' => $limb['bright_limb_angle_degrees'],
+                'bright_limb_legacy_horizontal_degrees' => $geocentricView ? $subsolar['screen_position_angle_degrees'] : $limb['bright_limb_angle_degrees'],
                 'subsolar_position_angle_degrees' => $subsolar['celestial_position_angle_degrees'],
                 'celestial_north_screen_angle_degrees' => $topocentric['celestial_north_screen_angle_degrees'],
                 'axis_position_angle_degrees' => $topocentric['axis_position_angle_degrees'],
@@ -71,7 +79,7 @@ final class MoonDiskAppearanceCalculator
             'libration' => [
                 'longitude_degrees' => $topocentric['longitude_degrees'],
                 'latitude_degrees' => $topocentric['latitude_degrees'],
-                'reference' => 'topocentric',
+                'reference' => $geocentricView ? 'geocentric' : 'topocentric',
                 'geocentric_longitude_degrees' => $geocentric['longitude_degrees'],
                 'geocentric_latitude_degrees' => $geocentric['latitude_degrees'],
                 'model' => 'meeus-chapter-53-optical-physical-plus-vector-parallax',

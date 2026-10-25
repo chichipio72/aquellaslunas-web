@@ -55,6 +55,16 @@ function homeTonightMoonSceneModel(?array $data, array $events, DateTimeImmutabl
     $image = moonPhaseThumbnail($moon['illumination_percent'] ?? null, $moon['age_days'] ?? null, $latitude);
     $instant = astronomyTonightDateTime($scene['datetime'] ?? null, $timezone);
     if ($image === null || $instant === null || $instant < $now || !is_numeric($moon['altitude_degrees'] ?? null)) return null;
+    $model = astronomyMoonSceneModel($moon, $objects, $instant, $latitude, $longitude, $timezone);
+    $model['anchor_id'] = $anchorId;
+    $model['photography_url'] = $photographyLocation !== null ? photographyTonightSceneUrl($model, $photographyLocation) : null;
+    return $model;
+}
+
+/** Shared angular framing; all positions belong to the supplied instant. */
+function astronomyMoonSceneModel(array $moon, array $objects, DateTimeImmutable $instant, float $latitude, float $longitude, string $timezone): array
+{
+    $image = moonPhaseThumbnail($moon['illumination_percent'] ?? null, $moon['age_days'] ?? null, $latitude);
     $diameter = is_numeric($moon['angular_diameter_degrees'] ?? null) ? (float) $moon['angular_diameter_degrees'] : 0.5;
     $radius = max(0.2, $diameter / 2);
     $xs = [-$radius, $radius]; $ys = [-$radius, $radius];
@@ -69,11 +79,54 @@ function homeTonightMoonSceneModel(?array $data, array $events, DateTimeImmutabl
     if ($width / $height < $aspect) { $extra = ($height * $aspect - $width) / 2; $minX -= $extra; $maxX += $extra; }
     else { $extra = ($width / $aspect - $height) / 2; $minY -= $extra; $maxY += $extra; }
     $rotation = moonApparentRotation($instant, $latitude, $longitude, $timezone);
-    $model = ['datetime' => $instant, 'anchor_id' => $anchorId, 'moon' => $moon, 'moon_image' => $image['url'], 'moon_rotation' => (float) ($rotation['css_degrees'] ?? 0),
+    $model = ['datetime' => $instant, 'moon' => $moon, 'moon_image' => $image['url'], 'moon_rotation' => (float) ($rotation['css_degrees'] ?? 0),
         'objects' => $objects, 'bounds' => [$minX, $minY, $maxX - $minX, $maxY - $minY],
         'font_size' => max(0.09, ($maxX - $minX) * 0.026), 'horizon_visible' => $horizonVisible,
         'horizon_y' => $moonAltitude, 'moon_diameter' => $diameter];
-    $model['photography_url'] = $photographyLocation !== null ? photographyTonightSceneUrl($model, $photographyLocation) : null;
+    return $model;
+}
+
+/** Build a calendar scene without the tonight/future-only selection rules. */
+function astronomyConjunctionSceneModel(array $event, array $location): ?array
+{
+    if (($event['type'] ?? '') !== 'conjunction') return null;
+    $details = $event['details'] ?? [];
+    $observable = in_array($details['visibility_classification'] ?? '', ['visible_nearby', 'visible_at_closest_approach'], true);
+    $timezone = (string) $location['timezone'];
+    $instant = astronomyEventDateTime($observable ? ($details['visual_geometry_time'] ?? $details['best_visible_time'] ?? $event['datetime'] ?? null) : ($event['datetime'] ?? null), $timezone);
+    if ($instant === null) return null;
+    $id = (string) ($details['planet'] ?? $event['subtype'] ?? '');
+    $target = null;
+    foreach (\AstronomyEngine\ConjunctionCatalog::targets() as $candidate) {
+        if ($candidate->id === $id) { $target = $candidate; break; }
+    }
+    if ($target === null) return null;
+    $latitude = (float) $location['latitude']; $longitude = (float) $location['longitude'];
+    $geometry = [];
+    if (($details['visual_geometry_time'] ?? '') === $instant->format(DateTimeInterface::ATOM)) {
+        foreach (['moon_altitude_degrees', 'relative_x_degrees', 'relative_y_degrees', 'separation_degrees'] as $key) {
+            if (is_numeric($details['visual_' . $key] ?? null)) $geometry[$key] = (float) $details['visual_' . $key];
+        }
+    }
+    if (count($geometry) !== 4) {
+        $geometry = (new \AstronomyEngine\LunarEventCalculator(new \AstronomyEngine\MeeusLunarCalculator()))->conjunctionVisualGeometry($instant, $id, $latitude, $longitude);
+    }
+    if ($geometry === null) return null;
+    $position = (new \AstronomyEngine\MeeusLunarCalculator())->calculate($instant, $latitude, $longitude);
+    $moon = ['altitude_degrees' => $geometry['moon_altitude_degrees'], 'illumination_percent' => $position->illuminationFraction * 100,
+        'age_days' => $position->ageDays, 'angular_diameter_degrees' => $position->geocentricApparentDiameterArcminutes() / 60];
+    $object = ['id' => $id, 'object_kind' => $target->kind, 'name' => \AstronomyEngine\ConjunctionCatalog::names()[$id],
+        'relative_x_degrees' => $geometry['relative_x_degrees'], 'relative_y_degrees' => $geometry['relative_y_degrees']];
+    $model = astronomyMoonSceneModel($moon, [$object], $instant, $latitude, $longitude, $timezone);
+    // Canonical north texture: point its illuminated limb toward the local Sun.
+    $image = moonPhaseThumbnail($moon['illumination_percent'], $moon['age_days'], 1.0);
+    $rotation = moonApparentRotation($instant, $latitude, $longitude, $timezone);
+    if ($image === null || $rotation === null) return null;
+    $model['moon_image'] = $image['url'];
+    $textureLimb = moonPhaseDirectionFromAge($moon['age_days']) === 'waxing' ? 90.0 : 270.0;
+    $model['moon_rotation'] = $rotation['bright_limb_angle_degrees'] - $textureLimb;
+    $model['separation_degrees'] = $geometry['separation_degrees'];
+    $model['observable'] = $observable;
     return $model;
 }
 
@@ -132,9 +185,9 @@ function renderHomeTonightMoonScene(array $model, bool $includePhotographyLink =
     $gradientPrefix = 'tonight-star-' . (++$renderCount);
     ?>
     <figure class="home-tonight-scene">
-        <svg viewBox="<?= $format($x) ?> <?= $format($y) ?> <?= $format($width) ?> <?= $format($height) ?>" role="img" aria-labelledby="home-tonight-scene-title home-tonight-scene-desc">
-            <title id="home-tonight-scene-title">Posición relativa de la Luna y los astros cercanos</title>
-            <desc id="home-tonight-scene-desc">Esquema angular calculado para las <?= htmlspecialchars($model['datetime']->format('H:i'), ENT_QUOTES, 'UTF-8') ?>. El diámetro lunar sirve como referencia de escala.</desc>
+        <svg viewBox="<?= $format($x) ?> <?= $format($y) ?> <?= $format($width) ?> <?= $format($height) ?>" role="img" aria-labelledby="<?= $gradientPrefix ?>-title <?= $gradientPrefix ?>-desc">
+            <title id="<?= $gradientPrefix ?>-title">Posición relativa de la Luna y los astros cercanos</title>
+            <desc id="<?= $gradientPrefix ?>-desc">Esquema angular calculado para las <?= htmlspecialchars($model['datetime']->format('H:i'), ENT_QUOTES, 'UTF-8') ?>. El diámetro lunar sirve como referencia de escala.</desc>
             <defs>
                 <linearGradient id="<?= $gradientPrefix ?>-horizontal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#eef6ff" stop-opacity="0"/><stop offset=".42" stop-color="#f7fbff" stop-opacity=".12"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset=".58" stop-color="#f7fbff" stop-opacity=".12"/><stop offset="1" stop-color="#eef6ff" stop-opacity="0"/></linearGradient>
                 <linearGradient id="<?= $gradientPrefix ?>-vertical" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef6ff" stop-opacity="0"/><stop offset=".42" stop-color="#f7fbff" stop-opacity=".12"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset=".58" stop-color="#f7fbff" stop-opacity=".12"/><stop offset="1" stop-color="#eef6ff" stop-opacity="0"/></linearGradient>
@@ -145,13 +198,14 @@ function renderHomeTonightMoonScene(array $model, bool $includePhotographyLink =
             <?php foreach ($model['objects'] as $object): $ox = (float) $object['relative_x_degrees']; $oy = (float) $object['relative_y_degrees']; $id = (string) $object['id']; $kind = (string) $object['object_kind']; $symbol = max(.07, min(.14, $width * .012)); $right = $ox >= 0; $magnitude = is_numeric($object['magnitude'] ?? null) ? (float) $object['magnitude'] : 1.0; $starStrength = max(0.0, min(1.0, (3.0 - $magnitude) / 4.5)); $starCore = $symbol * (.22 + .28 * $starStrength); $starHalo = $symbol * (.7 + 1.15 * $starStrength); $starRay = $symbol * (.7 + 2.15 * $starStrength); $starRayWidth = $symbol * (.035 + .055 * $starStrength); ?>
                 <g class="home-tonight-scene__object home-tonight-scene__object--<?= htmlspecialchars($kind, ENT_QUOTES, 'UTF-8') ?> home-tonight-scene__object--<?= htmlspecialchars($id, ENT_QUOTES, 'UTF-8') ?>" transform="translate(<?= $format($ox) ?> <?= $format($oy) ?>)">
                     <?php if ($id === 'saturn'): ?><ellipse class="home-tonight-scene__saturn-ring" rx="<?= $format($symbol * 1.8) ?>" ry="<?= $format($symbol * .65) ?>"/><circle r="<?= $format($symbol * .72) ?>"/>
+                    <?php elseif ($kind === 'open_cluster'): ?><g class="home-tonight-scene__cluster"><ellipse rx="<?= $format($symbol * 1.8) ?>" ry="<?= $format($symbol * 1.4) ?>"/><?php foreach ([[-.9,-.4],[.2,-.8],[.9,.1],[-.3,.7],[0,0]] as [$cx,$cy]): ?><circle cx="<?= $format($cx * $symbol) ?>" cy="<?= $format($cy * $symbol) ?>" r="<?= $format($symbol * .18) ?>"/><?php endforeach; ?></g>
                     <?php elseif ($kind === 'star'): ?><g class="home-tonight-scene__star" transform="rotate(11)"><circle class="home-tonight-scene__star-halo" r="<?= $format($starHalo) ?>" style="opacity:<?= $format(.08 + .24 * $starStrength) ?>"/><?php if ($starStrength > .12): ?><path class="home-tonight-scene__star-ray" d="M <?= $format(-$starRay) ?> 0 L 0 <?= $format(-$starRayWidth) ?> L <?= $format($starRay) ?> 0 L 0 <?= $format($starRayWidth) ?> Z" fill="url(#<?= $gradientPrefix ?>-horizontal)" style="opacity:<?= $format(.15 + .65 * $starStrength) ?>"/><path class="home-tonight-scene__star-ray" d="M 0 <?= $format(-$starRay) ?> L <?= $format($starRayWidth) ?> 0 L 0 <?= $format($starRay) ?> L <?= $format(-$starRayWidth) ?> 0 Z" fill="url(#<?= $gradientPrefix ?>-vertical)" style="opacity:<?= $format(.15 + .65 * $starStrength) ?>"/><?php endif; ?><circle class="home-tonight-scene__star-core" r="<?= $format($starCore) ?>"/></g>
                     <?php else: ?><circle r="<?= $format($symbol) ?>"/><?php endif; ?>
                     <text x="<?= $format($right ? $symbol * 2.2 : -$symbol * 2.2) ?>" y="<?= $format($oy <= 0 ? -$symbol * 1.35 : $font) ?>" text-anchor="<?= $right ? 'start' : 'end' ?>" style="font-size:<?= $format($font) ?>px"><?= htmlspecialchars((string) $object['name'], ENT_QUOTES, 'UTF-8') ?></text>
                 </g>
             <?php endforeach; ?>
         </svg>
-        <figcaption><span>Posiciones a las <?= htmlspecialchars($model['datetime']->format('H:i'), ENT_QUOTES, 'UTF-8') ?> · escala angular</span><?php if ($includePhotographyLink) renderPhotographyEventLink(is_string($model['photography_url'] ?? null) ? $model['photography_url'] : null, 'home-tonight-scene__photography'); ?></figcaption>
+        <figcaption><?php if (isset($model['separation_degrees'])): ?><span>Separación local: <?= htmlspecialchars(astronomyEventNumber($model['separation_degrees'], 2)) ?>°</span><span><?= $model['observable'] ? 'Horario observable' : 'Conjunción exacta · no observable desde esta ubicación' ?></span><?php endif; ?><span>Posiciones a las <?= htmlspecialchars($model['datetime']->format(isset($model['separation_degrees']) ? 'd/m/Y H:i T' : 'H:i'), ENT_QUOTES, 'UTF-8') ?> · escala angular</span><?php if ($includePhotographyLink) { $photoUrl = is_string($model['photography_url'] ?? null) ? $model['photography_url'] : null; renderAstronomyPlannerLink(astronomyTonightPlannerUrl($photoUrl), 'home-tonight-scene__photography'); renderPhotographyEventLink($photoUrl, 'home-tonight-scene__photography'); } ?></figcaption>
     </figure>
     <?php
 }
