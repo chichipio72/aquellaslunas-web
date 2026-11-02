@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Política de privacidad de Aquellas Lunas</title>
-    <meta name="description" content="Política de privacidad de Aquellas Lunas para Android: ubicación, servicios externos, almacenamiento local y contacto.">
+    <meta name="description" content="Política de privacidad de Aquellas Lunas para Android: ubicación, comentarios, notificaciones, servicios externos y derechos sobre tus datos.">
     <link rel="canonical" href="https://aquellaslunas.com.ar/astro/privacidad/">
     <link rel="stylesheet" href="/astro/assets/css/styles.css">
     <style>
@@ -20,54 +20,71 @@
             <article class="card about-content privacy-content">
                 <header class="about-heading">
                     <h1>Política de privacidad de Aquellas Lunas</h1>
-                    <p>Última actualización: <time datetime="2026-10-29">29 de octubre de 2026</time></p>
+                    <p>Última actualización: <time datetime="2026-11-02">2 de noviembre de 2026</time></p>
                 </header>
-                <p>Aquellas Lunas es una aplicación de astronomía para Android que proporciona información sobre la Luna, el Sol, los planetas y otros fenómenos astronómicos.</p>
-                <p>Esta política explica qué información utiliza la aplicación y cómo se trata.</p>
+                <p>Aquellas Lunas es una aplicación de astronomía para Android. Esta política explica qué información utiliza, dónde se guarda y para qué sirve, incluyendo los servicios web que acompañan a la aplicación.</p>
 
                 <h2>1. Información personal</h2>
-                <p>Aquellas Lunas no requiere registrarse ni proporcionar nombre, correo electrónico o teléfono.</p>
-                <p>La aplicación no utiliza publicidad ni sistemas propios de seguimiento o análisis estadístico de sus usuarios.</p>
+                <p>No necesitás registrarte ni proporcionar tu nombre real, correo electrónico o teléfono para usar la aplicación o enviar comentarios. Si querés, podés elegir un apodo.</p>
+                <p>No pedir esos datos no significa que el uso sea completamente anónimo: las consultas por Internet transmiten información de conexión y las conversaciones necesitan una referencia para que puedas volver a consultarlas.</p>
 
-                <h2>2. Ubicación geográfica</h2>
-                <p>La aplicación utiliza la ubicación seleccionada para calcular fenómenos astronómicos y proporcionar información correspondiente al lugar de observación.</p>
-                <p>El usuario puede obtener su ubicación mediante los servicios de Android o elegirla manualmente.</p>
-                <p>Las ubicaciones seleccionadas se guardan localmente en el dispositivo.</p>
-                <p>Para consultar pronósticos meteorológicos, se envían las coordenadas seleccionadas a Open-Meteo. La aplicación no realiza seguimiento continuo de la ubicación ni solicita acceso a ella en segundo plano.</p>
+                <h2>2. Ubicación astronómica y meteorología</h2>
+                <p>La ubicación seleccionada permite calcular fenómenos astronómicos y mostrar información del lugar de observación. Puede ser un lugar distinto de donde estás físicamente. Podés elegirla manualmente u obtenerla mediante los servicios de ubicación de Android.</p>
+                <p>Las ubicaciones se conservan en el dispositivo. Para consultar el tiempo, las coordenadas se envían a Open-Meteo directamente o a través de los servidores de Aquellas Lunas, según la configuración del servicio.</p>
+                <p>Cuando la consulta pasa por Aquellas Lunas, el hosting procesa las coordenadas, la zona horaria y el período solicitado, consulta a Open-Meteo y guarda temporalmente el pronóstico con su ubicación para reutilizarlo y responder ante fallos del proveedor. Esto no crea un historial personal de desplazamientos.</p>
+                <p>La ubicación también puede guardarse con un comentario si autorizás expresamente adjuntar la información técnica, como se explica a continuación.</p>
 
-                <h2>3. Servicios externos</h2>
-                <p>Aquellas Lunas utiliza servicios externos para proporcionar determinadas funcionalidades:</p>
+                <h2>3. Comentarios, sugerencias y conversaciones</h2>
+                <p>Podés enviar consultas o sugerencias sin una cuenta, correo electrónico ni nombre real. El apodo es opcional y podés cambiarlo o retirarlo.</p>
+                <p>En los servidores de Aquellas Lunas se guardan los mensajes, las respuestas, el apodo si lo elegís, las fechas y el estado de la conversación y de lectura. También se conserva la información necesaria para reconocer tu conversación y permitir su consulta posterior desde la aplicación. El equipo de Aquellas Lunas puede acceder a ella para responderte y gestionarla; no se publica como un comentario abierto en el sitio.</p>
+                <p>La información técnica solo se adjunta cuando lo autorizás expresamente al enviar el mensaje. Puede incluir la versión de Android y de la aplicación, el modelo del dispositivo, datos de la pantalla, la fecha y hora astronómica consultada y la ubicación astronómica configurada, incluidas sus coordenadas, elevación y zona horaria. Se guarda en el hosting junto al mensaje para comprender la consulta o investigar un problema.</p>
+                <p>No hace falta incluir información técnica para conversar. Evitá escribir contraseñas u otros datos sensibles en los mensajes.</p>
+                <p>Las conversaciones pueden conservarse para consulta histórica. No se eliminan automáticamente por inactividad. Podés solicitar acceso, rectificación, anonimización o eliminación mediante el contacto indicado al final de esta política.</p>
+
+                <h2>4. Notificaciones de respuestas</h2>
+                <p>Las notificaciones de respuestas son opcionales y están desactivadas inicialmente. Podés controlarlas desde la aplicación y desde los ajustes de notificaciones de Android. Consultar la conversación no requiere activar estos avisos.</p>
+                <p>Para entregar los avisos se utiliza Firebase Cloud Messaging, un servicio de Google. Si activás esta opción, Aquellas Lunas guarda tu autorización y un identificador de entrega, llamado token, asociado a tu conversación. Ese identificador se utiliza con Google para dirigir el aviso a tu instalación de la aplicación.</p>
+                <p>El aviso enviado a Firebase es genérico: informa que tenés una nueva respuesta y no incluye el texto de la conversación, tu apodo ni los datos técnicos o la ubicación adjuntados. La respuesta se consulta desde la aplicación en los servidores de Aquellas Lunas.</p>
+                <p>Cuando la aplicación comunica al servidor que desactivaste esta opción, se retira el token guardado y se cancelan los avisos pendientes de envío. Esto no borra la conversación ni retira un aviso que ya haya sido entregado a Google. Bloquear los avisos solo desde los ajustes del sistema no equivale a borrar los datos guardados en el hosting.</p>
+
+                <h2>5. Medición y datos gestionados por Google</h2>
+                <p>Las páginas del sitio que incorporan Google Analytics utilizan este servicio para conocer las visitas y el uso de sus funciones. Al abrir esos contenidos web pueden enviarse a Google datos de navegación e interacción y datos técnicos de conexión.</p>
+                <p>Los registros de medición de Google Analytics son procesados y almacenados por Google. Aquellas Lunas no guarda en su hosting una copia de esos registros ni de registros de Firebase Crashlytics. Los mensajes y la información técnica que decidís adjuntar a una conversación sí se guardan en nuestro hosting: son un sistema distinto de esos servicios de Google.</p>
+                <p>Usar un proveedor externo no elimina la responsabilidad de Aquellas Lunas sobre el tratamiento de los datos utilizado para ofrecer sus funciones.</p>
+                <p>Podés consultar la <a class="about-instagram-link" href="https://policies.google.com/privacy?hl=es">Política de privacidad de Google</a> y la <a class="about-instagram-link" href="https://firebase.google.com/support/privacy?hl=es">información de privacidad y seguridad de Firebase</a>.</p>
+
+                <h2>6. Otros servicios externos</h2>
+                <p>Para ofrecer pronósticos, mapas, información orbital y contenidos, la aplicación utiliza:</p>
                 <ul>
-                    <li>Open-Meteo: pronósticos meteorológicos. <a class="about-instagram-link" href="https://open-meteo.com/en/terms#privacy">Política de privacidad de Open-Meteo</a>.</li>
-                    <li>OpenStreetMap: información cartográfica. <a class="about-instagram-link" href="https://osmfoundation.org/wiki/Privacy_Policy">Política de privacidad de OpenStreetMap</a>.</li>
-                    <li>CelesTrak: información orbital de satélites. <a class="about-instagram-link" href="https://celestrak.org/">Sitio de CelesTrak y política de privacidad en su pie de página</a>.</li>
-                    <li><a class="about-instagram-link" href="https://aquellaslunas.com.ar/astro/">Aquellas Lunas</a> y <a class="about-instagram-link" href="https://chichipiosblog.com.ar/">Chichipiosblog</a>: artículos, imágenes y visualizaciones astronómicas.</li>
+                    <li>Open-Meteo, para información meteorológica. <a class="about-instagram-link" href="https://open-meteo.com/en/terms#privacy">Política de privacidad de Open-Meteo</a>.</li>
+                    <li>OpenStreetMap, para información cartográfica. <a class="about-instagram-link" href="https://osmfoundation.org/wiki/Privacy_Policy">Política de privacidad de OpenStreetMap</a>.</li>
+                    <li>CelesTrak, para información orbital de satélites. <a class="about-instagram-link" href="https://celestrak.org/">Sitio de CelesTrak, con su aviso de privacidad al pie</a>.</li>
+                    <li><a class="about-instagram-link" href="https://aquellaslunas.com.ar/astro/">Aquellas Lunas</a> y <a class="about-instagram-link" href="https://chichipiosblog.com.ar/">Chichipiosblog</a>, para artículos, imágenes y visualizaciones astronómicas.</li>
+                    <li>Cloudflare, para distribuir y proteger contenidos. <a class="about-instagram-link" href="https://www.cloudflare.com/privacypolicy/">Política de privacidad de Cloudflare</a>.</li>
                 </ul>
-                <p>Estas comunicaciones transmiten la información necesaria para responder a las solicitudes, además de los datos técnicos habituales de conexión, como la dirección IP.</p>
-                <p>Los proveedores pueden tratar la información recibida conforme a sus propias políticas de privacidad, disponibles en sus respectivos sitios web.</p>
-                <p>La infraestructura de distribución y protección de los contenidos utiliza servicios de Cloudflare. <a class="about-instagram-link" href="https://www.cloudflare.com/privacypolicy/">Política de privacidad de Cloudflare</a>.</p>
+                <p>Las comunicaciones transmiten los datos necesarios para responder a la consulta y la información habitual de conexión, como la dirección IP. El hosting y los proveedores pueden procesar y conservar registros técnicos para operar y proteger sus servicios. Aquellas Lunas utiliza además contadores temporales basados en una versión transformada de la dirección IP para limitar solicitudes abusivas.</p>
+                <p>Cada proveedor trata la información que recibe según las condiciones de su servicio. Los datos gestionados por proveedores externos pueden procesarse fuera de tu país.</p>
 
-                <h2>4. Almacenamiento local</h2>
-                <p>La aplicación conserva en el dispositivo las ubicaciones, preferencias de configuración, datos astronómicos, información meteorológica, recordatorios, progreso de lectura y resultados de trivias.</p>
-                <p>La información sobre lecturas y trivias no se envía a los servidores de Aquellas Lunas.</p>
-                <p>Estos datos pueden eliminarse desde las opciones de almacenamiento de Android o desinstalando la aplicación.</p>
+                <h2>7. Información en el dispositivo y funciones para compartir</h2>
+                <p>La aplicación conserva localmente ubicaciones, preferencias, datos astronómicos y meteorológicos, recordatorios, progreso de lectura y resultados de trivias. Este almacenamiento local es distinto de los datos que se envían al consultar servicios, abrir contenidos web o enviar comentarios.</p>
+                <p>Los cálculos realizados en el propio dispositivo no necesitan enviarse al hosting. Los registros de navegación o interacción que puedan generar los contenidos web son distintos del progreso y los resultados guardados localmente.</p>
+                <p>Podés borrar los datos locales desde las opciones de almacenamiento de Android o desinstalando la aplicación. Esto no elimina los mensajes ya enviados, sus adjuntos ni los datos que conserven los proveedores externos. También puede hacer que pierdas el acceso a tu conversación anterior.</p>
+                <p>Si decidís agregar un evento a tu calendario o compartir una imagen, la información correspondiente se entrega a la aplicación que elijas, que la tratará según sus propias condiciones.</p>
 
-                <h2>5. Contenido web y funciones para compartir</h2>
-                <p>Algunos artículos incorporan imágenes y visualizaciones interactivas cargadas desde servidores externos.</p>
-                <p>Cuando el usuario decide agregar un evento a su calendario o compartir una imagen, la aplicación entrega la información correspondiente a la aplicación seleccionada por el usuario.</p>
+                <h2>8. Seguridad y conservación</h2>
+                <p>Las comunicaciones de los servicios descritos utilizan HTTPS. El acceso a las conversaciones requiere una credencial propia y su gestión administrativa está restringida al personal autorizado. Estas medidas ayudan a proteger la información, aunque no permiten garantizar seguridad absoluta.</p>
+                <p>Los datos locales permanecen hasta que los borres o los gestione la propia aplicación. Las conversaciones pueden conservarse como historial hasta que se disponga su eliminación o anonimización. La información temporal de meteorología y protección del servicio se reutiliza o reemplaza según las necesidades de funcionamiento; no tiene la misma finalidad que el historial de conversaciones.</p>
+                <p>La conservación de datos en Google y otros proveedores depende del servicio y de su configuración. Borrar datos en Aquellas Lunas no equivale a borrarlos automáticamente en todos los proveedores.</p>
 
-                <h2>6. Seguridad</h2>
-                <p>Aquellas Lunas utiliza los mecanismos de seguridad y permisos de Android para proteger la información almacenada localmente.</p>
-                <p>Las comunicaciones identificadas con servicios externos utilizan conexiones HTTPS.</p>
+                <h2>9. Consultas y solicitudes sobre tus datos</h2>
+                <p>Podés escribir a <a class="about-instagram-link" href="mailto:andres.minones@gmail.com">andres.minones@gmail.com</a> para consultar qué datos tratamos o solicitar acceso, rectificación, anonimización o eliminación, según corresponda. También podés plantearlo desde tu conversación cuando esté disponible.</p>
+                <p>Para atender la solicitud necesitaremos identificar los datos a los que te referís y comprobar que te corresponden, sin pedir información innecesaria. No envíes tu credencial de acceso. Si perdiste el acceso a la conversación, explicanos la situación para evaluar cómo localizarla.</p>
+                <p>La anonimización de una conversación retira los textos, el apodo, el token de notificaciones y datos técnicos como ubicación, modelo del dispositivo y hora astronómica. Puede conservar fechas y referencias técnicas generales, como versiones y pantalla. La eliminación borra la conversación, sus mensajes y sus adjuntos del sistema de comentarios. Ambas acciones revocan el acceso a esa conversación.</p>
+                <p>Si nos escribís por correo, utilizaremos tu dirección y el contenido de ese mensaje para atenderte.</p>
+                <p>Sitio web: <a class="about-instagram-link" href="https://aquellaslunas.com.ar/">aquellaslunas.com.ar</a>.</p>
 
-                <h2>7. Modificaciones</h2>
-                <p>Esta política puede actualizarse para reflejar cambios en el funcionamiento de la aplicación o en el tratamiento de datos.</p>
-                <p>La versión vigente estará disponible en <a class="about-instagram-link" href="https://aquellaslunas.com.ar/astro/privacidad/">aquellaslunas.com.ar/astro/privacidad/</a>.</p>
-
-                <h2>8. Contacto</h2>
-                <p>Para consultas relacionadas con la privacidad:</p>
-                <p>Correo electrónico: <a class="about-instagram-link" href="mailto:andres.minones@gmail.com">andres.minones@gmail.com</a><br>
-                    Sitio web: <a class="about-instagram-link" href="https://aquellaslunas.com.ar/">aquellaslunas.com.ar</a></p>
+                <h2>10. Cambios en esta política</h2>
+                <p>Esta política puede actualizarse si cambian las funciones o el tratamiento de datos. La fecha de revisión figura al comienzo y la versión vigente estará disponible en <a class="about-instagram-link" href="https://aquellaslunas.com.ar/astro/privacidad/">aquellaslunas.com.ar/astro/privacidad/</a>.</p>
             </article>
         </div>
     </main>
