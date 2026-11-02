@@ -603,3 +603,10 @@ Esta es una ampliación explícita de la política antes limitada a notices; wea
 no cambia. Las copias previas con frescura deben invalidarse en el proxy si aún
 existen. El bloqueo servidor de comentarios nunca depende de la config almacenada
 por Android. [Contrato completo y recuperación](android-comments.md#interruptor-global-de-comentarios).
+
+
+## Resolución horaria — 02/11/2026
+
+GET `/astro/android/v1/timezone`: IANA y estados resolved/ambiguous/unresolved,
+sin caché geográfica ni dependencia de base de datos. Reutiliza los polígonos PHP
+existentes y los límites públicos. [Contrato y pruebas](android-timezone.md).

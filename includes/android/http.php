@@ -41,6 +41,14 @@ function androidRunEndpoint(string $route): void
         $now = time(); // Nunca el reloj simulado del sitio.
         $runtime = new AndroidRuntime();
         $runtime->clientLimit($route, (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown'), $now);
+        if ($route === 'timezone') {
+            require_once __DIR__ . '/timezone.php';
+            // Exact coordinates only; never let a browser/CDN reuse another point.
+            header('Cache-Control: no-store');
+            header('X-Accel-Expires: 0');
+            echo androidJson(androidTimezoneDocument($_GET));
+            return;
+        }
         if ($route === 'weather') {
             $request = androidWeatherRequest($_GET, $now);
             $document = androidWeatherForecast($runtime, androidWeatherProvider(), $request, $now);

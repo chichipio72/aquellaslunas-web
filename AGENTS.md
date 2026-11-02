@@ -1102,3 +1102,13 @@ envío con el estado de configuración; la administración permanece disponible.
 Config Android ahora comparte con notices la revalidación HTTP obligatoria y ETag/304;
 weather conserva su caché. No restaurar max-age=300 en config ni cachear el interruptor
 en procesos PHP. Ver [contrato](docs/android-comments.md#interruptor-global-de-comentarios).
+
+
+## 31. Resolución horaria Android
+
+`/android/v1/timezone` reutiliza el Finder PHP y el dataset geográfico existente,
+pero devuelve todos los candidatos únicos: nunca elige una zona arbitraria en
+ambigüedad ni cambia la política horaria de las páginas existentes. No redondear
+coordenadas ni incorporar caché geográfica. Las respuestas son no-store y reutilizan
+los límites de los servicios Android. No requiere base de datos, FastAPI ni mini PC.
+Contrato, validación y despliegue dirigido: [Zonas horarias Android](docs/android-timezone.md).

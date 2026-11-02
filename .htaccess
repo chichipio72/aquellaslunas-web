@@ -15,7 +15,7 @@ AddType application/manifest+json .webmanifest
 RewriteRule ^sitemap\.xml$ sitemap.php [L,NC]
 
 # Contrato Android v1: rutas sin extensión, sin redirecciones.
-RewriteRule ^android/v1/(config|weather|notices)$ /astro/android/v1/$1.php [L]
+RewriteRule ^android/v1/(config|weather|notices|timezone)$ /astro/android/v1/$1.php [L]
 
 # Conversaciones Android: autenticación individual, sin caché de página.
 RewriteRule ^android/comments/v1/ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
