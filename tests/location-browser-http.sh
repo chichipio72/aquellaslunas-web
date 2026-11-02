@@ -36,6 +36,35 @@ curl -sS -b "$work_dir/manual-cookies" -o "$work_dir/manual-home" "$base_url/ind
 grep -Fq 'Vicente López' "$work_dir/manual-home"
 ! grep -Fq 'data-location-intro' "$work_dir/manual-home"
 
+# Los índices responsive comparten el mismo contexto y nunca se sirven desde una
+# variante cacheada de otro visitante. Se comprueban navegación, acceso directo y recarga.
+for group in configuration events explore; do
+    curl -sS -D "$work_dir/$group-headers" -b "$work_dir/manual-cookies" \
+        -o "$work_dir/$group-body" "$base_url/seccion.php?grupo=$group"
+    grep -Fq 'Vicente López' "$work_dir/$group-body"
+    ! grep -Fq 'data-location-intro' "$work_dir/$group-body"
+    grep -Eqi '^Cache-Control:.*(^|[ ,])no-store([,[:space:]]|$)' "$work_dir/$group-headers"
+    grep -Eqi '^CDN-Cache-Control: no-store' "$work_dir/$group-headers"
+    grep -Eqi '^Cloudflare-CDN-Cache-Control: no-store' "$work_dir/$group-headers"
+done
+curl -sS -b "$work_dir/manual-cookies" -o "$work_dir/events-reload" "$base_url/seccion.php?grupo=events"
+grep -Fq 'Vicente López' "$work_dir/events-reload"
+! grep -Fq 'data-location-intro' "$work_dir/events-reload"
+
+curl -sS -b "$work_dir/manual-cookies" -o "$work_dir/events-direct" "$base_url/eventos.php?days=1"
+grep -Fq 'Vicente López' "$work_dir/events-direct"
+grep -Fq 'data-cloud-cover-latitude="-34.525"' "$work_dir/events-direct"
+grep -Fq 'data-cloud-cover-longitude="-58.473"' "$work_dir/events-direct"
+grep -Fq 'data-cloud-cover-timezone="America/Argentina/Buenos_Aires"' "$work_dir/events-direct"
+! grep -Fq 'data-location-intro' "$work_dir/events-direct"
+
+curl -sS -b "$work_dir/manual-cookies" -o "$work_dir/explorer-direct" "$base_url/explorador/"
+grep -Fq 'Vicente López' "$work_dir/explorer-direct"
+grep -Fq '−34,5250°' "$work_dir/explorer-direct"
+grep -Fq '−58,4730°' "$work_dir/explorer-direct"
+grep -Fq 'America/Argentina/Buenos_Aires' "$work_dir/explorer-direct"
+! grep -Fq 'data-location-intro' "$work_dir/explorer-direct"
+
 # Selección equivalente a geolocalización: cookies persistentes y ayuda ausente al volver.
 curl -sS \
     -D "$work_dir/headers" \
@@ -102,4 +131,4 @@ grep -Fq 'data-location-intro' "$work_dir/invalid-body"
 grep -Eqi '^Set-Cookie: astro_latitude=deleted;.*Max-Age=0' "$work_dir/invalid-headers"
 grep -Eqi '^Set-Cookie: astro_location_intro_seen=deleted;.*Max-Age=0' "$work_dir/invalid-headers"
 
-printf 'Primera visita, cierre, selección manual, geolocalización, Buenos Aires confirmado y cookies inválidas: OK\n'
+printf 'Primera visita, persistencia entre secciones, acceso directo, recarga, geolocalización, Buenos Aires confirmado y cookies inválidas: OK\n'

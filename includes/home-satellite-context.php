@@ -34,9 +34,12 @@ function homeSatellitePartitionEvents(array $events, DateTimeImmutable $now, Dat
 {
     $tonight = []; $upcoming = [];
     foreach ($events as $event) {
-        if (!$event instanceof SatelliteTransitEvent || $event->maximum < $now || $event->maximum > $limit) continue;
+        if (!$event instanceof SatelliteTransitEvent) continue;
+        $eventStart = $event->entry ?? $event->maximum;
+        $eventEnd = $event->exit ?? $event->maximum;
+        if ($eventEnd <= $now || $eventStart > $limit) continue;
         $belongsToTonight = $event->targetBody === 'moon' && $nightStart !== null && $nightEnd !== null
-            && $event->maximum >= $nightStart && $event->maximum <= $nightEnd;
+            && $eventEnd >= $nightStart && $eventStart <= $nightEnd;
         if ($belongsToTonight) $tonight[] = $event;
         else $upcoming[] = $event;
     }
@@ -50,7 +53,13 @@ function homeSatelliteDisplayEvents(array $events): array
 {
     $important = array_values(array_filter($events, static fn($event): bool => $event instanceof SatelliteTransitEvent
         && in_array($event->classification, ['transit', 'very_close'], true)));
-    if ($important !== []) return $important;
+    if ($important !== []) {
+        usort($important, static fn(SatelliteTransitEvent $first, SatelliteTransitEvent $second): int =>
+            [$first->classification === 'transit' ? 0 : 1, $first->maximum->getTimestamp()]
+                <=> [$second->classification === 'transit' ? 0 : 1, $second->maximum->getTimestamp()]
+        );
+        return $important;
+    }
     $nearPasses = array_values(array_filter($events, static fn($event): bool => $event instanceof SatelliteTransitEvent
         && $event->classification === 'near_pass'));
     usort($nearPasses, static fn(SatelliteTransitEvent $first, SatelliteTransitEvent $second): int =>
@@ -114,8 +123,7 @@ function renderHomeSatelliteEventItems(array $events, string $timezoneName, Date
             . ($featureFirst && $index === 0 ? ' home-v2-event--featured' : '');
         ?>
         <section class="<?= htmlspecialchars($class, ENT_QUOTES, 'UTF-8') ?>" data-satellite-event data-satellite-target="<?= htmlspecialchars($event->targetBody, ENT_QUOTES, 'UTF-8') ?>">
-            <?php renderHomeNotificationLink('satellite_transit'); ?>
-            <time datetime="<?= htmlspecialchars($event->maximum->format(DateTimeInterface::ATOM), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($presentation['time'], ENT_QUOTES, 'UTF-8') ?></time>
+            <div class="home-v2-event__top"><time datetime="<?= htmlspecialchars($event->maximum->format(DateTimeInterface::ATOM), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($presentation['time'], ENT_QUOTES, 'UTF-8') ?></time><div class="event-actions home-v2-event__actions"><?php renderHomeNotificationLink('satellite_transit'); ?></div></div>
             <h3><?= htmlspecialchars($presentation['title'], ENT_QUOTES, 'UTF-8') ?></h3>
             <?php if ($presentation['duration'] !== null): ?><p>Duración <?= htmlspecialchars($presentation['duration'], ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
             <?php if ($presentation['edge_distance'] !== null): ?><p>A unos <?= htmlspecialchars($presentation['edge_distance'], ENT_QUOTES, 'UTF-8') ?> del borde.</p><?php endif; ?>

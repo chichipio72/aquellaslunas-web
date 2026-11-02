@@ -25,6 +25,13 @@ try {
         scheduledTasksOutput('Ejecución omitida: otra instancia conserva el lock.');
         exit(0);
     }
+    // La cola de comentarios no depende del éxito de migraciones/jobs ajenos.
+    try {
+        require_once dirname(__DIR__) . '/includes/android-comments/fcm.php';
+        commentsScheduledFcmCycle(getWebDatabaseConnection());
+    } catch (Throwable $error) {
+        error_log('Comments FCM scheduler unavailable [type=' . get_debug_type($error) . '].');
+    }
     $registry = require __DIR__ . '/migrations/registry.php';
     if (!is_array($registry)) throw new RuntimeException('El registro de migraciones no es válido.');
     $result = scheduledTaskRun(

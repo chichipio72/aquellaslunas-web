@@ -13,8 +13,26 @@ funcionalidades migradas no dependen operativamente de ese servicio. El proxy
 
 ## Destino
 
+### Política de privacidad de Android
+
+La fuente estática es `privacidad/index.html`. Su URL canónica es
+`https://aquellaslunas.com.ar/astro/privacidad/`.
+El despliegue normal publica ese archivo como
+`public_html/astro/privacidad/index.html`; no requiere acceso a la raíz del dominio.
+
+La página reutiliza `/astro/assets/css/styles.css`, no carga Analytics,
+JavaScript ni autenticación. El enlace del pie compartido se incorpora mediante
+`includes/site-footer.php`. En Docker, `/astro/privacidad/` sirve el mismo HTML
+para las pruebas locales.
+
+Tras publicar, verificar desde una sesión sin cookies que la URL definitiva
+devuelva HTTP 200 por HTTPS, sin login ni desafío de Cloudflare, y que el CSS
+cargue. Revisar también los enlaces de proveedores: CelesTrak publica su aviso
+en el pie de su página principal; el enlace a Chichipiosblog apunta a su sitio
+porque todavía no se ha localizado una política específica verificable.
+
 - Hosting: cPanel.
-- PHP: 8.5 mediante Alt-PHP / CGI-FastCGI.
+- PHP web comprobado el 2026-10-31: 8.5.12 con SAPI LiteSpeed y reglas compatibles con Apache.
 - Ruta física: `/home/aquellaslunascom/public_html/astro`.
 - URL: `https://aquellaslunas.com.ar/astro/`.
 - Servidor: `167.250.5.107`; hostname FTPS: `roma.servidoraweb.net` (certificado TLS validado).
@@ -28,6 +46,50 @@ ausencia, vacío o valor desconocido. No usar `LOCAL_TIME_SIMULATION_ENABLED` ni
 En local el simulador exige `LOCAL_TIME_SIMULATION_ENABLED=true`; en producción exige
 una sesión admin válida. La publicación editorial se controla mediante
 `admin_configuracion_sitio`, no mediante variables del entorno.
+
+## Servicios Android: publicación comprobada y mantenimiento
+
+Al 31 de octubre de 2026 están comprobados en el hosting los tres GET sin
+extensión `/astro/android/v1/config`, `/weather` y `/notices` y la vista autenticada
+`/astro/admin/android/`. Los GET no requieren credenciales ni permiten cambios;
+la administración requiere sesión/autorización y CSRF para cada POST. Debug no
+es confidencial. El futuro sistema de conversaciones no está implementado y
+necesitará autenticación y autorización independientes.
+
+Se aplicó directamente la migración `android-services.sql` tras confirmar la
+identidad de WEB_DB y comprobar que faltaban sus tres tablas. El SQL crea las
+estructuras y la fila de estado sin sobrescribir datos existentes. Se publicó
+la revisión inicial 1: direct, fallback true, play_review false y
+**min_version_code provisional=1**, pendiente de ajustar al primer versionCode
+Android compatible. No se crearon avisos ni se alteraron otros módulos.
+
+La regla de .htaccess necesaria es:
+
+```apache
+RewriteRule ^android/v1/(config|weather|notices)$ /astro/android/v1/$1.php [L]
+```
+
+Está bajo RewriteEngine On, en `/astro/.htaccess`, y no redirige. El destino
+relativo dio 404 bajo LiteSpeed; el absoluto fue comprobado en producción.
+Los archivos de migración figuraban en DEPLOY_EXPLICIT_FILES pero faltaban sus
+órdenes FTPS de transferencia: se corrigieron ambas rutas del despliegue. En el
+registro ordenado figura `20261031_android_services`, automática y no bloqueante.
+La aplicación directa no prueba que el cron haya actualizado su registro.
+
+Para futuras actualizaciones, mantener el SQL aplicado sin reescrituras, añadir
+nuevas migraciones al registro y actualizar **tanto** la allowlist **como** las
+órdenes FTPS explícitas. Conservar la exclusión de caché/estado temporal y no
+reinicializar revisiones ni configuración publicada. Revisar el dry run y obtener
+autorización antes de transferir; evitar un despliegue general de cambios ajenos.
+
+Verificación productiva realizada: config.php y config 200, ETag/304 sin cuerpo,
+avisos debug/all 200 con listas vacías, weather 400 para entrada inválida y 200
+con 168 horas válidas, vista administrativa autenticada 200 y anónima 303. Las
+sesiones/archivos temporales se retiraron. No se enviaron formularios de avisos
+de prueba en producción ni se verificó la integración en Android. Repetir estas
+comprobaciones puntuales después de futuras publicaciones autorizadas.
+
+Contrato, tablas y límites: [Servicios Android](android-services.md).
 
 ## Configuración externa previa
 

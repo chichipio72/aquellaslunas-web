@@ -8,6 +8,10 @@ readonly FTP_PORT='21'
 readonly FTP_USER='andres@aquellaslunas.com.ar'
 readonly ROOT_ROBOTS_REMOTE_PATH='robots.txt'
 readonly -a DEPLOY_EXPLICIT_FILES=(
+    'scripts/migrations/android-comments.sql'
+    'scripts/migrations/create-android-comments.php'
+    'scripts/migrations/android-services.sql'
+    'scripts/migrations/create-android-services.php'
     'scripts/run-scheduled-tasks.php'
     'scripts/update-satellite-tles.php'
     'scripts/migrations/registry.php'
@@ -226,6 +230,10 @@ set ssl:verify-certificate true
 set ssl:check-hostname true
 open --env-password -u "${FTP_USER}" -p ${FTP_PORT} ftp://${FTP_HOST}
 cd scripts/migrations || mkdir -p scripts/migrations
+put "${local_root}/scripts/migrations/android-comments.sql" -o "/scripts/migrations/android-comments.sql"
+put "${local_root}/scripts/migrations/create-android-comments.php" -o "/scripts/migrations/create-android-comments.php"
+put "${local_root}/scripts/migrations/android-services.sql" -o "/scripts/migrations/android-services.sql"
+put "${local_root}/scripts/migrations/create-android-services.php" -o "/scripts/migrations/create-android-services.php"
 put "${local_root}/scripts/migrations/web-push-astronomy-config.sql" -o "/scripts/migrations/web-push-astronomy-config.sql"
 put "${local_root}/scripts/migrations/create-web-push-astronomy-config.php" -o "/scripts/migrations/create-web-push-astronomy-config.php"
 put "${local_root}/scripts/migrations/web-push-notification-types.sql" -o "/scripts/migrations/web-push-notification-types.sql"

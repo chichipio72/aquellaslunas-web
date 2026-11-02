@@ -16,6 +16,8 @@ Documentos operativos vigentes:
 - [Despliegue](despliegue.md): publicación FTPS, exclusiones y comprobaciones que deben hacerse en el hosting.
 - [Administración y Laboratorio](administracion-y-laboratorio.md): autenticación, módulos de `/admin/`, editor/importador y consultas del laboratorio.
 - [Reglas editoriales](reglas-editoriales-astronomia.md): defaults, overrides, tipos de eventos y frontera de la lógica técnica.
+- [Servicios Android](android-services.md): configuración remota, meteorología, avisos, pruebas y despliegue.
+- [Comentarios Android](android-comments.md): API autenticada por instalación, administración privada, privacidad y FCM; backend desplegado, credenciales FCM pendientes.
 - [Estado actual](estado-actual.md): capacidades verificadas y pendientes reales.
 - [Pendientes auditados](pendientes-auditados.md): pendientes confirmados, deuda técnica y posibles mejoras explícitas.
 - [Esquema de tienda](base_host.md): referencia SQL histórica/operativa de `STORE_DB`; no sustituye migraciones ni describe `WEB_DB` completo.

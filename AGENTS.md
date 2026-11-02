@@ -363,7 +363,9 @@ Los favoritos son elecciones ordenadas de IDs en localStorage más predeterminad
 sin duplicados, hasta cinco; no persistirlos en MySQL. El origen de enlaces internos
 se conserva en sessionStorage sin reescribir parámetros de herramientas, con regreso
 al grupo administrado como fallback. Reservar la barra inferior y su safe area en
-móvil/tablet; no superponerla a ubicación, controles o al pie.
+móvil/tablet; no superponerla a ubicación, controles o al pie. En pantallas anchas,
+mostrar los cinco favoritos directamente en una segunda fila compacta y permanente;
+su edición pertenece a Ajustes, no al encabezado.
 
 
 ---
@@ -697,6 +699,13 @@ menciona la estrella más cercana cuando no hay planetas; el SVG conserva todos 
 objetos válidos del instante. Portada, “El cielo hoy” y la página detallada de la
 noche deben reutilizar `includes/home-tonight-scene.php`: no bifurcar cálculo,
 selección, imágenes lunares ni proyección gráfica entre superficies.
+En Inicio, un eclipse lunar visible conserva prioridad hasta el final de su ventana;
+después siguen Luna llena/Superluna, tránsito lunar real de ISS/Tiangong y encuentros.
+Los acercamientos satelitales no son destacados principales. Luna llena conserva su
+texto y sus accesos de observación, pero no genera una escena aislada; si coincide un
+encuentro se muestra esa escena. Los accesos contextuales a Planificador, Fotografía,
+calendario y notificaciones usan respectivamente brújula, cámara, calendario y campana,
+con nombre accesible, tooltip, foco visible y área táctil compartida.
 
 ---
 
@@ -1008,3 +1017,88 @@ del canvas para que el renderer editorial la componga; no reemplazarlos por el
 simulador de Fotografía ni por discos simplificados. El instante visual es el máximo
 del evento acotado al intervalo `first_visible_instant` / `last_visible_instant`, y
 los rótulos Inicio, Máximo y Fin se derivan de ese mismo intervalo local.
+
+
+## 29. Servicios Android
+
+Los servicios públicos Android viven bajo `/android/v1/` y reutilizan exclusivamente
+`includes/android/`: lectura pública, administración autenticada y futura escritura
+con permisos independientes son capas separadas. No dependen de FastAPI ni de la
+mini PC. El proveedor meteorológico se selecciona/adapta sólo en servidor; las
+unidades y significados del contrato no cambian al sustituirlo. La caché conserva
+`upstream_fetched_at`, intenta refrescar a los 30 minutos y sólo admite respaldo de
+hasta seis horas ante fallos. No ampliar el alcance histórico sin una tarea expresa.
+
+La configuración operativa válida no caduca por vencer su intervalo de actualización;
+`expires_at` expresa actualización debida. Las reversiones crean nuevas revisiones,
+nunca reescriben el historial. Los avisos nuevos son `debug`; `all` incluye Debug y
+Google Play sin distinguir canales de distribución. La administración interpreta
+sus fechas exclusivamente en `America/Argentina/Buenos_Aires` y el servicio usa
+UTC y hora real, sin simulación. Las pruebas nunca escriben en WEB_DB compartida:
+usan repositorios aislados y almacenamiento temporal propio.
+
+Contrato, pruebas y despliegue: [Servicios Android](docs/android-services.md).
+
+Las reescrituras Android sin extensión usan destino absoluto
+`/astro/android/v1/$1.php`: el destino relativo devolvió 404 en el hosting
+LiteSpeed aun con el PHP individual disponible. Al añadir migraciones al
+despliegue, actualizar tanto `DEPLOY_EXPLICIT_FILES` como las órdenes FTPS
+explícitas de transferencia; la allowlist sola no publica esos archivos.
+
+Las respuestas correctas de avisos y configuración Android usan `public, no-cache, max-age=0,
+must-revalidate`, con ETag y 304: deben revalidarse antes de reutilizar cada URL
+para no conservar revisiones distintas durante cinco minutos. Esta regla es
+compartida por notices y config; no desactiva la caché de weather ni otros módulos.
+
+En el origen nginx se comprobó que If-None-Match no llega a PHP mientras se aplica
+su configuración de proxy_cache, incluso con respuesta no-cache. Para 304 real
+se debe conservar ese encabezado y excluir sólo las rutas notices y config del proxy del
+hosting; no confundir 304 de una copia del proxy con ejecución condicional de PHP.
+Si se habilita o reactiva la caché nginx del hosting, verificar forwarding y 304
+real para avisos; no desactivar cachés globales ni introducir encabezados
+alternativos en el contrato Android como sustituto de ese ajuste.
+
+
+## 30. Comentarios Android
+
+Las conversaciones usan exclusivamente `/android/comments/v1/` y
+`includes/android-comments/`, separados de los GET públicos `/android/v1/`.
+Cada credencial aleatoria pertenece a una sola conversación; se guarda sólo su
+hash y nunca se autentica por ID, apodo, token FCM, hardware o clave de APK.
+La API resuelve siempre el propietario desde Authorization Bearer. No hay
+recuperación entre dispositivos ni cuentas tradicionales. Las respuestas privadas
+son no-store; al desplegar comprobar que el proxy conserve Authorization y no
+sirva una copia de otra instalación. Todas las modificaciones administrativas
+requieren sesión existente, POST y CSRF, incluidas las marcas de lectura.
+
+Los adjuntos técnicos sólo se aceptan con include_technical_data=true y allowlist
+estricta; por defecto no se recopilan. Son el contexto reportado por el usuario,
+no una autoridad para ubicación/cookies ni un disparador de cálculos. Se guardan
+en tabla separada. No borrar historial por inactividad: la eliminación y la
+anonimización son acciones administrativas explícitas con confirmación.
+
+FCM es opcional y está desactivado por defecto. No guardar tokens sin consentimiento,
+no usarlos para autenticar y retirarlos al desactivar. Ajustes y Comentarios Android
+comparten una sola preferencia. El envío usa un aviso genérico sin contenido,
+OAuth server-side y credenciales fuera del document root. Su cola reside en los
+mensajes administrativos y se procesa desde el cron común, sin proceso de mini PC
+ni cron separado. Un fallo de FCM no debe impedir guardar o consultar mensajes.
+No introducir claves legacy, secretos de Firebase ni datos privados en logs.
+Contrato y despliegue: [Comentarios Android](docs/android-comments.md).
+
+El ciclo FCM de comentarios se invoca en el cron común después de adquirir su lock
+y antes de las migraciones/jobs ajenos; registra `android_comments_fcm` en
+`scheduled_task_status`. No volver a supeditarlo al éxito de otra migración ni
+aplicar cambios de otro módulo para habilitarlo. El estado `not_configured` indica
+que falta la cuenta de servicio, no un éxito de entrega Firebase.
+
+El interruptor global de comentarios es `comments.enabled` en las revisiones Android;
+las revisiones heredadas sin ese campo equivalen a true. Se administra desde
+`admin/android/#comentarios` con POST, CSRF y revisión esperada, sin modificar otros
+ajustes. Toda la API de comentarios debe comprobarlo antes de procesar operaciones y
+responder 503 `comments_disabled`, `retryable=false`, sin borrar datos. FCM debe
+respetarlo tanto al iniciar el ciclo como dentro del dispatcher, serializando cada
+envío con el estado de configuración; la administración permanece disponible.
+Config Android ahora comparte con notices la revalidación HTTP obligatoria y ETag/304;
+weather conserva su caché. No restaurar max-age=300 en config ni cachear el interruptor
+en procesos PHP. Ver [contrato](docs/android-comments.md#interruptor-global-de-comentarios).

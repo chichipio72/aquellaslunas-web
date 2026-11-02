@@ -67,6 +67,10 @@ function load(userAgent, { standalone = false, href = 'https://example.test/astr
   const status = element();
   const title = element();
   const copy = element();
+  const guide = element();
+  const guideCopy = element();
+  const guideHelp = element();
+  const guideTrigger = element({ installSource: 'about' });
   const menuTrigger = element({ installSource: 'menu' });
   menuTrigger.textContent = 'Instalar Aquellas Lunas';
   const selectors = {
@@ -78,6 +82,9 @@ function load(userAgent, { standalone = false, href = 'https://example.test/astr
     '[data-install-status]': status,
     '[data-install-title]': title,
     '[data-install-copy]': copy,
+    '[data-install-guide]': guide,
+    '[data-install-guide-copy]': guideCopy,
+    '[data-install-guide-help]': guideHelp,
   };
   let readyHandler = null;
   let clickHandler = null;
@@ -91,7 +98,7 @@ function load(userAgent, { standalone = false, href = 'https://example.test/astr
     document: {
       readyState: 'loading',
       querySelector: (selector) => dynamicSelectors[selector] || selectors[selector] || null,
-      querySelectorAll: (selector) => selector === '[data-install-trigger]' ? [menuTrigger, action] : [],
+      querySelectorAll: (selector) => selector === '[data-install-trigger]' ? [menuTrigger, action, guideTrigger] : [],
       addEventListener(name, handler) {
         if (name === 'DOMContentLoaded') readyHandler = handler;
         if (name === 'click') clickHandler = handler;
@@ -124,9 +131,10 @@ function load(userAgent, { standalone = false, href = 'https://example.test/astr
   };
   context.window.navigator = context.navigator;
   menuTrigger.parentElement = context.document.body;
+  guideTrigger.parentElement = context.document.body;
   vm.runInNewContext(source, context);
   readyHandler();
-  return { context, card, action, help, title, copy, menuTrigger, session, clickHandler, windowHandlers, timers, dynamicSelectors };
+  return { context, card, action, help, title, copy, guide, guideCopy, guideHelp, guideTrigger, menuTrigger, session, clickHandler, windowHandlers, timers, dynamicSelectors };
 }
 
 const chrome = load('Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/125.0 Mobile Safari/537.36');
@@ -234,6 +242,25 @@ assert(desktopChrome.context.window.aquellasLunasInstallContext.getInstallExperi
 const desktopFirefox = load('Mozilla/5.0 (X11; Linux x86_64; rv:127.0) Gecko/20100101 Firefox/127.0');
 assert(desktopFirefox.context.window.aquellasLunasInstallContext.getInstallExperienceState().kind === 'unavailable'
   && desktopFirefox.menuTrigger.hidden === true, 'Un escritorio sin mecanismo conocido mostró un CTA falso.');
+assert(desktopFirefox.guideCopy.textContent.includes('no ofrece una opción') && desktopFirefox.guideHelp.textContent.includes('marcadores'), 'Sobre no explica el estado no disponible.');
+assert(chrome.guide.dataset.installState === 'shortcut' && chrome.guideTrigger.textContent === 'Agregar acceso directo', 'Sobre no comparte el fallback de Android.');
+assert(instagramAndroid.guideCopy.textContent.includes('Instagram'), 'Sobre perdió las instrucciones del navegador integrado.');
+const webview = load('Mozilla/5.0 (Linux; Android 14; Phone Build/ABC; wv) AppleWebKit/537.36 Version/4.0 Chrome/125.0 Mobile Safari/537.36');
+assert(webview.guide.dataset.installState === 'open_external_browser' && webview.guideHelp.textContent.includes('esta aplicación'), 'Un WebView Android explícito no ofrece salida al navegador.');
+const safariGuide = load('Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 Version/17.5 Mobile/15E148 Safari/604.1');
+assert(safariGuide.guideHelp.textContent.startsWith('Abrí Compartir') && !safariGuide.guideTrigger.hidden, 'Sobre no muestra los pasos manuales de Safari.');
+const iosChromeGuide = load('Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 CriOS/125.0 Mobile/15E148 Safari/604.1');
+assert(iosChromeGuide.guideHelp.textContent.startsWith('Abrí esta página en Safari'), 'Otro navegador iOS recibió pasos que presuponen Safari.');
+const installedGuide = load('Mozilla/5.0 (Linux; Android 14) Chrome/125.0 Mobile Safari/537.36', { standalone: true });
+assert(installedGuide.guideCopy.textContent.includes('aplicación instalada') && installedGuide.guideTrigger.hidden, 'Sobre no adapta la presentación instalada.');
+const nativeGuide = load('Mozilla/5.0 (Linux; Android 14) Chrome/125.0 Mobile Safari/537.36');
+let guidePromptCalls = 0;
+nativeGuide.windowHandlers.beforeinstallprompt({preventDefault() {}, prompt() { guidePromptCalls++; }, userChoice: Promise.resolve({outcome: 'dismissed'})});
+assert(nativeGuide.guide.dataset.installState === 'pwa' && nativeGuide.guideTrigger.textContent === 'Instalar aplicación', 'Sobre no recibe la capacidad real de instalación.');
+nativeGuide.clickHandler({target: {closest: selector => selector === '[data-install-trigger]' ? nativeGuide.guideTrigger : null}, preventDefault() {}});
+assert(guidePromptCalls === 1, 'Sobre no reutiliza el prompt nativo.');
+nativeGuide.windowHandlers.appinstalled();
+assert(nativeGuide.guideCopy.textContent.includes('aplicación instalada') && nativeGuide.guideTrigger.hidden, 'appinstalled no actualiza Sobre.');
 
 const dismissedCard = load(
   'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/125.0 Mobile Safari/537.36',

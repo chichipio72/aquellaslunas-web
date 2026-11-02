@@ -1,0 +1,20 @@
+.android-admin { display: grid; gap: 1.25rem; padding-block: 1.25rem 3rem; }
+.android-admin .card { padding: clamp(1rem, 3vw, 2rem); min-width: 0; }
+.android-admin__form { max-width: 60rem; }
+.android-admin__form select, .android-admin__form textarea {
+  width: 100%; padding: .7rem .8rem; border: 1px solid #405079;
+  border-radius: .5rem; background: #0d1428; color: #fff; font: inherit;
+}
+.android-admin__form textarea { resize: vertical; }
+.android-admin__check { display: flex !important; align-items: center; gap: .65rem; }
+.android-admin__check input[type="checkbox"] { width: auto; min-width: 1.2rem; min-height: 1.2rem; accent-color: #b9c9ff; }
+.android-admin__dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.android-admin__actions, .android-admin__history, .android-admin__delete { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem; }
+.android-admin__list { display: grid; gap: 1rem; margin-top: 1rem; }
+.android-admin__notice, .android-admin__history { border-top: 1px solid var(--border, #405079); padding-top: 1rem; overflow-wrap: anywhere; }
+.android-admin__text { white-space: pre-wrap; }
+.android-admin__delete { margin-top: 1rem; }
+.android-admin summary { cursor: pointer; padding-block: 1rem; color: #c9d4f4; }
+.android-admin :is(input, select, textarea, summary):focus-visible { outline: 2px solid #b9c9ff; outline-offset: 3px; }
+.android-admin button { max-width: 100%; white-space: normal; }
+@media (max-width: 600px) { .android-admin__dates { grid-template-columns: 1fr; } }

@@ -24,6 +24,16 @@ locationAssert(astronomyLocationName(' Córdoba ') === 'Córdoba', 'No normaliz�
 locationAssert(astronomyLocationName('Córdoba, Argentina') === null, 'Aceptó una dirección compuesta.');
 locationAssert(astronomyLocationCoordinateLabel(-34.525, -58.475) === '-34.53, -58.48', 'El fallback no redondeó las coordenadas.');
 locationAssert(ASTRONOMY_LOCATION_COOKIE_DAYS === 400, 'La persistencia de ubicación no quedó fijada en 400 días.');
+$cookieOptions = astronomyLocationCookieOptions(1234567890);
+locationAssert($cookieOptions['expires'] === 1234567890, 'Las cookies no respetan el vencimiento solicitado.');
+locationAssert($cookieOptions['path'] === '/', 'Las cookies de ubicación no cubren todas las secciones.');
+locationAssert(!array_key_exists('domain', $cookieOptions), 'Las cookies de ubicación fijaron un dominio distinto del host actual.');
+locationAssert($cookieOptions['samesite'] === 'Lax' && $cookieOptions['httponly'] === false,
+    'Los atributos compartidos de las cookies de ubicación cambiaron.');
+$previousHttps = $_SERVER['HTTPS'] ?? null;
+$_SERVER['HTTPS'] = 'on';
+locationAssert(astronomyLocationCookieOptions()['secure'] === true, 'HTTPS no activa Secure en las cookies de ubicación.');
+if ($previousHttps === null) unset($_SERVER['HTTPS']); else $_SERVER['HTTPS'] = $previousHttps;
 
 $_COOKIE = [];
 locationAssert(!astronomyLocationIsConfirmed(), 'Una visita sin cookies apareció confirmada.');

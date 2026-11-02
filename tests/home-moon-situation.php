@@ -21,11 +21,11 @@ function homeMoonSituationInstant(float $altitude, float $azimuth = 0.0, bool $a
 }
 
 $boundaryCases = [
-    [14.9, 'Está visible, muy baja hacia norte.'],
-    [15.0, 'Está visible, baja hacia norte.'],
-    [34.9, 'Está visible, baja hacia norte.'],
-    [35.0, 'Está visible, a media altura hacia norte.'],
-    [59.9, 'Está visible, a media altura hacia norte.'],
+    [14.9, 'Está visible, muy baja hacia el norte.'],
+    [15.0, 'Está visible, baja hacia el norte.'],
+    [34.9, 'Está visible, baja hacia el norte.'],
+    [35.0, 'Está visible, a media altura hacia el norte.'],
+    [59.9, 'Está visible, a media altura hacia el norte.'],
     [60.0, 'Está visible, muy alta. Mirá casi hacia arriba.'],
     [79.9, 'Está visible, muy alta. Mirá casi hacia arriba.'],
     [80.0, 'Está visible, prácticamente sobre tu cabeza.'],
@@ -43,7 +43,7 @@ $directionCases = [
 ];
 foreach ($directionCases as [$azimuth, $direction]) {
     $text = homeMoonSituation(homeMoonSituationInstant(40.0, $azimuth), 10.0);
-    homeMoonSituationAssert($text === 'Está visible, a media altura hacia ' . $direction . '.', 'Dirección incorrecta para azimut ' . $azimuth . '°.');
+    homeMoonSituationAssert($text === 'Está visible, a media altura hacia el ' . $direction . '.', 'Dirección incorrecta para azimut ' . $azimuth . '°.');
 }
 
 foreach ([60.0, 70.0, 79.9, 80.0, 89.9] as $altitude) {

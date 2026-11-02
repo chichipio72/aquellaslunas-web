@@ -70,12 +70,13 @@ function astronomyEventToolParameters(array $context, array $event, array $locat
 function astronomyPlannerEventUrl(array $event, array $location): ?string
 {
     $context = astronomyEventToolContext($event, $location);
-    return $context === null ? null : astronomyInternalUrl('planificador.php') . '?' . http_build_query(astronomyEventToolParameters($context, $event, $location, false), '', '&', PHP_QUERY_RFC3986);
+    return $context === null ? null : astronomyInternalUrl('planificador.php?' . http_build_query(astronomyEventToolParameters($context, $event, $location, false), '', '&', PHP_QUERY_RFC3986));
 }
 function renderAstronomyPlannerLink(?string $url, string $className = ''): void
 {
     if ($url === null) return;
-    ?><a class="calendar-action <?= htmlspecialchars($className, ENT_QUOTES, 'UTF-8') ?>" href="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>">Planificador</a><?php
+    $label = 'Abrir en Planificador';
+    ?><a class="calendar-action context-action planner-event-link <?= htmlspecialchars($className, ENT_QUOTES, 'UTF-8') ?>" href="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>" title="<?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>"><span class="planner-event-link__icon" aria-hidden="true"></span><span class="context-action__label">Planificador</span></a><?php
 }
 function renderAstronomyEventToolLinks(array $event, array $location, string $className = ''): void
 {
@@ -87,5 +88,5 @@ function astronomyTonightPlannerUrl(?string $photographyUrl): ?string
     if ($photographyUrl === null) return null;
     parse_str((string) parse_url($photographyUrl, PHP_URL_QUERY), $p);
     $p = array_intersect_key($p, array_flip(['date','time','lat','lon','elevation','event_type','event_time','observation_time','event_object','event_id']));
-    return astronomyInternalUrl('planificador.php') . '?' . http_build_query($p, '', '&', PHP_QUERY_RFC3986);
+    return astronomyInternalUrl('planificador.php?' . http_build_query($p, '', '&', PHP_QUERY_RFC3986));
 }

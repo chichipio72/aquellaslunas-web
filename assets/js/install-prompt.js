@@ -96,11 +96,13 @@
             provider = 'instagram';
         } else if (/FBAN|FBAV|FB_IAB|FB4A|FBIOS/i.test(userAgent)) {
             provider = 'facebook';
+        } else if (/;\s*wv\)|\bLine\/|\bMicroMessenger\/|\bTikTok\//i.test(userAgent)) {
+            provider = 'other_app';
         }
         return {
             embedded: provider !== null,
             provider,
-            providerLabel: provider === 'instagram' ? 'Instagram' : (provider === 'facebook' ? 'Facebook' : ''),
+            providerLabel: provider === 'instagram' ? 'Instagram' : (provider === 'facebook' ? 'Facebook' : 'esta aplicación'),
             isAndroid: platform.isAndroid,
             isIOS: platform.isIOS,
         };
@@ -177,7 +179,9 @@
                 label: 'Agregar a pantalla de inicio',
                 title: 'Agregar Aquellas Lunas a la pantalla de inicio',
                 copy: 'En iPhone y iPad esta acción se completa manualmente desde Safari.',
-                help: 'Abrí Compartir, elegí “Agregar a pantalla de inicio” y confirmá con Agregar.',
+                help: browser === 'safari'
+                    ? 'Abrí Compartir, elegí “Agregar a pantalla de inicio” y confirmá con Agregar.'
+                    : 'Abrí esta página en Safari. Después abrí Compartir, elegí “Agregar a pantalla de inicio” y confirmá con Agregar.',
             };
         }
         if (window.deferredInstallPrompt) {
@@ -238,6 +242,7 @@
         const state = getInstallExperienceState();
 
         updateInstallTriggers(state);
+        updateInstallGuide(state);
 
         if (!card || !actionButton) {
             return;
@@ -285,6 +290,24 @@
         if (copy) copy.textContent = state.copy;
         if (title) title.textContent = state.title;
         if (helpPanel) helpPanel.hidden = true;
+    }
+
+    function updateInstallGuide(state) {
+        const guide = document.querySelector('[data-install-guide]');
+        if (!guide) return;
+        const copy = document.querySelector('[data-install-guide-copy]');
+        const help = document.querySelector('[data-install-guide-help]');
+        guide.dataset.installState = state.kind;
+        if (state.kind === 'installed') {
+            if (copy) copy.textContent = 'Ya estás usando Aquellas Lunas como aplicación instalada.';
+            if (help) help.textContent = 'Podés seguir navegando y configurar tu ubicación y tus avisos desde Ajustes.';
+        } else if (state.kind === 'unavailable') {
+            if (copy) copy.textContent = 'Este navegador no ofrece una opción de instalación disponible. Podés seguir usando todas las herramientas desde la web.';
+            if (help) help.textContent = 'Guardá esta página en los marcadores o favoritos del navegador para volver a encontrarla.';
+        } else {
+            if (copy) copy.textContent = state.copy;
+            if (help) help.textContent = state.help || 'Usá el botón para abrir el diálogo de instalación del navegador. La instalación requiere tu confirmación.';
+        }
     }
 
     function showTemporaryStatus(message) {
@@ -665,6 +688,7 @@
         closeInstallIntentDialog();
         finishInstallIntent();
         clearDismissedUntil();
+        updateCardContent();
     });
 
     window.aquellasLunasInstallContext = {

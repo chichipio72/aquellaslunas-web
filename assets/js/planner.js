@@ -1,3 +1,30 @@
+// Versioned, URL-only map state. Astronomical inputs use the existing PHP query contract.
+const plannerReadMapState = (text) => {
+  if (!text || text.length > 24000) return null;
+  try {
+    const state = JSON.parse(text);
+    const point = (p) => Array.isArray(p) && p.length === 2
+      && p.every((n) => typeof n === 'number' && Number.isFinite(n))
+      && Math.abs(p[0]) <= 90 && Math.abs(p[1]) <= 180;
+    if (state.v !== 1 || !point(state.center) || !Number.isInteger(state.zoom)
+      || state.zoom < 0 || state.zoom > 19 || !Array.isArray(state.points)
+      || state.points.length > 100 || !state.points.every(point)
+      || !Array.isArray(state.hidden) || state.hidden.length > 6
+      || !state.hidden.every((key) => /^(sun|moon)-(rise|instant|set)$/.test(key))) return null;
+    return state;
+  } catch { return null; }
+};
+
+const plannerShareUrl = (href, state, mapState) => {
+  const url = new URL(href);
+  url.search = new URLSearchParams({
+    date: state.date, time: state.time, lat: state.latitude, lon: state.longitude,
+    plan: JSON.stringify(mapState),
+  });
+  url.hash = '';
+  return url.href;
+};
+
 const plannerHasPendingChanges = (appliedKey, currentKey) => (
   appliedKey !== null && appliedKey !== currentKey
 );
@@ -68,21 +95,84 @@ document.addEventListener('DOMContentLoaded', () => {
   const observerMap = AstronomyMap.createObserverMap(mapElement, latitude, longitude, { zoom: 12 });
   if (!observerMap) return;
   const { map } = observerMap;
+  const shareButton = document.getElementById('planner-share');
+  const referenceButton = document.getElementById('planner-add-reference');
+  const shareStatus = document.getElementById('planner-share-status');
+  const mapParameter = new URL(window.location.href).searchParams.get('plan');
+  const restoredMapState = plannerReadMapState(mapParameter);
+  if (mapParameter !== null && !restoredMapState) {
+    shareStatus.textContent = 'El enlace contiene un estado de mapa inválido. Podés continuar con la planificación disponible.';
+  }
+  const references = new Set();
+  const numberReferences = () => {
+    Array.from(references).forEach((marker, index) => {
+      marker.setIcon(L.divIcon({
+        className: 'planner-reference-marker',
+        html: `<span><b>${index + 1}</b></span>`, iconSize: [28, 28], iconAnchor: [14, 14],
+      }));
+      marker.bindTooltip(`Referencia ${index + 1} · tocar para eliminar`, { direction: 'top' });
+    });
+  };
+  const addReference = (point) => {
+    const marker = L.marker(point, { draggable: true, title: 'Referencia (tocar para eliminar)' }).addTo(map);
+    references.add(marker);
+    marker.on('click', () => {
+      if (requestInProgress) return;
+      map.removeLayer(marker);
+      references.delete(marker);
+      numberReferences();
+      clearLayers();
+      requestDirections();
+    });
+    marker.on('dragend', () => { clearLayers(); requestDirections(); });
+    numberReferences();
+  };
+  restoredMapState?.points.forEach(addReference);
+  const layerToggles = Array.from(document.querySelectorAll('[data-layer-toggle]'));
+  if (restoredMapState) layerToggles.forEach((toggle) => {
+    toggle.checked = !restoredMapState.hidden.includes(toggle.dataset.layerToggle);
+  });
+  referenceButton?.addEventListener('click', () => {
+    if (requestInProgress) return;
+    const active = referenceButton.getAttribute('aria-pressed') !== 'true';
+    pickLocationButton?.setAttribute('aria-pressed', 'false');
+    referenceButton.setAttribute('aria-pressed', String(active));
+    shareStatus.textContent = active ? 'Tocá el mapa para marcar una referencia.' : '';
+  });
+  map.on('click', (event) => {
+    if (requestInProgress || mapShell?.dataset.mapState !== 'updated') return;
+    if (pickLocationButton?.getAttribute('aria-pressed') === 'true') {
+      applyLocation(event.latlng.lat, event.latlng.wrap().lng);
+      return;
+    }
+    if (referenceButton?.getAttribute('aria-pressed') !== 'true') return;
+    if (references.size >= 100) {
+      shareStatus.textContent = 'Podés marcar hasta 100 referencias.';
+      return;
+    }
+    addReference(event.latlng);
+    referenceButton.setAttribute('aria-pressed', 'false');
+    shareStatus.textContent = 'Referencia agregada.';
+    requestDirections();
+  });
+  let restoredViewApplied = false;
   const layers = new Map();
   let appliedKey = null;
   let appliedData = null;
+  let appliedReferences = [];
+  const directionsCache = new Map();
   let activeController = null;
   let requestInProgress = false;
   let appliedMomentLabel = null;
   const visualDistanceMetres = 12000;
 
   const styles = {
-    'sun-rise': { color: '#ffd36a', weight: 4, dashArray: '2 7', label: '☀ Salida' },
-    'sun-instant': { color: '#ff9f43', weight: 5, label: '☀ Posición' },
-    'sun-set': { color: '#e8793e', weight: 4, dashArray: '10 7', label: '☀ Puesta' },
-    'moon-rise': { color: '#b9c8ff', weight: 4, dashArray: '2 7', label: '☾ Salida' },
-    'moon-instant': { color: '#8ea8ff', weight: 5, label: '☾ Posición' },
-    'moon-set': { color: '#9d83d7', weight: 4, dashArray: '10 7', label: '☾ Puesta' },
+    'sun-rise': { color: '#ffd36a', weight: 2, dashArray: '2 7', label: '☀ Salida' },
+    'sun-instant': { color: '#ff9f43', weight: 3, label: '☀ Posición' },
+    'sun-set': { color: '#e8793e', weight: 2, dashArray: '10 7', label: '☀ Puesta' },
+    'moon-rise': { color: '#8438c7', weight: 2, dashArray: '2 7', label: '☾ Salida' },
+    'moon-instant': { color: '#b51c91', weight: 3, label: '☾ Posición' },
+    'moon-set': { color: '#5030a6', weight: 2, dashArray: '10 7', label: '☾ Puesta' },
   };
   const formatNumber = (value) => Number(value).toLocaleString('es-AR', {
     minimumFractionDigits: 1, maximumFractionDigits: 1,
@@ -104,6 +194,12 @@ document.addEventListener('DOMContentLoaded', () => {
         handler[enabled ? 'enable' : 'disable']();
       }
     });
+    references.forEach((marker) => {
+      if (enabled) marker.dragging.enable();
+      else marker.dragging.disable();
+    });
+    if (referenceButton) referenceButton.disabled = !enabled;
+    if (pickLocationButton) pickLocationButton.disabled = !enabled;
     mapElement.querySelectorAll('.leaflet-control a, .leaflet-control button').forEach((control) => {
       if (!enabled) {
         if (!control.hasAttribute('data-planner-tabindex')) {
@@ -157,7 +253,11 @@ document.addEventListener('DOMContentLoaded', () => {
     longitude,
     timezone,
   });
-  const stateKey = (state) => JSON.stringify(state);
+  const referencePoints = () => Array.from(references, (marker) => {
+    const point = marker.getLatLng().wrap();
+    return [point.lat, point.lng];
+  });
+  const stateKey = (state) => JSON.stringify([state, referencePoints()]);
   const updateDirty = () => {
     const isPending = plannerHasPendingChanges(appliedKey, stateKey(queryState()));
     pending.hidden = !isPending;
@@ -268,15 +368,32 @@ document.addEventListener('DOMContentLoaded', () => {
     layers.forEach((layer) => map.removeLayer(layer));
     layers.clear();
   };
-  const addDirection = (key, azimuth) => {
-    const endpoint = AstronomyMap.destinationPoint(latitude, longitude, azimuth, visualDistanceMetres);
+  const addDirection = (key, azimuth, origin, referenceIndex = null) => {
+    const endpoint = AstronomyMap.destinationPoint(origin.latitude, origin.longitude, azimuth, visualDistanceMetres);
     const style = styles[key];
-    const line = L.polyline([[latitude, longitude], endpoint], {
-      color: style.color, weight: style.weight, dashArray: style.dashArray || null, opacity: .95,
-    }).bindTooltip(`${style.label} · ${formatNumber(azimuth)}°`, { permanent: true, direction: 'center' });
-    layers.set(key, line);
-    const toggle = document.querySelector(`[data-layer-toggle="${key}"]`);
-    if (!toggle || toggle.checked) line.addTo(map);
+    const path = [[origin.latitude, origin.longitude], endpoint];
+    const options = { weight: style.weight, dashArray: style.dashArray || null, opacity: 1 };
+    const line = L.polyline(path, {
+      ...options, color: style.color, className: `planner-direction planner-direction--${key}`,
+    }).bindTooltip(`${referenceIndex === null ? 'Observador' : `Referencia ${referenceIndex + 1}`} · ${style.label} · ${formatNumber(azimuth)}°`, {
+      permanent: referenceIndex === null, direction: 'center',
+    });
+    let group = layers.get(key);
+    if (!group) {
+      group = L.layerGroup();
+      layers.set(key, group);
+      const toggle = document.querySelector(`[data-layer-toggle="${key}"]`);
+      if (!toggle || toggle.checked) group.addTo(map);
+    }
+    group.addLayer(line);
+  };
+  const renderDirections = (data, referenceIndex = null) => {
+    for (const bodyKey of ['sun', 'moon']) {
+      const body = data[bodyKey];
+      if (body.rise) addDirection(`${bodyKey}-rise`, body.rise.azimuth_degrees, data.observer, referenceIndex);
+      if (body.instant.above_horizon) addDirection(`${bodyKey}-instant`, body.instant.azimuth_degrees, data.observer, referenceIndex);
+      if (body.set) addDirection(`${bodyKey}-set`, body.set.azimuth_degrees, data.observer, referenceIndex);
+    }
   };
   const eventMarkup = (bodyLabel, eventLabel, value, eventName) => value
     ? `<div><dt>${eventLabel}</dt><dd>${formatClock(value.time)} · Azimut ${formatNumber(value.azimuth_degrees)}°</dd></div>`
@@ -310,11 +427,10 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   const render = (data) => {
     clearLayers();
+    renderDirections(data);
+    appliedReferences.forEach((reference, index) => renderDirections(reference, index));
     for (const bodyKey of ['sun', 'moon']) {
       const body = data[bodyKey];
-      if (body.rise) addDirection(`${bodyKey}-rise`, body.rise.azimuth_degrees);
-      if (body.instant.above_horizon) addDirection(`${bodyKey}-instant`, body.instant.azimuth_degrees);
-      if (body.set) addDirection(`${bodyKey}-set`, body.set.azimuth_degrees);
       renderBody(
         bodyKey,
         bodyKey === 'sun' ? 'El Sol' : 'La Luna',
@@ -334,7 +450,10 @@ document.addEventListener('DOMContentLoaded', () => {
     useNowButton?.setAttribute('aria-pressed', appliedMomentLabel === 'Ahora' ? 'true' : 'false');
     if (featuredDate) featuredDate.selectedIndex = 0;
     if (featuredTrigger) featuredTrigger.textContent = 'Elegir fecha destacada…';
-    map.setView([latitude, longitude], 12);
+    if (restoredMapState && !restoredViewApplied) {
+      map.setView(restoredMapState.center, restoredMapState.zoom);
+      restoredViewApplied = true;
+    }
   };
 
   document.querySelectorAll('[data-layer-toggle]').forEach((toggle) => {
@@ -358,6 +477,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     activeController?.abort();
     activeController = new AbortController();
+    const controller = activeController;
     requestInProgress = true;
     submitButton.disabled = true;
     useNowButton.disabled = true;
@@ -368,11 +488,33 @@ document.addEventListener('DOMContentLoaded', () => {
     errorBox.hidden = true;
     setMapState('loading');
     try {
-      const url = new URL('astronomy-directions.php', window.location.href);
-      url.search = new URLSearchParams(state);
-      const response = await fetch(url, { signal: activeController.signal, cache: 'no-store' });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'No se pudieron cargar las direcciones.');
+      const fetchDirections = async (observer) => {
+        controller.signal.throwIfAborted();
+        const params = { ...state, latitude: observer[0], longitude: observer[1] };
+        const cacheKey = JSON.stringify(params);
+        if (directionsCache.has(cacheKey)) return directionsCache.get(cacheKey);
+        const url = new URL('astronomy-directions.php', window.location.href);
+        url.search = new URLSearchParams(params);
+        const response = await fetch(url, { signal: controller.signal, cache: 'no-store' });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || 'No se pudieron cargar las direcciones.');
+        if (directionsCache.size >= 200) directionsCache.delete(directionsCache.keys().next().value);
+        directionsCache.set(cacheKey, data);
+        return data;
+      };
+      const points = referencePoints();
+      const data = await fetchDirections([latitude, longitude]);
+      // Keep all observers at the same wall time AND timezone: one physical instant.
+      // Limit concurrency so a shared URL cannot launch 100 simultaneous requests.
+      const referenceData = new Array(points.length);
+      let next = 0;
+      await Promise.all(Array.from({ length: Math.min(4, points.length) }, async () => {
+        while (next < points.length) {
+          const index = next++;
+          referenceData[index] = await fetchDirections(points[index]);
+        }
+      }));
+      appliedReferences = referenceData;
       appliedData = data;
       appliedKey = key;
       appliedMomentLabel = momentLabel;
@@ -382,6 +524,7 @@ document.addEventListener('DOMContentLoaded', () => {
       setMapState(stillMatches ? 'updated' : 'pending');
       if (trigger === mapUpdateButton && stillMatches) submitButton.focus();
     } catch (error) {
+      controller.abort();
       if (error.name !== 'AbortError') {
         const remainsPending = plannerHasPendingChanges(appliedKey, stateKey(queryState()));
         if (appliedKey !== null && !remainsPending) {
@@ -429,6 +572,86 @@ document.addEventListener('DOMContentLoaded', () => {
   form.addEventListener('submit', (event) => {
     event.preventDefault();
     requestDirections(submitButton);
+  });
+  const sharedUrl = (observer = queryState(), recenter = false) => {
+    const center = map.getCenter().wrap();
+    return plannerShareUrl(window.location.href, observer, {
+      v: 1, center: recenter ? [Number(observer.latitude), Number(observer.longitude)] : [center.lat, center.lng],
+      zoom: map.getZoom(), points: referencePoints(),
+      hidden: layerToggles.filter((toggle) => !toggle.checked).map((toggle) => toggle.dataset.layerToggle),
+    });
+  };
+  const locationStatus = document.getElementById('planner-location-status');
+  const customLocation = document.getElementById('planner-custom-location');
+  const pickLocationButton = document.getElementById('planner-pick-location');
+  const applyLocation = (lat, lon, usual = false) => {
+    if (!form.reportValidity()) return;
+    const latitude = Number(lat);
+    const longitude = Number(lon);
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)
+      || Math.abs(latitude) > 90 || Math.abs(longitude) > 180) {
+      locationStatus.textContent = 'Revisá las coordenadas de la ubicación.';
+      return;
+    }
+    const url = new URL(sharedUrl({ ...queryState(), latitude, longitude }, true));
+    if (usual) { url.searchParams.delete('lat'); url.searchParams.delete('lon'); }
+    window.location.assign(url.href);
+  };
+  document.querySelectorAll('[name="planner-location-mode"]').forEach((radio) => {
+    radio.addEventListener('change', () => {
+      const usual = radio.value === 'usual';
+      customLocation.hidden = usual;
+      pickLocationButton.setAttribute('aria-pressed', 'false');
+      if (usual) applyLocation(form.dataset.usualLatitude, form.dataset.usualLongitude, true);
+    });
+  });
+  document.getElementById('planner-location-coordinates')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const fields = event.currentTarget.elements;
+    applyLocation(fields.latitude.value, fields.longitude.value);
+  });
+  pickLocationButton?.addEventListener('click', () => {
+    const active = pickLocationButton.getAttribute('aria-pressed') !== 'true';
+    pickLocationButton.setAttribute('aria-pressed', String(active));
+    referenceButton.setAttribute('aria-pressed', 'false');
+    locationStatus.textContent = active ? 'Tocá el mapa para elegir el observador principal.' : '';
+    if (active) mapElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+  document.getElementById('planner-location-search')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const searchForm = event.currentTarget;
+    const button = searchForm.querySelector('button');
+    button.disabled = true;
+    locationStatus.textContent = 'Buscando localidad…';
+    try {
+      const url = new URL('https://nominatim.openstreetmap.org/search');
+      url.search = new URLSearchParams({ format: 'jsonv2', q: searchForm.elements.place.value.trim(), limit: 1, 'accept-language': 'es' });
+      const response = await fetch(url, { headers: { Accept: 'application/json' } });
+      const results = response.ok ? await response.json() : [];
+      if (!results.length) throw new Error('No encontramos esa localidad.');
+      applyLocation(results[0].lat, results[0].lon);
+    } catch {
+      locationStatus.textContent = 'No se pudo encontrar la localidad. Podés usar el mapa o las coordenadas.';
+    } finally {
+      button.disabled = false;
+    }
+  });
+  shareButton?.addEventListener('click', async () => {
+    if (!form.reportValidity()) return;
+    const url = sharedUrl();
+    const fallback = document.getElementById('planner-share-fallback');
+    const output = document.getElementById('planner-share-url');
+    output.value = url;
+    try {
+      await navigator.clipboard.writeText(url);
+      fallback.hidden = true;
+      shareStatus.textContent = 'Enlace de la planificación copiado.';
+    } catch {
+      fallback.hidden = false;
+      output.focus();
+      output.select();
+      shareStatus.textContent = 'Copiá el enlace seleccionado para compartir la planificación.';
+    }
   });
   mapUpdateButton?.addEventListener('click', () => requestDirections(mapUpdateButton));
   requestDirections();

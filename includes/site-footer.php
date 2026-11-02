@@ -22,6 +22,7 @@ function renderAstronomySiteFooter(): void
     <footer class="site-footer">
         <div class="container site-footer__content">
             <small class="site-footer__social"><?php renderAstronomyInstagramLink(); ?></small>
+            <small><a href="https://aquellaslunas.com.ar/astro/privacidad/">Política de privacidad</a></small>
             <small>Datos de localidad: <a href="https://www.openstreetmap.org/copyright" rel="external">© OpenStreetMap contributors</a></small>
         </div>
     </footer>

@@ -160,9 +160,10 @@ function renderAstronomyCalendarLink(?array $calendarEvent, string $className = 
     }
     $class = trim('calendar-scheduler ' . $className);
     $id = 'calendar-menu-' . substr(hash('sha256', $calendarEvent['title'] . '|' . $calendarEvent['start'] . '|' . $className), 0, 12);
+    $label = 'Agregar al calendario';
     echo '<div class="' . htmlspecialchars($class, ENT_QUOTES, 'UTF-8') . '" data-calendar-scheduler>'
-        . '<button type="button" class="calendar-action" data-calendar-menu-trigger aria-expanded="false" aria-controls="' . $id . '">'
-        . '<span class="calendar-action__icon" aria-hidden="true"></span><span>Agendar evento</span></button>'
+        . '<button type="button" class="calendar-action context-action" data-calendar-menu-trigger aria-expanded="false" aria-controls="' . $id . '" aria-label="' . $label . '" title="' . $label . '">'
+        . '<span class="calendar-action__icon" aria-hidden="true"></span><span class="context-action__label">' . $label . '</span></button>'
         . '<div class="calendar-menu" id="' . $id . '" data-calendar-menu hidden>'
         . '<a href="' . htmlspecialchars(astronomyCalendarGoogleUrl($calendarEvent), ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener noreferrer" data-calendar-provider="google">Google Calendar</a>'
         . '<a href="' . htmlspecialchars(astronomyCalendarOutlookUrl($calendarEvent), ENT_QUOTES, 'UTF-8') . '" target="_blank" rel="noopener noreferrer" data-calendar-provider="outlook">Outlook</a>'

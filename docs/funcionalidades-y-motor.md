@@ -122,14 +122,47 @@ usa Three.js.
 
 ## Portada y “Esta noche”
 
-`includes/home-tonight-scene.php` comparte cálculo/escena entre Inicio, El cielo
-hoy y Esta noche. `TonightCalculator` usa umbral de cercanía de 10°, prioriza
-hasta dos planetas y sólo menciona la estrella más cercana si no hay planetas.
-Las muestras futuras se comparan con el reloj vigente. La selección de eventos
-próximos descarta vencidos y trata la madrugada hasta 06:00 local como parte de
-“Esta noche”; eclipses pueden ocupar un destacado. Las recomendaciones de
-cráteres cercanos al terminador se centralizan en
-`includes/moon-crater-recommendations.php`.
+`includes/home-tonight-scene.php` concentra la selección editorial y las escenas
+que comparten Inicio, El cielo hoy y Esta noche. La ventana observacional procede
+del contrato `tonight`: comienza y termina en los límites de oscuridad civil
+calculados para la ubicación. Después de medianoche se conserva la noche iniciada
+el día anterior hasta su final astronómico, sin un corte horario fijo. Las muestras,
+contactos y ventanas se comparan como instantes completos contra el reloj real o
+simulado y se descarta lo que ya terminó.
+
+En Inicio, la prioridad del destacado nocturno es: eclipse lunar localmente visible,
+Luna llena o Superluna, tránsito real de ISS/Tiangong frente a la Luna, encuentro
+Luna–planeta y encuentro Luna–estrella. Un acercamiento satelital `very_close` puede
+aparecer como información secundaria, pero no compite por el destacado principal.
+La habilitación global, la superficie `tonight` y la relevancia editorial se aplican
+antes de elegir eventos. Los eclipses permanecen destacados hasta
+`last_visible_instant`, también después del máximo; su simulación especial sustituye
+la escena ordinaria mientras el evento siga vigente.
+
+Una Luna llena exacta dentro de la noche —aunque ocurra después de medianoche— o
+durante el día civil previo conserva el texto prioritario durante esa noche. Se
+clasifica como Superluna sólo al alcanzar el umbral administrable de tamaño aparente.
+No se genera una escena de una Luna aislada: si coincide un encuentro relevante se
+muestra la escena de ese encuentro sin quitar prioridad al texto de Luna llena. Los
+accesos a Planificador y Fotografía usan el mejor momento restante de observación de
+la Luna dentro de la misma noche. Luna nueva y cuartos no reciben este destacado.
+
+`TonightCalculator` usa un umbral de cercanía de 10°. El resumen admite hasta dos
+planetas y limita las estrellas secundarias; la escena conserva los objetos válidos
+del instante representado. Si existen varias escenas, sus pestañas cambian en conjunto
+texto, posiciones, hora y enlaces. Las recomendaciones de cráteres cercanos al
+terminador se centralizan en `includes/moon-crater-recommendations.php`.
+
+“El cielo hoy” calcula posición, visibilidad, iluminación, distancia, tamaño y fase
+para un único instante de `moon/instant`, incluido `debug_now`. La etiqueta reserva
+**Luna llena** para iluminación mayor o igual a 99 % y **Luna nueva** para iluminación
+menor o igual a 1 %; fuera de esos límites corrige las clasificaciones amplias del
+motor con el ángulo de ciclo y usa la fase descriptiva creciente o menguante.
+
+El aviso superior de eclipses usa sólo acontecimientos localmente visibles y aún
+futuros o en curso. Su anticipación `eclipse.upcoming_notice.days` es administrable
+entre 1 y 90 días y tiene valor predeterminado 10. El aviso también permanece hasta
+el último instante visible local.
 
 Inicio muestra además los dos próximos hitos solares futuros —salida o puesta—
 según el reloj real o simulado. Los nodos lunares ascendente y descendente forman
@@ -159,11 +192,15 @@ sistema externo distinto y no verificable en el repo.
 
 ## Navegación contextual a herramientas
 
-Contrato vigente de la implementación del 24/10/2026. Inicio (cruces lunares y
+Contrato vigente de la implementación del 25/10/2026. Inicio (cruces lunares y
 destacados), «Lo próximo», Eventos lunares y El cielo esta noche ofrecen acciones
 Planificador/Fotografía donde existe una oportunidad real para la ubicación activa.
 Las acciones sustituyen/amplían el enlace fotográfico anterior, sin duplicarlo.
-Se reutilizan `calendar-action`, `event-actions` y el estilo fotográfico existentes.
+Planificador se representa con brújula, Fotografía con cámara, calendario con
+calendario y notificaciones con campana. Son controles compactos compartidos con
+`title`, nombre accesible, foco visible y área táctil; no sustituyen enlaces de
+navegación general ni dependen del dibujo del icono para comunicar su función.
+Se reutilizan `context-action`, `calendar-action` y `event-actions`.
 Las fases, ápsides y otros fenómenos sin preparación observacional definida no
 reciben estos enlaces. Visibilidad desconocida no equivale a una oportunidad.
 
@@ -215,6 +252,10 @@ minutos sigue vigente para los demás consumidores.
 - **Esquema de Esta noche:** valida los objetos en el instante real del esquema;
   ese instante es la referencia de sus acciones. No sustituye la escena presentada
   por otra hora ni atribuye a un esquema un máximo astronómico diferente.
+- **Luna llena nocturna:** sin escena de encuentro, elige la mayor altura lunar
+  futura dentro de la ventana observacional y usa ese mismo instante para
+  Planificador y Fotografía. Si hay un encuentro, sus controles conservan el
+  instante propio de la escena.
 
 En Fotografía, salida/puesta usa `base = event_time` y un `time_offset` calculado;
 conjunciones/eclipses usan `base = observation_time` y offset inicial cero. El límite

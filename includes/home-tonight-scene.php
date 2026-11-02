@@ -30,6 +30,13 @@ function homeTonightMoonSceneModel(?array $data, array $events, DateTimeImmutabl
         $anchorId = (string) ($formalEncounters[0]['id'] ?? '');
     }
     if ($anchorId === '') return null;
+    return homeTonightMoonSceneForAnchor($data, $anchorId, $now, $timezone, $latitude, $longitude, $photographyLocation);
+}
+
+/** @return array<string,mixed>|null */
+function homeTonightMoonSceneForAnchor(?array $data, string $anchorId, DateTimeImmutable $now, string $timezone, float $latitude, float $longitude, ?array $photographyLocation = null): ?array
+{
+    if ($data === null || $anchorId === '') return null;
     $scene = null;
     foreach (is_array($data['moon_scenes'] ?? null) ? $data['moon_scenes'] : [] as $candidate) {
         if (is_array($candidate) && ($candidate['anchor_id'] ?? '') === $anchorId) { $scene = $candidate; break; }
@@ -59,6 +66,185 @@ function homeTonightMoonSceneModel(?array $data, array $events, DateTimeImmutabl
     $model['anchor_id'] = $anchorId;
     $model['photography_url'] = $photographyLocation !== null ? photographyTonightSceneUrl($model, $photographyLocation) : null;
     return $model;
+}
+
+/** @return array{0:?DateTimeImmutable,1:?DateTimeImmutable} */
+function homeTonightWindow(?array $data, string $timezone): array
+{
+    return [
+        astronomyTonightDateTime($data['night']['start'] ?? null, $timezone),
+        astronomyTonightDateTime($data['night']['end'] ?? null, $timezone),
+    ];
+}
+
+function homeTonightEventEnabled(array $event): bool
+{
+    return astronomyEventVisibleOnSurface($event, ASTRONOMY_EVENT_SURFACE_TONIGHT)
+        && astronomyEventRelevantTonight($event);
+}
+
+/** @return array{start:?DateTimeImmutable,end:?DateTimeImmutable} */
+function homeTonightEclipseVisibleInterval(array $event, string $timezone): array
+{
+    $details = is_array($event['details'] ?? null) ? $event['details'] : [];
+    $local = is_array($details['eclipse_local'] ?? null) ? $details['eclipse_local'] : [];
+    return [
+        'start' => astronomyTonightDateTime($local['first_visible_instant'] ?? null, $timezone),
+        'end' => astronomyTonightDateTime($local['last_visible_instant'] ?? null, $timezone),
+    ];
+}
+
+/** @return array<string,mixed>|null */
+function homeTonightLunarEclipseCandidate(array $events, ?array $data, DateTimeImmutable $now, string $timezone): ?array
+{
+    [$nightStart, $nightEnd] = homeTonightWindow($data, $timezone);
+    if ($nightStart === null || $nightEnd === null) return null;
+    $candidates = [];
+    foreach ($events as $event) {
+        if (!is_array($event) || ($event['type'] ?? '') !== 'eclipse' || ($event['subtype'] ?? '') !== 'lunar_eclipse') continue;
+        if (!homeTonightEventEnabled($event) || in_array(homeEclipseVisibilityClassification($event), ['', 'not_visible'], true)) continue;
+        $interval = homeTonightEclipseVisibleInterval($event, $timezone);
+        $maximum = astronomyTonightDateTime($event['datetime'] ?? null, $timezone);
+        $start = $interval['start'] ?? $maximum;
+        $end = $interval['end'] ?? $maximum;
+        if ($start === null || $end === null || $end < $nightStart || $start > $nightEnd || $end <= $now) continue;
+        $candidates[] = ['event' => $event, 'start' => $start, 'end' => $end, 'maximum' => $maximum];
+    }
+    usort($candidates, static fn(array $first, array $second): int => $first['start'] <=> $second['start']);
+    return $candidates[0] ?? null;
+}
+
+/** @return array<string,mixed>|null */
+function homeTonightFullMoonCandidate(array $events, ?array $data, string $timezone): ?array
+{
+    [$nightStart, $nightEnd] = homeTonightWindow($data, $timezone);
+    if ($nightStart === null || $nightEnd === null) return null;
+    $candidates = [];
+    foreach ($events as $event) {
+        if (!is_array($event) || ($event['type'] ?? '') !== 'moon_phase' || ($event['subtype'] ?? '') !== 'full_moon') continue;
+        if (!homeTonightEventEnabled($event)) continue;
+        $instant = astronomyTonightDateTime($event['datetime'] ?? null, $timezone);
+        if ($instant === null) continue;
+        $duringNight = $instant >= $nightStart && $instant <= $nightEnd;
+        $duringDayBefore = $instant->format('Y-m-d') === $nightStart->format('Y-m-d') && $instant < $nightStart;
+        if (!$duringNight && !$duringDayBefore) continue;
+        $details = is_array($event['details'] ?? null) ? $event['details'] : [];
+        $size = is_numeric($details['apparent_size_percent'] ?? null)
+            ? (float) $details['apparent_size_percent']
+            : null;
+        $candidates[] = [
+            'event' => $event,
+            'instant' => $instant,
+            'during_night' => $duringNight,
+            'supermoon' => $size !== null && $size >= astronomySupermoonMinApparentSizePercent(),
+            'size_percent' => $size,
+        ];
+    }
+    usort($candidates, static fn(array $first, array $second): int => $first['instant'] <=> $second['instant']);
+    return $candidates[0] ?? null;
+}
+
+/** @return array<string,float> */
+function homeTonightStarMagnitudes(): array
+{
+    $magnitudes = [];
+    foreach (\AstronomyEngine\TonightCatalog::stars() as $star) {
+        if (is_string($star['id'] ?? null) && is_numeric($star['magnitude'] ?? null)) {
+            $magnitudes[$star['id']] = (float) $star['magnitude'];
+        }
+    }
+    return $magnitudes;
+}
+
+/** @return list<array<string,mixed>> */
+function homeTonightEncounterCandidates(?array $data, array $events, DateTimeImmutable $now, string $timezone): array
+{
+    if ($data === null) return [];
+    $formal = [];
+    foreach ($events as $event) {
+        if (is_array($event) && ($event['type'] ?? '') === 'conjunction' && homeTonightEventEnabled($event)) {
+            $formal[(string) ($event['subtype'] ?? '')] = $event;
+        }
+    }
+    $magnitudes = homeTonightStarMagnitudes();
+    $candidates = [];
+    foreach (is_array($data['moon_encounters'] ?? null) ? $data['moon_encounters'] : [] as $encounter) {
+        if (!is_array($encounter) || !in_array($encounter['object_kind'] ?? '', ['planet', 'star'], true)) continue;
+        $id = is_string($encounter['id'] ?? null) ? trim($encounter['id']) : '';
+        $end = astronomyTonightDateTime($encounter['visibility_end'] ?? null, $timezone);
+        if ($id === '' || $end === null || $end <= $now) continue;
+        $configurationEvent = ['type' => 'conjunction', 'subtype' => $id];
+        if (!homeTonightEventEnabled($configurationEvent)) continue;
+        $encounter['formal_event'] = $formal[$id] ?? null;
+        $encounter['magnitude'] = $magnitudes[$id] ?? null;
+        $candidates[] = $encounter;
+    }
+    usort($candidates, static function (array $first, array $second): int {
+        $firstPlanet = ($first['object_kind'] ?? '') === 'planet';
+        $secondPlanet = ($second['object_kind'] ?? '') === 'planet';
+        if ($firstPlanet !== $secondPlanet) return $firstPlanet ? -1 : 1;
+        if (!$firstPlanet) {
+            $byMagnitude = ((float) ($first['magnitude'] ?? INF)) <=> ((float) ($second['magnitude'] ?? INF));
+            if ($byMagnitude !== 0) return $byMagnitude;
+        }
+        return ((float) ($first['minimum_separation_degrees'] ?? INF)) <=> ((float) ($second['minimum_separation_degrees'] ?? INF));
+    });
+    return $candidates;
+}
+
+function homeTonightEncounterSentence(array $encounter, DateTimeImmutable $now, string $timezone): string
+{
+    $name = trim((string) ($encounter['name'] ?? ''));
+    $best = astronomyTonightDateTime($encounter['minimum_separation_at'] ?? null, $timezone);
+    $separation = number_format((float) ($encounter['minimum_separation_degrees'] ?? 0.0), 1, ',', '');
+    $formal = is_array($encounter['formal_event'] ?? null) ? $encounter['formal_event'] : null;
+    $details = is_array($formal['details'] ?? null) ? $formal['details'] : [];
+    $classification = (string) ($details['visibility_classification'] ?? '');
+    $canonical = astronomyTonightDateTime($formal['datetime'] ?? null, $timezone);
+    $visibleEnd = astronomyTonightDateTime($encounter['visibility_end'] ?? null, $timezone);
+    if ($best !== null && $best < $now && $visibleEnd !== null && $visibleEnd > $now) {
+        return 'La Luna y ' . $name . ' todavía pueden observarse próximas, a unos ' . $separation
+            . '°, hasta las ' . $visibleEnd->format('H:i') . '.';
+    }
+    if ($classification === 'visible_nearby' && $canonical !== null && $best !== null) {
+        return 'El máximo acercamiento de la Luna a ' . $name . ' será a las ' . $canonical->format('H:i')
+            . ', cuando no será observable desde tu ubicación. La mejor oportunidad será a las '
+            . $best->format('H:i') . ', todavía a unos ' . $separation . '°.';
+    }
+    return 'La Luna y ' . $name . ' podrán verse próximas alrededor de las '
+        . ($best?->format('H:i') ?? '—') . ', con una separación de unos ' . $separation . '°.';
+}
+
+function homeTonightFullMoonObservationMoment(?array $data, DateTimeImmutable $now, string $timezone, float $latitude, float $longitude, float $elevationMeters = 0.0): ?DateTimeImmutable
+{
+    [$nightStart, $nightEnd] = homeTonightWindow($data, $timezone);
+    if ($nightStart === null || $nightEnd === null) return null;
+    $start = $now > $nightStart ? $now : $nightStart;
+    if ($start >= $nightEnd) return null;
+    $calculator = new \AstronomyEngine\MeeusLunarCalculator();
+    $best = null;
+    for ($instant = $start; $instant <= $nightEnd; $instant = $instant->modify('+15 minutes')) {
+        $position = $calculator->calculate($instant, $latitude, $longitude, $elevationMeters);
+        if ($position->altitudeDegrees < 0.0 || ($best !== null && $position->altitudeDegrees <= $best['position']->altitudeDegrees)) continue;
+        $best = ['instant' => $instant, 'position' => $position];
+    }
+    return $best['instant'] ?? null;
+}
+
+/** @return list<array<string,mixed>> */
+function homeTonightEncounterScenes(array $encounters, ?array $data, DateTimeImmutable $now, string $timezone, float $latitude, float $longitude, array $location): array
+{
+    $scenes = [];
+    $starCount = 0;
+    foreach (array_slice($encounters, 0, 3) as $encounter) {
+        if (($encounter['object_kind'] ?? '') === 'star' && ++$starCount > 1) continue;
+        $scene = homeTonightMoonSceneForAnchor($data, (string) ($encounter['id'] ?? ''), $now, $timezone, $latitude, $longitude, $location);
+        if ($scene === null) continue;
+        $sceneKey = $scene['datetime']->format(DateTimeInterface::ATOM);
+        $existingKeys = array_map(static fn(array $item): string => $item['datetime']->format(DateTimeInterface::ATOM), $scenes);
+        if (!in_array($sceneKey, $existingKeys, true)) $scenes[] = $scene;
+    }
+    return $scenes;
 }
 
 /** Shared angular framing; all positions belong to the supplied instant. */
@@ -130,7 +316,7 @@ function astronomyConjunctionSceneModel(array $event, array $location): ?array
     return $model;
 }
 
-/** @return array{kind:string,text:?string,eclipse_text:?string,scene:?array,eclipse:?array} */
+/** @return array<string,mixed> */
 function homeTonightHighlightModel(
     ?array $data,
     array $events,
@@ -139,41 +325,124 @@ function homeTonightHighlightModel(
     string $timezone,
     float $latitude,
     float $longitude,
-    array $location
+    array $location,
+    array $satelliteEvents = []
 ): array {
-    $timezoneObject = new DateTimeZone($timezone);
-    $usualText = astronomyTonightCardText($data, $events, $now, $timezone);
-    $candidates = [];
-    foreach ($eclipseEvents as $event) {
-        if (!is_array($event) || ($event['type'] ?? '') !== 'eclipse' || ($event['subtype'] ?? '') !== 'lunar_eclipse') continue;
-        if (homeEclipseVisibilityClassification($event) === 'not_visible' || homeEclipseVisibilityClassification($event) === '') continue;
-        try {
-            $date = (new DateTimeImmutable((string) ($event['datetime'] ?? '')))->setTimezone($timezoneObject);
-        } catch (Throwable) {
-            continue;
-        }
-        if (!astronomyEventIsFuture($date, $now)) continue;
-        if (astronomyEventObservationalPeriod($date, $now) === 'tonight') $candidates[] = ['event' => $event, 'date' => $date];
+    $events = array_values(array_filter($events, static fn($event): bool => is_array($event)));
+    $allEclipses = array_merge($events, $eclipseEvents);
+    $eclipse = homeTonightLunarEclipseCandidate($allEclipses, $data, $now, $timezone);
+    $fullMoon = homeTonightFullMoonCandidate($events, $data, $timezone);
+    $encounters = homeTonightEncounterCandidates($data, $events, $now, $timezone);
+    $primarySatellite = null;
+    foreach ($satelliteEvents as $satelliteEvent) {
+        if (!$satelliteEvent instanceof \AstronomyEngine\Satellite\SatelliteTransitEvent
+            || $satelliteEvent->targetBody !== 'moon'
+            || $satelliteEvent->classification !== 'transit') continue;
+        $end = $satelliteEvent->exit ?? $satelliteEvent->maximum;
+        if ($end >= $now) { $primarySatellite = $satelliteEvent; break; }
     }
-    usort($candidates, static fn(array $first, array $second): int => $first['date'] <=> $second['date']);
-    if ($candidates !== []) {
-        $candidate = $candidates[0];
-        $presentation = astronomyEventPresentation($candidate['event'], $timezone);
-        $visibility = astronomyEclipseVisibilityKey('lunar_eclipse', homeEclipseVisibilityClassification($candidate['event']));
+
+    $kind = 'usual';
+    $primaryText = '';
+    $eclipseEvent = null;
+    $scenes = [];
+    $toolUrls = [];
+    $primaryEncounterId = null;
+    if ($eclipse !== null) {
+        $kind = 'lunar_eclipse';
+        $eclipseEvent = $eclipse['event'];
+        $presentation = astronomyEventPresentation($eclipseEvent, $timezone);
+        $visibility = astronomyEclipseVisibilityKey('lunar_eclipse', homeEclipseVisibilityClassification($eclipseEvent));
         $title = trim((string) ($presentation['title'] ?? 'Eclipse de Luna'));
-        $eclipseText = astronomyEditorialText('tonight.card.lunar_eclipse', [
-            'eclipse' => 'un ' . lcfirst($title),
-            'hora' => $candidate['date']->format('H:i'),
-        ]);
-        if ($visibility !== null) $eclipseText .= ' ' . $visibility . '.';
-        return ['kind' => 'lunar_eclipse', 'text' => homeTonightMergeEclipseText($eclipseText, $usualText), 'eclipse_text' => $eclipseText, 'scene' => null, 'eclipse' => $candidate['event']];
+        $maximum = $eclipse['maximum'];
+        $ongoing = $now >= $eclipse['start'] && $now < $eclipse['end'];
+        $primaryText = $ongoing
+            ? 'Hay ' . lcfirst($title) . ' en curso desde tu ubicación.'
+            : 'Esta noche será visible ' . lcfirst($title) . ' desde tu ubicación.';
+        if ($maximum instanceof DateTimeImmutable) $primaryText .= ' Máximo: ' . $maximum->format('H:i') . '.';
+        if ($visibility !== null) $primaryText .= ' ' . $visibility . '.';
+    } elseif ($fullMoon !== null) {
+        $kind = $fullMoon['supermoon'] ? 'supermoon' : 'full_moon';
+        $name = $fullMoon['supermoon'] ? 'Superluna' : 'Luna llena';
+        $instant = $fullMoon['instant'];
+        if ($fullMoon['during_night']) {
+            $exact = $instant > $now ? 'será' : 'fue';
+            $primaryText = $name . ': la fase exacta ' . $exact . ' a las ' . $instant->format('H:i')
+                . '. Podrás observarla durante la noche mientras esté sobre el horizonte.';
+        } else {
+            $exact = $instant > $now ? 'será' : 'fue';
+            $primaryText = $name . ': la fase exacta ' . $exact . ' durante el día, a las ' . $instant->format('H:i')
+                . '. Esta noche será la oportunidad recomendada para observarla.';
+        }
+        if ($fullMoon['supermoon'] && is_numeric($fullMoon['size_percent'])) {
+            $primaryText .= ' Su tamaño aparente en la fase exacta alcanza el '
+                . number_format((float) $fullMoon['size_percent'], 1, ',', '.') . '% del promedio.';
+        }
+        $observationMoment = homeTonightFullMoonObservationMoment($data, $now, $timezone, $latitude, $longitude, (float) ($location['elevation_meters'] ?? 0.0));
+        if ($observationMoment !== null) {
+            $photographyUrl = photographyMoonObservationUrl($observationMoment, $location);
+            $toolUrls = [
+                'planner' => astronomyTonightPlannerUrl($photographyUrl),
+                'photography' => $photographyUrl,
+            ];
+        }
+        if ($encounters !== []) {
+            $scenes = homeTonightEncounterScenes($encounters, $data, $now, $timezone, $latitude, $longitude, $location);
+        }
+    } elseif ($primarySatellite !== null) {
+        $kind = 'satellite_transit';
+        $satellite = $primarySatellite->satellite === 'iss' ? 'la ISS' : 'Tiangong';
+        $entry = $primarySatellite->entry ?? $primarySatellite->maximum;
+        $exit = $primarySatellite->exit ?? $primarySatellite->maximum;
+        $maximumLabel = $primarySatellite->maximum->setTimezone(new DateTimeZone($timezone))->format('H:i');
+        $primaryText = $now >= $entry && $now < $exit
+            ? 'El tránsito de ' . $satellite . ' frente a la Luna está en curso. Máximo: ' . $maximumLabel . '.'
+            : 'Esta noche ' . $satellite . ' transitará frente a la Luna a las ' . $maximumLabel . '.';
+    } elseif ($encounters !== []) {
+        $kind = ($encounters[0]['object_kind'] ?? '') === 'planet' ? 'moon_planet' : 'moon_star';
+        $primaryEncounterId = (string) ($encounters[0]['id'] ?? '');
+        $primaryText = homeTonightEncounterSentence($encounters[0], $now, $timezone);
+        $scenes = homeTonightEncounterScenes($encounters, $data, $now, $timezone, $latitude, $longitude, $location);
     }
+
+    $secondary = [];
+    if ($kind !== 'lunar_eclipse') {
+        $addedStars = 0;
+        foreach ($encounters as $encounter) {
+            if (($encounter['id'] ?? '') === $primaryEncounterId) continue;
+            if (($encounter['object_kind'] ?? '') === 'star' && ++$addedStars > 1) continue;
+            $secondary[] = 'También ' . lcfirst(homeTonightEncounterSentence($encounter, $now, $timezone));
+            if (count($secondary) >= 2) break;
+        }
+    }
+    $prepared = $data !== null ? astronomyTonightPreparedSections($data, $now, $timezone) : [];
+    $excluded = [];
+    foreach ($encounters as $encounter) $excluded[] = astronomyTonightComparisonKey((string) ($encounter['name'] ?? ''));
+    $planetNames = [];
+    foreach ($prepared['planets'] ?? [] as $planet) {
+        $name = trim((string) ($planet['name'] ?? ''));
+        if ($name !== '' && !in_array(astronomyTonightComparisonKey($name), $excluded, true)) $planetNames[] = $name;
+        if (count($planetNames) >= (int) astronomyEditorialNumber('tonight.card.planets_max')) break;
+    }
+    if ($planetNames !== [] && $kind !== 'lunar_eclipse') {
+        $secondary[] = 'También estarán visibles ' . astronomyTonightNaturalList($planetNames) . '.';
+    }
+    if ($primaryText === '') {
+        $primaryText = $planetNames !== []
+            ? 'Esta noche estarán visibles ' . astronomyTonightNaturalList($planetNames) . '.'
+            : 'No se destacan planetas visibles a simple vista para esta noche.';
+        $secondary = [];
+    }
+    $text = trim($primaryText . ' ' . implode(' ', $secondary));
     return [
-        'kind' => 'usual',
-        'text' => $usualText,
-        'eclipse_text' => null,
-        'scene' => homeTonightMoonSceneModel($data, $events, $now, $timezone, $latitude, $longitude, $location),
-        'eclipse' => null,
+        'kind' => $kind,
+        'text' => $text,
+        'eclipse_text' => $kind === 'lunar_eclipse' ? $primaryText : null,
+        'scene' => $scenes[0] ?? null,
+        'scenes' => $scenes,
+        'eclipse' => $eclipseEvent,
+        'primary_satellite' => $primarySatellite,
+        'tool_urls' => $toolUrls,
     ];
 }
 
@@ -187,7 +456,7 @@ function renderHomeTonightMoonScene(array $model, bool $includePhotographyLink =
     <figure class="home-tonight-scene">
         <svg viewBox="<?= $format($x) ?> <?= $format($y) ?> <?= $format($width) ?> <?= $format($height) ?>" role="img" aria-labelledby="<?= $gradientPrefix ?>-title <?= $gradientPrefix ?>-desc">
             <title id="<?= $gradientPrefix ?>-title">Posición relativa de la Luna y los astros cercanos</title>
-            <desc id="<?= $gradientPrefix ?>-desc">Esquema angular calculado para las <?= htmlspecialchars($model['datetime']->format('H:i'), ENT_QUOTES, 'UTF-8') ?>. El diámetro lunar sirve como referencia de escala.</desc>
+            <desc id="<?= $gradientPrefix ?>-desc">Esquema angular calculado para el <?= htmlspecialchars($model['datetime']->format('d/m'), ENT_QUOTES, 'UTF-8') ?> a las <?= htmlspecialchars($model['datetime']->format('H:i'), ENT_QUOTES, 'UTF-8') ?>. El diámetro lunar sirve como referencia de escala.</desc>
             <defs>
                 <linearGradient id="<?= $gradientPrefix ?>-horizontal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#eef6ff" stop-opacity="0"/><stop offset=".42" stop-color="#f7fbff" stop-opacity=".12"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset=".58" stop-color="#f7fbff" stop-opacity=".12"/><stop offset="1" stop-color="#eef6ff" stop-opacity="0"/></linearGradient>
                 <linearGradient id="<?= $gradientPrefix ?>-vertical" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef6ff" stop-opacity="0"/><stop offset=".42" stop-color="#f7fbff" stop-opacity=".12"/><stop offset=".5" stop-color="#fff" stop-opacity=".95"/><stop offset=".58" stop-color="#f7fbff" stop-opacity=".12"/><stop offset="1" stop-color="#eef6ff" stop-opacity="0"/></linearGradient>
@@ -205,8 +474,26 @@ function renderHomeTonightMoonScene(array $model, bool $includePhotographyLink =
                 </g>
             <?php endforeach; ?>
         </svg>
-        <figcaption><?php if (isset($model['separation_degrees'])): ?><span>Separación local: <?= htmlspecialchars(astronomyEventNumber($model['separation_degrees'], 2)) ?>°</span><span><?= $model['observable'] ? 'Horario observable' : 'Conjunción exacta · no observable desde esta ubicación' ?></span><?php endif; ?><span>Posiciones a las <?= htmlspecialchars($model['datetime']->format(isset($model['separation_degrees']) ? 'd/m/Y H:i T' : 'H:i'), ENT_QUOTES, 'UTF-8') ?> · escala angular</span><?php if ($includePhotographyLink) { $photoUrl = is_string($model['photography_url'] ?? null) ? $model['photography_url'] : null; renderAstronomyPlannerLink(astronomyTonightPlannerUrl($photoUrl), 'home-tonight-scene__photography'); renderPhotographyEventLink($photoUrl, 'home-tonight-scene__photography'); } ?></figcaption>
+        <figcaption><?php if (isset($model['separation_degrees'])): ?><span>Separación local: <?= htmlspecialchars(astronomyEventNumber($model['separation_degrees'], 2)) ?>°</span><span><?= $model['observable'] ? 'Horario observable' : 'Máximo exacto · no observable desde esta ubicación' ?></span><?php endif; ?><span>Posiciones el <?= htmlspecialchars($model['datetime']->format('d/m'), ENT_QUOTES, 'UTF-8') ?> a las <?= htmlspecialchars($model['datetime']->format('H:i'), ENT_QUOTES, 'UTF-8') ?> · escala angular</span><?php if ($includePhotographyLink) { $photoUrl = is_string($model['photography_url'] ?? null) ? $model['photography_url'] : null; renderAstronomyPlannerLink(astronomyTonightPlannerUrl($photoUrl), 'home-tonight-scene__photography'); renderPhotographyEventLink($photoUrl, 'home-tonight-scene__photography'); } ?></figcaption>
     </figure>
+    <?php
+}
+
+/** @param list<array<string,mixed>> $models */
+function renderHomeTonightMoonScenes(array $models): void
+{
+    if ($models === []) return;
+    static $groupNumber = 0;
+    $groupId = 'home-tonight-scenes-' . (++$groupNumber);
+    ?>
+    <div class="home-tonight-scenes" data-home-tonight-scenes>
+        <?php if (count($models) > 1): ?><div class="home-tonight-scenes__times" role="tablist" aria-label="Horarios de la escena">
+            <?php foreach ($models as $index => $model): $panelId = $groupId . '-panel-' . $index; $tabId = $groupId . '-tab-' . $index; ?>
+                <button id="<?= htmlspecialchars($tabId, ENT_QUOTES, 'UTF-8') ?>" type="button" role="tab" aria-controls="<?= htmlspecialchars($panelId, ENT_QUOTES, 'UTF-8') ?>" aria-selected="<?= $index === 0 ? 'true' : 'false' ?>" data-home-tonight-scene-tab="<?= $index ?>"><?= htmlspecialchars($model['datetime']->format('d/m H:i'), ENT_QUOTES, 'UTF-8') ?></button>
+            <?php endforeach; ?>
+        </div><?php endif; ?>
+        <?php foreach ($models as $index => $model): ?><div id="<?= htmlspecialchars($groupId . '-panel-' . $index, ENT_QUOTES, 'UTF-8') ?>" role="tabpanel"<?= count($models) > 1 ? ' aria-labelledby="' . htmlspecialchars($groupId . '-tab-' . $index, ENT_QUOTES, 'UTF-8') . '"' : '' ?> data-home-tonight-scene-panel="<?= $index ?>"<?= $index === 0 ? '' : ' hidden' ?>><?php renderHomeTonightMoonScene($model); ?></div><?php endforeach; ?>
+    </div>
     <?php
 }
 

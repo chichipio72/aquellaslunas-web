@@ -28,6 +28,16 @@ requireStoreAdminAuthentication();
             <p>Elegí el área que querés administrar.</p>
         </div>
         <div class="store-admin-dashboard__cards">
+            <a class="card store-admin-dashboard__card" href="comentarios/">
+                <span class="store-admin-dashboard__card-label">Comentarios Android</span>
+                <span>Leé conversaciones, respondé y gestioná emisores y privacidad.</span>
+                <strong>Gestionar comentarios</strong>
+            </a>
+            <a class="card store-admin-dashboard__card" href="android/">
+                <span class="store-admin-dashboard__card-label">Android</span>
+                <span>Administrá configuración remota, revisiones y avisos temporales para la aplicación.</span>
+                <strong>Gestionar Android</strong>
+            </a>
             <a class="card store-admin-dashboard__card" href="contenidos/">
                 <span class="store-admin-dashboard__card-label">Contenidos</span>
                 <span>Administrá artículos, trivias y bloques “Sabías que…” directamente en MySQL.</span>

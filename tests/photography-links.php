@@ -52,7 +52,39 @@ photographyLinkTest(($tonightSceneQuery['objects'] ?? '') === 'venus' && ($tonig
 ob_start();
 renderPhotographyEventLink('fotografia.php?scene=moon_with_objects');
 $renderedPhotographyLink = (string) ob_get_clean();
-photographyLinkTest(str_contains($renderedPhotographyLink, 'calendar-action photography-event-link') && str_contains($renderedPhotographyLink, 'photography-event-link__icon') && str_contains($renderedPhotographyLink, '<span>Fotografía</span>'), 'La acción fotográfica no reutiliza el patrón lineal y la alineación de Agendar evento.');
+photographyLinkTest(str_contains($renderedPhotographyLink, 'calendar-action photography-event-link context-action')
+    && str_contains($renderedPhotographyLink, 'photography-event-link__icon')
+    && str_contains($renderedPhotographyLink, 'aria-label="Abrir en Fotografía"')
+    && str_contains($renderedPhotographyLink, 'title="Abrir en Fotografía"')
+    && str_contains($renderedPhotographyLink, 'context-action__label">Fotografía</span>'),
+    'La acción fotográfica no se renderizó como icono compacto, descriptivo y accesible.');
+ob_start();
+renderAstronomyPlannerLink('planificador.php?date=2026-08-16');
+$renderedPlannerLink = (string) ob_get_clean();
+photographyLinkTest(str_contains($renderedPlannerLink, 'planner-event-link__icon')
+    && str_contains($renderedPlannerLink, 'aria-label="Abrir en Planificador"')
+    && str_contains($renderedPlannerLink, 'context-action__label">Planificador</span>'),
+    'La acción del Planificador no se renderizó como brújula compacta y accesible.');
+$moonObservationUrl = photographyMoonObservationUrl(new DateTimeImmutable('2026-10-26T00:30:00-03:00'), $location);
+parse_str((string) parse_url((string) $moonObservationUrl, PHP_URL_QUERY), $moonObservationQuery);
+photographyLinkTest(($moonObservationQuery['date'] ?? '') === '2026-10-26'
+    && ($moonObservationQuery['time'] ?? '') === '00:30:00'
+    && ($moonObservationQuery['event_time'] ?? '') === ($moonObservationQuery['observation_time'] ?? '')
+    && ($moonObservationQuery['scene'] ?? '') === 'moon_alone',
+    'El acceso de Luna llena no conservó fecha, hora, ubicación y escena lunar del momento observado.');
+$previousDebugNow = $_GET['debug_now'] ?? null;
+$_GET['debug_now'] = '2026-10-24T13:00:00-03:00';
+$simulatedPlannerUrl = astronomyPlannerEventUrl(['type' => 'moonrise', 'datetime' => '2026-10-24T17:53:21-03:00'], $location);
+$simulatedPhotographyUrl = photographyEventUrl(['type' => 'moonrise', 'datetime' => '2026-10-24T17:53:21-03:00'], $location);
+foreach ([$simulatedPlannerUrl, $simulatedPhotographyUrl] as $simulatedToolUrl) {
+    photographyLinkTest(substr_count((string) $simulatedToolUrl, '?') === 1, 'La hora simulada generó una URL contextual con dos consultas.');
+    parse_str((string) parse_url((string) $simulatedToolUrl, PHP_URL_QUERY), $simulatedToolQuery);
+    photographyLinkTest(($simulatedToolQuery['debug_now'] ?? '') === $_GET['debug_now']
+        && ($simulatedToolQuery['date'] ?? '') === '2026-10-24'
+        && ($simulatedToolQuery['lat'] ?? '') !== '' && ($simulatedToolQuery['lon'] ?? '') !== '',
+        'La URL simulada perdió reloj, fecha o ubicación contextual.');
+}
+if ($previousDebugNow === null) unset($_GET['debug_now']); else $_GET['debug_now'] = $previousDebugNow;
 
 foreach ([$moonriseQuery, $moonsetQuery] as $q) {
     $base = new DateTimeImmutable($q['event_time']);

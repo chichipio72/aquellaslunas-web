@@ -2,7 +2,7 @@
 
 ## Alcance
 
-Este repositorio contiene la capa web pública de Aquellas Lunas. Usa PHP 8.5, HTML, CSS y JavaScript sin frameworks. Los cálculos astronómicos pertenecen a una API separada; PHP valida entradas, consume esa API desde el servidor y evita publicar su URL interna en el navegador.
+Este repositorio contiene la capa web pública de Aquellas Lunas. Usa PHP 8.5, HTML, CSS y JavaScript sin frameworks. Los cálculos astronómicos se resuelven mediante el motor PHP portable o las fuentes configuradas, incluida una API separada; PHP valida entradas y evita publicar la URL interna de esa API en el navegador.
 
 Las páginas públicas son:
 
@@ -16,6 +16,35 @@ Las páginas públicas son:
 - `galeria.php`: fotografías disponibles de la tienda;
 - `acerca-del-sitio.php`: contenido institucional;
 - `acerca.php`: redirección 301 compatible hacia la página institucional actual.
+
+## Servicios Android publicados
+
+Desde el 31 de octubre de 2026, el hosting sirve `/astro/android/v1/config`,
+`/weather` y `/notices`: endpoints GET públicos de lectura, sin credenciales y
+sin operaciones para modificar configuración o avisos. Sus entradas delegan en
+`includes/android/`, que separa contratos, repositorio, HTTP, proveedor y estado
+temporal. No llaman a FastAPI ni dependen operativamente de la mini PC.
+
+`/astro/admin/android/` es una superficie distinta: requiere sesión administrativa
+autenticada y autorización para modificar datos mediante POST con CSRF. Reutiliza
+WEB_DB para `android_service_state`, `android_config_revisions` y
+`android_notices`. Configuración y avisos tienen revisiones independientes;
+restaurar configuración siempre publica una revisión nueva. La configuración
+operativa válida no caduca al vencer su intervalo de actualización.
+
+Open-Meteo es hoy el único proveedor, consultado por el servidor con adaptación
+al JSON estable, unidades explícitas y null para ausencias. El factory del hosting
+permite sustituirlo sin modificar Android. La caché intenta refrescar a los 30
+minutos y sólo usa respaldo de hasta seis horas ante fallos, conservando la fecha
+de obtención. Las reescrituras usan destino absoluto `/astro/android/v1/$1.php`,
+comprobado en LiteSpeed.
+
+Debug es una audiencia de presentación, no un permiso: su contenido es obtenible
+públicamente. Los futuros comentarios/conversaciones no están implementados y
+requerirán autenticación y autorización independientes para proteger su acceso.
+La configuración inicial publicada tiene min_version_code provisional=1, pendiente
+de ajustar a la primera versión Android compatible. Contratos, seguridad,
+verificaciones y operación: [Servicios Android](android-services.md).
 
 ## Ubicación, encabezado y registro de secciones
 
@@ -86,8 +115,9 @@ mantienen nombres y posiciones estables aunque un índice quede vacío. No hay n
 tablas ni migraciones para este rediseño.
 
 El ancho CSS determina la presentación: barra inferior fija hasta 1099 px —con
-etiquetas horizontales desde 700 px— y barra superior desde 1100 px. Los favoritos
-se muestran en un desplegable entre 1100 y 1499 px y como enlaces desde 1500 px.
+etiquetas horizontales desde 700 px— y barra superior desde 1100 px. Desde ese
+ancho, una segunda fila compacta y permanente muestra directamente cinco favoritos
+con icono y nombre. En anchos menores no se muestra la fila de favoritos.
 El pie y el aviso de ubicación reservan espacio para la barra inferior y su safe area.
 Los componentes consumen las variables de la paleta; el sitio actual conserva su
 paleta oscura en ambos modos del sistema operativo. También se admite una paleta
@@ -956,10 +986,12 @@ La tarjeta lunar conserva imagen y texto en dos columnas superiores y coloca el 
 
 El marcador interpola linealmente entre las dos muestras vecinas. Con reloj real se actualiza cada minuto sin volver a solicitar series. Con `debug_now` usa el instante simulado, queda fijo y no inicia temporizador.
 
-El nombre de la fase actual no usa la clasificación amplia de `daily`. El helper
-`astronomyMoonPhaseLabelForLocalDate()` consume eventos exactos: reserva los cuatro
-nombres principales para su día civil local y usa los cuatro nombres intermedios el
-resto de los días. Inicio y “El cielo hoy” comparten esa decisión.
+El estado lunar actual se construye por completo desde el mismo resultado de
+`moon/instant`, también con reloj simulado. `homeMoonInstantPhaseLabel()` reserva
+**Luna llena** para iluminación mayor o igual a 99 % y **Luna nueva** para iluminación
+menor o igual a 1 %. Si el descriptor amplio del motor dice llena o nueva fuera de
+esos umbrales, el ángulo de ciclo determina la fase creciente o menguante. Los hitos
+exactos del calendario continúan siendo eventos independientes.
 
 ## Próxima salida lunar
 
@@ -999,6 +1031,8 @@ error y no interrumpe los demás cálculos de Inicio.
 Las dos tarjetas muestran únicamente `transit` y `very_close`, con hora local y
 duración cuando existe. Los solares conservan la advertencia de filtro
 certificado. Si la lista filtrada queda vacía no se genera contenedor alguno.
+Sólo un `transit` lunar real puede competir por el destacado principal de Esta noche;
+`very_close` queda como información secundaria.
 El diagnóstico administrativo al pie muestra `Satélites`, estado y tiempo
 total; en ejecuciones correctas añade resolución TLE y cálculo astronómico.
 
@@ -1050,7 +1084,8 @@ Para eclipses, la presentación pública prioriza la visibilidad local (`not_vis
 
 `includes/calendar-event.php` centraliza la elección del intervalo, las URLs de
 proveedores y la serialización RFC 5545. Inicio, Eventos lunares y Eclipses muestran
-una única acción **Agendar evento** sólo si existen inicio y fin confiables. El menú
+una única acción compacta con icono de calendario sólo si existen inicio y fin
+confiables. Su `title` y nombre accesible dicen **Agregar al calendario**. El menú
 abre los formularios de confirmación de Google Calendar u Outlook, o descarga el
 `.ics` mediante `calendar-event.php` para Apple Calendar y otros clientes.
 
@@ -1142,7 +1177,12 @@ este mecanismo y conserva sus instrucciones específicas.
 
 Las fronteras comunes `astronomyDataResolve()`, `astronomyEvents()`, `homeSatelliteContext()` y los endpoints de series del Explorador registran opcionalmente una sola traza por operación completa. `includes/astronomy-trace.php` nunca instrumenta muestras internas y una falla de persistencia sólo se envía a `error_log`. `request_id` es único por operación y queda indexado para que un futuro reporte pueda referenciarlo; `session_trace_id` agrupa anónimamente las operaciones de una pestaña o sesión de navegador.
 
-Las vistas dinámicas que llaman `sendDynamicNoCacheHeaders()` —Inicio, Esta noche, Sol y Luna, Planificador, Eventos, Eclipses, Ubicación y Galería— deshabilitan la caché. Los proxies JSON también usan `no-store`. Los assets estáticos conservan caché normal y cambian de URL al cambiar su `filemtime`.
+Las vistas dinámicas que llaman `sendDynamicNoCacheHeaders()` —Inicio, los índices
+responsive de navegación, Esta noche, Sol y Luna, Planificador, Eventos, Eclipses,
+Ubicación y Galería— deshabilitan la caché. Los índices contienen el encabezado con
+ubicación y hora personalizadas, por lo que nunca deben compartirse entre visitantes
+o grupos mediante una variante cacheada. Los proxies JSON también usan `no-store`.
+Los assets estáticos conservan caché normal y cambian de URL al cambiar su `filemtime`.
 
 La portada activa la protección visual reutilizable de
 `includes/page-freshness.php` y `assets/js/page-freshness.js`. El instante de carga
@@ -1157,3 +1197,30 @@ consulta al servidor, actualización automática ni cambios de caché. El compon
 es opt-in: otras páginas no lo cargan hasta que se evalúen individualmente.
 
 El cliente reintenta una vez, después de 500 ms, errores de transporte y HTTP 502/503/504. Los errores se registran sin credenciales, cookies ni cuerpos completos. Las vistas mantienen navegación y muestran recuperación parcial; `page-recovery.js` limita recargas y sólo actúa si `data-api-state="error"`.
+
+
+## Comentarios Android: backend autenticado desplegado
+
+`includes/android-comments/` separa validación, repositorio, HTTP y FCM. Los
+endpoints nuevos `/astro/android/comments/v1/*` usan credenciales individuales
+anónimas; la conversación se obtiene del Bearer validado, nunca de un ID de
+cliente. `/astro/admin/comentarios/` reutiliza sesión administrativa y CSRF.
+No cambia los GET públicos existentes ni comparte su autorización.
+
+Tres tablas nuevas separan conversación/credencial, mensajes y datos técnicos
+opcionales. No hay perfiles, identificadores de dispositivo ni recuperación entre
+instalaciones. Anonimización y borrado son acciones administrativas explícitas;
+no se pierde historial por inactividad. FCM está preparado con aviso genérico,
+consentimiento por defecto desactivado y credenciales fuera del document root.
+El cron común integra el procesamiento de su cola; los fallos quedan separados
+del ciclo de Web Push. Todo opera en PHP/MySQL del hosting, sin mini PC.
+
+El backend y sus tres tablas se desplegaron y verificaron en producción con dos
+identidades sintéticas, después eliminadas. Bearer, aislamiento, privacidad y
+administración funcionaron por HTTPS. El cron registra android_comments_fcm antes
+de procesar migraciones ajenas; no depende de su éxito. La cuenta de servicio FCM
+ya está configurada fuera de public_html con permisos 0600; OAuth2 y HTTP v1
+se comprobaron mediante validate_only, sin entrega. El cron registró success
+tras cargarla. Falta verificar recepción en Android con un token de prueba y
+consentimiento; no se envió a usuarios reales. Contratos y despliegue:
+[Comentarios Android](android-comments.md).

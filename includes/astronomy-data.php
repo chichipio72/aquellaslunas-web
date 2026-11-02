@@ -307,14 +307,18 @@ function astronomyDataTonight(array $location, string $date, string $detail, str
 {
     $parameters = ['date' => $date, 'detail' => $detail] + astronomyDataLocationParameters($location);
     $calculator = new TonightCalculator();
+    $portable = null;
     $result = astronomyDataResolve(
         'tonight',
-        static fn(): array => $calculator->calculate(
-            new DateTimeImmutable($date, new DateTimeZone((string) $location['timezone'])),
-            astronomyDataObserver($location),
-            $detail,
-            $now
-        ),
+        static function () use ($calculator, $date, $location, $detail, $now, &$portable): array {
+            $portable = $calculator->calculate(
+                new DateTimeImmutable($date, new DateTimeZone((string) $location['timezone'])),
+                astronomyDataObserver($location),
+                $detail,
+                $now
+            );
+            return $portable;
+        },
         '/v1/astronomy/tonight', $parameters, $label, $timeout,
         static function (array $result) use ($detail): void {
             if (!is_array($result['night'] ?? null) || !is_array($result['planets'] ?? null)) {
@@ -326,12 +330,14 @@ function astronomyDataTonight(array $location, string $date, string $detail, str
         }
     );
     if (!is_array($result['moon_encounters'] ?? null) || !is_array($result['moon_scenes'] ?? null) || $now !== null) {
-        $portable = $calculator->calculate(
-            new DateTimeImmutable($date, new DateTimeZone((string) $location['timezone'])),
-            astronomyDataObserver($location),
-            $detail,
-            $now
-        );
+        if (!is_array($portable)) {
+            $portable = $calculator->calculate(
+                new DateTimeImmutable($date, new DateTimeZone((string) $location['timezone'])),
+                astronomyDataObserver($location),
+                $detail,
+                $now
+            );
+        }
         if (!is_array($result['moon_encounters'] ?? null)) $result['moon_encounters'] = $portable['moon_encounters'] ?? [];
         if (!is_array($result['moon_scenes'] ?? null) || $now !== null) $result['moon_scenes'] = $portable['moon_scenes'] ?? [];
     }

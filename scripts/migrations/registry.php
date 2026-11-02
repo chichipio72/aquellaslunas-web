@@ -163,4 +163,24 @@ return [
             runWebPushLocalSlotsMigration($connection);
         },
     ],
+    [
+        'id' => '20261031_android_services',
+        'mode' => 'automatic',
+        'blocks_tasks' => false,
+        'checksum_file' => __DIR__ . '/android-services.sql',
+        'run' => static function (PDO $connection): void {
+            require_once __DIR__ . '/create-android-services.php';
+            runAndroidServicesMigration($connection);
+        },
+    ],
+    [
+        'id' => '20261101_android_comments',
+        'mode' => 'automatic',
+        'blocks_tasks' => false,
+        'checksum_file' => __DIR__ . '/android-comments.sql',
+        'run' => static function (PDO $connection): void {
+            require_once __DIR__ . '/create-android-comments.php';
+            runAndroidCommentsMigration($connection);
+        },
+    ],
 ];

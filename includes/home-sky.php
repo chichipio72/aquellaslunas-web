@@ -96,13 +96,59 @@ function homeValidateMoonInstant($value): ?array
     $ageDays = is_numeric($value['phase']['age_days'] ?? null) && is_finite((float) $value['phase']['age_days'])
         ? (float) $value['phase']['age_days']
         : null;
+    $illumination = is_numeric($value['phase']['illumination_percent'] ?? null)
+        && is_finite((float) $value['phase']['illumination_percent'])
+        ? max(0.0, min(100.0, (float) $value['phase']['illumination_percent']))
+        : null;
+    $cycleAngle = is_numeric($value['phase']['cycle_angle_degrees'] ?? null)
+        && is_finite((float) $value['phase']['cycle_angle_degrees'])
+        ? fmod(fmod((float) $value['phase']['cycle_angle_degrees'], 360.0) + 360.0, 360.0)
+        : null;
+    $phaseName = is_string($value['phase']['name'] ?? null) && trim($value['phase']['name']) !== ''
+        ? trim($value['phase']['name'])
+        : null;
+    $distance = is_numeric($value['distance']['topocentric_kilometers'] ?? null)
+        && is_finite((float) $value['distance']['topocentric_kilometers'])
+        && (float) $value['distance']['topocentric_kilometers'] > 0
+        ? (float) $value['distance']['topocentric_kilometers']
+        : null;
     return [
         'instant' => $instant,
         'altitude_degrees' => (float) $altitude,
         'azimuth_degrees' => fmod(fmod((float) $azimuth, 360.0) + 360.0, 360.0),
         'above_horizon' => $aboveHorizon,
         'age_days' => $ageDays,
+        'illumination_percent' => $illumination,
+        'cycle_angle_degrees' => $cycleAngle,
+        'phase_name' => $phaseName,
+        'distance_km' => $distance,
+        'apparent_size_percent' => $distance !== null
+            ? (2.0 * atan(1737.4 / $distance)) / (2.0 * atan(1737.4 / 384400.0)) * 100.0
+            : null,
     ];
+}
+
+function homeMoonInstantPhaseLabel(array $instant): ?string
+{
+    $illumination = $instant['illumination_percent'] ?? null;
+    if (!is_numeric($illumination)) {
+        return null;
+    }
+    if ((float) $illumination >= 99.0) {
+        return 'Luna llena';
+    }
+    if ((float) $illumination <= 1.0) {
+        return 'Luna nueva';
+    }
+    $name = is_string($instant['phase_name'] ?? null) ? trim($instant['phase_name']) : '';
+    $cycleAngle = is_numeric($instant['cycle_angle_degrees'] ?? null) ? (float) $instant['cycle_angle_degrees'] : null;
+    if ($cycleAngle !== null && strtolower($name) === 'luna llena') {
+        return $cycleAngle < 180.0 ? 'Gibosa creciente' : 'Gibosa menguante';
+    }
+    if ($cycleAngle !== null && strtolower($name) === 'luna nueva') {
+        return $cycleAngle < 180.0 ? 'Creciente' : 'Menguante';
+    }
+    return $name !== '' ? ucfirst($name) : null;
 }
 
 function homeNearestNewMoonDifferenceDays(array $phaseItems, DateTimeImmutable $instant, string $timezoneName): ?float

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../includes/api-client.php';
 require_once __DIR__ . '/../includes/home-satellite-context.php';
+require_once __DIR__ . '/../includes/home-tonight-scene.php';
 require_once __DIR__ . '/../includes/site-configuration.php';
 
 use AstronomyEngine\Facade\AstronomyObserver;
@@ -19,11 +20,14 @@ function homeSatelliteAssert(bool $condition, string $message): void
 }
 
 function homeSatelliteEvent(string $body, string $instant, string $classification = 'close', ?float $duration = null,
-    float $separation = 0.5, float $radius = 0.25): SatelliteTransitEvent
+    float $separation = 0.5, float $radius = 0.25, ?string $entry = null, ?string $exit = null): SatelliteTransitEvent
 {
     $date = new DateTimeImmutable($instant);
     return new SatelliteTransitEvent(
-        $body, 'tiangong', 'CSS (TIANHE)', $classification, $date, null, null, $duration,
+        $body, 'tiangong', 'CSS (TIANHE)', $classification, $date,
+        $entry !== null ? new DateTimeImmutable($entry) : null,
+        $exit !== null ? new DateTimeImmutable($exit) : null,
+        $duration,
         $separation, $radius, $radius - $separation, 20.0, 180.0, 21.0, 181.0, 800.0,
         'line 1 fixture', 'line 2 fixture', new DateTimeImmutable('2026-07-24T00:00:00Z'), [],
     );
@@ -104,6 +108,44 @@ homeSatelliteAssert(count($selectedNear) === 1 && $selectedNear[0] === $nearClos
 homeSatelliteAssert(homeSatelliteDisplayEvents([$closeDiagnostic]) === [], 'La categoría close se volvió pública.');
 homeSatelliteAssert(homeSatelliteDisplayEvents([$nearClosest, $renderMoon]) === [$renderMoon],
     'Un near_pass desplazó a un evento satelital más importante.');
+$laterClose = homeSatelliteEvent('moon', '2026-07-24T20:00:00Z', 'very_close');
+$laterTransit = homeSatelliteEvent('moon', '2026-07-24T21:00:00Z', 'transit', 2.0);
+homeSatelliteAssert(homeSatelliteDisplayEvents([$laterClose, $laterTransit])[0] === $laterTransit,
+    'Un acercamiento satelital desplazó al tránsito en la prioridad de portada.');
+$ongoingTransit = homeSatelliteEvent('moon', '2026-07-24T18:00:00Z', 'transit', 120.0, 0.1, 0.25,
+    '2026-07-24T17:59:00Z', '2026-07-24T18:01:00Z');
+$ongoingPartition = homeSatellitePartitionEvents([$ongoingTransit], new DateTimeImmutable('2026-07-24T18:00:30Z'),
+    new DateTimeImmutable('2026-07-26T18:00:30Z'), new DateTimeImmutable('2026-07-24T17:00:00Z'), new DateTimeImmutable('2026-07-25T05:00:00Z'));
+homeSatelliteAssert($ongoingPartition['tonight_events'] === [$ongoingTransit], 'Un tránsito en curso se retiró después del máximo pero antes de la salida.');
+$ongoingHighlight = homeTonightHighlightModel(
+    $tonight,
+    [],
+    [],
+    new DateTimeImmutable('2026-07-24T18:00:30Z'),
+    'UTC',
+    41.87,
+    12.49,
+    ['latitude' => 41.87, 'longitude' => 12.49, 'elevation_meters' => 0.0, 'timezone' => 'UTC'],
+    [$ongoingTransit],
+);
+homeSatelliteAssert($ongoingHighlight['kind'] === 'satellite_transit' && str_contains($ongoingHighlight['text'], 'está en curso'),
+    'El tránsito en curso conservó el texto futuro después del máximo.');
+$nearHighlight = homeTonightHighlightModel(
+    $tonight,
+    [],
+    [],
+    $now,
+    'UTC',
+    41.87,
+    12.49,
+    ['latitude' => 41.87, 'longitude' => 12.49, 'elevation_meters' => 0.0, 'timezone' => 'UTC'],
+    [$renderMoon],
+);
+homeSatelliteAssert($nearHighlight['kind'] !== 'satellite_transit',
+    'Un acercamiento satelital sin tránsito compitió por el destacado principal.');
+$expiredPartition = homeSatellitePartitionEvents([$ongoingTransit], new DateTimeImmutable('2026-07-24T18:01:00Z'),
+    new DateTimeImmutable('2026-07-26T18:01:00Z'), new DateTimeImmutable('2026-07-24T17:00:00Z'), new DateTimeImmutable('2026-07-25T05:00:00Z'));
+homeSatelliteAssert($expiredPartition['tonight_events'] === [] && $expiredPartition['upcoming_events'] === [], 'Un tránsito terminado siguió publicado.');
 ob_start(); renderHomeSatelliteEventItems([$nearClosest], 'UTC', $now); $nearHtml = (string) ob_get_clean();
 homeSatelliteAssert(str_contains($nearHtml, 'Tiangong pasará cerca de la Luna')
     && str_contains($nearHtml, 'A unos 2,2° del borde.'),

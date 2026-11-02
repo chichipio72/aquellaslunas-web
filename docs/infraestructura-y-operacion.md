@@ -3,7 +3,7 @@
 ## Arquitectura actual
 
 ```text
-Usuario → Cloudflare → Apache/cPanel → PHP 8.5
+Usuario → Cloudflare → hosting cPanel/LiteSpeed → PHP 8.5
                                      ├─ motor portable PHP
                                      ├─ MySQL/MariaDB WEB_DB
                                      ├─ archivos/JSON/assets locales
@@ -57,12 +57,44 @@ la máquina.
 
 - URL y ruta documentadas: `https://aquellaslunas.com.ar/astro/` y
   `/home/aquellaslunascom/public_html/astro`.
-- Servidor documentado: cPanel/Apache, Alt-PHP 8.5 mediante CGI/FastCGI.
+- Hosting con reglas compatibles con Apache. En el diagnóstico web Android del
+  31 de octubre de 2026 se comprobó PHP 8.5.12 con SAPI LiteSpeed, timeout de
+  ejecución de 30 s y memoria de 512 MiB; la documentación previa lo describía
+  como Alt-PHP/CGI-FastCGI.
 - Configuración privada esperada:
   `/home/aquellaslunascom/config/astronomia.php`, fuera de `public_html`.
 - Publicación: `scripts/desplegar.sh`, FTPS explícito, sin `--delete` y con dry
   run. `vendor/` sólo se incluye con `--include-vendor` para Web Push.
-- No se verificaron hosting ni rutas externas durante esta auditoría.
+- La auditoría de septiembre no comprobó producción. La etapa Android del
+  31 de octubre sí verificó sus rutas y conexión MySQL; esto no acredita el
+  despliegue de todos los demás cambios del árbol local.
+
+### Operación de los servicios Android
+
+Los tres GET públicos `/astro/android/v1/config`, `/weather` y `/notices` operan
+íntegramente en este hosting, sin credenciales de cliente y sin capacidad para
+editar datos publicados. `/astro/admin/android/` usa la sesión administrativa y
+POST con autorización/CSRF para las modificaciones. Los avisos Debug no son
+confidenciales: channel=debug es público. Las conversaciones futuras exigirán
+una capa de autenticación y autorización independiente, todavía no implementada.
+
+La conexión WEB_DB se confirmó contra la identidad MySQL prevista: MariaDB
+11.4.13, InnoDB, consultas preparadas nativas y zona de sesión SYSTEM. Se aplicó
+la migración aditiva de las tres tablas Android y se publicó la revisión inicial
+1. min_version_code permanece provisionalmente en 1. No se modificaron otros
+módulos ni credenciales, y desarrollo conserva su protección de sólo lectura.
+
+JSON, cURL, PDO/pdo_mysql y OpenSSL se comprobaron disponibles. Open-Meteo se
+consulta por HTTPS desde PHP, con diez segundos de timeout total. La caché y los
+contadores se guardan en un directorio temporal privado del hosting con locks y
+reemplazo atómico; los datos duraderos se guardan en WEB_DB. La caché admite
+respaldo de seis horas ante fallos, sin renovar su fecha; no necesita cron nuevo.
+
+Las rutas sin extensión requirieron sustitución absoluta en .htaccess. Se
+verificaron config 200/304, avisos 200, weather 200 con 168 horas y 400 para
+parámetros inválidos, administración autenticada 200 y anónima 303. No se auditó
+la configuración completa de Cloudflare ni se probó la integración Android.
+Detalle y procedimientos: [Servicios Android](android-services.md).
 
 ## Configuración y credenciales (sólo ubicaciones)
 
@@ -88,10 +120,10 @@ modo SSL, certificados de origen, Page/Cache Rules, redirects, WAF, Analytics,
 Access o Zero Trust. Deben auditarse en el panel externo. Compose no contiene
 `cloudflared`; la API local sólo publica el puerto 18000 del host.
 
-En consecuencia, sólo son afirmaciones verificables localmente: la aplicación
-emite headers propios de no-cache donde corresponde, usa URLs HTTPS canónicas,
-y su documentación presupone Cloudflare delante del origen. No se atribuyen a
-Cloudflare reglas o seguridad no observables.
+La auditoría de septiembre acreditó sólo los headers y URLs definidos localmente.
+La etapa Android del 31 de octubre verificó además HTTPS y respuestas 200/304 con
+ETag y Cache-Control a través del dominio público. Esa evidencia puntual no
+acredita reglas internas de Cloudflare ni sustituye la auditoría de su cuenta.
 
 ## Scheduler y migraciones
 
@@ -109,7 +141,11 @@ documentado para cPanel usa el PHP 8.5 de CloudLinux y timezone
 
 No hay reintentos internos: la siguiente ejecución del cron vuelve a evaluar.
 El registro actual incluye migraciones Push, trazabilidad, menú, plantillas de
-widgets, fotografía y entradas nuevas de menú.
+widgets, fotografía, entradas nuevas de menú y `20261031_android_services`.
+La migración Android se aplicó directamente con autorización; no se debe confundir
+ese hecho con haber comprobado una ejecución posterior del cron. Para transferir
+migraciones nuevas deben actualizarse tanto la allowlist como las órdenes FTPS
+explícitas de `scripts/desplegar.sh`.
 
 `scripts/update-satellite-tles.php` es una tarea CLI independiente y fuerza una
 descarga de ISS y Tiangong. El proveedor normal usa caché JSON con lock y TTL de
@@ -149,3 +185,31 @@ Composer; `vendor/` no se versiona ni se despliega salvo opción explícita.
 | Mercado Pago | checkout/webhook de tienda | crítico sólo para compra; integración server-side |
 | CDNs/Three.js | visualizaciones 3D | revisar assets vendor locales; cada superficie define fallback visual |
 
+
+
+## Despliegue del módulo de comentarios Android
+
+Nueva API autenticada bajo `/astro/android/comments/v1/`, administración privada
+`/astro/admin/comentarios/` y tres tablas propias: desplegadas y migradas en
+producción con checksum, integridad referencial y pruebas HTTPS verificadas. Su funcionamiento depende del hosting PHP/MySQL y de
+Firebase sólo para notificaciones opcionales, sin dependencia de la mini PC.
+No modifica configuración, avisos o meteorología públicos.
+
+La migración aditiva `20261101_android_comments` se añadió al registro explícito
+y a las dos listas de transferencia FTPS. Las respuestas de conversaciones son
+privadas/no-store, con controles nginx y LiteSpeed específicos del prefijo nuevo.
+Para publicar hay que verificar que el proxy entregue Authorization y no almacene
+respuestas de otros usuarios. No se repitieron diagnósticos generales del hosting.
+
+FCM quedó configurado el 31/10/2026 (Argentina) mediante la ruta privada
+android_comments_fcm_credentials_path, sin modificar .env. El JSON está en
+firebase-private fuera de public_html y conserva 0600. OAuth2 y FCM HTTP v1
+respondieron correctamente; messages:send se probó con validate_only=true,
+sin entrega. El cron existente registró android_comments_fcm=success a las
+02:14:02 UTC del 01/11, comprobando lectura de la credencial y del directorio
+privado. El ciclo corre antes de migraciones ajenas: no se ejecutaron ni
+corrigieron módulos ajenos. No había tokens con consentimiento ni mensajes
+pendientes; falta la prueba de recepción en una instalación Android de prueba y
+contrastar su proyecto Firebase. Dos identidades sintéticas habían probado la
+API y administración y se eliminaron con sus mensajes y adjuntos.
+[Contrato, instrucciones FCM y estado del cron](android-comments.md).

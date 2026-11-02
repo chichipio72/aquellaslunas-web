@@ -42,7 +42,13 @@ $simulatedNow = new DateTimeImmutable('2026-09-06T22:30:00-03:00');
 $simulated = homeNextSolarEvents($days, $simulatedNow, 'America/Argentina/Buenos_Aires');
 homeSolarAssert(array_column($simulated, 'kind') === ['rise', 'set'], 'El modelo no usa el instante simulado que recibe la portada.');
 
+$observationalNight = ['night' => ['start' => '2026-09-06T19:12:00-03:00', 'end' => '2026-09-07T06:40:00-03:00']];
+$assignedAfterMidnight = homeSolarEventsForNight($days, $observationalNight,
+    new DateTimeImmutable('2026-09-07T01:00:00-03:00'), 'America/Argentina/Buenos_Aires');
+homeSolarAssert(array_column($assignedAfterMidnight, 'kind') === ['set', 'rise'], 'La madrugada no conservó los hitos de la noche observacional en curso.');
+homeSolarAssert(array_column($assignedAfterMidnight, 'label') === ['Puesta ayer', 'Salida del Sol'], 'La madrugada no distinguió la puesta del día anterior.');
+
 $indexSource = file_get_contents(__DIR__ . '/../index.php');
-homeSolarAssert(is_string($indexSource) && str_contains($indexSource, 'homeNextSolarEvents(') && str_contains($indexSource, '$now,'), 'La portada no conecta los hitos solares con su reloj efectivo real o simulado.');
+homeSolarAssert(is_string($indexSource) && str_contains($indexSource, 'homeSolarEventsForNight(') && str_contains($indexSource, '$tonightData,'), 'La portada no conecta los hitos solares con la noche observacional.');
 
 echo "Próximos hitos solares de portada: OK\n";

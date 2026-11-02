@@ -31,6 +31,48 @@ function astronomyTonightRequest(
     return $decoded;
 }
 
+/**
+ * Resuelve la noche observacional que contiene a $now o, fuera de ella, la
+ * próxima noche. El segundo request sólo es necesario durante la madrugada.
+ *
+ * @param null|callable(string,string):?array $requester
+ * @return array{date:string,data:?array}
+ */
+function astronomyTonightObservationalRequest(
+    array $location,
+    DateTimeImmutable $now,
+    string $detail,
+    string $label,
+    int $timeout = 12,
+    ?callable $requester = null
+): array {
+    $timezone = new DateTimeZone((string) $location['timezone']);
+    $localNow = $now->setTimezone($timezone);
+    $requester ??= static fn(string $date, string $requestLabel): ?array => astronomyTonightRequest(
+        null,
+        $location,
+        $date,
+        $detail,
+        $requestLabel,
+        $timeout,
+        $localNow
+    );
+    $date = $localNow->format('Y-m-d');
+    $data = $requester($date, $label);
+    $start = astronomyTonightDateTime($data['night']['start'] ?? null, (string) $location['timezone']);
+    if ($start === null || $localNow >= $start) {
+        return ['date' => $date, 'data' => $data];
+    }
+    $previousDate = $localNow->modify('-1 day')->format('Y-m-d');
+    $previous = $requester($previousDate, $label . ' previous');
+    $previousStart = astronomyTonightDateTime($previous['night']['start'] ?? null, (string) $location['timezone']);
+    $previousEnd = astronomyTonightDateTime($previous['night']['end'] ?? null, (string) $location['timezone']);
+    if ($previousStart !== null && $previousEnd !== null && $localNow >= $previousStart && $localNow < $previousEnd) {
+        return ['date' => $previousDate, 'data' => $previous];
+    }
+    return ['date' => $date, 'data' => $data];
+}
+
 function astronomyTonightDateTime($value, string $timezone): ?DateTimeImmutable
 {
     if (!is_string($value) || trim($value) === '') {

@@ -52,7 +52,7 @@ eclipseDetailAssert(substr_count($html, 'eclipse-detail-' . astronomyEclipseDeta
 eclipseDetailAssert(str_contains($html, 'Datos técnicos'), 'Falta la acción unificada Datos técnicos.');
 eclipseDetailAssert(str_contains($html, 'No visible desde tu ubicación'), 'Falta el aviso explícito de no visibilidad.');
 eclipseDetailAssert(!str_contains($html, 'eclipse-detail-world-map'), 'El mapa ausente dejó un bloque vacío.');
-eclipseDetailAssert(str_contains($html, 'Agendar evento'), 'El modal no incluye la opción de agenda.');
+eclipseDetailAssert(str_contains($html, 'aria-label="Agregar al calendario"') && str_contains($html, 'calendar-action__icon'), 'El modal no incluye la acción icónica de agenda.');
 eclipseDetailAssert(str_contains($html, '<iframe') && str_contains($html, 'date=2027-02-06'), 'El detalle no reemplazó la fotografía por el widget contextual.');
 eclipseDetailAssert(substr_count($html, '<dialog id="eclipses-modal"') === 1, 'El modal compartido se duplicó.');
 

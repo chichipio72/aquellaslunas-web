@@ -77,7 +77,7 @@ $linkedSceneModel = homeTonightMoonSceneModel($currentObservedCase, [], new Date
     'latitude' => $observer->latitudeDegrees, 'longitude' => $observer->longitudeDegrees, 'elevation_meters' => 0.0, 'timezone' => $observer->timezone->getName(),
 ]);
 ob_start(); renderHomeTonightMoonScene($linkedSceneModel); $linkedSceneHtml = (string) ob_get_clean();
-tonightEncounterAssert(str_contains($linkedSceneHtml, 'Explorar la escena') && str_contains($linkedSceneHtml, 'observation_time='),
+tonightEncounterAssert(str_contains($linkedSceneHtml, 'Planificador') && str_contains($linkedSceneHtml, 'Fotografía') && str_contains($linkedSceneHtml, 'observation_time='),
     'El esquema compartido no ofrece su escena exacta en Fotografía.');
 
 $emptySceneData = $currentObservedCase; $emptySceneData['moon_encounters'] = [];
@@ -102,6 +102,17 @@ tonightEncounterAssert(str_contains($symbolHtml, 'home-tonight-scene__object--ma
 tonightEncounterAssert(str_contains($symbolHtml, 'home-tonight-scene__saturn-ring'), 'Saturno no tiene anillo.');
 tonightEncounterAssert(str_contains($symbolHtml, 'home-tonight-scene__object--star') && str_contains($symbolHtml, '>Spica</text>'), 'La estrella no usa rayos o etiqueta visible.');
 tonightEncounterAssert(str_contains($symbolHtml, 'home-tonight-scene__star-core') && str_contains($symbolHtml, 'home-tonight-scene__star-halo'), 'La estrella no usa núcleo y halo fotográficos.');
+
+$secondSceneModel = $sceneModel;
+$secondSceneModel['datetime'] = $sceneModel['datetime']->modify('+45 minutes');
+ob_start(); renderHomeTonightMoonScenes([$sceneModel, $secondSceneModel]); $sceneTabsHtml = (string) ob_get_clean();
+tonightEncounterAssert(substr_count($sceneTabsHtml, 'data-home-tonight-scene-tab=') === 2, 'La escena con varios horarios no produjo dos controles.');
+tonightEncounterAssert(substr_count($sceneTabsHtml, 'role="tabpanel"') === 2 && substr_count($sceneTabsHtml, ' hidden') === 1,
+    'Los horarios no se renderizaron como paneles accesibles con uno solo visible.');
+$firstTabLabel = $sceneModel['datetime']->format('d/m H:i');
+$secondTabLabel = $secondSceneModel['datetime']->format('d/m H:i');
+tonightEncounterAssert(str_contains($sceneTabsHtml, $firstTabLabel) && str_contains($sceneTabsHtml, $secondTabLabel),
+    'El selector no distingue fecha y hora de cada escena real.');
 
 $syntheticScene = [
     'night' => ['start' => '2026-08-16T18:30:00-03:00', 'end' => '2026-08-17T07:00:00-03:00'],

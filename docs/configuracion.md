@@ -14,6 +14,26 @@ El archivo externo está fuera de `public_html`. `loadAstronomyProductionConfig(
 `local` habilita capacidades locales. Si falta, está vacío o contiene cualquier otro
 valor, `appEnvironment()` devuelve `production`.
 
+## Configuración remota Android publicada
+
+Se administra en `/astro/admin/android/`, con sesión administrativa y POST
+protegido por CSRF. Sus valores e historial viven en WEB_DB, en las tablas
+`android_service_state`, `android_config_revisions` y `android_notices`; no se
+editan manualmente en .env ni en el archivo privado del hosting. El módulo usa
+`getWebDatabaseConnection()` y no cambia su mecanismo de credenciales.
+
+La revisión inicial publicada es 1: weather.mode=direct,
+automatic_proxy_fallback=true y play_review.enabled=false. min_version_code
+permanece provisionalmente en 1 y debe ajustarse al versionCode de la primera
+versión Android compatible. Restaurar configuración crea una revisión nueva;
+expires_at marca actualización debida, sin invalidar una contingencia vigente.
+
+El documento GET `/astro/android/v1/config` es público y no requiere credenciales;
+no permite modificar ajustes. Las lecturas de avisos son igualmente públicas,
+incluido Debug. No deben contener secretos. La futura autenticación de
+conversaciones será independiente y todavía no existe. Para contratos, reglas
+del cliente y estado productivo: [Servicios Android](android-services.md).
+
 ## Matriz de opciones
 
 | Variable | Clave externa | Predeterminado | Validación | Uso |

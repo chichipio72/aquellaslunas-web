@@ -89,4 +89,14 @@ calendarAssert(($outlookQuery['startdt'] ?? null) === $earthshine['start'], 'Out
 calendarAssert(($outlookQuery['enddt'] ?? null) === $earthshine['end'], 'Outlook alteró el final.');
 calendarAssert(str_contains((string) ($outlookQuery['body'] ?? ''), 'Zona horaria: America/Argentina/Buenos_Aires'), 'Outlook no describe la zona activa.');
 
+ob_start();
+renderAstronomyCalendarLink($earthshine);
+$calendarAction = (string) ob_get_clean();
+calendarAssert(str_contains($calendarAction, 'calendar-action context-action')
+    && str_contains($calendarAction, 'calendar-action__icon')
+    && str_contains($calendarAction, 'aria-label="Agregar al calendario"')
+    && str_contains($calendarAction, 'title="Agregar al calendario"')
+    && str_contains($calendarAction, 'context-action__label">Agregar al calendario</span>'),
+    'La acción de calendario no se renderizó como icono compacto, descriptivo y accesible.');
+
 echo "Calendario ICS: OK\n";

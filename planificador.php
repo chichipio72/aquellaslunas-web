@@ -14,12 +14,8 @@ require_once __DIR__ . '/includes/site-sections.php';
 require_once __DIR__ . '/includes/explore-sky.php';
 sendDynamicNoCacheHeaders();
 
-$location = astronomyToolLocationContext(astronomyLocationContext(), $_GET);
-$plannerScriptPath = (string) ($_SERVER['SCRIPT_NAME'] ?? '/planificador.php');
-$plannerReturnPath = astronomyLocationReturnPath($plannerScriptPath, $plannerScriptPath) ?? '/planificador.php';
-$locationSelectionUrl = astronomyInternalUrl('ubicacion.php');
-$locationSelectionUrl .= (str_contains($locationSelectionUrl, '?') ? '&' : '?')
-    . 'return=' . rawurlencode($plannerReturnPath);
+$usualLocation = astronomyLocationContext();
+$location = astronomyToolLocationContext($usualLocation, $_GET);
 $now = get_current_datetime($location['timezone']);
 $initialMoment = $now;
 $dateInput = is_string($_GET['date'] ?? null) ? $_GET['date'] : '';
@@ -62,6 +58,7 @@ $pageSeo = aquellasLunasSeoPage(
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
     <link rel="stylesheet" href="<?= htmlspecialchars(versionedAssetUrl('assets/css/styles.css'), ENT_QUOTES, 'UTF-8') ?>">
     <link rel="stylesheet" href="<?= htmlspecialchars(versionedAssetUrl('assets/css/home-v2.css'), ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars(versionedAssetUrl('assets/css/planner.css'), ENT_QUOTES, 'UTF-8') ?>">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
     <script src="<?= htmlspecialchars(versionedAssetUrl('assets/js/location.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
     <script src="<?= htmlspecialchars(versionedAssetUrl('assets/js/astro-map.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
@@ -72,7 +69,7 @@ $pageSeo = aquellasLunasSeoPage(
 <body<?= astronomyMobileSwipeNavigationAttributes('planner') ?>>
     <?php require __DIR__ . '/includes/navigation-indicator.php'; ?>
     <?php renderAstronomyDebugClock($now); ?>
-    <?php renderAstronomySiteHeader('planner', $location); ?>
+    <?php renderAstronomySiteHeader('planner', $usualLocation); ?>
     <main class="page planner-page">
         <div class="container public-page-container planner-container">
             <header class="hero planner-heading atmosphere-card--mixed">
@@ -82,8 +79,29 @@ $pageSeo = aquellasLunasSeoPage(
             </header>
             <section class="card planner-controls" aria-labelledby="planner-controls-title">
                 <h2 id="planner-controls-title" class="visually-hidden">Fecha y hora</h2>
-                <p class="planner-location"><span>Ubicación: <strong><?= htmlspecialchars($location['name'], ENT_QUOTES, 'UTF-8') ?></strong></span><a class="planner-location__action" href="<?= htmlspecialchars($locationSelectionUrl, ENT_QUOTES, 'UTF-8') ?>">Seleccionar otra ubicación</a></p>
+                <fieldset class="planner-location-choice">
+                    <legend>Ubicación de la planificación</legend>
+                    <label><input type="radio" name="planner-location-mode" value="usual"<?= $location['mode'] !== 'url' ? ' checked' : '' ?>> Usar ubicación habitual</label>
+                    <label><input type="radio" name="planner-location-mode" value="custom"<?= $location['mode'] === 'url' ? ' checked' : '' ?>> Usar ubicación personalizada</label>
+                </fieldset>
+                <p class="planner-location">Observador: <strong><?= htmlspecialchars($location['name'], ENT_QUOTES, 'UTF-8') ?></strong> · <?= htmlspecialchars($location['timezone'], ENT_QUOTES, 'UTF-8') ?></p>
+                <div id="planner-custom-location"<?= $location['mode'] === 'url' ? '' : ' hidden' ?>>
+                    <form id="planner-location-search" class="planner-action-row">
+                        <label class="control-field"><span>Buscar localidad</span><input name="place" type="search" maxlength="200" placeholder="Ciudad o lugar" required></label>
+                        <button class="button compact-secondary-button" type="submit">Buscar</button>
+                    </form>
+                    <form id="planner-location-coordinates" class="planner-action-row">
+                        <label class="control-field"><span>Latitud</span><input name="latitude" type="number" min="-90" max="90" step="any" value="<?= htmlspecialchars((string) $location['latitude'], ENT_QUOTES, 'UTF-8') ?>" required></label>
+                        <label class="control-field"><span>Longitud</span><input name="longitude" type="number" min="-180" max="180" step="any" value="<?= htmlspecialchars((string) $location['longitude'], ENT_QUOTES, 'UTF-8') ?>" required></label>
+                        <button class="button compact-secondary-button" type="submit">Usar coordenadas</button>
+                        <button id="planner-pick-location" class="button compact-secondary-button" type="button" aria-pressed="false">Elegir en el mapa</button>
+                    </form>
+                    <p class="card-note">Esta ubicación se usa sólo en la planificación. Al aplicarla se conserva la fecha y hora local elegida y se resuelve su zona horaria automáticamente.</p>
+                </div>
+                <p id="planner-location-status" class="card-note" role="status"></p>
                 <form id="planner-form"
+                    data-usual-latitude="<?= htmlspecialchars((string) $usualLocation['latitude'], ENT_QUOTES, 'UTF-8') ?>"
+                    data-usual-longitude="<?= htmlspecialchars((string) $usualLocation['longitude'], ENT_QUOTES, 'UTF-8') ?>"
                     data-latitude="<?= htmlspecialchars((string) $location['latitude'], ENT_QUOTES, 'UTF-8') ?>"
                     data-longitude="<?= htmlspecialchars((string) $location['longitude'], ENT_QUOTES, 'UTF-8') ?>"
                     data-timezone="<?= htmlspecialchars($location['timezone'], ENT_QUOTES, 'UTF-8') ?>"
@@ -121,6 +139,15 @@ $pageSeo = aquellasLunasSeoPage(
                     <button id="planner-use-now" class="button compact-secondary-button" type="button">Usar ahora</button>
                     <button id="planner-submit" class="button button-primary" type="submit">Mostrar direcciones</button>
                 </form>
+                <div class="planner-quick-times">
+                    <div class="planner-action-row">
+                        <button id="planner-share" class="button compact-secondary-button" type="button">Compartir planificación</button>
+                        <button id="planner-add-reference" class="button compact-secondary-button" type="button" aria-pressed="false">Marcar referencia</button>
+                    </div>
+                    <p class="card-note">El observador principal es azul; las referencias son rombos numerados con direcciones propias para el mismo instante. Podés arrastrarlas o tocarlas para eliminarlas.</p>
+                    <p id="planner-share-status" class="card-note" role="status"></p>
+                    <div id="planner-share-fallback" hidden><label class="control-field"><span>Enlace para copiar</span><input id="planner-share-url" type="text" readonly></label></div>
+                </div>
                 <p id="planner-pending" class="planner-pending" role="status" hidden>Hay cambios sin aplicar.</p>
                 <p id="planner-loading" class="planner-loading" role="status" hidden>Cargando direcciones…</p>
                 <p id="planner-error" class="api-error-notice" role="alert" hidden></p>

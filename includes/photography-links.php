@@ -12,7 +12,7 @@ require_once __DIR__ . '/event-tool-context.php';
 function photographyEventUrl(array $event, array $location, ?DateTimeImmutable $preferredMoment = null): ?string
 {
     $context = astronomyEventToolContext($event, $location);
-    return $context === null ? null : astronomyInternalUrl('fotografia.php') . '?' . http_build_query(astronomyEventToolParameters($context, $event, $location, true), '', '&', PHP_QUERY_RFC3986);
+    return $context === null ? null : astronomyInternalUrl('fotografia.php?' . http_build_query(astronomyEventToolParameters($context, $event, $location, true), '', '&', PHP_QUERY_RFC3986));
 }
 
 /** @param array<string,mixed> $scene */
@@ -48,12 +48,40 @@ function photographyTonightSceneUrl(array $scene, array $location): ?string
         'event_time' => $moment->format(DateTimeInterface::ATOM),
         'observation_time' => $moment->format(DateTimeInterface::ATOM),
     ];
-    return astronomyInternalUrl('fotografia.php') . '?' . http_build_query($parameters, '', '&', PHP_QUERY_RFC3986);
+    return astronomyInternalUrl('fotografia.php?' . http_build_query($parameters, '', '&', PHP_QUERY_RFC3986));
+}
+
+function photographyMoonObservationUrl(DateTimeImmutable $moment, array $location): ?string
+{
+    try {
+        $moment = $moment->setTimezone(new DateTimeZone((string) $location['timezone']));
+    } catch (Throwable) {
+        return null;
+    }
+    if ($moment->format('Y-m-d') < '1900-01-01' || $moment->format('Y-m-d') > '2050-12-31') return null;
+    $instant = $moment->format(DateTimeInterface::ATOM);
+    $parameters = [
+        'date' => $moment->format('Y-m-d'),
+        'time' => $moment->format('H:i:s'),
+        'lat' => (float) $location['latitude'],
+        'lon' => (float) $location['longitude'],
+        'elevation' => (float) ($location['elevation_meters'] ?? 0.0),
+        'event_type' => 'full_moon',
+        'event_time' => $instant,
+        'observation_time' => $instant,
+        'horizon' => 0,
+        'objects' => '',
+        'aim' => 'moon',
+        'scene' => 'moon_alone',
+        'time_offset' => 0,
+    ];
+    return astronomyInternalUrl('fotografia.php?' . http_build_query($parameters, '', '&', PHP_QUERY_RFC3986));
 }
 
 function renderPhotographyEventLink(?string $url, string $className = ''): void
 {
     if ($url === null) return;
-    $classes = trim('calendar-action photography-event-link ' . $className);
-    ?><a class="<?= htmlspecialchars($classes, ENT_QUOTES, 'UTF-8') ?>" href="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>"><span class="photography-event-link__icon" aria-hidden="true"></span><span>Fotografía</span></a><?php
+    $classes = trim('calendar-action photography-event-link context-action ' . $className);
+    $label = 'Abrir en Fotografía';
+    ?><a class="<?= htmlspecialchars($classes, ENT_QUOTES, 'UTF-8') ?>" href="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>" aria-label="<?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>" title="<?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>"><span class="photography-event-link__icon" aria-hidden="true"></span><span class="context-action__label">Fotografía</span></a><?php
 }

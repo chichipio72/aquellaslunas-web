@@ -62,6 +62,8 @@ Las familias de tipos y los bloques de reglas arrancan contraídos y admiten var
 | `/admin/laboratorio-astronomico.php` | Interfaz del Laboratorio Astronómico. |
 | `/admin/contenidos/` y `/admin/contenidos/index.php` | Editor administrativo de artículos, trivias y bloques “Sabías que...”. |
 | `/admin/configuracion-sitio/` | Visibilidad de secciones públicas. |
+| `/admin/android/` | Configuración remota versionada y avisos temporales; sesión administrativa y POST con CSRF. |
+| `/admin/comentarios/` | Conversaciones Android: lectura, respuestas, filtros, bloqueo y privacidad; desplegado y verificado en producción. |
 | `/admin/presentacion/` | Nombres, habilitación y superficies de tipos de eventos. |
 | `/admin/presentacion/reglas.php` | Parámetros, precedencias informadas y mensajes editoriales. |
 | `/admin/api/datos-astronomicos.php` | Endpoint JSON privado del laboratorio. |
@@ -158,16 +160,19 @@ el tipo técnico necesario y no exponer rutas, DSN ni credenciales.
 - Visibilidad de eventos (`/admin/presentacion/`): nombres amigables, habilitación, superficies y relevancia nocturna.
 - Reglas y mensajes (`/admin/presentacion/reglas.php`): umbrales y textos efectivos con defaults en código y overrides MySQL.
 
-## Inventario administrativo completo (2026-09-07)
+## Inventario administrativo (base 2026-09-07, Android actualizado 2026-10-31)
 
 La tabla incluye pantallas enlazadas, rutas secundarias y endpoints internos. El
-estado describe el árbol local; no confirma que esa versión esté desplegada.
+estado describe el árbol local salvo indicación expresa. La vista Android sí
+se verificó desplegada y accesible con autenticación el 31 de octubre de 2026;
+ello no confirma el estado remoto de las demás áreas.
 
 | Área admin | Ruta | Función | Qué puede configurarse/modificarse | Persistencia | Estado |
 |---|---|---|---|---|---|
 | Acceso | `/admin/login.php` | autenticar al operador | sesión a partir de usuario/hash externos | sesión PHP | OPERATIVO |
 | Salida | `/admin/logout.php` | cerrar sesión | destruye sesión/cookie; sólo POST+CSRF | sesión PHP | OPERATIVO |
 | Panel | `/admin/` | índice y resumen operativo | no modifica; enlaza áreas y muestra avisos | sólo lectura | OPERATIVO |
+| Android | `/admin/android/` | configuración remota y avisos | modo meteorológico, fallback, calificaciones, versionCode mínimo, historial/reversión; crear, editar, publicar, desactivar y eliminar avisos | `android_service_state`, `android_config_revisions`, `android_notices` en WEB_DB | DESPLEGADO; vista autenticada 200 verificada |
 | Menú y secciones | `/admin/configuracion-sitio/` | navegación y flags públicos | grupos, orden, visibilidad pública/admin, módulos de Inicio, trazabilidad y plantillas/aviso de eclipses | `site_menu_*`, `admin_configuracion_sitio` | OPERATIVO |
 | Luna de portada | `/admin/luna-portada/` | apariencia Three.js | tres scopes independientes: Inicio, fecha favorita e interactiva | `admin_configuracion_sitio` | OPERATIVO |
 | Widgets lunares | `/admin/widgets-lunares/` | generar/probar URL e iframe | opciones de nueve widgets, presets de escena lunar, previews y exportación WebM de libración | URL + `localStorage`; presets en `lunar_scene_presets` | HERRAMIENTA |
@@ -193,6 +198,35 @@ estado describe el árbol local; no confirma que esa versión esté desplegada.
 rutas secundarias Tipos Push y Reglas se alcanzan desde su módulo padre aunque no
 sean tarjetas del panel.
 
+### Android: publicación y separación de acceso
+
+La ruta pública completa del módulo es `/astro/admin/android/`. Exige la sesión
+administrativa existente; la autorización administrativa habilita modificaciones
+por POST con CSRF válido. Se rechazan tokens ausentes/inválidos con 403 y visitas
+anónimas con redirección 303 al login. No existe un rol nuevo de usuario Android.
+
+Publicar configuración incrementa una revisión; revertir copia una anterior a
+una revisión nueva. Los avisos se crean inicialmente en Debug y se publican
+seleccionando all, que incluye Debug y todas las versiones Google Play. Sus fechas
+se ingresan en America/Argentina/Buenos_Aires y se convierten a UTC; la vigencia
+usa la hora real. La revisión esperada del formulario protege contra sobrescrituras
+concurrentes. La eliminación de avisos exige confirmación explícita.
+
+Los GET `/astro/android/v1/*` son públicos, sin credenciales y sin escrituras
+administrativas. Debug no es confidencial y cualquiera puede obtener esos avisos.
+Las conversaciones futuras deberán tener autenticación y permisos independientes;
+todavía no están implementadas. El efecto de los cambios en dispositivos depende
+de su sincronización, no es un envío Push ni una consulta bloqueante de Inicio.
+
+Estado comprobado: tres tablas migradas en producción, configuración inicial
+revisión 1 (direct, fallback true, play_review false) y sin avisos de prueba.
+min_version_code permanece provisionalmente en 1 y debe ajustarse al versionCode
+de la primera versión Android compatible. Carga administrativa 200 comprobada;
+operaciones de persistencia y CSRF probadas localmente, sin enviar avisos de
+prueba mediante formularios de producción.
+
+Referencia: [Servicios Android](android-services.md).
+
 ## Qué configura cada área y cuándo surte efecto
 
 ### Menú, secciones, Inicio y eclipses
@@ -205,7 +239,10 @@ La navegación responsive mantiene los destinos Inicio, Eventos, Explorar, Ajust
 Sobre. Esta administración controla qué herramientas contiene cada índice, su orden
 y las dos visibilidades. Los grupos adicionales se muestran dentro de Explorar; mover
 una herramienta de grupo cambia también su regreso predeterminado, sin cambiar su URL.
-Los favoritos del navegador reutilizan ese catálogo y no se guardan en base de datos.
+En pantallas anchas, los cinco favoritos aparecen siempre en una segunda fila compacta
+del encabezado; en anchos menores se conserva sólo la navegación inferior. Los
+favoritos del navegador reutilizan ese catálogo, se editan en Ajustes y no se guardan
+en base de datos.
 
 Persiste en `site_menu_groups` y `site_menu_sections`; efecto en la próxima carga.
 
@@ -219,6 +256,8 @@ pantalla no ofrece restauración global de flags.
 El bloque Eclipses controla aviso de próximos eclipses, anticipación entre 1 y 90
 días y URLs plantilla de widgets solar/lunar reales. Conserva los parámetros
 visuales de la plantilla y reemplaza fecha/coordenadas/elevación por observador.
+La anticipación predeterminada es 10 días; un eclipse en curso continúa siendo
+elegible hasta su último instante visible local.
 Efecto en próxima carga; una URL inválida puede suprimir o degradar el widget. Las
 plantillas se sembraron mediante migración, pero se editan en DB, sin redespliegue.
 
@@ -350,6 +389,7 @@ según la función. No deben confundirse con settings persistidos.
 
 ### `WEB_DB`
 
+- configuración remota Android con historial/revisiones y avisos temporales;
 - menú/grupos y flags de sitio;
 - fuentes generales y de eventos;
 - tipos/superficies, parámetros y textos editoriales;
@@ -927,3 +967,25 @@ docker compose exec -T web bash tests/store-admin-http.sh http://localhost
   puntos de entrada profundos.
 - Documentar objetivos de rendimiento y presupuesto de puntos si el uso deja de ser
   individual o la tabla supera el intervalo 1900–2100.
+
+
+## Comentarios Android desplegados
+
+El módulo `/astro/admin/comentarios/` exige la sesión/autorización existentes y
+POST con CSRF para responder, marcar lectura, resolver/reabrir, bloquear,
+retirar contenido, anonimizar o eliminar. GET no cambia lecturas. El listado
+busca conversaciones por apodo, referencia o texto y permite identificar
+preguntas pendientes, mensajes sin leer y respuestas aún no leídas por Android.
+Los adjuntos técnicos son explícitos y viven separados del texto. La privacidad
+permite retirar texto/datos personales conservando versiones y pantalla curada,
+o eliminar todo por confirmación; anonimizar revoca la credencial sin recuperación.
+
+Persistencia: `android_comment_conversations`, `android_comment_messages` y
+`android_comment_technical`. Son tablas nuevas migradas en producción, con checksum registrado y FK verificadas.
+El cliente Android usa otra autorización, con Bearer por instalación; nunca una
+sesión de administración ni el canal público de avisos. No se crearon cuentas.
+FCM se prepara sin credenciales incorporadas, con notificaciones genéricas y
+preferencia única desactivada por defecto; la respuesta siempre puede consultarse.
+Acceso, CSRF, respuestas, estados, datos técnicos y privacidad se probaron con
+identidades sintéticas ya eliminadas. La ausencia de credenciales FCM no afectó
+la conversación. Contrato, pruebas y pendientes: [Comentarios Android](android-comments.md).

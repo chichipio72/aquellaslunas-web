@@ -14,6 +14,16 @@ AddType application/manifest+json .webmanifest
 # El sitemap público conserva una URL XML estable y se genera desde MySQL.
 RewriteRule ^sitemap\.xml$ sitemap.php [L,NC]
 
+# Contrato Android v1: rutas sin extensión, sin redirecciones.
+RewriteRule ^android/v1/(config|weather|notices)$ /astro/android/v1/$1.php [L]
+
+# Conversaciones Android: autenticación individual, sin caché de página.
+RewriteRule ^android/comments/v1/ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+<IfModule LiteSpeed>
+    RewriteRule ^android/comments/v1/ - [E=Cache-Control:no-cache]
+</IfModule>
+RewriteRule ^android/comments/v1/(identities|messages|conversation|unread|read|nickname|fcm)$ /astro/android/comments/v1/index.php [L]
+
 # Protección disuasoria contra hotlinking de previews públicas de contenidos.
 # Se permiten solicitudes sin Referer, el dominio público y entornos locales.
 RewriteCond %{HTTP_REFERER} !^$ [NC]

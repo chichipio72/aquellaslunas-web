@@ -156,7 +156,7 @@ mapas.
 De esta manera, la información principal sigue siendo clara, pero los datos más precisos continúan disponibles.
 AGENDAR EVENTOS
 Los eventos que tienen una fecha y una hora confiables pueden agregarse a un calendario.
-La opción Agendar evento permite abrir el evento ya preparado en:
+El botón con ícono de calendario permite abrir el evento ya preparado en:
 Google Calendar;
 Outlook;
 Apple Calendar;

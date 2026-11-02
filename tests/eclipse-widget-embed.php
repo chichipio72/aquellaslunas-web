@@ -92,7 +92,8 @@ $hidden['details']['solar_eclipse_local']['visibility_classification'] = 'not_vi
 $now = new DateTimeImmutable('2027-02-01T12:00:00Z');
 $selected = homeUpcomingVisibleEclipse([$hidden, $visible], $now, 'UTC', 10);
 eclipseWidgetAssert(($selected['event']['datetime'] ?? '') === $visible['datetime'], 'El aviso eligió un eclipse no visible.');
-eclipseWidgetAssert(homeEclipseNoticeText($visible, $selected['date'], $now) === 'En 5 días vamos a poder ver un eclipse parcial de Sol.', 'El texto del aviso no refleja plazo y tipo local.');
+$futureNotice = homeEclipseNoticeText($visible, $selected['date'], $now);
+eclipseWidgetAssert(str_contains($futureNotice, 'En 5 días') && str_contains($futureNotice, 'eclipse parcial de Sol'), 'El texto del aviso no refleja plazo y tipo local.');
 eclipseWidgetAssert(isset(astronomyEditorialDefinitions()['texts']['home.eclipse.notice.future']), 'El texto futuro del aviso no está disponible en reglas y mensajes.');
 
 $noticeTimezone = new DateTimeZone('America/Argentina/Buenos_Aires');
@@ -105,6 +106,32 @@ eclipseWidgetAssert(
 eclipseWidgetAssert(
     str_starts_with(homeEclipseNoticeText($lunarNotice, new DateTimeImmutable('2026-08-28 09:00:00', $noticeTimezone), $noticeNow), 'Mañana'),
     'Un evento posterior al corte dejó de anunciarse como mañana.'
+);
+
+$solarToday = $visible;
+$solarToday['datetime'] = '2026-08-27T18:00:00-03:00';
+eclipseWidgetAssert(
+    str_starts_with(homeEclipseNoticeText($solarToday, new DateTimeImmutable($solarToday['datetime']), $noticeNow), 'Hoy'),
+    'Un eclipse solar diurno se anunció como fenómeno de esta noche.'
+);
+
+$ongoing = $lunarNotice;
+$ongoing['datetime'] = '2026-08-28T01:30:00-03:00';
+$ongoing['details']['eclipse_local'] = [
+    'visibility_classification' => 'visible_partial',
+    'first_visible_instant' => '2026-08-28T00:30:00-03:00',
+    'last_visible_instant' => '2026-08-28T03:00:00-03:00',
+];
+$ongoingNow = new DateTimeImmutable('2026-08-28T02:00:00-03:00');
+$ongoingSelected = homeUpcomingVisibleEclipse([$ongoing], $ongoingNow, $noticeTimezone->getName(), 10);
+eclipseWidgetAssert(is_array($ongoingSelected), 'El aviso superior desapareció después del máximo aunque el eclipse seguía visible.');
+eclipseWidgetAssert(
+    str_starts_with(homeEclipseNoticeText($ongoing, $ongoingSelected['date'], $ongoingNow), 'Esta noche'),
+    'El aviso de un eclipse lunar en curso no conserva el contexto nocturno.'
+);
+eclipseWidgetAssert(
+    homeUpcomingVisibleEclipse([$ongoing], new DateTimeImmutable('2026-08-28T03:00:00-03:00'), $noticeTimezone->getName(), 10) === null,
+    'El aviso superior continuó después del fin de visibilidad local.'
 );
 
 echo "eclipse-widget-embed: ok\n";

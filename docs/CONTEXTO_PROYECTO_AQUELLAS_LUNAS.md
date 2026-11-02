@@ -42,17 +42,36 @@ por eso la dependencia productiva real debe comprobarse en configuración.
 ### Tiempo observacional
 
 “Esta noche” es una ventana astronómica que atraviesa medianoche. La madrugada
-inmediata continúa la noche anterior; los helpers de etiquetas usan 06:00 local
-como corte observacional. Se comparan instantes completos —fecha, hora, offset y
-zona—, no sólo fechas civiles. Objetos, encuentros, tránsitos y eventos cuyo
-instante o ventana útil terminó se descartan; lo visible ahora conserva sólo su
-tramo futuro.
+inmediata continúa la noche anterior hasta el final de oscuridad civil calculado
+para la ubicación; no hay un corte horario fijo. Se comparan instantes completos
+—fecha, hora, offset y zona—, no sólo fechas civiles. Objetos, encuentros, tránsitos
+y eventos cuyo instante o ventana útil terminó se descartan; lo visible ahora
+conserva sólo su tramo futuro.
 
 Inicio diferencia “Esta noche”, “Mañana” y días futuros. “Lo próximo” mezcla
 familias válidas cronológicamente y omite vencidos; “Próximas fases” conserva su
 bloque aunque las fases también puedan aparecer en la secuencia general. Un
-eclipse lunar nocturno puede reemplazar la escena habitual por un destacado, y
-los avisos de eclipses respetan el mismo corte de madrugada.
+eclipse lunar localmente visible reemplaza la escena habitual y conserva el
+destacado hasta su último instante visible, incluso después del máximo. Los avisos
+superiores usan el mismo criterio; su anticipación predeterminada es 10 días y puede
+configurarse entre 1 y 90.
+
+### Reglas de las tarjetas de Inicio
+
+“El cielo hoy” deriva posición, visibilidad, iluminación, distancia, tamaño y fase
+del mismo instante lunar, incluido el reloj de prueba. La etiqueta dice **Luna llena**
+desde 99 % de iluminación y **Luna nueva** hasta 1 %; fuera de esos umbrales usa la
+fase descriptiva creciente o menguante aunque el nombre amplio del motor todavía
+pertenezca al octante de llena o nueva.
+
+“El cielo esta noche” prioriza eclipse lunar visible, Luna llena/Superluna, tránsito
+lunar real de ISS o Tiangong y encuentros Luna–planeta/Luna–estrella. Los
+acercamientos satelitales `very_close` son secundarios. Habilitación, superficie y
+relevancia administrativas se aplican antes de elegir. Una Luna llena exacta después
+de medianoche pertenece a la noche observacional iniciada el día anterior; mantiene
+su texto prioritario, pero no genera una escena de Luna aislada. Si coincide un
+encuentro relevante, se presenta la escena del encuentro. Luna nueva y cuartos no
+reciben ese tratamiento. Las simulaciones especiales de eclipses se conservan.
 
 ### Persistencia del instante observacional
 
@@ -88,6 +107,22 @@ Fotografía, Explorador y widgets reflejan el contexto relevante en query string
 los formularios preservan parámetros de evento sólo mientras coincidan con fecha
 y hora mostradas. `debug_now` es exclusivo de local o sesión autorizada y puede
 propagarse por navegación diagnóstica, pero no es estado público permanente.
+
+### Navegación pública y acciones contextuales
+
+La navegación responsive tiene cinco destinos estables: Inicio, Eventos, Explorar,
+Ajustes y Sobre. Hasta 1099 px usa barra inferior fija; desde 1100 px usa dos filas
+superiores permanentes: los cinco destinos y, debajo, cinco favoritos compactos con
+icono y nombre. Los favoritos elegidos en Ajustes se guardan ordenados en
+`localStorage`; los predeterminados completan lugares libres sin duplicados. Grupos,
+herramientas, orden y visibilidad proceden del menú administrable compartido.
+
+Las acciones contextuales no se confunden con la navegación general: Fotografía usa
+cámara, Planificador brújula, calendario un calendario y notificaciones una campana.
+Los controles compartidos mantienen tooltip, nombre accesible, foco visible y área
+táctil. Sus URLs conservan ubicación, fecha, hora y referencia del acontecimiento o
+de la escena; para Luna llena sin escena se usa el mejor momento de observación
+restante dentro de la noche.
 
 ## 3. Arquitectura
 
@@ -145,8 +180,9 @@ no se gestionan ahí. La selección efectiva en producción no está comprobada.
 
 ## 4. Infraestructura
 
-- Producción documentada: `https://aquellaslunas.com.ar/astro/`, cPanel, Apache,
-  Alt-PHP 8.5/CGI-FastCGI, sin Docker.
+- Producción: `https://aquellaslunas.com.ar/astro/`, cPanel, sin Docker y reglas
+  compatibles con Apache. La etapa Android del 2026-10-31 comprobó PHP 8.5.12
+  con SAPI LiteSpeed; reemplaza la descripción previa CGI/FastCGI para ese entorno.
 - Ruta documentada: `/home/aquellaslunascom/public_html/astro`.
 - Mini PC: repos `web` y `api` bajo `/srv/proyectos/astronomia/`; Docker Compose.
 - Web: MySQL/MariaDB externas `WEB_DB` y `STORE_DB`.
@@ -340,9 +376,9 @@ Referencia local externa: `/srv/proyectos/astronomia/api/README.md`.
 
 | Sección | Ruta | Función | Estado | Situación / próximo paso |
 |---|---|---|---|---|
-| Inicio | `/astro/` | resumen/próximos fenómenos | ESTABLE | incorpora los dos próximos hitos solares futuros; módulos se habilitan desde admin |
+| Inicio | `/astro/` | estado actual y noche observacional | ESTABLE | prioridades nocturnas, escenas contextuales, eclipses y módulos administrables |
 | El cielo hoy | `/astro/cielo-de-hoy.php` | resumen diario | FUNCIONAL / EN EVOLUCIÓN | núcleo terminado; comparte escenas y perfiles |
-| Esta noche | `/astro/cielo-de-esta-noche.php` | observación nocturna | FUNCIONAL / EN EVOLUCIÓN | filtra pasado y conserva noche observacional |
+| Esta noche | `/astro/cielo-de-esta-noche.php` | observación nocturna | FUNCIONAL / EN EVOLUCIÓN | usa oscuridad civil, filtra pasado y conserva la noche tras medianoche |
 | Calendario | `/astro/sol-y-luna.php` | días solares/lunares | ESTABLE | sin deuda funcional confirmada |
 | Eventos | `/astro/eventos.php` | agenda lunar | ESTABLE | incluye nodos ascendente/descendente y Luna fina/luz cenicienta; fuente productiva pendiente de confirmar |
 | Eclipses | `/astro/eclipses.php` | global/local/widgets | FUNCIONAL / EN EVOLUCIÓN | plantillas configurables; validar despliegue productivo |
@@ -393,6 +429,33 @@ servicios externos o despliegue. “Laboratorio” consulta datos; “Trazabilid
 observa operaciones; ninguno es un editor productivo. Inventario de cada ruta,
 acción, validación, efecto y almacenamiento:
 `docs/administracion-y-laboratorio.md`.
+
+### Servicios Android publicados (2026-10-31)
+
+GET `/astro/android/v1/config`, `/weather` y `/notices` son lecturas públicas sin
+credenciales, sin capacidad para modificar configuración o avisos. El módulo
+PHP `includes/android/` usa WEB_DB y Open-Meteo, sin dependencia de la mini PC.
+La administración `/astro/admin/android/` exige sesión/autorización administrativa
+y CSRF para POST. Los avisos nacen en debug; all incluye Debug y Google Play.
+Debug no es confidencial: puede consultarse públicamente. Las fechas se ingresan
+en Buenos Aires, se responden en UTC y su vigencia usa hora real.
+
+Tres tablas migradas: android_service_state, android_config_revisions y
+android_notices. Revisión inicial publicada 1: direct, fallback true,
+play_review false y **min_version_code provisional=1**, pendiente de ajustar a la
+primera versión Android compatible. Restaurar crea una revisión nueva y la
+configuración válida no caduca por vencer su intervalo de actualización.
+
+El proveedor se sustituye en servidor conservando contrato/unidades; hoy sólo
+existe Open-Meteo. La caché se refresca a los 30 minutos y sólo conserva respaldo
+de hasta seis horas ante fallos, sin renovar su obtención. La regla sin extensión
+usa `/astro/android/v1/$1.php`; el destino relativo dio 404 en LiteSpeed.
+
+Comprobado en producción: config 200/304, avisos 200, weather 200 con 168 horas y
+400 ante entrada inválida; admin autenticada 200 y anónima 303. Integración y
+horas recientes de Android pendientes. Comentarios no implementados: requerirán
+autenticación y autorización independientes para las conversaciones.
+Referencia: [Servicios Android](android-services.md).
 
 ## 10. Luna interactiva
 
@@ -502,6 +565,7 @@ legado desactivado, para no sobrescribir decisiones editoriales existentes.
 | Desarrollo/pruebas | `docs/entorno-local.md` |
 | Despliegue | `docs/despliegue.md` |
 | Administración/laboratorio | `docs/administracion-y-laboratorio.md` |
+| Servicios Android desplegados | `docs/android-services.md` |
 | Explorador público | `explorador/README.md` |
 | Motor portable | `astronomy-engine/README.md` |
 | Notificaciones | `docs/notificaciones-astronomicas.md` |

@@ -32,6 +32,8 @@ function renderStoreAdminNavigation(string $activeSection, string $title): void
 
     $sections = [
         'home' => ['label' => 'Inicio', 'href' => './'],
+        'android' => ['label' => 'Android', 'href' => 'android/'],
+        'comments' => ['label' => 'Comentarios', 'href' => 'comentarios/'],
         'contents' => ['label' => 'Contenidos', 'href' => 'contenidos/'],
         'site_configuration' => ['label' => 'Menú y secciones', 'href' => 'configuracion-sitio/'],
         'home_moon' => ['label' => 'Luna de portada', 'href' => 'luna-portada/'],

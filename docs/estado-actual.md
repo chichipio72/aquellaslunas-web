@@ -1,6 +1,7 @@
 # Estado actual verificado
 
-Fecha de revisión documental: 2026-09-04.
+Revisión documental general de base: 2026-09-04. Actualización específica de
+servicios Android: 2026-10-31; no constituye una nueva auditoría de los demás módulos.
 
 ## Implementado en el árbol web
 
@@ -31,6 +32,31 @@ Fecha de revisión documental: 2026-09-04.
 - Laboratorio privado y Explorador público autocontenido con NDJSON progresivo;
 - PWA y Web Push para salida lunar, eclipses, conjunciones, tránsitos satelitales y pruebas;
 - motor satelital PHP con TLE, SGP4 e interfaz ISS/Tiangong.
+
+## Android: estado comprobado en producción (2026-10-31)
+
+- GET públicos sin credenciales `/astro/android/v1/config`, `/weather` y `/notices`;
+  JSON v1, ETag y caché. No permiten modificaciones administrativas.
+- Administración `/astro/admin/android/` autenticada; cambios autorizados con POST
+  y CSRF, historial/reversión de configuración y gestión completa de avisos.
+- Tres tablas InnoDB migradas en WEB_DB, revisión inicial de configuración 1 y
+  ningún aviso creado para pruebas. min_version_code sigue provisionalmente en 1.
+- Open-Meteo encapsulado en el hosting; normalización y atribución, refresco de
+  caché a los 30 minutos y respaldo máximo de seis horas conservando la obtención.
+- Operación independiente de la mini PC. Reescrituras con destino absoluto
+  corregidas para LiteSpeed; transferencias explícitas de migraciones corregidas.
+- Verificación HTTPS: configuración 200/304, avisos debug/all 200, pronóstico
+  válido de 168 horas 200 y parámetros inválidos 400; administración autenticada
+  200 y anónima 303. Pruebas locales: 55 comprobaciones normales y con php -n,
+  y nueve comprobaciones HTTP. Las pruebas temporales se retiraron.
+- Debug es público y no confidencial. Los comentarios/conversaciones no están
+  implementados y requerirán autenticación y autorización independientes.
+
+Pendiente: ajustar min_version_code al primer versionCode Android compatible;
+probar en Android las horas recientes, persistencia, fallback, modo proxy sin
+consulta directa y presentación/sincronización de avisos. No se afirma que esas
+conductas del cliente estén integradas por haber publicado el hosting.
+Detalle: [Servicios Android](android-services.md).
 
 ## Alcance de la auditoría 2026-09
 

@@ -37,7 +37,7 @@ function renderHomeNotificationLink(string $notificationType): void
     $url = astronomyInternalUrl('notificaciones.php') . '?notification_type=' . rawurlencode($notificationType)
         . '#tipos-de-aviso';
     ?>
-    <a class="home-notification-link" href="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>"
+    <a class="home-notification-link context-action" href="<?= htmlspecialchars($url, ENT_QUOTES, 'UTF-8') ?>"
        data-home-notification-link data-notification-type="<?= htmlspecialchars($notificationType, ENT_QUOTES, 'UTF-8') ?>"
        data-notification-label="<?= htmlspecialchars($category['aria'], ENT_QUOTES, 'UTF-8') ?>"
        data-notification-state="unknown" aria-label="<?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?>"

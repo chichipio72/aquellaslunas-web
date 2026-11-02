@@ -21,6 +21,10 @@ renderHomeNotificationLink('moonrise');
 $moonrise = (string) ob_get_clean();
 homeNotificationAssert(str_contains($moonrise, 'notification_type=moonrise'), 'Salida lunar debe enlazar su categoría.');
 homeNotificationAssert(str_contains($moonrise, 'data-notification-state="unknown"'), 'El estado inicial debe ser neutral.');
+homeNotificationAssert(str_contains($moonrise, 'home-notification-link context-action')
+    && str_contains($moonrise, 'aria-label="Configurar avisos de salida de la Luna"')
+    && str_contains($moonrise, 'title="Configurar avisos de salida de la Luna"'),
+    'La campana contextual no conserva componente compacto, tooltip o etiqueta accesible.');
 
 ob_start();
 renderHomeNotificationLink('satellite_transit');
