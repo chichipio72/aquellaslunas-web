@@ -1117,3 +1117,13 @@ Contrato, validación y despliegue dirigido: [Zonas horarias Android](docs/andro
 
 El catálogo conserva las 8007 claves históricas; las altas recuperadas usan claves v2 por dirección y día UTC canónico. No deduplicar eventos distintos por períodos medios ni sobrescribirlos mediante upsert. Las reparaciones deben ser aditivas, respaldadas y conservar IDs, referencias y otras familias.
 Procedimiento: [Reparación de libraciones](docs/libration-catalog-repair.md).
+
+## 33. API histórica Android
+
+`/android/v1/events.php` consulta MariaDB de sólo lectura y conserva UUID/event_key
+publicados mediante `content-data/android-events-catalog.json`, protegido de HTTP.
+Nunca usar una semilla Android recortada como catálogo histórico ni recalcular
+estas respuestas con otro modelo. Declarar cobertura/revisión/modelos incluso en
+vacíos, verificar todas las páginas y rechazar cambios no publicados. No agregar
+FastAPI/mini PC como dependencia pública. Publicar sólo los archivos del servicio.
+Contrato y recuperación: [Eventos históricos Android](docs/android-events-history.md).

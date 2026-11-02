@@ -898,3 +898,11 @@ La guía detallada del entorno está en `docs/entorno-local.md` y el procedimien
 - implementar la descarga pública y el envío al comprador; hoy un pago aprobado sólo crea el permiso en base;
 - retirar el diagnóstico temporal detallado del webhook después de confirmar el recorrido productivo;
 - verificar externamente qué cambios locales ya están desplegados: el árbol Git no demuestra el estado del hosting.
+
+## Catálogo histórico para Android
+
+El endpoint HTTPS versionado de sólo lectura `/android/v1/events.php` publica el
+catálogo MariaDB completo, incluidas las 8057 libraciones corregidas, con cobertura,
+modelos, revisión y paginación verificable. El perfil SQLite Android es reducido;
+no se recorta MariaDB ni se depende operativamente de FastAPI o mini PC.
+Contrato y publicación: [API histórica Android](docs/android-events-history.md).
