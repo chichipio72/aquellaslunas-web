@@ -59,3 +59,11 @@ cliente Android deben verificar respuestas de coordenadas distintas y `no-store`
 
 Respaldo previo: `bb2dbda8314f1268340068acaa4098a5881758ec` en el remoto privado
 `backup-private` (`aquellaslunas-web-respaldo`). `origin` es público y no recibió este trabajo.
+
+
+### Frontera real verificada en desarrollo y produccion
+
+En `38.8542,-7.068607` la respuesta es ambiguous, zone_id null, candidatos
+Europe/Lisbon y Europe/Madrid. Con longitud -7.068707 resuelve Lisboa y con
+-7.068507 Madrid: aproximadamente nueve metros a cada lado. Son coordenadas
+compartidas reales de los poligonos, ademas del caso ambiguo inyectado de contrato.
