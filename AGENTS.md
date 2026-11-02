@@ -1112,3 +1112,8 @@ ambigüedad ni cambia la política horaria de las páginas existentes. No redond
 coordenadas ni incorporar caché geográfica. Las respuestas son no-store y reutilizan
 los límites de los servicios Android. No requiere base de datos, FastAPI ni mini PC.
 Contrato, validación y despliegue dirigido: [Zonas horarias Android](docs/android-timezone.md).
+
+## 32. Identidad de libraciones publicadas
+
+El catálogo conserva las 8007 claves históricas; las altas recuperadas usan claves v2 por dirección y día UTC canónico. No deduplicar eventos distintos por períodos medios ni sobrescribirlos mediante upsert. Las reparaciones deben ser aditivas, respaldadas y conservar IDs, referencias y otras familias.
+Procedimiento: [Reparación de libraciones](docs/libration-catalog-repair.md).
