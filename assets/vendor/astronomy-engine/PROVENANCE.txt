@@ -1,0 +1,5 @@
+Astronomy Engine JavaScript 2.1.19, Don Cross, MIT.
+Distribution: https://unpkg.com/astronomy-engine@2.1.19/astronomy.browser.min.js
+Upstream: https://github.com/cosinekitty/astronomy
+Version pinned to match the Android transfer. Downloaded 2026-11-09.
+The file includes its MIT notice. No runtime network dependency.

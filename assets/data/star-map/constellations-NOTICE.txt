@@ -1,0 +1,25 @@
+Constellation figures: Modern, Stellarium 26.3.
+Author: Stellarium's team.
+Source: https://github.com/Stellarium/stellarium/tree/v26.3/skycultures/modern
+License: Creative Commons Attribution-ShareAlike 4.0 International.
+License text: https://creativecommons.org/licenses/by-sa/4.0/legalcode.en
+
+Adapted and linked to the Aquellas Lunas / ChichipiosBlog stellar catalog by
+Aquellas Lunas. Adaptations: extracted the 695 constellation segments, retained
+708 canonical identities and the existing render proxies, added HIP 30665 and
+HIP 33165 as geometric-only anchors, and computed fixed spherical label centers.
+No artwork, official boundaries, or asterisms are distributed in this resource.
+Spanish names originate in the existing ChichipiosBlog catalog.
+
+This notice and CC BY-SA 4.0 identify constellations-modern-v1.json and its
+adaptations, not the application as a whole. This data resource may be reused
+under that license without additional restrictions. No endorsement is implied.
+The upstream authors, provenance, input hashes, source catalog checksum and
+adaptation details are retained in the JSON and tools/constellations/sources.
+
+The two extra positions were obtained from SIMBAD, CDS, via its Harvard mirror:
+https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=HIP+30665
+https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=HIP+33165
+ICRS positions at epoch/equinox J2000 as supplied by SIMBAD, reference
+2020yCat.1350....0G. No motion/epoch correction is applied by Aquellas Lunas.
+SIMBAD acknowledgement: Wenger et al., 2000, A&AS 143, 9.

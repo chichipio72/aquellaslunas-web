@@ -1,0 +1,18 @@
+Catálogo estelar de prueba Aquellas Lunas / ChichipiosBlog, android-stars-test-v1.
+La salida stars-v1.json se genera sin modificar RA/Dec, magnitud V, B−V,
+identidades ni proxies desde aquellas-lunas-stars-test-v1.sqlite:
+SHA256 afb9046291e013e6f1b0161f85f0a61b0f93f2cf169416a2e97cc3d84cbf9072.
+Generador reproducible: tools/build-star-map-catalog.py.
+
+Fuentes: Bright Star Catalogue V/50 (BSC, FK5/J2000), Gaia DR3 (J2016.0),
+IAU WGSN y designaciones SIMBAD. La procedencia de estos datos no concede
+una licencia global nueva a los catálogos, al código ni a todo el sitio.
+Conservar las condiciones y atribuciones de cada fuente al redistribuir.
+La SQLite original, snapshot y auditoría se conservan en el paquete de referencia.
+
+Limitaciones: épocas mezcladas sin propagación, magnitudes estáticas de variables,
+B−V ausente neutral; 18 pares <=1 arcsec se representan con el componente más
+brillante, sin sumar flujo y sin afirmar que sean sistemas físicos. Próxima
+Centauri es especial no ordinaria (V 11,01). El límite ordinario es V 6,5.
+No son coordenadas aparentes precisas en cualquier fecha ni predicción física
+de visibilidad. El fondo realista es ilustrativo y no modela meteorología.
