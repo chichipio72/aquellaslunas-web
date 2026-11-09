@@ -97,3 +97,18 @@ Etapas 1–6 completadas en alcance local y Chromium, con las limitaciones expl�
 ### Regla permanente
 
 Se agregó a AGENTS.md el contrato de aislamiento del mapa (proveedor fijo, lugar/reloj central, giro literal compartido, datos offline y licencias), persistencia y restricción de migración en pruebas. También se documentó que el test heredado `tests/site-menu.php` no es seguro para WEB_DB compartida.
+
+
+## Alta persistida del menú — instrucción explícita posterior del usuario
+
+Ante «Directamente generá la fila en la configuración», se ejecutó únicamente
+`runStarMapMenuMigration()` en una transacción, después de verificar host lógico,
+`@@hostname`, `DATABASE()` y zona de sesión. Se insertó exactamente una fila:
+`star_map`, grupo `explore`, orden `80`, visible público y administración.
+No se ejecutó el registro general de migraciones ni se alteraron filas existentes,
+`.env` o el modo global de sólo lectura; la escritura se habilitó sólo en esa sesión
+CLI y se devolvió a sólo lectura al terminar. Una conexión nueva confirmó la fila
+persistida y el default de sólo lectura activo. HTTP local confirmó la tarjeta en
+Explorar. La preview local iniciada en el turno anterior se retiró completamente:
+el acceso usa las tablas y el cargador comunes. Queda resuelto el pendiente de alta
+del menú mencionado en el cierre original; no se desplegaron archivos.
