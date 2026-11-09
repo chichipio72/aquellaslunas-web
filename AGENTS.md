@@ -1157,3 +1157,9 @@ y no debe ejecutarse contra WEB_DB compartida durante pruebas locales.
 no ejecutarlo en el entorno compartido ni habilitar escritura para hacerlo pasar.
 Usar `tests/site-navigation.php` y repositorios/SQLite aislados para comprobaciones.
 Detalles y límites: `docs/mapa-estelar-implementacion-web.md`.
+
+El fondo del mapa y los astros deben componerse con la misma cámara en cada frame.
+`star-map-background.js` usa WebGL nativo progresivo y los helpers/malla registrados;
+si no está disponible, la ruta CPU conserva el frame completo hasta tener su
+fondo correspondiente y limita la cola a un trabajo activo más el último pendiente.
+Nunca mostrar una textura de otra cámara detrás de estrellas ya desplazadas.

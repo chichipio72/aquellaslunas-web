@@ -56,5 +56,5 @@ $h = static fn($value) => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8')
 <noscript><section class="card"><p>Activá JavaScript para explorar el mapa del cielo.</p></section></noscript>
 <?php endif; ?></main>
 <?php renderAstronomySiteFooter(); ?>
-<?php if ($config['hasLocation']): ?><script src="<?= $h(versionedAssetUrl('assets/js/star-map-core.js')) ?>"></script><script src="<?= $h(versionedAssetUrl('assets/js/star-map-time.js')) ?>"></script><script src="<?= $h(versionedAssetUrl('assets/js/star-map.js')) ?>" defer></script><?php endif; ?>
+<?php if ($config['hasLocation']): ?><script src="<?= $h(versionedAssetUrl('assets/js/star-map-core.js')) ?>"></script><script src="<?= $h(versionedAssetUrl('assets/js/star-map-time.js')) ?>"></script><script src="<?= $h(versionedAssetUrl('assets/js/star-map-background.js')) ?>"></script><script src="<?= $h(versionedAssetUrl('assets/js/star-map.js')) ?>" defer></script><?php endif; ?>
 </body></html>

@@ -39,6 +39,11 @@
         bgRequest = 0,
         bg = null,
         bgKey = '',
+        bgReadyKey = '',
+        bgFailedKey = '',
+        bgInFlight = null,
+        bgPending = null,
+        backgroundRenderer = null,
         pendingDraw = false,
         ready = false,
         immersive = false,
@@ -151,6 +156,9 @@
         stage.setAttribute('aria-busy', 'true');
         root.dataset.catalog = 'loading';
         bgKey = '';
+        bgInFlight = null;
+        bgPending = null;
+        bgFailedKey = '';
         worker?.terminate();
         ready = false;
         if (state.live) state.t = now();
@@ -208,20 +216,36 @@
             }
             sync();
             draw();
-        } else if (m.type === 'background' && m.request === bgRequest) {
-            bg?.close?.();
-            bg = m.bitmap;
-            if (/^No se pudo cargar (la Vía Láctea|el fondo del cielo)\./.test($('.star-map-layer-error').textContent)) layerError('');
-            draw(false);
         } else if (m.type === 'background') {
-            m.bitmap?.close();
+            if (bgInFlight && m.request === bgInFlight.request) {
+                const job = bgInFlight;
+                bgInFlight = null;
+                if (job.key === bgKey) {
+                    bg?.close?.();
+                    bg = m.bitmap;
+                    bgReadyKey = job.key;
+                    bgFailedKey = '';
+                    clearBackgroundError();
+                } else m.bitmap?.close();
+                pumpBackground();
+                draw();
+            } else m.bitmap?.close();
         } else if (m.type === 'search' && m.request === searchRequest) showResults(m.results);
         else if (m.type === 'error') {
-            if (m.scope === 'background' && m.request === bgRequest && (state.milky || state.background === 'realistic')) {
-                layerError(state.milky ? 'No se pudo cargar la Vía Láctea.' : 'No se pudo cargar el fondo del cielo.', () => {
-                    bgKey = '';
-                    draw();
-                });
+            if (m.scope === 'background' && bgInFlight && m.request === bgInFlight.request) {
+                const job = bgInFlight;
+                bgInFlight = null;
+                if (job.key === bgKey && (state.milky || state.background === 'realistic')) {
+                    bgFailedKey = job.key;
+                    bg?.close?.();
+                    bg = null;
+                    layerError(state.milky ? 'No se pudo cargar la Vía Láctea.' : 'No se pudo cargar el fondo del cielo.', () => {
+                        bgFailedKey = '';
+                        draw();
+                    });
+                }
+                pumpBackground();
+                draw();
             } else if (m.scope === 'search') {
                 searchError();
             } else if (m.scope === 'scene' && m.request === request) {
@@ -334,8 +358,7 @@
         }
     }
 
-    function draw(updateBackground = true) {
-        if (updateBackground) background();
+    function draw() {
         if (pendingDraw) return;
         pendingDraw = true;
         requestAnimationFrame(() => {
@@ -347,6 +370,30 @@
                 h,
                 d
             } = dimensions;
+            // Choose the background for this exact camera before changing the visible canvas.
+            // CPU fallback retains the entire prior frame while its paired background is pending.
+            let backgroundImage = null;
+            if (scene && (state.background === 'realistic' || state.milky)) {
+                backgroundRenderer ??= new StarMapBackground(config.texture, () => {
+                    if (backgroundRenderer?.textureReady) clearBackgroundError();
+                    draw();
+                }, () => {
+                    if (state.milky) layerError('No se pudo cargar la Vía Láctea.', () => backgroundRenderer.retryTexture());
+                });
+                if (backgroundRenderer.draw(scene, state, dimensions)) {
+                    backgroundImage = backgroundRenderer.canvas;
+                    root.dataset.backgroundBackend = 'webgl';
+                } else {
+                    root.dataset.backgroundBackend = 'worker';
+                    if (!background()) return;
+                    if (bgReadyKey === bgKey) backgroundImage = bg;
+                }
+            } else {
+                bgPending = null;
+                bgKey = '';
+                root.dataset.backgroundBackend = 'black';
+                clearBackgroundError();
+            }
             ctx.setTransform(d, 0, 0, d, 0, 0);
             ctx.clearRect(0, 0, w, h);
             ctx.fillStyle = '#000';
@@ -355,7 +402,7 @@
             ctx.save();
             skyPath();
             ctx.clip();
-            if (bg && (state.background === 'realistic' || state.milky)) ctx.drawImage(bg, 0, 0, w, h);
+            if (backgroundImage) ctx.drawImage(backgroundImage, 0, 0, w, h);
             references();
             drawStars();
             drawBodies();
@@ -365,41 +412,32 @@
         });
     }
 
-    function background() {
-        if (!scene || !ready) return;
-        dimensions = size();
-        const {
-            w,
-            h,
-            r
-        } = dimensions, key = JSON.stringify([scene.t, w, h, state.view, state.circle, state.direction, state
-            .background, state.milky, state.intensity
-        ]);
-        if (key === bgKey) return;
-        bgKey = key;
-        bgRequest++;
-        if (state.background === 'black' && !state.milky) {
-            if (/^No se pudo cargar (la Vía Láctea|el fondo del cielo)\./.test($('.star-map-layer-error').textContent)) layerError('');
-            bg?.close?.();
-            bg = null;
-            return;
+    function clearBackgroundError() {
+        if (/^No se pudo cargar (la Vía Láctea|el fondo del cielo)\./.test($('.star-map-layer-error').textContent)) layerError('');
+    }
+
+    function pumpBackground() {
+        if (!bgInFlight && bgPending && ready) {
+            bgInFlight = bgPending;
+            bgPending = null;
+            worker.postMessage(bgInFlight);
         }
-        worker.postMessage({
-            type: 'background',
-            request: bgRequest,
-            sceneTime: scene.t,
-            camera: {
-                view: state.view,
-                circle: state.circle,
-                direction: state.direction,
-                w,
-                h,
-                r
-            },
-            background: state.background,
-            milky: state.milky,
-            intensity: state.intensity
-        });
+    }
+
+    function background() {
+        const {w,h,r} = dimensions;
+        const key = JSON.stringify([scene.t,w,h,state.view,state.circle,state.direction,state.background,state.milky,state.intensity]);
+        bgKey = key;
+        if (bg && bgReadyKey === key) return true;
+        if (bgFailedKey === key) return true;
+        if (bgInFlight?.key === key) bgPending = null;
+        else bgPending = {
+            type:'background', key, request:++bgRequest, sceneTime:scene.t,
+            camera:{view:state.view,circle:structuredClone(state.circle),direction:{...state.direction},w,h,r},
+            background:state.background,milky:state.milky,intensity:state.intensity
+        };
+        pumpBackground();
+        return false;
     }
     const colors = ['#718B92', '#8C849D', '#6CADA5', '#B59C69', '#A17E83', '#8197AC', '#A2B4C6'];
 

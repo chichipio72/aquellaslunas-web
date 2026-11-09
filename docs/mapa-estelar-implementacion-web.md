@@ -179,3 +179,51 @@ Archivos del cambio: `assets/js/star-map-core.js`, `star-map.js`,
 dos tests de navegador anteriores (adaptados sin repetir sus recorridos extensos),
 esta documentación y la regla permanente
 35 de `AGENTS.md`. No se incorporan modificaciones ajenas preexistentes.
+
+
+## Sincronización de estrellas y fondo durante gestos — 9 de noviembre de 2026
+
+La textura anterior se rasterizaba en el Worker y llegaba después de que Canvas
+ya hubiera movido las estrellas. Aunque compartían la misma geometría, se
+componían imágenes correspondientes a cámaras distintas durante el movimiento.
+
+- Nuevo renderer progresivo nativo `assets/js/star-map-background.js`: WebGL
+  rasteriza el fondo y la textura en el mismo requestAnimationFrame que compone
+  las referencias, estrellas y cuerpos. La cámara no espera un viaje al Worker.
+  Se reutilizan la malla de 40 columnas/24–64 filas, la matriz registrada, la
+  cuantización de alpha y el modelo de colores originales, mediante helpers
+  existentes. La malla se evalúa en JS y la interpolación/rasterización en GPU;
+  efemérides y búsqueda siguen en el Worker. No hay nueva biblioteca ni cambios
+  de coordenadas astronómicas, filtro, textura, preferencias o navegación.
+- La textura sigue siendo diferida y validada por SHA-256. Mientras se carga,
+  puede dibujarse el gradiente sin textura, pero siempre con la cámara del frame.
+  Se conserva Reintentar ante errores. El backing store sigue el DPR permitido
+  por el navegador/GPU y cachea el fondo cuando sus entradas no cambiaron.
+- Si no hay WebGL/highp o se pierde el contexto, se usa el raster CPU existente
+  con presentación atómica: conserva el frame completo anterior hasta contar
+  con el fondo de la cámara pedida. Nunca dibuja estrellas nuevas sobre un fondo
+  de otra cámara. Esta ruta puede responder más lentamente en equipos sin GPU.
+- La cola CPU permite sólo un cálculo de fondo activo y una petición reciente
+  pendiente, descartando bitmaps obsoletos; no acumula un cálculo por evento táctil.
+- Script incorporado con versionado de assets en `mapa-estelar.php`. No se cambió
+  el Worker científico, las fuentes ni las licencias.
+
+Validación directamente relacionada, sin capturas:
+
+- `node --check` de renderer y orquestador, `php -l` en Docker y `git diff --check`: OK.
+- `tests/star-map-sync-browser.py`: arrastre y zoom en circular y direccional.
+  WebGL: 32 poses observadas, 82.712 dibujos de puntos y **cero mezclas de cámara**;
+  ningún request de raster de fondo al Worker durante esos gestos.
+- Fallback forzado sin WebGL y mensajes de fondo demorados 140 ms: cero mezclas
+  de cámara y como máximo un trabajo de raster en vuelo. Se comprobó la coherencia,
+  no se afirma rendimiento de GPU para esa alternativa.
+- Comparación GPU/CPU en memoria del mismo panorama registrado y modelo: 429
+  componentes muestreados, señal máxima 24/255 (no sólo negro), diferencia máxima
+  y media 0 en ese caso. Se reforzó esa comprobación y sólo se repitió el backend
+  WebGL. No demuestra identidad por píxel en todos los drivers o dispositivos:
+  la interpolación gráfica puede tener diferencias de redondeo/subpíxel.
+- Chromium local de revisión se mantiene ejecutándose. No se hicieron capturas,
+  despliegues, pruebas generales repetidas ni escrituras en DB.
+
+Archivos: nuevo renderer, `assets/js/star-map.js`, `mapa-estelar.php`, test enfocado,
+esta documentación y contrato permanente en AGENTS.md.
