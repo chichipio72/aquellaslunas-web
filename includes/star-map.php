@@ -37,6 +37,9 @@ function astronomyStarMapConfiguration(array $location, array $query): array
         'stars' => versionedAssetUrl('assets/data/star-map/stars-v1.json'),
         'starsHash' => '55d35fa3166131d979f733d4942f5715464502192f641fcb0729b4a691c14400',
         'figures' => versionedAssetUrl('assets/data/star-map/constellations-modern-v1.json'),
-        'texture' => versionedAssetUrl('assets/data/star-map/milky-way-diffuse-v1.webp'),
+        'textureSmall' => versionedAssetUrl('assets/data/star-map/milky-way-nasa-2048.webp'),
+        'textureHash' => 'f8ef97d79033aa7176cae30d6edc28f220257d5195a11569ff27cc8f2a2b09ab',
+        'textureSmallHash' => 'd626b394499075db4e519c945a798f4c045fd26f7055aec3c1928dc78d31897a',
+        'texture' => versionedAssetUrl('assets/data/star-map/milky-way-nasa-4096.webp'),
     ];
 }

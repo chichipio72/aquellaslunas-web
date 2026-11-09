@@ -112,7 +112,35 @@
             error: 'La hora es inexistente o ambigua por cambio horario. Elegí otra.'
         };
     }
+    // A monotonic playback anchor excludes time spent paused or in a hidden page.
+    class Playback {
+        constructor(t, mode='manual', rate=60, playing=false) {
+            this.mode = ['manual','real','accelerated'].includes(mode) ? mode : 'manual';
+            this.rate = [60,600,3600].includes(rate) ? rate : 60;
+            this.playing = this.mode !== 'manual' && playing;
+            this.anchor = t;
+            this.elapsed = null;
+        }
+        reset(t, monotonic=null) { this.anchor=t; this.elapsed=monotonic; }
+        value(monotonic, realNow) {
+            if (!this.playing || this.mode==='manual') return this.anchor;
+            if (this.mode==='real') return realNow;
+            if (this.elapsed===null) this.elapsed=monotonic;
+            return this.anchor+(monotonic-this.elapsed)*this.rate;
+        }
+    }
+    function interval(t, z, months) {
+        // Center odd month counts using civil days; preserve observer wall time.
+        let start=step(t,z,'M',-Math.floor(months/2));
+        if (start!==null && months%2) start=step(start,z,'D',-15);
+        if (start===null) start=candidates({y:1900,m:1,d:2,H:12,M:0},z)[0];
+        let end=step(start,z,'M',months);
+        if (end===null) end=candidates({y:2100,m:12,d:30,H:12,M:0},z)[0];
+        return {start,end};
+    }
     root.StarMapTime = {
+        Playback,
+        interval,
         parts,
         stamp,
         offset,

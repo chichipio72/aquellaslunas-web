@@ -31,14 +31,14 @@ with sync_playwright() as p:
    ok(C.clipSegment(C.ray(0,-40),C.ray(0,-30),cam)===null,'ground clips segment');ok(C.clipSegment(C.ray(0,-40),C.ray(0,-30),cam,false)!==null,'lower segment visible');ok(!C.arc(C.ray(0,-40),C.ray(0,-30)).length,'default arc clipped');ok(C.arc(C.ray(0,-40),C.ray(0,-30),false).length>1,'lower arc retained');return n;}''')
   print('pure:',count,'assertions OK',flush=True);c.close()
  if case in ['all','preferences']:
-  c=context();page=load(c);initial=visual(page);assert initial==dict(layers=96,background='realistic',milky=True,intensity=.65,instruments=False,showGround=True)
+  c=context();page=load(c);initial=visual(page);assert initial==dict(layers=96,background='realistic',milky=True,intensity=.65,instruments=False,showGround=True,planets=[],period=6)
   options(page);page.locator('[data-background="black"]').click();page.locator('[data-milky-way]').uncheck();page.locator('[data-intensity]').fill('0.8');page.locator('[data-ground]').uncheck();options(page,'references');page.locator('[data-layer="6"]').uncheck();ready(page)
   saved=visual(page);page.close();page=load(c);assert visual(page)==saved and state(page)['t']==1794193200000
   assert not any(k in state(page) for k in ['layers','background','showGround','intensity']),state(page)
   assert state(page)['circle']=={'z':1,'p':[0,0]},'camera not a permanent preference'
   c.close()
   c=context();c.add_init_script('''if(!sessionStorage.getItem('al.star-map.screen.v1'))sessionStorage.setItem('al.star-map.screen.v1',JSON.stringify({t:1794193200000,live:false,view:'circular',layers:0,background:'black',milky:false,intensity:0,instruments:true,circle:{z:3,p:[0,0]},direction:{a:0,h:30,f:60}}));''');page=load(c)
-  assert visual(page)==dict(layers=0,background='black',milky=False,intensity=0,instruments=True,showGround=True)
+  assert visual(page)==dict(layers=0,background='black',milky=False,intensity=0,instruments=True,showGround=True,planets=[],period=6)
   assert state(page)['circle']['z']==3
   print('preferences: defaults, new session, camera separation and legacy migration OK',flush=True);c.close()
  if case in ['all','events']:

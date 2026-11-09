@@ -221,6 +221,10 @@ function calculate(t, location, layers, fullSphere = false) {
         t,
         location,
         axes,
+        pathAxes: [[1,0,0],[0,1,0],[0,0,1]].map(v => {
+            const eq = A.EquatorFromVector(A.RotateVector(A.Rotation_EQJ_EQD(time), new A.Vector(...v, time)));
+            return frame(eq.ra * 15, eq.dec);
+        }),
         stars,
         objects,
         lines,
@@ -240,7 +244,9 @@ onmessage = async ({
             return;
         }
         await initPromise;
-        if (m.type === 'search') {
+        if (m.type === 'trajectories') {
+            await trajectories(m);
+        } else if (m.type === 'search') {
             const found = C.search(entries.filter(e => m.instruments || !(e.type === 'body' && ['Uranus',
                 'Neptune'
             ].includes(e.id))), m.query);
@@ -284,7 +290,7 @@ onmessage = async ({
 
 async function loadTexture() {
     if (!texturePromise) texturePromise = (async () => {
-        const bytes = await checkedBytes(resourceConfig.texture, 'aaedaffd11adf4ef39a9aa5237f6938088d313bdf87cfc2a9cab0fad7ede18d5');
+        const bytes = await checkedBytes(resourceConfig.textureSmall, resourceConfig.textureSmallHash);
         const blob = new Blob([bytes], { type: 'image/webp' }),
             bitmap = await createImageBitmap(blob),
             canvas = new OffscreenCanvas(bitmap.width, bitmap.height),
@@ -302,7 +308,7 @@ async function loadTexture() {
     return texturePromise;
 }
 async function renderBackground(m) {
-    const scene = lastScene;
+    const scene = m.scene ?? lastScene;
     if (!scene || scene.t !== m.sceneTime) return null;
     if (m.milky) await loadTexture();
     const camera = m.camera,
@@ -333,7 +339,7 @@ async function renderBackground(m) {
             const sky = m.background === 'realistic' ? C.background(v, sun, moon, scene.fraction) : null;
             vertices.push({
                 rgb: sky?.rgb ?? [0, 0, 0],
-                uv: C.uv(scene.axes.map(a => C.dot(v, a))),
+                uv: C.celestialUV(scene.axes.map(a => C.dot(v, a))),
                 alpha: Math.round(255 * m.intensity * (sky?.texture ?? 1)) / 255
             });
         }
@@ -405,4 +411,40 @@ async function renderBackground(m) {
         }
     context.putImageData(image, 0, 0);
     return canvas.transferToImageBitmap();
+}
+
+// Celestial geocentric curves: no observer rotation at the sampling dates.
+let trajectoryRevision = 0;
+const trajectoryCache = new Map();
+async function trajectories(m) {
+    const rev = ++trajectoryRevision, result = [];
+    for (const window of m.windows) {
+        const spec = bodySpecs.slice(2).find(s => s[0] === window.id);
+        if (!spec || !Number.isFinite(window.start) || !Number.isFinite(window.end) ||
+            window.end <= window.start || window.end-window.start > 367*86400000) throw Error('trajectory interval');
+        const key = JSON.stringify(window);
+        let curve = trajectoryCache.get(key);
+        if (!curve) {
+            const points = [], step = (window.id === 'Mercury' ? .5 : 1)*86400000;
+            const count = Math.ceil((window.end-window.start)/step);
+            for (let i=0;i<=count;i++) {
+                if (i%24===0) {
+                    await new Promise(r=>setTimeout(r,0));
+                    if (rev!==trajectoryRevision) return;
+                }
+                const t = Math.min(window.end,window.start+i*step), time = A.MakeTime(new Date(t));
+                const v = A.GeoVector(window.id,time,true), longitude = A.Ecliptic(v).elon;
+                points.push({t,v:C.unit(arr(v)),longitude});
+            }
+            points.forEach((p,i)=>{
+                const next=points[Math.min(i+1,points.length-1)], prev=points[Math.max(0,i-1)];
+                p.retrograde = C.wrap(next.longitude-prev.longitude+180)-180 < 0;
+            });
+            curve = {...window,title:spec[1],color:spec[2],points};
+            trajectoryCache.set(key,curve);
+            while(trajectoryCache.size>14) trajectoryCache.delete(trajectoryCache.keys().next().value);
+        }
+        result.push(curve);
+    }
+    if (rev===trajectoryRevision) postMessage({type:'trajectories',request:m.request,curves:result});
 }

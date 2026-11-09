@@ -417,3 +417,13 @@ html.mobile-swipe-navigation-enabled .star-map canvas {
 }
 .star-map-selection [data-show-below] { margin-top:7px; max-width:100%; white-space:normal; text-align:left; }
 .star-map-selection [data-eclipse-note] { font-size:11px; line-height:1.35; }
+/* Compact playback shares the existing clock row; detailed controls stay folded. */
+.star-map-clock {display:flex;align-items:center;justify-content:center;gap:8px;min-height:28px}
+.star-map-clock [data-play] {font-size:11px;padding:3px 7px}
+.star-map-clock [data-play-status] {font-size:10px;color:#c7b38e}
+.star-map-options nav {flex-wrap:wrap}
+.star-map-options nav button {flex:1 1 28%}
+.star-map-options [data-panel=paths] fieldset:first-child {display:grid;grid-template-columns:1fr 1fr;gap:0 8px}
+.star-map-options [data-panel=paths] legend {grid-column:1/-1}
+.star-map-options [data-panel=time] fieldset button,.star-map-options [data-period] {margin:2px 1px;padding:6px}
+.star-map-immersive .star-map-selection {bottom:calc(82px + env(safe-area-inset-bottom))!important}

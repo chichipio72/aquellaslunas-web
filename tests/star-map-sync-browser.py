@@ -54,13 +54,13 @@ with sync_playwright() as p:
   if mode=='webgl':
    compare=page.evaluate('''async()=>{
     const config=JSON.parse(document.querySelector('#star-map-config').textContent),s={...JSON.parse(localStorage.getItem('al.star-map.visual.v1')),...JSON.parse(sessionStorage.getItem('al.star-map.screen.v1'))},C=StarMapCore;
-    const worker=new Worker(config.worker),assets={};for(const k of ['core','engine','stars','figures','texture'])assets[k]=new URL(config[k],document.baseURI).href;
+    const worker=new Worker(config.worker),assets={};for(const k of ['core','engine','stars','figures','textureSmall'])assets[k]=new URL(config[k],document.baseURI).href;
     const message=type=>new Promise((resolve,reject)=>{const fn=e=>{if(e.data.type==='error'){worker.removeEventListener('message',fn);reject(Error(e.data.message));}else if(e.data.type===type){worker.removeEventListener('message',fn);resolve(e.data);}};worker.addEventListener('message',fn);});
-    let waiting=message('ready');worker.postMessage({type:'init',config:{...assets,starsHash:config.starsHash}});await waiting;
+    let waiting=message('ready');worker.postMessage({type:'init',config:{...assets,starsHash:config.starsHash,textureSmallHash:config.textureSmallHash}});await waiting;
     waiting=message('scene');worker.postMessage({type:'scene',request:1,t:s.t,location:config.location,layers:0});const {scene}=await waiting;
     const camera={view:s.view,circle:s.circle,direction:s.direction,w:480,h:360,r:152};
     waiting=message('background');worker.postMessage({type:'background',request:2,sceneTime:s.t,camera,background:s.background,milky:s.milky,intensity:s.intensity});const {bitmap}=await waiting;
-    __gpu.draw(scene,s,{...camera,d:1});const a=document.createElement('canvas'),b=document.createElement('canvas');a.width=b.width=480;a.height=b.height=360;const ca=a.getContext('2d'),cb=b.getContext('2d');ca.drawImage(__gpu.canvas,0,0);cb.drawImage(bitmap,0,0);let max=0,total=0,n=0,signal=0;for(let y=15;y<360;y+=33)for(let x=15;x<480;x+=37){const v=ca.getImageData(x,y,1,1).data,w=cb.getImageData(x,y,1,1).data;for(let k=0;k<3;k++){const d=Math.abs(v[k]-w[k]);max=Math.max(max,d);signal=Math.max(signal,w[k]);total+=d;n++;}}bitmap.close();worker.terminate();return {max,mean:total/n,samples:n,signal};
+    const probe=new StarMapBackground({...config,texture:config.textureSmall,textureHash:config.textureSmallHash},()=>{},()=>{});probe.draw(scene,s,{...camera,d:1});await new Promise((resolve,reject)=>{const tick=()=>probe.textureReady?resolve():probe.textureFailed?reject(Error('probe texture')):setTimeout(tick,10);tick();});probe.draw(scene,s,{...camera,d:1});const a=document.createElement('canvas'),b=document.createElement('canvas');a.width=b.width=480;a.height=b.height=360;const ca=a.getContext('2d'),cb=b.getContext('2d');ca.drawImage(probe.canvas,0,0);cb.drawImage(bitmap,0,0);let max=0,total=0,n=0,signal=0;for(let y=15;y<360;y+=33)for(let x=15;x<480;x+=37){const v=ca.getImageData(x,y,1,1).data,w=cb.getImageData(x,y,1,1).data;for(let k=0;k<3;k++){const d=Math.abs(v[k]-w[k]);max=Math.max(max,d);signal=Math.max(signal,w[k]);total+=d;n++;}}bitmap.close();worker.terminate();return {max,mean:total/n,samples:n,signal};
    }''')
    assert compare['max']<=8 and compare['mean']<=2 and compare['signal']>5,compare
    print('GPU/CPU mesh color comparison:',compare,flush=True)

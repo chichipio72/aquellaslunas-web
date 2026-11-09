@@ -81,6 +81,7 @@
     let storedVisual = null;
     try { storedVisual = JSON.parse(localStorage.getItem('al.star-map.visual.v1')); } catch {}
     Object.assign(state, C.visualPreferences(storedVisual, legacyVisual));
+    if (!['references','display','time','paths'].includes(state.tab)) state.tab='references';
     if (state.showGround) state.direction.h = Math.max(0, state.direction.h);
 
     function groundVisible() { return state.showGround && !temporaryGroundHidden; }
@@ -106,7 +107,18 @@
         state.context = config.context.token;
         contextualCenter = true;
     }
+    const playback = new T.Playback(state.t, config.context ? 'manual' : (state.mode ?? (state.live ? 'real' : 'manual')),
+        state.rate, !config.context && state.live);
+    state.live = playback.playing && playback.mode==='real';
+    playback.reset(state.t,performance.now());
     if (state.live) state.t = now();
+    let curves=[], pathRequest=0, pathWindows=[], trajectoryHits=[];
+    let sceneInFlight=false, scenePending=false;
+    // Windows are temporal session context, never persistent visualization preferences.
+    const anchors = state.pathAnchors && typeof state.pathAnchors==='object' ? state.pathAnchors : {};
+    state.pathAnchors = {};
+    for (const id of state.planets) state.pathAnchors[id] = T.valid(anchors[id],zone) ? anchors[id] : state.t;
+
 
     function now() {
         return globalThis.siteTimeContext?.simulated ? Date.parse(siteTimeContext.now) : Date.now();
@@ -114,8 +126,8 @@
 
     function save() {
         try {
-            const {t,live,view,circle,direction,selected,tab,context} = state;
-            sessionStorage.setItem('al.star-map.screen.v1', JSON.stringify({version:2,t,live,view,circle,direction,selected,tab,context}));
+            const {t,live,view,circle,direction,selected,tab,context,pathAnchors} = state;
+            sessionStorage.setItem('al.star-map.screen.v1', JSON.stringify({version:2,t,live,view,circle,direction,selected,tab,context,pathAnchors,mode:playback.mode,rate:playback.rate}));
         } catch {}
     }
 
@@ -161,6 +173,7 @@
         bgFailedKey = '';
         worker?.terminate();
         ready = false;
+        sceneInFlight=false; scenePending=false;
         if (state.live) state.t = now();
         status('Cargando catálogo…');
         worker = new Worker(config.worker);
@@ -170,13 +183,14 @@
             status('No se pudo abrir el catálogo de estrellas.', true);
         };
         const assets = {};
-        for (const k of ['core', 'engine', 'stars', 'figures', 'texture']) assets[k] = new URL(config[k],
+        for (const k of ['core', 'engine', 'stars', 'figures', 'textureSmall']) assets[k] = new URL(config[k],
             document.baseURI).href;
         worker.postMessage({
             type: 'init',
             config: {
                 ...assets,
-                starsHash: config.starsHash
+                starsHash: config.starsHash,
+                textureSmallHash: config.textureSmallHash
             }
         });
     }
@@ -193,8 +207,10 @@
             root.dataset.points = pointList.length;
             root.dataset.figures = m.figures?.constellations.length ?? 0;
             calculate();
+            requestPaths();
             if ($('[data-search-dialog]').open) query();
         } else if (m.type === 'scene' && m.request === request) {
+            sceneInFlight=false;
             scene = m.scene;
             diskCache = new WeakMap();
             scene.attenuations = new Map();
@@ -216,6 +232,20 @@
             }
             sync();
             draw();
+            if (scenePending) {scenePending=false; calculate();}
+        } else if (m.type === 'trajectories' && m.request===pathRequest) {
+            curves=m.curves.map(c=>{
+                let month=null;
+                return {...c,points:c.points.map(p=>{
+                    const date=T.parts(p.t,zone),key=date.y*12+date.m;
+                    const marker=key!==month?date.d+'/'+date.m:null;month=key;
+                    return {...p,marker};
+                })};
+            });
+            $('[data-path-status]').textContent='';
+            root.dataset.paths='ready';
+            root.dataset.pathWindows=JSON.stringify(pathWindows);
+            draw();
         } else if (m.type === 'background') {
             if (bgInFlight && m.request === bgInFlight.request) {
                 const job = bgInFlight;
@@ -232,7 +262,10 @@
             } else m.bitmap?.close();
         } else if (m.type === 'search' && m.request === searchRequest) showResults(m.results);
         else if (m.type === 'error') {
-            if (m.scope === 'background' && bgInFlight && m.request === bgInFlight.request) {
+            if (m.scope === 'trajectories' && m.request===pathRequest) {
+                $('[data-path-status]').textContent='No se pudieron calcular las trayectorias.';
+                root.dataset.paths='error';
+            } else if (m.scope === 'background' && bgInFlight && m.request === bgInFlight.request) {
                 const job = bgInFlight;
                 bgInFlight = null;
                 if (job.key === bgKey && (state.milky || state.background === 'realistic')) {
@@ -249,6 +282,8 @@
             } else if (m.scope === 'search') {
                 searchError();
             } else if (m.scope === 'scene' && m.request === request) {
+                sceneInFlight=false; scenePending=false;
+                playback.playing=false; scheduleClock();
                 status('No se pudo calcular el cielo para ese instante.', true);
                 stage.setAttribute('aria-busy', 'false');
             } else if (m.scope === 'init') {
@@ -261,6 +296,8 @@
 
     function calculate() {
         if (!ready) return;
+        if (sceneInFlight) {scenePending=true;return;}
+        sceneInFlight=true;
         stage.setAttribute('aria-busy', 'true');
         worker.postMessage({
             type: 'scene',
@@ -374,7 +411,7 @@
             // CPU fallback retains the entire prior frame while its paired background is pending.
             let backgroundImage = null;
             if (scene && (state.background === 'realistic' || state.milky)) {
-                backgroundRenderer ??= new StarMapBackground(config.texture, () => {
+                backgroundRenderer ??= new StarMapBackground(config, () => {
                     if (backgroundRenderer?.textureReady) clearBackgroundError();
                     draw();
                 }, () => {
@@ -404,6 +441,7 @@
             ctx.clip();
             if (backgroundImage) ctx.drawImage(backgroundImage, 0, 0, w, h);
             references();
+            drawPaths();
             drawStars();
             drawBodies();
             ctx.restore();
@@ -433,6 +471,7 @@
         if (bgInFlight?.key === key) bgPending = null;
         else bgPending = {
             type:'background', key, request:++bgRequest, sceneTime:scene.t,
+            scene:{t:scene.t,axes:scene.axes,objects:scene.objects.slice(0,2),fraction:scene.fraction},
             camera:{view:state.view,circle:structuredClone(state.circle),direction:{...state.direction},w,h,r},
             background:state.background,milky:state.milky,intensity:state.intensity
         };
@@ -726,6 +765,9 @@
         if (state.view === 'circular' && !immersive) {
             if (selection.parentElement === stage) stage.after(selection);
         } else if (selection.parentElement !== stage) stage.append(selection);
+        syncPlayback();
+        $$('[data-planet]').forEach(b=>b.checked=state.planets.includes(b.dataset.planet));
+        $$('[data-period]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.period)===state.period));
         save();
     }
 
@@ -821,10 +863,13 @@
     function changeTime(t, live = false) {
         if (!T.valid(t, zone)) return;
         restoreTemporaryGround();
-        state.t = t;
-        state.live = live;
+        state.t=t;
+        playback.mode=live?'real':'manual';
+        playback.playing=live;
+        playback.reset(t,performance.now());
+        state.live=live;
         scheduleClock();
-        if (state.selected?.type === 'star') state.selected = null;
+        if (state.selected?.type==='star') state.selected=null;
         calculate();
     }
 
@@ -1280,6 +1325,7 @@
             select('body', o.id);
             return;
         }
+        if (pickPath(p)) return;
         const pin = state.selected?.located ? selectedStar() : null;
         o = nearest(C.filter(pointList, limit(), pin).map(s => ({
             ...s,
@@ -1297,25 +1343,156 @@
         draw();
     }).observe(stage);
 
-    function scheduleClock() {
-        clearInterval(clock);
-        clock = null;
-        if (!document.hidden && state.live) clock = setInterval(() => {
-            if (ready) changeTime(now(), true);
-        }, 30000);
+    function requestPaths() {
+        if (!ready) return;
+        pathWindows=state.planets.map(id=>({id,...T.interval(state.pathAnchors[id]??state.t,zone,state.period)}));
+        const ids=new Set(state.planets);
+        curves=curves.filter(c=>ids.has(c.id));
+        root.dataset.pathWindows=JSON.stringify(pathWindows);
+        root.dataset.paths=pathWindows.length?'loading':'ready';
+        $('[data-path-status]').textContent=pathWindows.length?'Calculando trayectorias…':'';
+        worker.postMessage({type:'trajectories',request:++pathRequest,windows:pathWindows});
+        save();draw();
+    }
+    $$('[data-planet]').forEach(b=>b.onchange=()=>{
+        const id=b.dataset.planet;
+        if(b.checked) {state.planets.push(id);state.pathAnchors[id]=state.t;}
+        else {state.planets=state.planets.filter(p=>p!==id);delete state.pathAnchors[id];}
+        saveVisual();sync();requestPaths();
+    });
+    $$('[data-period]').forEach(b=>b.onclick=()=>{
+        state.period=Number(b.dataset.period);
+        state.planets.forEach(id=>state.pathAnchors[id]=state.t);
+        curves=[];saveVisual();sync();requestPaths();
+    });
+    let pathScene=null, pathCurves=null, localCurves=[];
+    function drawPaths() {
+        trajectoryHits=[];
+        if (!scene.pathAxes) return;
+        if (pathScene!==scene || pathCurves!==curves) {
+            pathScene=scene;pathCurves=curves;
+            localCurves=curves.map(c=>({...c,points:c.points.map(p=>({...p,v:C.unit(p.v.reduce((v,x,i)=>C.add(v,C.mul(scene.pathAxes[i],x)),[0,0,0]))}))}));
+        }
+        const boxes=[];
+        for(const curve of localCurves) {
+            let run=[],style=null;
+            const flush=()=>{if(run.length>1){ctx.globalAlpha=style.past?.38:.95;stroke(run,style.retro?'#F5B85B':curve.color,style.retro?1.9:1.4);}run=[];};
+            for(let i=1;i<curve.points.length;i++) {
+                const a=curve.points[i-1],b=curve.points[i];
+                const pieces=[a];
+                if(a.t<scene.t && b.t>scene.t) {
+                    const f=(scene.t-a.t)/(b.t-a.t);
+                    pieces.push({t:scene.t,v:C.unit(C.add(C.mul(a.v,1-f),C.mul(b.v,f))),retrograde:a.retrograde});
+                }
+                pieces.push(b);
+                for(let j=1;j<pieces.length;j++) {
+                    const p=pieces[j-1],q=pieces[j],next={past:q.t<=scene.t,retro:a.retrograde};
+                    if(!style || style.past!==next.past || style.retro!==next.retro) {flush();style=next;}
+                    if(!run.length)run.push(p.v);run.push(q.v);
+                    let clipped;
+                    if(state.view==='directional') clipped=C.clipSegment(p.v,q.v,projectionCamera(),groundVisible());
+                    else if(p.v[2]>=0 || q.v[2]>=0) {
+                        let u=p.v,v=q.v;
+                        if(u[2]<0)u=C.unit(C.add(u,C.mul(C.add(v,C.mul(u,-1)),-u[2]/(v[2]-u[2]))));
+                        if(v[2]<0)v=C.unit(C.add(v,C.mul(C.add(u,C.mul(v,-1)),-v[2]/(u[2]-v[2]))));
+                        clipped=[u,v];
+                    }
+                    if(clipped) {
+                        const u=screen(clipped[0],true),v=screen(clipped[1],true);
+                        if(u&&v) {
+                            const span=Math.acos(C.clamp(C.dot(p.v,q.v),-1,1));
+                            const f=x=>span>1e-10?C.clamp(Math.acos(C.clamp(C.dot(p.v,x),-1,1))/span,0,1):0;
+                            trajectoryHits.push({u,v,start:p.t+f(clipped[0])*(q.t-p.t),end:p.t+f(clipped[1])*(q.t-p.t)});
+                        }
+                    }
+                }
+            }
+            flush();ctx.globalAlpha=1;
+            for(const p of curve.points) {
+                if(!p.marker)continue;
+                const xy=screen(p.v);
+                if(!inView(xy,10) || xy[1]<55 || xy[1]>dimensions.h-65)continue;
+                const text=p.marker, width=ctx.measureText(text).width+8;
+                const box=[xy[0]+4,xy[1]-15,width,14];
+                if(boxes.some(b=>box[0]<b[0]+b[2]&&box[0]+box[2]>b[0]&&box[1]<b[1]+b[3]&&box[1]+box[3]>b[1]))continue;
+                boxes.push(box);
+                ctx.fillStyle=p.retrograde?'#F5B85B':curve.color;
+                ctx.beginPath();ctx.arc(...xy,2,0,2*Math.PI);ctx.fill();
+                ctx.font='10px sans-serif';ctx.textAlign='left';ctx.textBaseline='alphabetic';
+                ctx.strokeStyle='#000';ctx.lineWidth=3;ctx.strokeText(text,xy[0]+5,xy[1]-5);ctx.fillText(text,xy[0]+5,xy[1]-5);
+            }
+        }
+        ctx.globalAlpha=1;
+        root.dataset.pathSegments=trajectoryHits.length;
+    }
+    function pickPath(p) {
+        let best=null;
+        for(const hit of trajectoryHits) {
+            const dx=hit.v[0]-hit.u[0],dy=hit.v[1]-hit.u[1],length=dx*dx+dy*dy;
+            if(length<1e-8)continue;
+            const f=C.clamp(((p[0]-hit.u[0])*dx+(p[1]-hit.u[1])*dy)/length,0,1);
+            const d=Math.hypot(p[0]-hit.u[0]-f*dx,p[1]-hit.u[1]-f*dy);
+            if(d<9 && (!best || d<best.d))best={d,t:hit.start+f*(hit.end-hit.start)};
+        }
+        if(!best)return false;
+        changeTime(Math.round(best.t));return true;
     }
 
+    function syncPlayback() {
+        root.dataset.timeMode=playback.mode;
+        root.dataset.playing=String(playback.playing);
+        $$('[data-time-mode]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.timeMode===playback.mode));
+        $$('[data-rate]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.rate)===playback.rate));
+        $('[data-rates]').hidden=playback.mode!=='accelerated';
+        $('[data-play]').hidden=playback.mode==='manual';
+        $('[data-play]').textContent=playback.playing?'Pausar':'Reproducir';
+        $('[data-play-status]').textContent=playback.mode==='manual'?'':(playback.mode==='real'?'Tiempo real':playback.rate+'×')+(playback.playing?'':' · Pausa');
+    }
+    function scheduleClock() {
+        clearTimeout(clock); clock=null;
+        if (document.hidden || !playback.playing || playback.mode==='manual' || disposed) return;
+        clock=setTimeout(()=>{
+            if (ready && !sceneInFlight && (root.dataset.backgroundBackend!=='worker' || (!bgInFlight && !bgPending))) {
+                const t=playback.value(performance.now(),now());
+                if (!T.valid(t,zone)) {playback.playing=false;sync();return;}
+                if (t!==state.t) {state.t=t;calculate();}
+            }
+            scheduleClock();
+        },playback.mode==='real'?1000:200);
+    }
     function resumeClock() {
-        if (!document.hidden && state.live && ready) changeTime(now(), true);
+        // Stop all hidden work. Accelerated time resumes where the last frame stopped.
+        playback.reset(state.t,performance.now());
+        if (!document.hidden && playback.playing && playback.mode==='real' && ready) {
+            state.t=now(); calculate();
+        }
         scheduleClock();
         if (document.hidden) stopHold();
     }
+    $$('[data-time-mode]').forEach(b=>b.onclick=()=>{
+        playback.mode=b.dataset.timeMode;
+        playback.playing=playback.mode!=='manual';
+        if(playback.mode==='real') state.t=now();
+        playback.reset(state.t,performance.now());state.live=playback.playing&&playback.mode==='real';
+        sync();calculate();scheduleClock();
+    });
+    $$('[data-rate]').forEach(b=>b.onclick=()=>{
+        playback.rate=Number(b.dataset.rate);playback.reset(state.t,performance.now());sync();scheduleClock();
+    });
+    $('[data-play]').onclick=()=>{
+        playback.playing=!playback.playing;
+        if (playback.playing && playback.mode==='real') state.t=now();
+        playback.reset(state.t,performance.now());state.live=playback.playing&&playback.mode==='real';
+        sync();calculate();scheduleClock();
+    };
+    $('[data-choose-date]').onclick=dateDialog;
+
     document.addEventListener('visibilitychange', resumeClock);
     window.addEventListener('blur', stopHold);
     window.addEventListener('pagehide', () => {
         save();
         stopHold();
-        clearInterval(clock);
+        clearTimeout(clock);
         worker?.terminate();
         disposed = true;
     });

@@ -9,7 +9,7 @@ $count = 0;
 function mapCheck(bool $condition, string $message): void { global $count; $count++; if (!$condition) throw new RuntimeException($message); }
 $credits = astronomySourcesCreditsContentLoad();
 mapCheck(is_array($credits) && count($credits['sections']) === 7, 'Credits preserve validated editorial schema');
-mapCheck(str_contains(json_encode($credits, JSON_UNESCAPED_SLASHES), 'ESO/S. Brunier'), 'Background attribution');
+mapCheck(str_contains(json_encode($credits, JSON_UNESCAPED_SLASHES), 'NASA/Goddard'), 'Background attribution');
 $_SERVER['SCRIPT_NAME'] = '/astro/mapa-estelar.php';
 $location = ['name'=>'Buenos Aires','latitude'=>-34.6,'longitude'=>-58.4,'elevation_meters'=>0,'timezone'=>'America/Argentina/Buenos_Aires','confirmed'=>true];
 $config = astronomyStarMapConfiguration($location, ['event_time'=>'2026-11-11T04:37:27.123456Z','event_id'=>'e-1','return'=>'/astro/eventos.php?date=2026-11-10']);

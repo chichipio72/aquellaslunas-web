@@ -3,9 +3,9 @@
     'use strict';
     const C = root.StarMapCore;
     class StarMapBackground {
-        constructor(url, changed, failed) {
+        constructor(config, changed, failed) {
             this.canvas = document.createElement('canvas');
-            this.url = url;
+            this.config = config;
             this.changed = changed;
             this.failed = failed;
             this.textureReady = false;
@@ -86,12 +86,13 @@
             if (this.textureReady || this.textureLoading || this.textureFailed) return;
             this.textureLoading = true;
             try {
-                const response = await fetch(this.url);
+                const small = this.gl.getParameter(this.gl.MAX_TEXTURE_SIZE) < 4096 || (navigator.deviceMemory && navigator.deviceMemory <= 2);
+                const response = await fetch(small ? this.config.textureSmall : this.config.texture);
                 if (!response.ok) throw Error('texture');
                 const bytes = await response.arrayBuffer();
                 const hash = crypto.subtle ? Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)))
                     .map(x=>x.toString(16).padStart(2,'0')).join('') : C.sha256(bytes);
-                if (hash !== 'aaedaffd11adf4ef39a9aa5237f6938088d313bdf87cfc2a9cab0fad7ede18d5') throw Error('texture integrity');
+                if (hash !== (small ? this.config.textureSmallHash : this.config.textureHash)) throw Error('texture integrity');
                 const bitmap = await createImageBitmap(new Blob([bytes],{type:'image/webp'}));
                 try {
                     if (this.lost) return;
@@ -137,7 +138,7 @@
                         (sy-size.h/2-size.r*state.circle.p[1])/(size.r*state.circle.z)])
                     : C.inverse([2*sx/size.w-1,2*sy/size.h-1],direction);
                 const sky = state.background === 'realistic' ? C.background(ray,scene.objects[0].v,scene.objects[1].v,scene.fraction) : null;
-                vertices.push({x:2*x/columns-1,y:1-2*y/rows,uv:C.uv(scene.axes.map(a=>C.dot(ray,a))),
+                vertices.push({x:2*x/columns-1,y:1-2*y/rows,uv:C.celestialUV(scene.axes.map(a=>C.dot(ray,a))),
                     rgb:sky?.rgb??[0,0,0],alpha:Math.round(255*state.intensity*(sky?.texture??1))/255});
             }
             const data = new Float32Array(columns*rows*6*8);

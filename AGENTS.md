@@ -1163,3 +1163,14 @@ El fondo del mapa y los astros deben componerse con la misma cámara en cada fra
 si no está disponible, la ruta CPU conserva el frame completo hasta tener su
 fondo correspondiente y limita la cola a un trabajo activo más el último pendiente.
 Nunca mostrar una textura de otra cámara detrás de estrellas ya desplazadas.
+
+
+El fondo NASA del mapa usa `celestialUV` ecuatorial (RA 0 al centro, creciente a
+izquierda), sin la matriz empírica ESO; conservar fuentes, receta offline y hashes.
+No servir EXR ni cargar simultáneamente las variantes 4K/2K. La reproducción usa
+`StarMapTime.Playback`, reloj central para tiempo real y tiempo monotónico para
+acelerado, con pausa de trabajo en segundo plano. Las curvas planetarias se
+calculan en EQJ geocéntrico en el Worker, con intervalos anclados al activarlas o
+cambiar su período; se proyectan todas al mismo instante observado. Nunca
+recalcular su horizonte por fecha de muestra ni deslizar ventanas con cada tick.
+Anclas y reproducción son contexto de sesión, no preferencias visuales.

@@ -1,0 +1,18 @@
+Deep Star Maps 2020 — Milky Way background
+NASA/Goddard Space Flight Center Scientific Visualization Studio
+Animator: Ernie Wright (USRA). Gaia DR2: ESA/Gaia/DPAC.
+https://svs.gsfc.nasa.gov/4851/
+https://www.nasa.gov/nasa-brand-center/images-and-media/
+
+Source: milkyway_2020_4k.exr, celestial ICRF/J2000, 4096x2048.
+NASA describes this separate layer as omitting bright Hipparcos/Tycho stars;
+it still contains unresolved faint stellar light. No extra star removal applied.
+NASA informational imagery use with credit; no NASA endorsement is implied.
+Do not apply the former ESO panorama's CC BY license to this NASA resource.
+
+Derivative: standard linear-to-sRGB transfer, 8-bit, WebP quality 94, method 6.
+No blur, denoise, sharpening, exposure adjustment or reprojection at 4K.
+2K CPU/limited-WebGL fallback: one Lanczos reduction of the converted source.
+Recipe: tools/build-star-map-nasa-background.py (offline dependencies only).
+Checksums, source URL and encoded sizes: milky-way-nasa.json.
+The old ESO resource, its registration and its original notices are retained.

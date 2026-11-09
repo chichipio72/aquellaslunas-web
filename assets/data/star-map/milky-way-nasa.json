@@ -1,0 +1,24 @@
+{
+  "source": "https://svs.gsfc.nasa.gov/vis/a000000/a004800/a004851/milkyway_2020_4k.exr",
+  "sourceSha256": "2eb802d6e68d170b410f766c7fec07f7518619f6b6708fdc81e9302d93e74fdb",
+  "credit": "NASA/Goddard Space Flight Center Scientific Visualization Studio; Gaia DR2 ESA/Gaia/DPAC",
+  "projection": "ICRF/J2000 plate carree, RA 0 at center; RA increases left; north at top",
+  "conversion": "linear RGB to IEC sRGB, clamp [0,1], round 8 bits, WebP quality 94 method 6; no spatial filter at 4K",
+  "assets": {
+    "4096": {
+      "file": "milky-way-nasa-4096.webp",
+      "bytes": 3330884,
+      "sha256": "f8ef97d79033aa7176cae30d6edc28f220257d5195a11569ff27cc8f2a2b09ab"
+    },
+    "2048": {
+      "file": "milky-way-nasa-2048.webp",
+      "bytes": 639010,
+      "sha256": "d626b394499075db4e519c945a798f4c045fd26f7055aec3c1928dc78d31897a"
+    }
+  },
+  "tools": {
+    "OpenEXR": "3.5.3",
+    "numpy": "2.5.4",
+    "Pillow": "13.0.0"
+  }
+}

@@ -113,22 +113,18 @@
           ]
         },
         {
-          "name": "ESO/S. Brunier — fondo de Vía Láctea",
+          "name": "NASA — fondo de Vía Láctea",
           "description": [
-            "Panorama de Serge Brunier y Frédéric Tapissier, CC BY 4.0. Adaptado a una textura difusa de 2048 × 1024: registro esférico, reducción de estrellas puntuales y suavizado, sin IA. Es un recurso de fondo atribuido, separado de la galería de fotografías propias."
+            "Deep Star Maps 2020: NASA/Goddard Space Flight Center Scientific Visualization Studio. Gaia DR2: ESA/Gaia/DPAC. Fondo galáctico sin estrellas brillantes, convertido offline a sRGB/WebP 4096 × 2048 sin desenfoque; variante 2K para equipos limitados."
           ],
           "links": [
             {
-              "label": "Imagen original y autoría",
-              "url": "https://www.eso.org/public/images/eso0932a/"
+              "label": "Recurso y créditos",
+              "url": "https://svs.gsfc.nasa.gov/4851/"
             },
             {
-              "label": "Licencia CC BY 4.0",
-              "url": "https://creativecommons.org/licenses/by/4.0/"
-            },
-            {
-              "label": "Condiciones de ESO",
-              "url": "https://www.eso.org/public/outreach/copyright/"
+              "label": "Condiciones de uso NASA",
+              "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/"
             }
           ]
         }

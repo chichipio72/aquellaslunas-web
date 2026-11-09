@@ -100,7 +100,7 @@ with sync_playwright() as p:
  for box in page.locator('[data-layer]').all():box.check()
  page.wait_for_function("document.querySelector('.star-map-stage').getAttribute('aria-busy')==='false'")
  page.locator('[data-tab="display"]').click();page.locator('[data-milky-way]').check();page.locator('[data-background="realistic"]').click();page.wait_for_timeout(1500)
- assert any('milky-way-diffuse' in url for url in requests)
+ assert any('milky-way-nasa-' in url for url in requests)
  assert page.locator('.star-map-layer-error').is_hidden()
  # Restore correctly through navigation/reload.
  before=state();page.reload();page.wait_for_function("document.querySelector('.star-map').dataset.drawn==='true'")

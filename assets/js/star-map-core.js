@@ -246,9 +246,11 @@
     // Visual preferences never contain camera, date, event token or temporary ground state.
     function visualPreferences(saved, legacy = null) {
         const result = {layers:96, background:'realistic', milky:true, intensity:.65,
-            instruments:false, showGround:true};
+            instruments:false, showGround:true, planets:[], period:6};
         for (const source of [legacy, saved]) {
             if (!source || typeof source !== 'object' || Array.isArray(source)) continue;
+            if (Array.isArray(source.planets)) result.planets = [...new Set(source.planets.filter(id => ['Mercury','Venus','Mars','Jupiter','Saturn','Uranus','Neptune'].includes(id)))];
+            if ([1,3,6,12].includes(source.period)) result.period = source.period;
             if (Number.isInteger(source.layers) && source.layers >= 0 && source.layers <= 127) result.layers = source.layers;
             if (['black','realistic'].includes(source.background)) result.background = source.background;
             for (const key of ['milky','instruments','showGround']) if (typeof source[key] === 'boolean') result[key] = source[key];
@@ -282,6 +284,7 @@
         smooth,
         background,
         uv,
+        celestialUV: v => [wrap(.5 - Math.atan2(v[1], v[0]) / (2 * Math.PI), 1), Math.acos(clamp(v[2], -1, 1)) / Math.PI],
         starStyle,
         normalize,
         search,
