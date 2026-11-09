@@ -16,3 +16,14 @@ brillante, sin sumar flujo y sin afirmar que sean sistemas físicos. Próxima
 Centauri es especial no ordinaria (V 11,01). El límite ordinario es V 6,5.
 No son coordenadas aparentes precisas en cualquier fecha ni predicción física
 de visibilidad. El fondo realista es ilustrativo y no modela meteorología.
+
+Fuentes declaradas en la metadata original (sin cambiar sus atribuciones):
+- ChichipiosBlog consolidated core — https://chichipiosblog.com.ar/astronomia/estrellas/
+- Hoffleit & Warren, Bright Star Catalogue V/50 (1991) — https://cdsarc.cds.unistra.fr/viz-bin/cat/V/50
+- ESA Gaia DR3 / DPAC; Gaia Collaboration 2016, 2023 — https://www.cosmos.esa.int/web/gaia/dr3
+- IAU/WGSN Catalog of Star Names — https://exopla.net/iau-catalog-of-star-names/
+- NASA Exoplanet Archive PSCompPars — https://exoplanetarchive.ipac.caltech.edu/
+- Samus et al. 2017, GCVS 5.1 — https://cdsarc.cds.unistra.fr/viz-bin/cat/B/gcvs
+- Washington Double Star Catalog, USNO — https://www.astro.gsu.edu/wds/
+- Schaefer 2023, T CrB quiescent mean V=9.8 — https://doi.org/10.1093/mnras/stad735
+- SIMBAD/CDS, HD 155985, V=6.487 — https://simbad.cds.unistra.fr/simbad/sim-id?Ident=HD+155985

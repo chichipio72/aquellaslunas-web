@@ -124,6 +124,7 @@ function astronomyLocationReturnLabel(string $returnPath): string
         'cielo-de-esta-noche.php' => 'Volver a El cielo esta noche',
         'sol-y-luna.php' => 'Volver al Calendario solar y lunar',
         'luna-fecha-favorita.php' => 'Volver a La Luna de tu fecha favorita',
+        'mapa-estelar.php' => 'Volver al Mapa del cielo',
         'luna-interactiva.php' => 'Volver a Luna interactiva',
         'fotografia.php' => 'Volver a Fotografía',
         'eventos.php' => 'Volver a Eventos lunares',

@@ -31,7 +31,31 @@
         { "name": "NASA / Goddard Space Flight Center", "description": ["Mapas globales de visibilidad de eclipses solares y lunares de los catálogos de Fred Espenak y Jean Meeus.", "Los mapas son recursos NASA/GSFC. La visibilidad concreta desde la ubicación seleccionada es calculada por Aquellas Lunas."], "links": [{ "label": "NASA Eclipse Web Site", "url": "https://eclipse.gsfc.nasa.gov/" }] },
         { "name": "Misiones y sitios de alunizaje", "description": ["La información se obtiene y normaliza a partir de documentación de las agencias responsables de las distintas misiones."], "links": [{ "label": "NASA", "url": "https://www.nasa.gov/" }, { "label": "Lunar Reconnaissance Orbiter Camera / LROC", "url": "https://www.lroc.asu.edu/" }, { "label": "CNSA", "url": "https://www.cnsa.gov.cn/" }, { "label": "ISRO", "url": "https://www.isro.gov.in/" }, { "label": "JAXA", "url": "https://global.jaxa.jp/" }] },
         { "name": "JPL / NASA", "description": ["Elementos orbitales aproximados utilizados en cálculos planetarios y conjunciones."], "links": [{ "label": "Jet Propulsion Laboratory", "url": "https://www.jpl.nasa.gov/" }] },
-        { "name": "Hipparcos / ESA", "description": ["Posiciones y movimientos propios de estrellas utilizadas en conjunciones y herramientas de observación."], "links": [{ "label": "Hipparcos", "url": "https://www.cosmos.esa.int/web/hipparcos" }] }
+        { "name": "Hipparcos / ESA", "description": ["Posiciones y movimientos propios de estrellas utilizadas en conjunciones y herramientas de observación."], "links": [{ "label": "Hipparcos", "url": "https://www.cosmos.esa.int/web/hipparcos" }] },
+        {
+          "name": "Catálogo estelar de Aquellas Lunas / ChichipiosBlog",
+          "description": [
+            "Catálogo fijo de prueba para el mapa: Bright Star Catalogue V/50, Gaia DR3 / DPAC e IAU/WGSN, con evidencia adicional de NASA Exoplanet Archive y SIMBAD/CDS. Conserva identidades y fuentes originales; épocas mezcladas sin propagación, magnitudes estáticas y puntos agrupados sin suma de flujo."
+          ],
+          "links": [
+            {
+              "label": "Catálogo consolidado ChichipiosBlog",
+              "url": "https://chichipiosblog.com.ar/astronomia/estrellas/"
+            },
+            {
+              "label": "Bright Star Catalogue V/50",
+              "url": "https://cdsarc.cds.unistra.fr/viz-bin/cat/V/50"
+            },
+            {
+              "label": "Gaia DR3 / DPAC",
+              "url": "https://www.cosmos.esa.int/web/gaia/dr3"
+            },
+            {
+              "label": "IAU/WGSN — nombres de estrellas",
+              "url": "https://exopla.net/iau-catalog-of-star-names/"
+            }
+          ]
+        }
       ]
     },
     {
@@ -59,7 +83,55 @@
       "sources": [
         { "name": "Three.js", "description": ["Biblioteca utilizada para varias visualizaciones y simulaciones tridimensionales."], "links": [{ "label": "Three.js", "url": "https://threejs.org/" }] },
         { "name": "NASA Scientific Visualization Studio / CGI Moon Kit", "description": ["Las texturas y datos de relieve utilizados en los renders 3D de la Luna proceden directa o derivadamente del CGI Moon Kit de NASA Scientific Visualization Studio, preparado por Ernie Wright (USRA) con datos de Lunar Reconnaissance Orbiter, LROC y LOLA.", "Algunos recursos fueron convertidos o redimensionados localmente para su utilización en Aquellas Lunas."], "links": [{ "label": "CGI Moon Kit", "url": "https://svs.gsfc.nasa.gov/4720/" }] },
-        { "name": "NASA Visible Earth", "description": ["Las visualizaciones terrestres utilizadas en algunas herramientas emplean recursos de NASA Visible Earth, incluyendo Blue Marble y Black Marble."], "links": [{ "label": "NASA Visible Earth", "url": "https://visibleearth.nasa.gov/" }] }
+        { "name": "NASA Visible Earth", "description": ["Las visualizaciones terrestres utilizadas en algunas herramientas emplean recursos de NASA Visible Earth, incluyendo Blue Marble y Black Marble."], "links": [{ "label": "NASA Visible Earth", "url": "https://visibleearth.nasa.gov/" }] },
+        {
+          "name": "Astronomy Engine — Don Cross",
+          "description": [
+            "Efemérides topocéntricas del Sol, la Luna y los planetas del mapa, calculadas localmente con Astronomy Engine 2.1.19. Licencia MIT. El catálogo estelar conserva las coordenadas fijas de sus fuentes; no se aplica propagación de épocas."
+          ],
+          "links": [
+            {
+              "label": "Astronomy Engine y licencia",
+              "url": "https://github.com/cosinekitty/astronomy"
+            }
+          ]
+        },
+        {
+          "name": "Stellarium — figuras de constelaciones",
+          "description": [
+            "Figuras adaptadas del catálogo Modern de Stellarium 26.3, equipo Stellarium. CC BY-SA 4.0. Se vincularon anclas con el catálogo de Aquellas Lunas y se añadieron anclas geométricas y centros de etiquetas."
+          ],
+          "links": [
+            {
+              "label": "Stellarium Modern 26.3",
+              "url": "https://github.com/Stellarium/stellarium/tree/v26.3/skycultures/modern"
+            },
+            {
+              "label": "Licencia CC BY-SA 4.0",
+              "url": "https://creativecommons.org/licenses/by-sa/4.0/"
+            }
+          ]
+        },
+        {
+          "name": "ESO/S. Brunier — fondo de Vía Láctea",
+          "description": [
+            "Panorama de Serge Brunier y Frédéric Tapissier, CC BY 4.0. Adaptado a una textura difusa de 2048 × 1024: registro esférico, reducción de estrellas puntuales y suavizado, sin IA. Es un recurso de fondo atribuido, separado de la galería de fotografías propias."
+          ],
+          "links": [
+            {
+              "label": "Imagen original y autoría",
+              "url": "https://www.eso.org/public/images/eso0932a/"
+            },
+            {
+              "label": "Licencia CC BY 4.0",
+              "url": "https://creativecommons.org/licenses/by/4.0/"
+            },
+            {
+              "label": "Condiciones de ESO",
+              "url": "https://www.eso.org/public/outreach/copyright/"
+            }
+          ]
+        }
       ]
     },
     {

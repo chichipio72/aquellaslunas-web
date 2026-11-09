@@ -1,0 +1,39 @@
+<?php
+declare(strict_types=1);
+require_once __DIR__ . '/current-datetime.php';
+require_once __DIR__ . '/asset-url.php';
+require_once __DIR__ . '/location-context.php';
+
+/** The map receives only the active server-resolved observer and public static resources. */
+function astronomyStarMapConfiguration(array $location, array $query): array
+{
+    $now = get_current_datetime((string) $location['timezone']);
+    $context = null;
+    $value = $query['event_time'] ?? null;
+    if (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})$/D', $value)) {
+        try {
+            $instant = new DateTimeImmutable($value);
+            $errors = DateTimeImmutable::getLastErrors();
+            if (is_array($errors) && ($errors['warning_count'] > 0 || $errors['error_count'] > 0)) throw new InvalidArgumentException('Fecha inválida.');
+            $local = $instant->setTimezone(new DateTimeZone((string) $location['timezone']));
+            if ($local->format('Y-m-d') >= '1900-01-02' && $local->format('Y-m-d') <= '2100-12-30') {
+                $context = ['instant' => $instant->format('Y-m-d\TH:i:s.uP'), 'token' => hash('sha256', $value . ':' . (is_scalar($query['event_id'] ?? null) ? (string) $query['event_id'] : ''))];
+            }
+        } catch (Throwable) {}
+    }
+    return [
+        'hasLocation' => ($location['confirmed'] ?? false) === true,
+        'location' => array_intersect_key($location, array_flip(['name','latitude','longitude','elevation_meters','timezone'])),
+        'now' => $now->format('Y-m-d\TH:i:s.uP'),
+        'context' => $context,
+        'return' => astronomyLocationReturnPath($query['return'] ?? null) ?? 'seccion.php?grupo=explore',
+        'instruments' => false, // Web has no global Android visibility-mode preference.
+        'worker' => versionedAssetUrl('assets/js/star-map-worker.js'),
+        'core' => versionedAssetUrl('assets/js/star-map-core.js'),
+        'engine' => versionedAssetUrl('assets/vendor/astronomy-engine/astronomy-2.1.19.min.js'),
+        'stars' => versionedAssetUrl('assets/data/star-map/stars-v1.json'),
+        'starsHash' => '55d35fa3166131d979f733d4942f5715464502192f641fcb0729b4a691c14400',
+        'figures' => versionedAssetUrl('assets/data/star-map/constellations-modern-v1.json'),
+        'texture' => versionedAssetUrl('assets/data/star-map/milky-way-diffuse-v1.webp'),
+    ];
+}

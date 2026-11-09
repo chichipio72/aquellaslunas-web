@@ -20,11 +20,11 @@ function renderAstronomySiteHeader(string $currentSectionId, ?array $location = 
         && (!astronomyLocationIntroWasSeen() || ($location['stored_invalid'] ?? false) === true);
     $requestUri = (string) ($_SERVER['REQUEST_URI'] ?? '/');
     $returnPath = (string) (parse_url($requestUri, PHP_URL_PATH) ?: '/');
-    if (in_array($currentSectionId, ['favorite_moon', 'interactive_moon', 'photography'], true)) {
+    if (in_array($currentSectionId, ['favorite_moon', 'interactive_moon', 'photography', 'star_map'], true)) {
         $returnPath = astronomyLocationReturnPath($requestUri) ?? $returnPath;
     }
     $locationUrl = astronomyInternalUrl($rootPrefix . 'ubicacion.php');
-    if (in_array($currentSectionId, ['notifications', 'favorite_moon', 'interactive_moon', 'photography'], true)) {
+    if (in_array($currentSectionId, ['notifications', 'favorite_moon', 'interactive_moon', 'photography', 'star_map'], true)) {
         $safeReturnPath = astronomyLocationReturnPath($returnPath);
         if ($safeReturnPath !== null) {
             $locationUrl .= (str_contains($locationUrl, '?') ? '&' : '?')

@@ -183,4 +183,14 @@ return [
             runAndroidCommentsMigration($connection);
         },
     ],
+    [
+        'id' => '20261109_star_map_menu',
+        'mode' => 'manual', // Local task must not write the shared menu database.
+        'blocks_tasks' => false,
+        'checksum_file' => __DIR__ . '/register-star-map-menu.php',
+        'run' => static function (PDO $connection): void {
+            require_once __DIR__ . '/register-star-map-menu.php';
+            runStarMapMenuMigration($connection);
+        },
+    ],
 ];

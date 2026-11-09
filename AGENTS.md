@@ -1127,3 +1127,26 @@ estas respuestas con otro modelo. Declarar cobertura/revisión/modelos incluso e
 vacíos, verificar todas las páginas y rechazar cambios no publicados. No agregar
 FastAPI/mini PC como dependencia pública. Publicar sólo los archivos del servicio.
 Contrato y recuperación: [Eventos históricos Android](docs/android-events-history.md).
+
+## 35. Mapa estelar web
+
+`mapa-estelar.php` usa exclusivamente su Worker local y Astronomy Engine JavaScript
+**2.1.19** fijado bajo `assets/vendor/astronomy-engine/`, con licencia MIT. Esta
+superficie conserva el contrato Android y no cambia las fachadas PHP existentes:
+no sustituir silenciosamente cuerpos topocéntricos/GAST por aproximaciones ni
+consultar FastAPI desde el navegador. El lugar y la zona IANA vienen del contexto
+PHP central; el reloj vivo consume `siteTimeContext` y se suspende al ocultarse.
+Las RA/Dec de estrellas, figuras y textura comparten giro fijo literal, sin
+precesión/propagación aplicada sólo a una capa. `stars-v1.json` se genera offline
+con `tools/build-star-map-catalog.py` desde la SQLite de referencia readonly;
+no reintroducir componentes agrupados ni redondear V antes del filtro.
+Conservar los hashes y avisos de recursos CC BY/CC BY-SA; no extender sus licencias
+al resto del proyecto. Sólo magnitud manual es preferencia permanente del mapa;
+las cámaras, tiempo y opciones se restauran por sesión. No añadir caché offline
+al service worker de Push para este mapa. La migración de menú del mapa es manual
+y no debe ejecutarse contra WEB_DB compartida durante pruebas locales.
+
+`tests/site-menu.php` es un test heredado que intenta escribir en WEB_DB:
+no ejecutarlo en el entorno compartido ni habilitar escritura para hacerlo pasar.
+Usar `tests/site-navigation.php` y repositorios/SQLite aislados para comprobaciones.
+Detalles y límites: `docs/mapa-estelar-implementacion-web.md`.

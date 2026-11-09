@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/photography-initial-scene.php';
+require_once __DIR__ . '/star-map-links.php';
 
 /** Shared eligibility and exact context for event actions; never persists location. */
 function astronomyEventToolContext(array $event, array $location): ?array
@@ -80,6 +81,7 @@ function renderAstronomyPlannerLink(?string $url, string $className = ''): void
 }
 function renderAstronomyEventToolLinks(array $event, array $location, string $className = ''): void
 {
+    renderAstronomyStarMapLink(astronomyStarMapEventUrl($event, $location), $className);
     renderAstronomyPlannerLink(astronomyPlannerEventUrl($event, $location), $className);
     renderPhotographyEventLink(photographyEventUrl($event, $location), $className);
 }

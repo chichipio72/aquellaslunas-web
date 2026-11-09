@@ -18,6 +18,7 @@ function astronomySiteSectionCatalog(): array
         'planner' => ['id' => 'planner', 'icon' => 'compass', 'description' => 'Direcciones y horarios para planificar tus observaciones y fotos.', 'label' => 'Planificador', 'url' => 'planificador.php', 'swipe_enabled' => true, 'swipe_order' => 70],
         'photography' => ['id' => 'photography', 'icon' => 'camera', 'description' => 'Prepará una fotografía con el Sol o la Luna en tu escena.', 'label' => 'Fotografía', 'url' => 'fotografia.php', 'swipe_enabled' => false],
         'favorite_moon' => ['id' => 'favorite_moon', 'icon' => 'moon', 'description' => 'Descubrí la Luna de una fecha especial y creá tu wallpaper.', 'label' => 'La Luna de tu fecha favorita', 'url' => 'luna-fecha-favorita.php', 'swipe_enabled' => false],
+        'star_map' => ['id' => 'star_map', 'icon' => 'stars', 'description' => 'Explorá las estrellas, planetas y constelaciones de tu cielo.', 'label' => 'Mapa del cielo', 'url' => 'mapa-estelar.php', 'swipe_enabled' => false],
         'interactive_moon' => ['id' => 'interactive_moon', 'icon' => 'moon', 'description' => 'Recorré el relieve lunar, sus cráteres y los alunizajes.', 'label' => 'Luna interactiva', 'url' => 'luna-interactiva.php', 'swipe_enabled' => false],
         'satellite_stations' => ['id' => 'satellite_stations', 'icon' => 'stars', 'description' => 'Seguí la ISS y Tiangong y sus próximos pasos visibles.', 'label' => 'ISS y Tiangong', 'url' => 'iss-y-tiangong.php', 'swipe_enabled' => false],
         'explorer' => ['id' => 'explorer', 'icon' => 'compass', 'description' => 'Compará ciclos, posiciones y eventos del Sol y la Luna.', 'label' => 'Explorador astronómico', 'url' => 'explorador/', 'swipe_enabled' => false],
@@ -52,7 +53,7 @@ function astronomySiteMenuDefaultAssignments(): array
     $rows = [];
     $groups = [
         'events' => ['today', 'tonight', 'sun_moon', 'events', 'eclipses', 'planner'],
-        'explore' => ['photography', 'favorite_moon', 'interactive_moon', 'satellite_stations', 'explorer', 'content', 'gallery', 'visual_tests', 'moon_songs'],
+        'explore' => ['photography', 'favorite_moon', 'star_map', 'interactive_moon', 'satellite_stations', 'explorer', 'content', 'gallery', 'visual_tests', 'moon_songs'],
         'configuration' => ['location', 'notifications', 'install', 'administration'],
         'about' => ['capabilities', 'sources_credits', 'about'],
     ];
