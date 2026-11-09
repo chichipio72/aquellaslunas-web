@@ -76,14 +76,14 @@
         return unit(add(add(c.f, mul(c.r, p[0] * c.tx)), mul(c.v, -p[1] * c.ty)));
     }
 
-    function clipSegment(a, b, c) {
+    function clipSegment(a, b, c, showGround = true) {
         let lo = 0,
             hi = 1;
         const planes = v => {
                 const z = dot(v, c.f),
                     x = dot(v, c.r),
                     y = dot(v, c.v);
-                return [z - 1e-6, z * c.tx + x, z * c.tx - x, z * c.ty + y, z * c.ty - y, v[2]];
+                return [z - 1e-6, z * c.tx + x, z * c.tx - x, z * c.ty + y, z * c.ty - y, ...(showGround ? [v[2]] : [])];
             },
             pa = planes(a),
             pb = planes(b);
@@ -95,7 +95,8 @@
         return lo <= hi ? [add(a, mul(add(b, mul(a, -1)), lo)), add(a, mul(add(b, mul(a, -1)), hi))] : null;
     }
 
-    function skyPolygon(c) {
+    function skyPolygon(c, showGround = true) {
+        if (!showGround) return [[-1,-1],[1,-1],[1,1],[-1,1]];
         let p = [
                 [-1, -1],
                 [1, -1],
@@ -118,9 +119,9 @@
         return out;
     }
 
-    function arc(a, b) {
-        if (a[2] < 0 && b[2] < 0) return [];
-        if (a[2] < 0 || b[2] < 0) {
+    function arc(a, b, showGround = true) {
+        if (showGround && a[2] < 0 && b[2] < 0) return [];
+        if (showGround && (a[2] < 0 || b[2] < 0)) {
             const t = a[2] / (a[2] - b[2]),
                 v = unit([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, 0]);
             if (a[2] < 0) a = v;
@@ -242,7 +243,22 @@
             .cos(theta)
         ]);
     }
+    // Visual preferences never contain camera, date, event token or temporary ground state.
+    function visualPreferences(saved, legacy = null) {
+        const result = {layers:96, background:'realistic', milky:true, intensity:.65,
+            instruments:false, showGround:true};
+        for (const source of [legacy, saved]) {
+            if (!source || typeof source !== 'object' || Array.isArray(source)) continue;
+            if (Number.isInteger(source.layers) && source.layers >= 0 && source.layers <= 127) result.layers = source.layers;
+            if (['black','realistic'].includes(source.background)) result.background = source.background;
+            for (const key of ['milky','instruments','showGround']) if (typeof source[key] === 'boolean') result[key] = source[key];
+            if (Number.isFinite(source.intensity) && source.intensity >= 0 && source.intensity <= 1) result.intensity = source.intensity;
+        }
+        return result;
+    }
+
     root.StarMapCore = {
+        visualPreferences,
         D,
         clamp,
         wrap,

@@ -25,8 +25,22 @@ $url=astronomyStarMapEventUrl($event,$location,'/astro/eventos.php');
 parse_str((string)parse_url($url,PHP_URL_QUERY),$query);
 mapCheck($query['event_time']==='2026-11-11T04:37:27.000000+00:00','Never photography alternate');
 mapCheck($query['return']==='/astro/eventos.php','Event return');
-mapCheck(astronomyStarMapEventUrl(['type'=>'moonrise','datetime'=>$event['datetime']],$location)===null,'Only conjunctions');
+mapCheck(astronomyStarMapEventUrl(['type'=>'moonrise','datetime'=>$event['datetime']],$location)===null,'Only supported events');
 mapCheck(astronomyStarMapEventUrl(['type'=>'conjunction','datetime'=>'invalid'],$location)===null,'Bad event');
+foreach (['solar_eclipse','lunar_eclipse'] as $kind) {
+    $eclipse = ['type'=>'eclipse','subtype'=>$kind,'datetime'=>'2026-08-12T17:46:03Z','id'=>$kind];
+    $url = astronomyStarMapEventUrl($eclipse,$location,'/astro/eclipses.php?year=2026');
+    parse_str((string) parse_url($url,PHP_URL_QUERY),$parameters);
+    mapCheck($parameters['event_type'] === $kind, 'Eclipse kind retained');
+    mapCheck($parameters['event_time'] === '2026-08-12T17:46:03.000000+00:00', 'Canonical eclipse time');
+    mapCheck($parameters['return'] === '/astro/eclipses.php?year=2026', 'Eclipse origin');
+    $context = astronomyStarMapConfiguration($location,$parameters)['context'];
+    mapCheck($context['kind'] === $kind, 'Context preserves target kind');
+    mapCheck($context['token'] !== $config['context']['token'], 'Different context token');
+    ob_start();renderAstronomyStarMapLink($url);$link = (string) ob_get_clean();
+    mapCheck(str_contains($link,'<svg') && str_contains($link,'Abrir en Mapa del cielo'), 'Shared recognizable icon and accessible name');
+}
+mapCheck(astronomyStarMapEventUrl(['type'=>'eclipse','subtype'=>'unknown','datetime'=>$event['datetime']],$location)===null, 'Reject unknown eclipse');
 mapCheck(!str_contains(json_encode($config), 'VAPID'), 'No private configuration');
 if (extension_loaded('pdo_sqlite')) {
     $db=new PDO('sqlite::memory:');$db->setAttribute(PDO::ATTR_ERRMODE,PDO::ERRMODE_EXCEPTION);

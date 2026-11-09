@@ -17,7 +17,10 @@ function astronomyStarMapConfiguration(array $location, array $query): array
             if (is_array($errors) && ($errors['warning_count'] > 0 || $errors['error_count'] > 0)) throw new InvalidArgumentException('Fecha inválida.');
             $local = $instant->setTimezone(new DateTimeZone((string) $location['timezone']));
             if ($local->format('Y-m-d') >= '1900-01-02' && $local->format('Y-m-d') <= '2100-12-30') {
-                $context = ['instant' => $instant->format('Y-m-d\TH:i:s.uP'), 'token' => hash('sha256', $value . ':' . (is_scalar($query['event_id'] ?? null) ? (string) $query['event_id'] : ''))];
+                $kind = in_array($query['event_type'] ?? null, ['conjunction','solar_eclipse','lunar_eclipse'], true) ? $query['event_type'] : 'conjunction';
+                $object = is_string($query['event_object'] ?? null) && preg_match('/^[a-z_]{1,40}$/D', $query['event_object']) ? $query['event_object'] : null;
+                $context = ['instant' => $instant->format('Y-m-d\TH:i:s.uP'), 'kind' => $kind, 'object' => $object,
+                    'token' => hash('sha256', $value . ':' . (is_scalar($query['event_id'] ?? null) ? (string) $query['event_id'] : '') . ':' . $kind . ':' . ($object ?? ''))];
             }
         } catch (Throwable) {}
     }

@@ -10,7 +10,7 @@ with sync_playwright() as p:
  page.add_init_script('''const OriginalWorker=Worker;window.Worker=class extends OriginalWorker {constructor(...args){super(...args);this.addEventListener('message',e=>{if(e.data.type==='scene')window.__testScene=e.data.scene;if(e.data.type==='background')window.__backgroundDone=Date.now();});}};''')
  def load(url=''):
   page.goto(BASE+'/mapa-estelar.php'+url);page.wait_for_function("document.querySelector('.star-map').dataset.drawn==='true'")
- def state():return page.evaluate("JSON.parse(sessionStorage.getItem('al.star-map.screen.v1'))")
+ def state():return page.evaluate("({...JSON.parse(localStorage.getItem('al.star-map.visual.v1')),...JSON.parse(sessionStorage.getItem('al.star-map.screen.v1'))})")
  def ready():page.wait_for_function("document.querySelector('.star-map-stage').getAttribute('aria-busy')==='false'")
  def options():
   if page.locator('#map-options').is_hidden():page.locator('[data-options]').click()
@@ -28,7 +28,7 @@ with sync_playwright() as p:
  options();page.locator('[data-tab="display"]').click();page.locator('[data-magnitude]').fill('-1.5');locate('ORIÓN');page.locator('[data-results] button').filter(has_text='Orion').first.click();ready();assert state()['layers']&32
  assert page.locator('[data-selection-title]').inner_text()=='Orion';assert 'Sobre el horizonte' in page.locator('[data-selection-description]').inner_text()
  # Every Orion anchor fits circular viewport; geometry remains independent of point filter.
- geom=page.evaluate('''()=>{const C=StarMapCore,s=JSON.parse(sessionStorage.getItem('al.star-map.screen.v1')),f=__testScene.constellations.find(f=>f.id==='Ori'),r=document.querySelector('canvas').getBoundingClientRect(),radius=Math.min(r.width,r.height)/2-28;return {h:f.vectors.map(v=>v[2]),points:f.vectors.map(v=>{const p=C.disk(v);return [r.width/2+radius*(p[0]*s.circle.z+s.circle.p[0]),r.height/2+radius*(p[1]*s.circle.z+s.circle.p[1])];}),w:r.width,hgt:r.height};}''')
+ geom=page.evaluate('''()=>{const C=StarMapCore,s=({...JSON.parse(localStorage.getItem('al.star-map.visual.v1')),...JSON.parse(sessionStorage.getItem('al.star-map.screen.v1'))}),f=__testScene.constellations.find(f=>f.id==='Ori'),r=document.querySelector('canvas').getBoundingClientRect(),radius=Math.min(r.width,r.height)/2-28;return {h:f.vectors.map(v=>v[2]),points:f.vectors.map(v=>{const p=C.disk(v);return [r.width/2+radius*(p[0]*s.circle.z+s.circle.p[0]),r.height/2+radius*(p[1]*s.circle.z+s.circle.p[1])];}),w:r.width,hgt:r.height};}''')
  assert all(h>=0 for h in geom['h']);assert all(0<=x<=geom['w'] and 0<=y<=geom['hgt'] for x,y in geom['points'])
  # Switch, gesture, focal zoom, reset; selection and instant are preserved.
  page.locator('[data-view="directional"]').click();before=state();canvas=page.locator('canvas');box=canvas.bounding_box();page.mouse.move(box['x']+box['width']/2,box['y']+box['height']/2);page.mouse.down();page.mouse.move(box['x']+box['width']/2+60,box['y']+box['height']/2+40,steps=4);page.mouse.up();assert state()['direction']!=before['direction'] and state()['t']==before['t'];page.mouse.wheel(0,-180);page.wait_for_timeout(100);assert state()['direction']['f']<before['direction']['f'];page.locator('[data-reset]').click();assert state()['direction']=={'a':0,'h':30,'f':60}
@@ -59,6 +59,8 @@ with sync_playwright() as p:
  page.reload();page.wait_for_function("document.querySelector('[data-map-status]').textContent.includes('No se pudo abrir el catálogo')")
  assert page.locator('[data-map-status] button').inner_text()=='Reintentar'
  page.unroute('**/stars-v1.json*');page.locator('[data-map-status] button').click();ready();assert page.locator('[data-map-status]').is_hidden()
+ # Reload the Worker with texture disabled so its first load can be tested.
+ options();page.locator('[data-tab="display"]').click();page.locator('[data-milky-way]').uncheck();page.reload();ready()
  # Texture failure is local to the optional layer; retry recovers and clears the error.
  page.route('**/milky-way-diffuse-v1.webp*',lambda route:route.fulfill(status=503,body=''))
  options();page.locator('[data-tab="display"]').click();page.locator('[data-milky-way]').check();page.wait_for_function("document.querySelector('.star-map-layer-error').textContent.includes('Vía Láctea')")

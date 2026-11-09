@@ -79,7 +79,7 @@ async function initialize(config) {
 }
 const arr = v => [v.x, v.y, v.z];
 
-function calculate(t, location, layers) {
+function calculate(t, location, layers, fullSphere = false) {
     const time = A.MakeTime(new Date(t)),
         observer = new A.Observer(location.latitude, location.longitude, location.elevation_meters),
         frame = C.frame(A.SiderealTime(time) * 15, location.latitude, location.longitude),
@@ -136,7 +136,7 @@ function calculate(t, location, layers) {
     const line = (layer, values) => {
         let run = [];
         for (const v of values) {
-            if (v[2] >= 0) run.push(v);
+            if (fullSphere || v[2] >= 0) run.push(v);
             else {
                 if (run.length > 1) lines.push({
                     layer,
@@ -154,18 +154,18 @@ function calculate(t, location, layers) {
         length: b - a + 1
     }, (_, i) => i + a);
     const label = (layer, v, text) => {
-        if (v[2] >= 0) labels.push({
+        if (fullSphere || v[2] >= 0) labels.push({
             layer,
             v,
             text
         });
     };
     if (layers & 1) {
-        for (const h of [15, 30, 45, 60, 75]) {
+        for (const h of (fullSphere ? [-75,-60,-45,-30,-15,15,30,45,60,75] : [15,30,45,60,75])) {
             line(0, range(0, 360).map(a => C.ray(a, h)));
             label(0, C.ray(45, h), h + '°');
         }
-        for (let a = 0; a < 360; a += 30) line(0, range(0, 90).map(h => C.ray(a, h)));
+        for (let a = 0; a < 360; a += 30) line(0, range(fullSphere ? -90 : 0, 90).map(h => C.ray(a, h)));
         for (const a of [30, 120, 210, 300]) label(0, C.ray(a, 4), a + '°');
     }
     if (layers & 2) {
@@ -186,8 +186,8 @@ function calculate(t, location, layers) {
         }));
     }
     if (layers & 16) {
-        line(4, range(0, 90).map(h => C.ray(0, h)));
-        line(4, range(0, 90).map(h => C.ray(180, 90 - h)));
+        line(4, range(fullSphere ? -90 : 0, 90).map(h => C.ray(0, h)));
+        line(4, range(0, fullSphere ? 180 : 90).map(h => C.ray(180, 90 - h)));
     }
     const constellations = [];
     if (figures) {
@@ -208,7 +208,7 @@ function calculate(t, location, layers) {
             });
             if (layers & 32)
                 for (const [a, b] of f.segments) {
-                    const points = C.arc(anchors.get(a), anchors.get(b));
+                    const points = C.arc(anchors.get(a), anchors.get(b), !fullSphere);
                     if (points.length > 1) lines.push({
                         layer: 5,
                         points
@@ -226,6 +226,7 @@ function calculate(t, location, layers) {
         lines,
         labels,
         constellations,
+        fullSphere,
         fraction
     };
 }
@@ -263,7 +264,7 @@ onmessage = async ({
             const id = ++revision; /* yield so obsolete queued requests can invalidate this batch */
             await new Promise(r => setTimeout(r, 0));
             if (id !== revision) return;
-            const scene = calculate(m.t, m.location, m.layers);
+            const scene = calculate(m.t, m.location, m.layers, m.fullSphere === true);
             lastScene = scene;
             if (id === revision) postMessage({
                 type: 'scene',

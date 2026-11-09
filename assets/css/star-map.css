@@ -415,3 +415,5 @@ html.mobile-swipe-navigation-enabled .star-map canvas {
 .star-map-immersive .responsive-navigation {
     display:none!important
 }
+.star-map-selection [data-show-below] { margin-top:7px; max-width:100%; white-space:normal; text-align:left; }
+.star-map-selection [data-eclipse-note] { font-size:11px; line-height:1.35; }

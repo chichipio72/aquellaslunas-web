@@ -25,13 +25,9 @@
             h: 30,
             f: 60
         },
-        layers: 0,
-        background: 'black',
-        milky: false,
-        intensity: .55,
+        ...C.visualPreferences(null),
         selected: null,
         tab: 'references',
-        instruments: false,
         context: null
     });
     let state = defaults(),
@@ -49,8 +45,10 @@
         clock = null,
         searchTimer = null,
         disposed = false;
+    let legacyVisual = null, temporaryGroundHidden = false;
     try {
         const saved = JSON.parse(sessionStorage.getItem('al.star-map.screen.v1'));
+        if (saved && saved.version !== 2) legacyVisual = saved;
         if (saved && T.valid(saved.t, config.location.timezone)) {
             state = {
                 ...state,
@@ -66,7 +64,7 @@
             state.direction = {
                 a: Number(state.direction?.a) >= 0 && Number(state.direction?.a) < 360 ? Number(state
                     .direction.a) : C.wrap(Number(state.direction?.a) || 0),
-                h: C.clamp(Number(state.direction?.h) || 0, 0, 90),
+                h: C.clamp(Number(state.direction?.h) || 0, -90, 90),
                 f: C.clamp(Number(state.direction?.f) || 60, 15, 100)
             };
             state.layers = Number(state.layers) & 127;
@@ -75,6 +73,17 @@
             state.live = state.live === true;
         }
     } catch {}
+    let storedVisual = null;
+    try { storedVisual = JSON.parse(localStorage.getItem('al.star-map.visual.v1')); } catch {}
+    Object.assign(state, C.visualPreferences(storedVisual, legacyVisual));
+    if (state.showGround) state.direction.h = Math.max(0, state.direction.h);
+
+    function groundVisible() { return state.showGround && !temporaryGroundHidden; }
+    function saveVisual() {
+        const visual = C.visualPreferences(state);
+        try { localStorage.setItem('al.star-map.visual.v1', JSON.stringify(visual)); } catch {}
+    }
+    saveVisual();
     let manual = null;
     try {
         const raw = localStorage.getItem('al.star-map.magnitude.v1'),
@@ -100,7 +109,8 @@
 
     function save() {
         try {
-            sessionStorage.setItem('al.star-map.screen.v1', JSON.stringify(state));
+            const {t,live,view,circle,direction,selected,tab,context} = state;
+            sessionStorage.setItem('al.star-map.screen.v1', JSON.stringify({version:2,t,live,view,circle,direction,selected,tab,context}));
         } catch {}
     }
 
@@ -190,10 +200,10 @@
             if (contextualCenter) {
                 state.selected = {
                     type: 'body',
-                    id: 'Moon',
+                    id: config.context?.kind === 'solar_eclipse' ? 'Sun' : 'Moon',
                     located: true
                 };
-                center();
+                centerEvent();
                 contextualCenter = false;
             }
             sync();
@@ -233,7 +243,8 @@
             request: ++request,
             t: state.t,
             location: config.location,
-            layers: state.layers
+            layers: state.layers,
+            fullSphere: state.view === 'directional' && !groundVisible()
         });
         sync();
     }
@@ -272,7 +283,7 @@
     }
 
     function screen(v, extended = false) {
-        if (!extended && v[2] < -1e-12) return null;
+        if (!extended && v[2] < -1e-12 && (state.view === 'circular' || groundVisible())) return null;
         const {
             w,
             h,
@@ -317,7 +328,7 @@
         if (state.view === 'circular') ctx.arc(w / 2 + r * state.circle.p[0], h / 2 + r * state.circle.p[1],
             r * state.circle.z, 0, Math.PI * 2);
         else {
-            const p = C.skyPolygon(projectionCamera());
+            const p = C.skyPolygon(projectionCamera(), groundVisible());
             p.forEach(([x, y], i) => ctx[i ? 'lineTo' : 'moveTo']((x + 1) * w / 2, (y + 1) * h / 2));
             ctx.closePath();
         }
@@ -400,7 +411,7 @@
             let a = points[i - 1],
                 b = points[i];
             if (state.view === 'directional') {
-                const clipped = C.clipSegment(a, b, camera);
+                const clipped = C.clipSegment(a, b, camera, groundVisible());
                 if (!clipped) {
                     active = false;
                     continue;
@@ -451,7 +462,7 @@
                         [box[2], box[1]],
                         [box[0], box[3]],
                         [box[2], box[3]]
-                    ].some(p => screenRay(p)[2] < 0)) continue;
+                    ].some(p => (state.view === 'circular' || groundVisible()) && screenRay(p)[2] < 0)) continue;
             }
             boxes.push(box);
             ctx.textAlign = 'center';
@@ -597,7 +608,7 @@
     }
 
     function height(h) {
-        return h > 85 ? 'Prácticamente encima nuestro' : h > 60 ? 'Muy alto' : h > 30 ? 'Alto' : h > 10 ?
+        return h < 0 ? 'Bajo el horizonte' : h > 85 ? 'Prácticamente encima nuestro' : h > 60 ? 'Muy alto' : h > 30 ? 'Alto' : h > 10 ?
             'A media altura' : 'Bajo';
     }
 
@@ -627,7 +638,7 @@
         if (type === 'body') return (h.h < 0 ? status : cardinal(h.a) + ' · ' + (h.h > 60 ? 'Muy alto' :
             height(h.h))) + ' · Magnitud ' + formatNumber(o.m) + (o.id === 'Moon' ? ' · ' + Math.round(
             o.fraction * 100) + '% iluminada' : '');
-        return 'Magnitud del punto ' + formatNumber(o.m, 2) + ' · ' + o.constellation + (located ? ' · ' +
+        return 'Magnitud del punto ' + formatNumber(o.m, 2) + ' · ' + o.constellation + (located || h.h < 0 ? ' · ' +
             status + (o.m > limit() ? ' · Fuera del límite de magnitud' : '') : '') + (o.identity && o
             .identity.id !== o.id ? ' · Punto representado: ' + o.name : '');
     }
@@ -654,6 +665,8 @@
             .dataset.instruments));
         $$('[data-background]').forEach(b => b.setAttribute('aria-pressed', b.dataset.background === state
             .background));
+        $('[data-ground]').checked = groundVisible();
+        $('[data-restore-ground]').hidden = state.view !== 'directional' || groundVisible();
         $('[data-milky-way]').checked = state.milky;
         $('[data-intensity]').value = state.intensity;
         $('[data-magnitude]').value = limit();
@@ -664,6 +677,9 @@
         $$('[data-panel]').forEach(p => p.hidden = p.dataset.panel !== state.tab);
         const o = selectedObject();
         selection.hidden = !o;
+        const target = o?.center ?? o?.v;
+        $('[data-show-below]').hidden = !target || target[2] >= 0 || (state.view === 'directional' && !groundVisible());
+        $('[data-eclipse-note]').hidden = !config.context?.kind?.endsWith('_eclipse');
         if (o) {
             $('[data-selection-title]').textContent = o.title;
             $('[data-selection-description]').textContent = description(state.selected.type, o, state.selected
@@ -680,7 +696,7 @@
         if (!o) return;
         let v = o.center ?? o.v,
             h = C.horizontal(v);
-        h.h = Math.max(0, h.h);
+        h.h = C.clamp(h.h, state.view === 'directional' && !groundVisible() ? -90 : 0, 90);
         v = C.ray(h.a, h.h);
         const p = C.disk(v);
         if (state.view === 'circular') {
@@ -711,7 +727,42 @@
         draw();
     }
 
+    function centerEvent() {
+        const kind = config.context?.kind;
+        const targets = [scene.objects.find(b => b.id === (kind === 'solar_eclipse' ? 'Sun' : 'Moon'))];
+        if (kind === 'solar_eclipse') targets.push(scene.objects.find(b => b.id === 'Moon'));
+        if (kind === 'conjunction' && config.context.object) {
+            const term = C.normalize(config.context.object);
+            const body = allowedBodies().find(b => C.normalize(b.id) === term);
+            const star = [...stars.values()].find(s => [s.title,...s.aliases].some(a => C.normalize(a) === term));
+            if (body) targets.push(body);
+            else if (star) targets.push({v:scene.byStar.get(star.render ?? star.id)});
+        }
+        const vectors = targets.filter(o => o?.v).map(o => o.v);
+        if (!vectors.length) return;
+        const centerVector = C.unit(vectors.reduce(C.add, [0,0,0]));
+        const h = C.horizontal(centerVector), minAltitude = state.view === 'directional' && !groundVisible() ? -90 : 0;
+        const aim = C.ray(h.a, Math.max(minAltitude, h.h));
+        const radius = Math.max(...vectors.map(v => Math.acos(C.clamp(C.dot(v,centerVector),-1,1))/C.D));
+        const fov = C.clamp(2*Math.atan(Math.tan(Math.max(5,radius)*C.D)/Math.min(1,dimensions.w/dimensions.h))/C.D*1.12+4,15,100);
+        if (state.view === 'directional') state.direction = {a:h.a,h:Math.max(minAltitude,h.h),f:fov};
+        else {
+            const p = C.disk(aim), visible = vectors.filter(v => v[2]>=0);
+            const distance = visible.length ? Math.max(...visible.map(v => Math.hypot(...C.add(C.disk(v),C.mul(p,-1))))) : 1;
+            const z = C.clamp(.82/Math.max(distance,.12),2,8);
+            state.circle = {z,p:C.mul(p,-z)};
+        }
+    }
+
+    function restoreTemporaryGround() {
+        const wasHidden = temporaryGroundHidden;
+        temporaryGroundHidden = false;
+        if (groundVisible()) state.direction.h = Math.max(0, state.direction.h);
+        return wasHidden;
+    }
+
     function select(type, id, located = false) {
+        const restored = restoreTemporaryGround();
         state.selected = {
             type,
             id,
@@ -721,6 +772,7 @@
             state.layers |= 32;
             calculate();
         }
+        if (restored) calculate();
         if (located) center();
         else {
             sync();
@@ -730,6 +782,7 @@
 
     function changeTime(t, live = false) {
         if (!T.valid(t, zone)) return;
+        restoreTemporaryGround();
         state.t = t;
         state.live = live;
         scheduleClock();
@@ -819,9 +872,9 @@
         if (b.dataset.view === 'directional' && state.circle.z > 1) {
             const h = C.horizontal(C.diskRay(C.mul(state.circle.p, -1 / state.circle.z)));
             state.direction.a = h.a;
-            state.direction.h = C.clamp(h.h, 0, 90);
+            state.direction.h = C.clamp(h.h, groundVisible() ? 0 : -90, 90);
         } else if (b.dataset.view === 'circular') {
-            const p = C.disk(C.ray(state.direction.a, state.direction.h)),
+            const p = C.disk(C.ray(state.direction.a, Math.max(0, state.direction.h))),
                 z = Math.max(2, state.circle.z);
             state.circle = {
                 z,
@@ -829,6 +882,7 @@
             };
         }
         state.view = b.dataset.view;
+        calculate();
         sync();
         draw();
     });
@@ -864,10 +918,12 @@
     });
     $$('[data-layer]').forEach(b => b.onchange = () => {
         state.layers ^= 1 << Number(b.dataset.layer);
+        saveVisual();
         calculate();
     });
     $$('[data-instruments]').forEach(b => b.onclick = () => {
         state.instruments = b.dataset.instruments === 'true';
+        saveVisual();
         if (!state.instruments && state.selected?.type === 'body' && ['Uranus', 'Neptune'].includes(
                 state.selected.id)) state.selected = null;
         sync();
@@ -875,11 +931,13 @@
     });
     $$('[data-background]').forEach(b => b.onclick = () => {
         state.background = b.dataset.background;
+        saveVisual();
         sync();
         draw();
     });
     $('[data-milky-way]').onchange = e => {
         state.milky = e.target.checked;
+        saveVisual();
         if (!state.milky && $('.star-map-layer-error').textContent.startsWith(
                 'No se pudo cargar la Vía Láctea.')) layerError('');
         sync();
@@ -887,6 +945,7 @@
     };
     $('[data-intensity]').oninput = e => {
         state.intensity = Number(e.target.value);
+        saveVisual();
         save();
         draw();
     };
@@ -911,11 +970,28 @@
         $('[data-info-dialog]').showModal();
     };
     $('[data-clear]').onclick = () => {
+        if (restoreTemporaryGround()) calculate();
         state.selected = null;
         sync();
         draw(false);
     };
     $('[data-center]').onclick = center;
+    function setGround(value) {
+        temporaryGroundHidden = false;
+        state.showGround = value;
+        if (value) state.direction.h = Math.max(0, state.direction.h);
+        saveVisual();
+        calculate(); sync(); draw();
+    }
+    $('[data-ground]').onchange = e => setGround(e.target.checked);
+    $('[data-restore-ground]').onclick = () => setGround(true);
+    $('[data-show-below]').onclick = () => {
+        temporaryGroundHidden = true;
+        state.view = 'directional';
+        center();
+        calculate();
+    };
+
     $('[data-locate]').onclick = () => {
         closeOptions();
         $('[data-search-dialog]').showModal();
@@ -1111,7 +1187,7 @@
             const q = Math.tan(state.direction.f * C.D / 2);
             state.direction.a = C.wrap(state.direction.a - Math.atan(2 * delta[0] * q / dimensions.h) / C.D);
             state.direction.h = C.clamp(state.direction.h + Math.atan(2 * delta[1] * q / dimensions.h) / C.D,
-                0, 90);
+                groundVisible() ? 0 : -90, 90);
             state.direction.f = C.clamp(2 * Math.atan(q / k) / C.D, 15, 100);
         }
         save();
@@ -1147,7 +1223,8 @@
     });
 
     function pick(p) {
-        if (!scene || screenRay(p)[2] < 0) {
+        if (!scene || ((state.view === 'circular' || groundVisible()) && screenRay(p)[2] < 0)) {
+            if (restoreTemporaryGround()) calculate();
             state.selected = null;
             sync();
             draw(false);
@@ -1172,6 +1249,7 @@
         })));
         if (o) select('star', o.id);
         else {
+            if (restoreTemporaryGround()) calculate();
             state.selected = null;
             sync();
             draw(false);

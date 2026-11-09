@@ -112,3 +112,70 @@ persistida y el default de sólo lectura activo. HTTP local confirmó la tarjeta
 Explorar. La preview local iniciada en el turno anterior se retiró completamente:
 el acceso usa las tablas y el cargador comunes. Queda resuelto el pendiente de alta
 del menú mencionado en el cierre original; no se desplegaron archivos.
+
+
+## Mejora web de preferencias, eventos y suelo — 9 de noviembre de 2026
+
+Adaptación del pedido Android: se reutiliza localStorage, no DataStore ni cambios
+en Android. Implementado únicamente en la web, sin cambios de DB ni despliegue.
+
+- Nuevos usuarios: figuras + nombres (máscara 96), fondo realista, Vía Láctea
+  activada e intensidad 0,65 en vez de 0,55. Se refuerza su contraste visual con
+  el control existente, sin alterar la textura ni el modelo atmosférico.
+- `al.star-map.visual.v1` guarda capas, fondo, Vía Láctea/intensidad, instrumentos
+  y suelo. Se conserva la clave de magnitud. El estado de pantalla usa versión 2
+  bajo su clave anterior, con fecha/cámara/selección/token/pestaña, sin preferencias.
+  Se migran las opciones válidas del estado legado de sesión antes de separarlas;
+  false, cero y ajustes previos no se reemplazan por los defaults nuevos. La web
+  anterior no guardaba esas opciones entre sesiones, por lo que sólo pueden
+  recuperarse los valores que aún estén disponibles en el navegador.
+- Conjunciones: misma fecha canónica y retorno; encuadre puntual Luna + planeta
+  o estrella si el catálogo ofrece el objeto (sin añadir cúmulos nuevos).
+  Eclipses solares: encuadre Sol + Luna; lunares: Luna. Se usa el máximo canónico
+  entregado por el evento, no se sustituye por una oportunidad fotográfica ni se
+  redefine como un contacto local. Enlaces con el icono común de estrellas en
+  las acciones existentes y en tarjetas/detalle de Eclipses. Los diagramas
+  especializados se conservan y la ficha contextual aclara el tamaño ilustrativo.
+- «Mostrar suelo» está activado inicialmente. Desactivarlo habilita cámara
+  direccional −90°..90°, selección/dibujo y referencias del hemisferio inferior;
+  la línea del horizonte se sigue dibujando. La circular conserva recorte superior.
+- La ficha de un objeto buscado bajo el horizonte ofrece «Ocultar suelo y mostrar
+  objeto»: pasa a direccional y centra sus coordenadas reales sin mover el tiempo.
+  El override dura en esa selección/página y en inmersión, pero termina al cerrar
+  o sustituir la selección, cambiar el tiempo, recargar o pulsar Mostrar suelo.
+  No se escribe como preferencia permanente. El botón superior permite recuperar
+  el suelo; la casilla de Visualización permite una elección manual persistente.
+- Se conservó el reloj que ya existía. No se añadieron modos acelerados, controles
+  nuevos de tiempo real ni trayectorias planetarias.
+
+### Validación acotada
+
+- Sintaxis JavaScript (los tres scripts modificados): `node --check` OK.
+- PHP en Docker: sintaxis de página/configuración/enlaces OK; `tests/star-map.php`
+  normal y con `php -n`: **34 aserciones OK**, incluidos los dos tipos de eclipse,
+  segundos canónicos, retorno seguro, tokens y SVG accesible.
+- `tests/star-map-improvements-browser.py`: **12 aserciones puras** de defaults,
+  migración/validación y geometría bajo horizonte; casos de persistencia en una
+  página nueva, conservación de estado legado, separación de cámara y preferencias;
+  conjunciones y ambos eclipses con retorno y token que no se reaplica: OK.
+- El recorrido breve de suelo verificó dibujo real de Polaris bajo horizonte en
+  Canvas, instante inalterado, preferencias intactas, restauración, elección manual,
+  cámara negativa, circular e inmersión y ancho móvil 390 px: OK, sin errores JS.
+  Se corrigió un error de sintaxis sólo en la instrumentación del test y se repitió
+  únicamente ese caso con `--case ground`. Además, `--case event-below` confirmó
+  que el encuadre contextual respeta suelo desactivado y centra la Luna real bajo
+  el horizonte. No se repitieron los recorridos ya aprobados.
+- Sin capturas ni recorridos exploratorios. Chromium headless local en el contenedor
+  temporal `star-map-browser-review` permanece ejecutándose para continuación de QA;
+  la página funcional está en `http://127.0.0.1:18080/mapa-estelar.php`. No se abrió
+  ni modificó un emulador Android. Sigue pendiente una revisión visual humana en
+  dispositivos físicos y otros motores de navegador.
+
+Archivos del cambio: `assets/js/star-map-core.js`, `star-map.js`,
+`star-map-worker.js`, `assets/css/star-map.css`, `mapa-estelar.php`,
+`includes/star-map.php`, `includes/star-map-links.php`, `eclipses.php`,
+`includes/eclipse-detail-component.php`, `tests/star-map.php`,
+`tests/star-map-improvements-browser.py`, los helpers de lectura de estado de los
+dos tests de navegador anteriores (adaptados sin repetir sus recorridos extensos),
+esta documentación y la regla permanente
+35 de `AGENTS.md`. No se incorporan modificaciones ajenas preexistentes.

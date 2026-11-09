@@ -1141,8 +1141,15 @@ precesión/propagación aplicada sólo a una capa. `stars-v1.json` se genera off
 con `tools/build-star-map-catalog.py` desde la SQLite de referencia readonly;
 no reintroducir componentes agrupados ni redondear V antes del filtro.
 Conservar los hashes y avisos de recursos CC BY/CC BY-SA; no extender sus licencias
-al resto del proyecto. Sólo magnitud manual es preferencia permanente del mapa;
-las cámaras, tiempo y opciones se restauran por sesión. No añadir caché offline
+al resto del proyecto. Las preferencias visuales viven en localStorage separado
+(`al.star-map.visual.v1`); la magnitud conserva su clave propia. Fecha, cámara,
+selección y token contextual permanecen en sessionStorage, nunca en preferencias.
+Migrar las opciones legadas sin sobrescribir elecciones válidas. El suelo sólo
+limita el horizonte de la vista direccional; la circular conserva su hemisferio
+superior. «Ocultar suelo y mostrar objeto» es un override transitorio sin escritura
+de preferencias. Los enlaces de conjunciones/eclipses usan el instante canónico,
+la ubicación activa y retorno interno validado; el mapa no simula contactos de
+eclipse con sus discos ilustrativos. No añadir caché offline
 al service worker de Push para este mapa. La migración de menú del mapa es manual
 y no debe ejecutarse contra WEB_DB compartida durante pruebas locales.
 

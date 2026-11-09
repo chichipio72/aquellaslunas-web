@@ -65,13 +65,14 @@ with sync_playwright() as p:
  page.goto(BASE+'/mapa-estelar.php?debug_now=2026-11-09T03:00:00Z')
  page.wait_for_function("document.querySelector('.star-map').dataset.drawn==='true'")
  assert page.locator('.star-map').get_attribute('data-points')=='8387'
- assert not any('milky-way-diffuse' in url for url in requests),'texture must be lazy'
+ assert page.locator('[data-milky-way]').is_checked(),'new default enables the texture'
+ # The texture is still requested only when enabled; the fresh default now enables it.
  def options():
   if page.locator('#map-options').is_hidden():page.locator('[data-options]').click()
  def locate(q):
   options();page.locator('[data-locate]').click();page.locator('[data-search]').fill(q)
   page.wait_for_timeout(200)
- def state():return page.evaluate("JSON.parse(sessionStorage.getItem('al.star-map.screen.v1'))")
+ def state():return page.evaluate("({...JSON.parse(localStorage.getItem('al.star-map.visual.v1')),...JSON.parse(sessionStorage.getItem('al.star-map.screen.v1'))})")
  def change(unit,sign):
   old=page.locator('.star-map').get_attribute('data-scene-instant')
   page.locator(f'[data-step="{unit}"][data-direction="{sign}"]').click()
