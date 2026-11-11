@@ -20,6 +20,12 @@ sitemapAssert(
     substr_count($xml, $photographyEntry) === 1,
     'Fotografía debe aparecer exactamente una vez con su URL canonical.'
 );
+$starMapCanonical = aquellasLunasCanonicalUrl('/mapa-estelar.php');
+$starMapEntry = '<loc>' . htmlspecialchars($starMapCanonical, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</loc>';
+sitemapAssert(
+    substr_count($xml, $starMapEntry) === 1,
+    'El mapa estelar debe aparecer exactamente una vez con su URL canonical.'
+);
 sitemapAssert(
     !str_contains($xml, '/admin/')
         && !str_contains($xml, '/includes/')

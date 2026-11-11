@@ -16,6 +16,7 @@ function aquellasLunasSitemapEntries(array $catalog): array
         '/sol-y-luna.php',
         '/luna-fecha-favorita.php',
         '/luna-interactiva.php',
+        '/mapa-estelar.php',
         '/cielo-de-hoy.php',
         '/cielo-de-esta-noche.php',
         '/eventos.php',
