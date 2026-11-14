@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/api-config.php';
+require_once __DIR__ . '/aquellos-cielos.php';
 
 // El motor astronómico se despliega fuera de vendor/. Su carga no debe depender
 // de que Composer haya regenerado el mapa PSR-4 en el servidor de producción.

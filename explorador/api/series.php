@@ -33,6 +33,8 @@ try {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
         JsonResponse::send(['error' => 'Método no permitido.'], $requestStarted, 405);
     }
+    require_once dirname(__DIR__,2).'/includes/aquellos-cielos.php';
+    if (aquellosCielosLunarExplorer($_GET,false)) exit;
     $catalog = new VariableCatalog();
     $mode = $_GET['modo'] ?? 'diario';
     if (!is_string($mode) || !in_array($mode, ['diario', 'extremos'], true)) {

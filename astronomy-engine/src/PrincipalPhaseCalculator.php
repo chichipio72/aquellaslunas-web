@@ -13,6 +13,8 @@ final class PrincipalPhaseCalculator
     /** @return list<array{type:string,dateTime:DateTimeImmutable}> */
     public function between(DateTimeImmutable $start,DateTimeImmutable $end):array
     {
+        if (function_exists('aquellosCielosScientific')) { $remote=\aquellosCielosScientific('PrincipalPhaseCalculator','between',func_get_args()); if ($remote!==null) return $remote; }
+
         $start=$start->setTimezone(new DateTimeZone('UTC'));$end=$end->setTimezone(new DateTimeZone('UTC'));$year=(int)$start->format('Y');$month=(int)$start->format('n');$estimate=($year+($month-1)/12-2000)*12.3685;$first=(int)floor($estimate)-2;$last=$first+(int)ceil(($end->getTimestamp()-$start->getTimestamp())/86400/29.53)+5;$events=[];
         for($lunation=$first;$lunation<=$last;$lunation++)foreach([[0.0,'new_moon'],[0.25,'first_quarter'],[0.5,'full_moon'],[0.75,'last_quarter']] as [$fraction,$type]){$date=$this->phase($lunation+$fraction,$fraction);if($date>=$start&&$date<$end)$events[]=['type'=>$type,'dateTime'=>$date];}
         usort($events,static fn(array $a,array $b):int=>$a['dateTime']<=>$b['dateTime']);return$events;

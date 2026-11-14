@@ -29,6 +29,8 @@ final class MoonDiskAppearanceCalculator
     /** @return array<string,mixed> */
     public function calculate(DateTimeImmutable $instant, AstronomyObserver $observer, bool $geocentricView = false): array
     {
+        if (function_exists('aquellosCielosScientific')) { $remote=\aquellosCielosScientific('MoonDiskAppearanceCalculator','calculate',func_get_args()); if ($remote!==null) return $remote; }
+
         $utc = $instant->setTimezone(new DateTimeZone('UTC'));
         $moon = $this->moon->calculate(
             $utc,

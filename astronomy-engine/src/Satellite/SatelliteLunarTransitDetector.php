@@ -20,6 +20,11 @@ final readonly class SatelliteLunarTransitDetector
     /** @param array<string,Tle> $satellites */
     public function search(AstronomyObserver $observer, DateTimeImmutable $start, int $hours, array $satellites): SatelliteLunarSearchResult
     {
+        if(function_exists('aquellosCielosTypedOperation')){
+            $remote=\aquellosCielosTypedOperation('satellite-lunar-search',['observer'=>\aquellosCielosObserverPayload($observer),'instant'=>$start->format(DATE_ATOM),'hours'=>$hours,'satellites'=>\aquellosCielosTlePayload($satellites),'dut1_seconds'=>$this->dut1Seconds]);
+            if($remote instanceof SatelliteLunarSearchResult)return $remote;
+        }
+
         $shared = $this->detector->search($observer, $start, $hours, $satellites, [new MoonTransitTargetProvider()]);
         $events = array_map(static fn(SatelliteTransitEvent $event): SatelliteLunarApproachEvent => new SatelliteLunarApproachEvent(
             $event->satellite, $event->satelliteName, $event->classification, $event->maximum, $event->entry, $event->exit,

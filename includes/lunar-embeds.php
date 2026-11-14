@@ -289,6 +289,8 @@ function lunarLibrationEmbedPayload(DateTimeImmutable $instant, AstronomyObserve
 /** Compact server-calculated geometry shared by interactive continuation and video. */
 function lunarLibrationSamples(DateTimeImmutable $start, DateTimeImmutable $end, AstronomyObserver $observer, bool $geocentric): array
 {
+    if(function_exists('aquellosCielosOwnerOperation')){$remote=aquellosCielosOwnerOperation('appearance-series',['start'=>$start->format(DATE_ATOM),'end'=>$end->format(DATE_ATOM),'observer'=>aquellosCielosObserverPayload($observer),'geocentric'=>$geocentric],180);if($remote!==null)return$remote;}
+
     $calculator = new MoonDiskAppearanceCalculator();
     $durationSeconds = $end->getTimestamp() - $start->getTimestamp();
     if ($durationSeconds <= 0 || $durationSeconds > 32 * 86400) throw new InvalidArgumentException('Intervalo de apariencia lunar inválido.');
@@ -327,6 +329,7 @@ function earthMoonEmbedPayload(DateTimeImmutable $instant, AstronomyObserver $ob
     $initialProgress = ($instant->getTimestamp() - $cycle['start']->getTimestamp()) / $durationSeconds;
     $samples = [];
     $sampleCount = 121;
+    if(function_exists('aquellosCielosScientificPrefetch')){$tasks=[];for($i=0;$i<$sampleCount;$i++){$at=$cycle['start']->modify('+'.(string)(int)round($durationSeconds*$i/($sampleCount-1)).' seconds');$tasks[]=['class'=>'MoonDiskAppearanceCalculator','method'=>'calculate','arguments'=>[$at,$observer]];$tasks[]=['class'=>'MeeusLunarCalculator','method'=>'calculate','arguments'=>[$at->setTimezone(new DateTimeZone('UTC')),0.0,0.0,0.0]];}aquellosCielosScientificPrefetch($tasks);}
     $selectedGeometry = $appearanceCalculator->calculate($instant, $observer);
     $fixedCelestialNorthScreenAngle = (float) $selectedGeometry['orientation']['celestial_north_screen_angle_degrees'];
     $signedAngle = static function (float $angle): float {

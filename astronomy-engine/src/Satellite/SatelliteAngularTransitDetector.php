@@ -42,6 +42,10 @@ final class SatelliteAngularTransitDetector
     public function search(AstronomyObserver $observer, DateTimeImmutable $start, int $hours, array $satellites,
         array $targets, array $satelliteWarnings = [], array $targetWarnings = []): SatelliteTransitSearchResult
     {
+        if(function_exists('aquellosCielosTypedOperation')){
+            $remote=\aquellosCielosTypedOperation('satellite-search',['observer'=>\aquellosCielosObserverPayload($observer),'instant'=>$start->format(DATE_ATOM),'hours'=>$hours,'satellites'=>\aquellosCielosTlePayload($satellites),'targets'=>array_map(static fn($target)=>$target->body(),$targets),'dut1_seconds'=>$this->dut1Seconds,'satellite_warnings'=>$satelliteWarnings,'target_warnings'=>$targetWarnings]);
+            if($remote instanceof SatelliteTransitSearchResult)return $remote;
+        }
         if ($hours < 1 || $hours > 48) throw new InvalidArgumentException('Search hours must be between 1 and 48.');
         if ($satellites === [] || $targets === []) throw new InvalidArgumentException('Satellites and target bodies are required.');
         foreach ($satellites as $id => $tle) if (!is_string($id) || $id === '' || !$tle instanceof Tle) throw new InvalidArgumentException('Invalid satellite catalog.');

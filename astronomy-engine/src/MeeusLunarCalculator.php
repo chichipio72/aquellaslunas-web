@@ -45,6 +45,8 @@ final class MeeusLunarCalculator
         float $longitudeDegrees,
         float $elevationMeters = 0.0,
     ): LunarPosition {
+        if (function_exists('aquellosCielosScientific')) { $remote=\aquellosCielosScientific('MeeusLunarCalculator','calculate',func_get_args()); if ($remote!==null) return $remote; }
+
         $this->validate($latitudeDegrees, $longitudeDegrees, $elevationMeters);
         $utc = $dateTime->setTimezone(new DateTimeZone('UTC'));
         $jd = 2440587.5 + (float) $utc->format('U.u') / 86400.0;

@@ -62,6 +62,10 @@ final class AstronomyEventsFacade
         string|array|null $types = null,
         array $options = [],
     ): array {
+        if (function_exists('aquellosCielosOwnerOperation')) {
+            $remote=\aquellosCielosOwnerOperation('events',['date'=>$startDate->setTimezone($observer->timezone)->format('Y-m-d'),'observer'=>\aquellosCielosObserverPayload($observer),'days'=>$days,'types'=>$types,'options'=>$options],120);
+            if ($remote!==null) return $remote;
+        }
         if ($days < 1 || $days > self::MAX_DAYS) {
             throw new InvalidArgumentException('Days must be between 1 and 366.');
         }

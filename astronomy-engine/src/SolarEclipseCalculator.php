@@ -10,6 +10,8 @@ final class SolarEclipseCalculator
     /** @return list<SolarEclipse> */
     public function events(DateTimeImmutable $start,DateTimeImmutable $end):array
     {
+        if (function_exists('aquellosCielosScientific')) { $remote=\aquellosCielosScientific('SolarEclipseCalculator','events',func_get_args()); if ($remote!==null) return $remote; }
+
         $utc=new DateTimeZone('UTC');$start=$start->setTimezone($utc);$end=$end->setTimezone($utc);if($end<=$start)throw new InvalidArgumentException('Eclipse interval end must be after start.');$estimate=((int)$start->format('Y')+((int)$start->format('n')-1)/12-2000)*12.3685;$first=(int)floor($estimate)-2;$count=(int)ceil(((float)$end->format('U.u')-(float)$start->format('U.u'))/86400/29.53)+5;$events=[];
         for($k=$first;$k<=$first+$count;$k++){$event=$this->eclipse((float)$k);if($event!==null&&$event->maximum>=$start&&$event->maximum<$end)$events[]=$event;}
         usort($events,static fn(SolarEclipse $a,SolarEclipse $b):int=>$a->maximum<=>$b->maximum);return$events;

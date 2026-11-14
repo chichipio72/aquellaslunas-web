@@ -24,6 +24,8 @@ final class MoonBrightLimbCalculator
     /** @return array{phase_angle_degrees:float,bright_limb_angle_degrees:float,rotation_degrees:float,moon_altitude_degrees:float,moon_azimuth_degrees:float,sun_altitude_degrees:float,sun_azimuth_degrees:float} */
     public function calculate(DateTimeImmutable $instant, AstronomyObserver $observer): array
     {
+        if(function_exists('aquellosCielosScientific')){$remote=\aquellosCielosScientific('MoonBrightLimbCalculator','calculate',func_get_args());if($remote!==null)return$remote;}
+
         $utc = $instant->setTimezone(new DateTimeZone('UTC'));
         $date = $utc->format('Y-m-d');
         if ($date < '1900-01-01' || $date > '2050-12-31') {

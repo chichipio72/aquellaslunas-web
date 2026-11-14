@@ -48,6 +48,7 @@ function moonDailyMotionOptions(array $query, array $location, DateTimeImmutable
     $hours = [];
     // A single local observing night, including civil, nautical and astronomical twilight.
     // Sampling selectable clock times also handles polar days/nights without invented rise/set times.
+    if(function_exists('aquellosCielosScientificPrefetch')){$tasks=[];for($m=720;$m<2160;$m+=15){$clock=sprintf('%02d:%02d',intdiv($m%1440,60),$m%60);$d=$m>=1440?$reference->modify('+1 day')->format('Y-m-d'):$date;$at=new DateTimeImmutable($d.' '.$clock,$zone);if($at->format('Y-m-d H:i')!==$d.' '.$clock)continue;$tasks[]=['class'=>'MeeusSolarPositionCalculator','method'=>'calculate','arguments'=>[$at,$location['latitude'],$location['longitude'],$location['elevation_meters']??0]];}aquellosCielosScientificPrefetch($tasks);}
     for ($minute = 720; $minute < 2160; $minute += 15) {
         $clock = sprintf('%02d:%02d', intdiv($minute % 1440, 60), $minute % 60);
         $nightDate = $minute >= 1440 ? $reference->modify('+1 day')->format('Y-m-d') : $date;
@@ -92,6 +93,7 @@ function moonDailyMotionPayload(array $options, array $location): array
     if ($options['hours'] !== []) {
         $day = $cycle['start']->setTimezone($zone)->setTime(12, 0)->modify('-1 day');
         $last = $cycle['end']->setTimezone($zone)->setTime(12, 0);
+        if(function_exists('aquellosCielosScientificPrefetch')){$tasks=[];$obs=new \AstronomyEngine\Facade\AstronomyObserver($lat,$lon,$zone->getName(),$elevation);for($d=$day;$d<=$last;$d=$d->modify('+1 day')){$actual=$options['minute']>=1440?$d->modify('+1 day'):$d;$wall=$actual->format('Y-m-d').' '.$options['time'];$at=new DateTimeImmutable($wall,$zone);if($at->format('Y-m-d H:i')!==$wall||$at<$cycle['start']||$at>=$cycle['end'])continue;$args=[$at,$lat,$lon,$elevation];foreach(['MeeusLunarCalculator','MeeusSolarPositionCalculator']as$class)$tasks[]=['class'=>$class,'method'=>'calculate','arguments'=>$args];$tasks[]=['class'=>'MoonBrightLimbCalculator','method'=>'calculate','arguments'=>[$at,$obs]];foreach(ConjunctionCatalog::targets()as$t)$tasks[]=['class'=>'LunarEventCalculator','method'=>'conjunctionVisualGeometry','arguments'=>[$at,$t->id,$lat,$lon,$elevation]];}aquellosCielosScientificPrefetch($tasks);}
         for (; $day <= $last; $day = $day->modify('+1 day')) {
             $actualDay = $options['minute'] >= 1440 ? $day->modify('+1 day') : $day;
             $wallTime = $actualDay->format('Y-m-d') . ' ' . $options['time'];
@@ -159,6 +161,7 @@ function moonDailyMotionPayload(array $options, array $location): array
     $centuries = (2440587.5 + (float) $middle->format('U.u') / 86400 - 2451545) / 36525;
     $epsilon = deg2rad(23 + (26 + (21.448 - $centuries * (46.815 + $centuries * (0.00059 - 0.001813 * $centuries))) / 60) / 60);
     $ecliptic = [];
+    if(function_exists('aquellosCielosScientificPrefetch')){$tasks=[];for($l=0;$l<=360;$l+=2){$lambda=deg2rad($l);$eq=new EquatorialCoordinates(rad2deg(atan2(sin($lambda)*cos($epsilon),cos($lambda))),rad2deg(asin(sin($lambda)*sin($epsilon))));$tasks[]=['class'=>'LunarEventCalculator','method'=>'horizontal','arguments'=>[$eq,$middle,$lat,$lon]];}aquellosCielosScientificPrefetch($tasks);}
     for ($longitude = 0; $longitude <= 360; $longitude += 2) {
         $lambda = deg2rad($longitude);
         $eq = new EquatorialCoordinates(rad2deg(atan2(sin($lambda) * cos($epsilon), cos($lambda))), rad2deg(asin(sin($lambda) * sin($epsilon))));

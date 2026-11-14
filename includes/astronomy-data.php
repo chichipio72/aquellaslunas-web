@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/api-client.php';
+require_once __DIR__ . '/aquellos-cielos.php';
 require_once __DIR__ . '/web-database.php';
 require_once __DIR__ . '/astronomy-trace.php';
 require_once dirname(__DIR__) . '/vendor/autoload.php';
@@ -137,6 +138,19 @@ function astronomyDataApiFallback(string $path, array $parameters, string $label
 /** @return array<string,mixed> */
 function astronomyDataResolveUntraced(string $functionality, callable $phpCalculation, string $path, array $parameters, string $label, int $timeout, ?callable $validator = null): array
 {
+    if (aquellosCielosEngineEnabled($functionality)) {
+        $ownerStarted=hrtime(true);
+        try {
+            $ownerResult=aquellosCielosGeneral($functionality,$parameters,$timeout);
+            if (!is_array($ownerResult)) throw new UnexpectedValueException('Invalid unified astronomy result.');
+            if ($validator!==null) $validator($ownerResult);
+            astronomyRecordDiagnostic(['label'=>$label,'requested_source'=>'aquellos_cielos','used_source'=>'aquellos_cielos','source_ms'=>(hrtime(true)-$ownerStarted)/1_000_000,'total_ms'=>(hrtime(true)-$ownerStarted)/1_000_000,'result_count'=>astronomyDataResultCount($ownerResult)]);
+            return $ownerResult;
+        } catch (Throwable $ownerError) {
+            error_log('Unified astronomy technical failure; retaining the configured transition provider: '.get_class($ownerError));
+            astronomyRecordDiagnostic(['label'=>$label,'requested_source'=>'aquellos_cielos','used_source'=>'transition_fallback','fallback_from'=>'aquellos_cielos','technical_error'=>get_class($ownerError)]);
+        }
+    }
     $requestedSource = astronomyDataSourceFor($functionality);
     $operationStarted = hrtime(true);
     if ($requestedSource === 'api') {
@@ -309,6 +323,7 @@ function astronomyDataAltitudeProfile(array $location, string $date, string $tar
 function astronomyDataTonight(array $location, string $date, string $detail, string $label, int $timeout = 12, ?DateTimeImmutable $now = null, ?callable $resolver = null): array
 {
     $parameters = ['date' => $date, 'detail' => $detail] + astronomyDataLocationParameters($location);
+    if ($now!==null) $parameters['now']=$now->format(DateTimeInterface::ATOM);
     $calculator = new TonightCalculator();
     $portable = null;
     $resolver ??= 'astronomyDataResolve';
@@ -335,7 +350,7 @@ function astronomyDataTonight(array $location, string $date, string $detail, str
     );
     // Refresh both halves together: older API eligibility must not suppress portable scenes.
     if (($result['moon_encounter_policy_version'] ?? null) !== TonightCalculator::MOON_ENCOUNTER_POLICY_VERSION
-        || !is_array($result['moon_encounters'] ?? null) || !is_array($result['moon_scenes'] ?? null) || $now !== null) {
+        || !is_array($result['moon_encounters'] ?? null) || !is_array($result['moon_scenes'] ?? null) || ($now !== null && !aquellosCielosEngineEnabled('tonight'))) {
         if (!is_array($portable)) {
             $portable = $calculator->calculate(
                 new DateTimeImmutable($date, new DateTimeZone((string) $location['timezone'])),

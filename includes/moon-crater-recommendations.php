@@ -53,6 +53,7 @@ function moonCraterRecommendations(?array $tonightData, array $location, DateTim
     $bestInstant = null;
     $bestAltitude = -90.0;
     $sampleStart = $now > $start ? $now : $start;
+    if(function_exists('aquellosCielosScientificPrefetch')){$tasks=[];for($at=$sampleStart;$at<=$end;$at=$at->modify('+30 minutes'))$tasks[]=['class'=>'MeeusLunarCalculator','method'=>'calculate','arguments'=>[$at,$observer->latitudeDegrees,$observer->longitudeDegrees,$observer->elevationMeters]];aquellosCielosScientificPrefetch($tasks);}
     for ($instant = $sampleStart; $instant <= $end; $instant = $instant->modify('+30 minutes')) {
         $position = $moonCalculator->calculate(
             $instant,

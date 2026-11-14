@@ -21,6 +21,8 @@ final class SolarEclipseShadowGeometry
     /** @return array<string,mixed> */
     public function calculate(DateTimeImmutable $instant): array
     {
+        if (function_exists('aquellosCielosScientific')) { $remote=\aquellosCielosScientific('SolarEclipseShadowGeometry','calculate',func_get_args()); if ($remote!==null) return $remote; }
+
         $utc = $instant->setTimezone(new DateTimeZone('UTC'));
         $position = $this->positions->calculate($utc);
         $jd = 2440587.5 + (float) $utc->format('U.u') / 86400.0;
@@ -85,6 +87,8 @@ final class SolarEclipseShadowGeometry
 
     public function contactMetric(DateTimeImmutable $instant, string $kind): float
     {
+        if (function_exists('aquellosCielosScientific')) { $remote=\aquellosCielosScientific('SolarEclipseShadowGeometry','contactMetric',func_get_args()); if ($remote!==null) return $remote; }
+
         $geometry = $this->calculate($instant);
         $radius = $kind === 'core'
             ? (float) $geometry['core_radius_at_earth_plane_km']

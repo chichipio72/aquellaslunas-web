@@ -57,6 +57,12 @@ function photographyAstronomicalScene(DateTimeImmutable $instant, array $locatio
         (float) $location['latitude'], (float) $location['longitude'],
         (string) $location['timezone'], (float) ($location['elevation_meters'] ?? 0.0)
     );
+    if(function_exists('aquellosCielosScientificPrefetch')){
+        $args=[$instant,$observer->latitudeDegrees,$observer->longitudeDegrees,$observer->elevationMeters];
+        $tasks=[['class'=>'MeeusLunarCalculator','method'=>'calculate','arguments'=>$args],['class'=>'MeeusSolarPositionCalculator','method'=>'calculate','arguments'=>$args],['class'=>'MoonDiskAppearanceCalculator','method'=>'calculate','arguments'=>[$instant,$observer]]];
+        foreach(ConjunctionCatalog::targets() as $target)$tasks[]=['class'=>'ApproximatePlanetCalculator','method'=>$target->kind==='planet'?'target':'fixed','arguments'=>[$target->kind==='planet'?$target->id:$target,$instant]];
+        aquellosCielosScientificPrefetch($tasks);
+    }
     $moonPosition = (new MeeusLunarCalculator())->calculate(
         $instant, $observer->latitudeDegrees, $observer->longitudeDegrees, $observer->elevationMeters
     );

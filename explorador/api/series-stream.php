@@ -83,6 +83,8 @@ try {
         explorerStreamEmit(['type' => 'error', 'message' => 'Método no permitido.']);
         exit;
     }
+    require_once dirname(__DIR__,2).'/includes/aquellos-cielos.php';
+    if (aquellosCielosLunarExplorer($_GET,true)) exit;
     $catalog = new VariableCatalog();
     $extrema = null;
     $mode = $_GET['modo'] ?? 'diario';

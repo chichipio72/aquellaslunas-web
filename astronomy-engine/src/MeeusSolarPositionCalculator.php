@@ -25,6 +25,8 @@ final class MeeusSolarPositionCalculator implements SolarPositionCalculator
         float $longitudeDegrees,
         float $elevationMeters = 0.0,
     ): SolarPosition {
+        if (function_exists('aquellosCielosScientific')) { $remote=\aquellosCielosScientific('MeeusSolarPositionCalculator','calculate',func_get_args()); if ($remote!==null) return $remote; }
+
         $this->validateObserver($latitudeDegrees, $longitudeDegrees, $elevationMeters);
 
         $utc = $dateTime->setTimezone(new DateTimeZone('UTC'));

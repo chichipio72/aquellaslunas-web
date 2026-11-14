@@ -14,6 +14,18 @@ use AstronomyEngine\Satellite\Sgp4\Sgp4Propagator;
 /** @return array<string,mixed> */
 function satelliteStationsVisualizationPayload(array $location, DateTimeImmutable $instant): array
 {
+    if (function_exists('aquellosCielosOwnerOperation')) {
+        $remote=\aquellosCielosOwnerOperation('stations',['instant'=>$instant->format(DATE_ATOM),'observer'=>$location],180);
+        if ($remote!==null) {
+            foreach ($remote['satellites'] as $id=>&$entry) {$entry['label']=$id==='iss'?'ISS':'Tiangong';$entry['color']=$id==='iss'?'#f3c75d':'#68c9ff';} unset($entry);
+            $remote['observer']['name']=(string)$location['name'];$bands=[];
+            foreach ($remote['transit_events'] as $event) if (($event['target_body']??null)==='moon' && new DateTimeImmutable($event['maximum'])<=$instant->modify('+3 hours')) $bands[]=['satellite'=>$event['satellite'],'maximum_utc'=>$event['maximum'],'center_latitude'=>(float)$location['latitude'],'center_longitude'=>(float)$location['longitude'],'half_width_degrees'=>2.2];
+            unset($remote['transit_events']);$remote['transit_bands']=$bands;
+            $remote['band_note']='La banda es una guía visual centrada en la ubicación del observador; no representa una franja cartográfica calculada.';
+            return $remote;
+        }
+    }
+
     $utc = $instant->setTimezone(new DateTimeZone('UTC'));
     $observer = new AstronomyObserver(
         (float) $location['latitude'], (float) $location['longitude'], (string) $location['timezone'],
