@@ -46,6 +46,10 @@ function astronomyTonightObservationalRequest(
     int $timeout = 12,
     ?callable $requester = null
 ): array {
+    if($requester===null&&function_exists('aquellosCielosOwnerOperation')&&aquellosCielosEngineEnabled('observational-tonight')){
+        $owned=astronomyTraceExecute('tonight',$label,['endpoint'=>'owner/observational-tonight','timeout_seconds'=>$timeout],$location,static fn()=>aquellosCielosOwnerOperation('observational-tonight',['instant'=>$now->format(DATE_ATOM),'now'=>$now->format(DATE_ATOM),'observer'=>['latitude'=>(float)$location['latitude'],'longitude'=>(float)$location['longitude'],'elevation_meters'=>(float)($location['elevation_meters']??$location['elevation']??0),'timezone'=>$location['timezone']],'options'=>['detail'=>$detail]],$timeout));
+        if(is_array($owned)&&is_string($owned['date']??null)&&is_array($owned['data']['night']??null))return$owned;
+    }
     $timezone = new DateTimeZone((string) $location['timezone']);
     $localNow = $now->setTimezone($timezone);
     $requester ??= static fn(string $date, string $requestLabel): ?array => astronomyTonightRequest(

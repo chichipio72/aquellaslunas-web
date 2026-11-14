@@ -146,6 +146,7 @@ $tonightDateParam = $dateParam;
 $hasApiError = false;
 
 $homePageProfileAstronomyStarted = hrtime(true);
+aquellosCielosPrefetchHome($common,$location,$now,['today'=>$showHomeTodayCard,'tonight'=>$showHomeTonightCard]);
 $homePageProfileAstronomyDetails = [];
 $homeAstronomyOperation = static function (string $key, callable $operation) use (&$homePageProfileAstronomyDetails) {
     $started = hrtime(true);
@@ -317,6 +318,7 @@ $moonHorizonEvents = array_values(array_filter([
     $nextMoonSet !== null ? ['kind' => 'set', 'date' => $nextMoonSet] : null,
 ]));
 usort($moonHorizonEvents, static fn(array $a, array $b): int => $a['date'] <=> $b['date']);
+aquellosCielosPrefetchHomeActions($upcomingEvents,$moonHorizonEvents,$location,$showHomeTonightCard?$tonightData:null,$now);
 if ($moonInstant !== null) {
     $moonSituation = $moonVisibilityReading !== null ? moonVisibilitySummary($moonVisibilityReading) : astronomyEditorialText('moon.observation.unknown');
 }

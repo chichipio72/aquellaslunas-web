@@ -42,10 +42,13 @@ function moonVisibilityReading(DateTimeImmutable $now, array $location, ?string 
     $search = new LunarSearch($provider);
     $time = LunarTime::fromDate($now);
     if ($time < LunarTime::MIN || $time + 604800 * LunarTime::SECOND > LunarTime::MAX) throw new OutOfRangeException('Full visibility search outside supported range.');
-    $current = $search->evaluate($time);
+    $ownerParameters=['instant'=>$now->format('Y-m-d\\TH:i:s.uP'),'observer'=>aquellosCielosObserverPayload($observer)];
+    $ownerCurrent=aquellosCielosOwnerOperation('visibility-evaluate',$ownerParameters,12);
+    $current=is_array($ownerCurrent['current']??null)?moonVisibilityStorage($ownerCurrent['current'],true):$search->evaluate($time);
+    $ownerPositions=(int)($ownerCurrent['positions']??0);
     if (LunarSearch::visible($current)) {
         return ['current' => $current, 'opportunity' => null, 'riseNote' => null, 'showBlock' => false,
-            'cost' => ['cache' => 'current_visible', 'positions' => $provider->positionCalls, 'milliseconds' => (hrtime(true) - $started) / 1e6]];
+            'cost' => ['cache' => 'current_visible', 'positions' => $provider->positionCalls+$ownerPositions, 'milliseconds' => (hrtime(true) - $started) / 1e6]];
     }
     static $version;
     if ($version === null) {
@@ -54,7 +57,7 @@ function moonVisibilityReading(DateTimeImmutable $now, array $location, ?string 
         $version = hash('sha256', implode('', array_map('hash_file', array_fill(0, count($files), 'sha256'), $files)) . timezone_version_get());
     }
     $zoneRules = json_encode($observer->timezone->getTransitions(intdiv(LunarTime::MIN, LunarTime::SECOND), intdiv(LunarTime::MAX, LunarTime::SECOND)), JSON_THROW_ON_ERROR);
-    $key = hash('sha256', $version . $zoneRules . bin2hex(pack('E3', $observer->latitudeDegrees, $observer->longitudeDegrees, $observer->elevationMeters)) . $observer->timezone->getName());
+    $key = hash('sha256', $version . ($ownerCurrent['model_fingerprint']??'transition') . $zoneRules . bin2hex(pack('E3', $observer->latitudeDegrees, $observer->longitudeDegrees, $observer->elevationMeters)) . $observer->timezone->getName());
     $cachePath ??= sys_get_temp_dir() . '/aquellas-lunas-moon-visibility-' . substr(hash('sha256', dirname(__DIR__)), 0, 16) . '.json';
     $handle = is_link($cachePath) ? false : @fopen($cachePath, 'c+');
     $locked = $handle !== false && flock($handle, LOCK_EX);
@@ -74,6 +77,11 @@ function moonVisibilityReading(DateTimeImmutable $now, array $location, ?string 
             $reading = moonVisibilityStorage($entry['reading'], true);
             $cached = true;
         } else {
+            $ownerReading=aquellosCielosOwnerOperation('visibility-reading',$ownerParameters,20);
+            if(is_array($ownerReading)&&isset($ownerReading['current'])){
+                $reading=moonVisibilityStorage($ownerReading,true);$ownerPositions+=(int)($reading['positions']??0);unset($reading['positions']);
+                if($reading['opportunity']!==null&&isset($reading['positionProbe']))$reading['positionText']=moonVisibilityPosition($reading['opportunity']['atStart'],$reading['positionProbe']);unset($reading['positionProbe']);
+            }else{
             $reading = $search->next($time);
             try { $reading['riseNote'] = $search->riseNote($reading); }
             catch (Exception) { $reading['riseNote'] = null; }
@@ -82,6 +90,7 @@ function moonVisibilityReading(DateTimeImmutable $now, array $location, ?string 
                 $op = $reading['opportunity'];
                 $probe = min($op['startInclusive'] + 300 * LunarTime::SECOND, $op['endExclusive'] - 1);
                 $reading['positionText'] = moonVisibilityPosition($op['atStart'], $search->evaluate($probe));
+            }
             }
             $midnight = LunarTime::fromDate($now->setTimezone($observer->timezone)->setTime(0, 0)->modify('+1 day'));
             // No-result forecasts retain their original search limit; no rolling seven-day claim.
@@ -101,7 +110,7 @@ function moonVisibilityReading(DateTimeImmutable $now, array $location, ?string 
     }
     $reading['current'] = $current;
     if ($current['moonAltitudeDegrees'] >= 0) $reading['riseNote'] = null;
-    $reading['cost'] = ['cache' => $cached ? 'hit' : 'miss', 'positions' => $provider->positionCalls, 'milliseconds' => (hrtime(true) - $started) / 1e6];
+    $reading['cost'] = ['cache' => $cached ? 'hit' : 'miss', 'positions' => $provider->positionCalls+$ownerPositions, 'milliseconds' => (hrtime(true) - $started) / 1e6];
     return $reading;
 }
 

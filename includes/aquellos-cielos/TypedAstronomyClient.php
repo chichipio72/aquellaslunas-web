@@ -6,12 +6,18 @@ require_once __DIR__.'/TypedResult.php';
 final readonly class TypedAstronomyClient
 {
     private AstronomyClient $http;
-    public function __construct(string $baseUrl,private string $namespace='Chichipios\\Astronomy\\',int $timeout=90) {$this->http=new AstronomyClient($baseUrl,$timeout);}
+    public function __construct(string $baseUrl,private string $namespace='Chichipios\\Astronomy\\',int $timeout=90,?string $resolveIp=null) {$this->http=new AstronomyClient($baseUrl,$timeout,$resolveIp);}
     public function calculate(string $operation,array $parameters): mixed
     {
         $response=$this->http->calculate(['operation'=>$operation,'format'=>'typed-v1']+$parameters);
         if (!array_key_exists('data',$response)) throw new \RuntimeException('Missing typed astronomy payload.');
         return TypedResult::decode($response['data'],$this->namespace);
+    }
+    public function calculateBatch(array $requests):array
+    {
+        foreach($requests as&$request)$request=['format'=>'typed-v1']+$request;unset($request);
+        $results=$this->http->calculateBatch($requests);$decoded=[];
+        foreach($results as$key=>$result){if(isset($result['error'])||!array_key_exists('data',$result))throw new \RuntimeException('Typed astronomy batch item failed: '.$key);$decoded[$key]=TypedResult::decode($result['data'],$this->namespace);}return$decoded;
     }
     public function calculateProgress(string $operation,array $parameters,?callable $progress=null,?callable $onDay=null,?callable $onPoint=null): mixed
     {

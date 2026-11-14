@@ -49,6 +49,12 @@ function moonCraterRecommendations(?array $tonightData, array $location, DateTim
         $timezone,
         (float) ($location['elevation_meters'] ?? 0),
     );
+    $sampleStart=$now>$start?$now:$start;
+    $owned=$sampleStart<$end?aquellosCielosOwnerOperation('lunar-observation',['start'=>$sampleStart->format('Y-m-d\\TH:i:s.uP'),'end'=>$end->format('Y-m-d\\TH:i:s.uP'),'observer'=>aquellosCielosObserverPayload($observer)],20):null;
+    if(is_array($owned)&&array_key_exists('selected',$owned)){
+        if($owned['selected']===null)return[];
+        $bestInstant=(new DateTimeImmutable($owned['selected']['instant']))->setTimezone($observer->timezone);$bestAltitude=$owned['selected']['altitude'];$appearance=$owned['selected']['appearance'];
+    }else{
     $moonCalculator = new MeeusLunarCalculator();
     $bestInstant = null;
     $bestAltitude = -90.0;
@@ -69,6 +75,7 @@ function moonCraterRecommendations(?array $tonightData, array $location, DateTim
     if ($bestInstant === null) return [];
 
     $appearance = (new MoonDiskAppearanceCalculator())->calculate($bestInstant, $observer);
+    }
     $observerVector = array_values($appearance['surface_geometry']['subobserver']['body_fixed_unit_vector']);
     $solarVector = array_values($appearance['surface_geometry']['subsolar']['body_fixed_unit_vector']);
     $recommendations = [];

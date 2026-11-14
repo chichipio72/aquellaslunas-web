@@ -7,7 +7,7 @@ require_once __DIR__ . '/photography-initial-scene.php';
 require_once __DIR__ . '/star-map-links.php';
 
 /** Shared eligibility and exact context for event actions; never persists location. */
-function astronomyEventToolContext(array $event, array $location): ?array
+function astronomyEventToolContext(array $event, array $location,?array &$plannedTasks=null): ?array
 {
     static $cache = [];
     $key = hash('sha256', serialize([$event, $location]));
@@ -23,10 +23,12 @@ function astronomyEventToolContext(array $event, array $location): ?array
         $moment = $canonical; $objects = []; $horizon = false; $geometry = null;
         if ($kind === 'conjunction') {
             if (!in_array($subtype, photographySelectableObjectIds(), true)) return $cache[$key] = null;
+            if($plannedTasks!==null){$plannedTasks[]=['class'=>'PhotographyPlanner','method'=>'photographyConjunctionObservableMoment','arguments'=>[$canonical,$location,$subtype]];return null;}
             $observation = photographyConjunctionObservableMoment($canonical, $location, $subtype);
             if ($observation === null) return $cache[$key] = null;
             $moment = $observation['moment']; $geometry = $observation['geometry']; $objects = [$subtype];
         } elseif (in_array($kind, ['moonrise', 'moonset'], true)) {
+            if($plannedTasks!==null){$plannedTasks[]=['class'=>'PhotographyPlanner','method'=>'photographyMoonHorizonMoment','arguments'=>[$canonical,$location,$kind]];return null;}
             $moment = photographyMoonHorizonMoment($canonical, $location, $kind);
             if ($moment === null) return $cache[$key] = null;
             $horizon = true;

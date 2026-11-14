@@ -1229,3 +1229,9 @@ SQLite estelar. Contrato y validación: `docs/cometas-mapa-cielo.md`.
 ## Niveles de uso Android
 
 La política de niveles tiene contrato, revisión y almacenamiento independientes en includes/android/usage-policy.php y storage/android-usage-policy/. Nunca desplegar storage/ ni mezclar estas reglas con config operativa, artículos o menú PHP. Los IDs conocidos y catálogo se versionan con Android; publicar snapshots completos y restaurar como revisión nueva. El nivel personal se confirma sólo en Android. Detalles: docs/android-usage-policy.md.
+
+## Transporte al motor compartido (2026-11-14)
+
+Aquellos Cielos ejecuta los algoritmos. El cliente se mantiene en `/srv/proyectos/aquelloscielos/clients/php` y se distribuye con su herramienta; no editar sólo la copia de AL. En producción se admite `resolve_ip` en la configuración privada para conectar al origen manteniendo HTTPS, hostname, SNI y validación TLS; el tráfico público conserva Cloudflare. Reutilizar conexiones y resultados exactos durante una petición, agrupar operaciones relacionadas y ejecutar las búsquedas por muestras en el propietario. No redondear instantes/coordenadas ni sustituir la reevaluación actual de visibilidad por un pronóstico almacenado. Preservar contratos, fallback y presentación.
+
+Mediciones, límites y reversión de esta versión: `docs/latencia-motor/README.md` en Aquellos Cielos.
