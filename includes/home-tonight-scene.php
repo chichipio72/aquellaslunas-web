@@ -227,6 +227,7 @@ function homeTonightFullMoonObservationMoment(?array $data, DateTimeImmutable $n
     if ($start >= $nightEnd) return null;
     $calculator = new \AstronomyEngine\MeeusLunarCalculator();
     $best = null;
+    if(function_exists('aquellosCielosScientificPrefetch')){$tasks=[];for($at=$start;$at<=$nightEnd;$at=$at->modify('+15 minutes'))$tasks[]=['class'=>'MeeusLunarCalculator','method'=>'calculate','arguments'=>[$at,$latitude,$longitude,$elevationMeters]];aquellosCielosScientificPrefetch($tasks);}
     for ($instant = $start; $instant <= $nightEnd; $instant = $instant->modify('+15 minutes')) {
         $position = $calculator->calculate($instant, $latitude, $longitude, $elevationMeters);
         if ($position->altitudeDegrees < 0.0 || ($best !== null && $position->altitudeDegrees <= $best['position']->altitudeDegrees)) continue;

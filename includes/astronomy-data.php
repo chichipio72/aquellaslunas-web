@@ -110,6 +110,7 @@ function astronomyDataLocationParameters(array $location): array
         'latitude' => (float) $location['latitude'],
         'longitude' => (float) $location['longitude'],
         'timezone' => (string) $location['timezone'],
+        'elevation_meters' => (float) ($location['elevation_meters'] ?? $location['elevation'] ?? 0.0),
     ];
 }
 
@@ -147,11 +148,13 @@ function astronomyDataResolveUntraced(string $functionality, callable $phpCalcul
             astronomyRecordDiagnostic(['label'=>$label,'requested_source'=>'aquellos_cielos','used_source'=>'aquellos_cielos','source_ms'=>(hrtime(true)-$ownerStarted)/1_000_000,'total_ms'=>(hrtime(true)-$ownerStarted)/1_000_000,'result_count'=>astronomyDataResultCount($ownerResult)]);
             return $ownerResult;
         } catch (Throwable $ownerError) {
+            $GLOBALS['ac_owner_circuit_open']=true;$GLOBALS['ac_owner_failures'][]=['operation'=>$functionality,'message'=>$ownerError->getMessage()];
             error_log('Unified astronomy technical failure; retaining the configured transition provider: '.get_class($ownerError));
             astronomyRecordDiagnostic(['label'=>$label,'requested_source'=>'aquellos_cielos','used_source'=>'transition_fallback','fallback_from'=>'aquellos_cielos','technical_error'=>get_class($ownerError)]);
         }
     }
-    $requestedSource = astronomyDataSourceFor($functionality);
+    $ownerConfigured=(aquellosCielosEngineConfig()['enabled']??false)===true;
+    $requestedSource = $ownerConfigured?'php':astronomyDataSourceFor($functionality);
     $operationStarted = hrtime(true);
     if ($requestedSource === 'api') {
         try {
@@ -211,6 +214,7 @@ function astronomyDataResolveUntraced(string $functionality, callable $phpCalcul
         return $result;
     } catch (Throwable $exception) {
         error_log('Aquellas Lunas PHP astronomy ' . $label . ' error; using API fallback: ' . $exception->getMessage());
+        if($ownerConfigured)throw new RuntimeException('Unified astronomy and its PHP transition provider are unavailable.',0,$exception);
         $fallbackLabel = $label . ' API fallback';
         $result = astronomyDataApiFallback($path, $parameters, $fallbackLabel, $timeout);
         if ($validator !== null) {

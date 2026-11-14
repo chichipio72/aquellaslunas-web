@@ -25,6 +25,8 @@ final class SolarDayCalculator
         float $longitudeDegrees,
         float $elevationMeters = 0.0,
     ): SolarDay {
+        if(function_exists('aquellosCielosScientific')){$remote=\aquellosCielosScientific('SolarDayCalculator','calculate',func_get_args());if($remote!==null)return$remote;}
+
         $zone = $localDate->getTimezone();
         $start = new DateTimeImmutable($localDate->format('Y-m-d') . ' 00:00:00', $zone);
         $end = $start->modify('+1 day');

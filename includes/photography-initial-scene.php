@@ -16,6 +16,8 @@ const PHOTOGRAPHY_INITIAL_NEAR_HORIZON_DEGREES = 20.0;
 
 function photographyConjunctionGeometry(DateTimeImmutable $instant, array $location, string $objectId): ?array
 {
+    if(function_exists('aquellosCielosScientific')){$args=func_get_args();$remote=aquellosCielosScientific('PhotographyPlanner','photographyConjunctionGeometry',$args);if($remote!==null||aquellosCielosScientificResultAvailable('PhotographyPlanner','photographyConjunctionGeometry',$args))return$remote;}
+
     $targets = [];
     foreach (\AstronomyEngine\ConjunctionCatalog::targets() as $target) $targets[$target->id] = $target;
     if (!isset($targets[$objectId])) return null;
@@ -47,6 +49,8 @@ function photographyConjunctionGeometry(DateTimeImmutable $instant, array $locat
 /** Same observability policy for incoming links and the initial resolver. */
 function photographyInitialGeometryIsObservable(array $geometry, bool $relocated = false): bool
 {
+    if(function_exists('aquellosCielosScientific')){$args=func_get_args();$remote=aquellosCielosScientific('PhotographyPlanner','photographyInitialGeometryIsObservable',$args);if($remote!==null||aquellosCielosScientificResultAvailable('PhotographyPlanner','photographyInitialGeometryIsObservable',$args))return$remote;}
+
     return ($geometry['moon_visible'] ?? false)
         && (float) $geometry['target_altitude_degrees'] > 0.0
         && (float) $geometry['sun_altitude_degrees'] <= PHOTOGRAPHY_SECONDARY_OBJECT_MAX_SOLAR_ALTITUDE_DEGREES
@@ -57,6 +61,8 @@ function photographyInitialGeometryIsObservable(array $geometry, bool $relocated
 /** Exact input first, then nearest simultaneous observable scene, at minute resolution. */
 function photographyObservableObjectsMoment(DateTimeImmutable $reference, array $location, array $objectIds): ?array
 {
+    if(function_exists('aquellosCielosScientific')){$args=func_get_args();$remote=aquellosCielosScientific('PhotographyPlanner','photographyObservableObjectsMoment',$args);if($remote!==null||aquellosCielosScientificResultAvailable('PhotographyPlanner','photographyObservableObjectsMoment',$args))return$remote;}
+
     static $cache = [];
     $key = serialize([$reference->format(DATE_ATOM), $location, $objectIds]);
     if (array_key_exists($key, $cache)) return $cache[$key];
@@ -80,12 +86,16 @@ function photographyObservableObjectsMoment(DateTimeImmutable $reference, array 
 
 function photographyConjunctionObservableMoment(DateTimeImmutable $maximum, array $location, string $objectId): ?array
 {
+    if(function_exists('aquellosCielosScientific')){$args=func_get_args();$remote=aquellosCielosScientific('PhotographyPlanner','photographyConjunctionObservableMoment',$args);if($remote!==null||aquellosCielosScientificResultAvailable('PhotographyPlanner','photographyConjunctionObservableMoment',$args))return$remote;}
+
     return photographyObservableObjectsMoment($maximum->setTimezone(new DateTimeZone($location['timezone'])), $location, [$objectId]);
 }
 
 /** One altitude search for incoming crossings and menu initialization. */
 function photographyMoonClearMoment(DateTimeImmutable $reference, array $location, array $directions): ?array
 {
+    if(function_exists('aquellosCielosScientific')){$args=func_get_args();$remote=aquellosCielosScientific('PhotographyPlanner','photographyMoonClearMoment',$args);if($remote!==null||aquellosCielosScientificResultAvailable('PhotographyPlanner','photographyMoonClearMoment',$args))return$remote;}
+
     $calculator = new \AstronomyEngine\MeeusLunarCalculator();
     $best = null;
     for ($minute = 1; $minute <= PHOTOGRAPHY_MOON_CLEAR_SEARCH_MINUTES; $minute++) {
@@ -104,6 +114,8 @@ function photographyMoonClearMoment(DateTimeImmutable $reference, array $locatio
 
 function photographyMoonHorizonMoment(DateTimeImmutable $event, array $location, string $kind): ?DateTimeImmutable
 {
+    if(function_exists('aquellosCielosScientific')){$args=func_get_args();$remote=aquellosCielosScientific('PhotographyPlanner','photographyMoonHorizonMoment',$args);if($remote!==null||aquellosCielosScientificResultAvailable('PhotographyPlanner','photographyMoonHorizonMoment',$args))return$remote;}
+
     $calculator = new \AstronomyEngine\MeeusLunarCalculator();
     $position = static fn(DateTimeImmutable $t) => $calculator->calculate($t, (float) $location['latitude'], (float) $location['longitude'], (float) ($location['elevation_meters'] ?? 0));
     $initial = $position($event);
@@ -115,6 +127,8 @@ function photographyMoonHorizonMoment(DateTimeImmutable $event, array $location,
 
 function photographyNextMoonrise(DateTimeImmutable $after, array $location): ?DateTimeImmutable
 {
+    if(function_exists('aquellosCielosScientific')){$args=func_get_args();$remote=aquellosCielosScientific('PhotographyPlanner','photographyNextMoonrise',$args);if($remote!==null||aquellosCielosScientificResultAvailable('PhotographyPlanner','photographyNextMoonrise',$args))return$remote;}
+
     $calculator = new \AstronomyEngine\LunarDayCalculator(new \AstronomyEngine\MeeusLunarCalculator());
     $day = $after->setTimezone(new DateTimeZone($location['timezone']))->setTime(0, 0);
     for ($offset = 0; $offset < 28; $offset++) {

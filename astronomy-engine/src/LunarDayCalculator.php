@@ -16,6 +16,8 @@ final class LunarDayCalculator
 
     public function calculate(DateTimeImmutable $localDate,float $latitude,float $longitude,float $elevation=0.0): LunarDay
     {
+        if(function_exists('aquellosCielosScientific')){$remote=\aquellosCielosScientific('LunarDayCalculator','calculate',func_get_args());if($remote!==null)return$remote;}
+
         $zone=$localDate->getTimezone();
         $start=new DateTimeImmutable($localDate->format('Y-m-d').' 00:00:00',$zone);
         $end=$start->modify('+1 day');

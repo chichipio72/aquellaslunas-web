@@ -109,6 +109,15 @@ if ($moonImageRequestedSource === 'static') {
   }
 }
 
+// Rendering stays in this consumer; its astronomical orientation comes from the owner.
+if((aquellosCielosEngineConfig()['enabled']??false)===true){
+    try{
+        $render=(new \AstronomyEngine\MoonImageRenderer())->render($apiParameters);
+        header('Content-Type: image/png');header('Cache-Control: public, max-age=900');header('X-Content-Type-Options: nosniff');
+        sendMoonImageDiagnosticHeaders('php-render-owner-geometry',$moonImageOperationStarted);echo $render->png;exit;
+    }catch(Throwable $renderError){error_log('Owner-based Moon rendering transition: '.get_class($renderError));serveMoonImageFallback();}
+}
+
 try {
     $apiConfig = loadAstronomyApiConfig();
 } catch (Throwable $exception) {

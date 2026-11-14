@@ -11,6 +11,7 @@ function aquellosCielosEngineConfig(): array
 }
 function aquellosCielosEngineEnabled(string $operation): bool
 {
+    if(($GLOBALS['ac_owner_circuit_open']??false)===true)return false;
     $config=aquellosCielosEngineConfig();
     return ($config['enabled']??false)===true && in_array($operation,$config['operations']??['daily','range','directions','moon_instant','altitude_profile','tonight','events','moon-appearance','moon-bright-limb','libration','stations','lunar-explorer','satellite-search','satellite-lunar-search','lunar-events','scientific-batch','appearance-series'],true);
 }
@@ -36,7 +37,7 @@ function aquellosCielosOwnerOperation(string $operation,array $parameters,int $t
     try {
         $config=aquellosCielosEngineConfig();
         return (new \AquellosCielos\Client\AstronomyClient($config['base_url']??'https://aquelloscielos.com.ar',$timeout))->compatibility(['operation'=>$operation]+$parameters);
-    } catch (Throwable $error) {error_log('Unified specialized calculation failed; transition fallback: '.get_class($error));return null;}
+    } catch (Throwable $error) {$GLOBALS['ac_owner_circuit_open']=true;$GLOBALS['ac_owner_failures'][]=['operation'=>$operation,'message'=>$error->getMessage()];error_log('Unified specialized calculation failed; transition fallback: '.get_class($error));return null;}
 }
 function aquellosCielosObserverPayload(object $observer): array
 {
@@ -64,7 +65,7 @@ function aquellosCielosTypedOperation(string $operation,array $parameters): mixe
 {
     if(!aquellosCielosEngineEnabled($operation))return null;
     try{require_once __DIR__.'/aquellos-cielos/TypedAstronomyClient.php';$config=aquellosCielosEngineConfig();return(new \AquellosCielos\Client\TypedAstronomyClient($config['base_url']??'https://aquelloscielos.com.ar','AstronomyEngine\\',180))->calculate($operation,$parameters);}
-    catch(Throwable $error){error_log('Unified scientific typed transition fallback: '.get_class($error));return null;}
+    catch(Throwable $error){$GLOBALS['ac_owner_circuit_open']=true;$GLOBALS['ac_owner_failures'][]=['operation'=>$operation,'message'=>$error->getMessage()];error_log('Unified scientific typed transition fallback: '.get_class($error));return null;}
 }
 function aquellosCielosTlePayload(array $satellites): array
 {
@@ -81,7 +82,7 @@ function aquellosCielosScientificPrefetch(array $tasks): void
         foreach($chunk as $task){$task['arguments']=\AquellosCielos\Client\TypedResult::encode($task['arguments']);$key=hash('sha256',json_encode($task,JSON_THROW_ON_ERROR));if(array_key_exists($key,$GLOBALS['ac_science_results']??[]))continue;$keys[]=$key;$wire[]=$task;}
         if(!$wire)continue;
         try{$config=aquellosCielosEngineConfig();$response=(new \AquellosCielos\Client\AstronomyClient($config['base_url']??'https://aquelloscielos.com.ar',180))->calculate(['operation'=>'scientific-batch','tasks'=>$wire]);$results=\AquellosCielos\Client\TypedResult::decode($response['data'],'AstronomyEngine\\');if(count($results)!==count($keys))throw new RuntimeException('Incomplete scientific batch.');foreach($keys as$i=>$key)$GLOBALS['ac_science_results'][$key]=$results[$i];}
-        catch(Throwable $error){error_log('Unified specialized batch transition fallback: '.get_class($error));}
+        catch(Throwable $error){$GLOBALS['ac_owner_circuit_open']=true;$GLOBALS['ac_owner_failures'][]=['operation'=>'scientific-batch','message'=>$error->getMessage(),'classes'=>array_column($wire,'class')];error_log('Unified specialized batch transition fallback: '.get_class($error));}
     }
 }
 function aquellosCielosScientific(string $class,string $method,array $arguments): mixed
@@ -90,4 +91,11 @@ function aquellosCielosScientific(string $class,string $method,array $arguments)
     require_once __DIR__.'/aquellos-cielos/TypedResult.php';
     $task=['class'=>$class,'method'=>$method,'arguments'=>$arguments];$wire=$task;$wire['arguments']=\AquellosCielos\Client\TypedResult::encode($arguments);$key=hash('sha256',json_encode($wire,JSON_THROW_ON_ERROR));
     if(!array_key_exists($key,$GLOBALS['ac_science_results']??[]))aquellosCielosScientificPrefetch([$task]);return $GLOBALS['ac_science_results'][$key]??null;
+}
+
+
+function aquellosCielosScientificResultAvailable(string $class,string $method,array $arguments): bool
+{
+    if(!aquellosCielosEngineEnabled('scientific-batch'))return false;
+    $task=['class'=>$class,'method'=>$method,'arguments'=>\AquellosCielos\Client\TypedResult::encode($arguments)];return array_key_exists(hash('sha256',json_encode($task,JSON_THROW_ON_ERROR)),$GLOBALS['ac_science_results']??[]);
 }

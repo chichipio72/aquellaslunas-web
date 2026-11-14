@@ -500,6 +500,8 @@ function astronomyEventPublicTypeForGroup(string $eventGroup): string
 /** @return list<array<string,mixed>> */
 function astronomyEventsFromApi(array $request, string $context, int $timeout): array
 {
+    if(function_exists('aquellosCielosEngineConfig')&&(aquellosCielosEngineConfig()['enabled']??false)===true)return astronomyEventsFromPhpFacade($request,astronomyEventsRequestedTypes($request['types']??''));
+
     $apiConfig = loadAstronomyApiConfig();
     $result = astronomyApiRequest(
         $apiConfig['base_url'] . '/v1/astronomy/events?' . http_build_query($request),
