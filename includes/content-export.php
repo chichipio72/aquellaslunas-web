@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/content-system.php';
 require_once __DIR__ . '/seo.php';
+require_once __DIR__ . '/event-presentation.php';
 
 const ASTRONOMY_CONTENT_EXPORT_SCHEMA = 1;
 
@@ -12,8 +13,9 @@ function astronomyContentExportJson(array $value): string
 }
 
 /** One read-only database snapshot. No public loader's error-to-empty fallback is allowed here. */
-function astronomyContentExportRead(PDO $connection, bool $enabled = true): array
+function astronomyContentExportRead(PDO $connection, bool $enabled = true, int $schema = 1): array
 {
+    if (!in_array($schema, [1, 2], true)) throw new InvalidArgumentException('Unsupported content schema.');
     if ($connection->inTransaction()) {
         throw new RuntimeException('Export requires its own consistent read transaction.');
     }
@@ -23,6 +25,7 @@ function astronomyContentExportRead(PDO $connection, bool $enabled = true): arra
     }
     $connection->beginTransaction();
     try {
+        if ($schema === 2) $connection->query('SELECT topic_id FROM contenido_articulos_topics LIMIT 0');
         $articles = [];
         if ($enabled) {
             foreach (astronomyContentDbListArticles($connection) as $row) {
@@ -33,11 +36,17 @@ function astronomyContentExportRead(PDO $connection, bool $enabled = true): arra
                 if ($loaded === null) {
                     throw new RuntimeException('Incomplete editorial snapshot.');
                 }
+                if ($schema === 1) unset($loaded['raw']['topics']);
                 $articles[] = $loaded;
             }
         }
+        $snapshot = ['enabled' => $enabled, 'articles' => $articles] + ($schema === 2 ? [
+            'schema' => 2, 'topics' => astronomyContentTopics(),
+            'event_topic_rules' => astronomyContentEventTopicRules(),
+            'supermoon_min_percent' => astronomySupermoonMinApparentSizePercent(),
+        ] : []);
         $connection->commit();
-        return ['enabled' => $enabled, 'articles' => $articles];
+        return $snapshot;
     } catch (Throwable $error) {
         if ($connection->inTransaction()) {
             $connection->rollBack();
@@ -131,13 +140,21 @@ function astronomyContentExportData(array $snapshot): array
                 'trivia_ids' => $triviaIds, 'fact_ids' => $factIds,
                 'body_html' => astronomyContentRenderMarkdown(astronomyContentArticleBodyMarkdown($raw['articulo']))];
         }
+        if (($snapshot['schema'] ?? 1) === 2) {
+            foreach ($articles as $index => &$entry) $entry['topics'] = $snapshot['articles'][$index]['raw']['topics'] ?? [];
+            unset($entry);
+        }
         foreach ($articles as &$article) {
             $article['related_slugs'] = array_values(array_unique(array_filter($article['related_slugs'],
                 static fn(string $slug): bool => isset($slugs[$slug]) && $slug !== $article['slug'])));
             $article['related_article_ids'] = array_map(static fn(string $slug): int => $slugs[$slug], $article['related_slugs']);
         }
         unset($article);
-        return ['base_url' => aquellasLunasPublicBaseUrl() . '/', 'articles' => $articles, 'trivias' => $trivias, 'facts' => $facts,
+        return (($snapshot['schema'] ?? 1) === 2 ? [
+            'topics' => array_map(static fn($id, $label) => ['id' => $id, 'label' => $label], array_keys($snapshot['topics']), array_values($snapshot['topics'])),
+            'event_topic_rules' => $snapshot['event_topic_rules'],
+            'supermoon_rule' => ['type' => 'moon_phase', 'subtype' => 'full_moon', 'field' => 'details.apparent_size_percent', 'min_percent' => $snapshot['supermoon_min_percent'], 'topic' => 'moon.supermoon', 'priority' => 'before_event_topic_rules'],
+        ] : []) + ['base_url' => aquellasLunasPublicBaseUrl() . '/', 'articles' => $articles, 'trivias' => $trivias, 'facts' => $facts,
             'counts' => ['articles' => count($articles), 'trivias' => count($trivias), 'facts' => count($facts),
                 'options' => array_sum(array_map(static fn(array $t): int => count($t['options']), $trivias))]];
     } finally {
@@ -148,7 +165,7 @@ function astronomyContentExportData(array $snapshot): array
 function astronomyContentExportEncode(array $snapshot, ?string $revision = null): string
 {
     $payload = astronomyContentExportJson(astronomyContentExportData($snapshot));
-    return astronomyContentExportJson(['schema_version' => ASTRONOMY_CONTENT_EXPORT_SCHEMA,
+    return astronomyContentExportJson(['schema_version' => $snapshot['schema'] ?? ASTRONOMY_CONTENT_EXPORT_SCHEMA,
         'revision' => $revision ?? astronomyContentExportRevision($snapshot), 'complete' => true,
         'payload_sha256' => hash('sha256', $payload), 'payload' => base64_encode($payload)]);
 }

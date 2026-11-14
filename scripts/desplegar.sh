@@ -8,11 +8,14 @@ readonly FTP_PORT='21'
 readonly FTP_USER='andres@aquellaslunas.com.ar'
 readonly ROOT_ROBOTS_REMOTE_PATH='robots.txt'
 readonly -a DEPLOY_EXPLICIT_FILES=(
+    'scripts/migrations/curate-content-topics-conservative.php'
+    'scripts/migrations/create-content-topics.php'
     'scripts/migrations/android-comments.sql'
     'scripts/migrations/create-android-comments.php'
     'scripts/migrations/android-services.sql'
     'scripts/migrations/create-android-services.php'
     'scripts/run-scheduled-tasks.php'
+    'scripts/update-comets.php'
     'scripts/update-satellite-tles.php'
     'scripts/migrations/registry.php'
     'scripts/migrations/create-web-push-local-slots.php'
@@ -230,6 +233,8 @@ set ssl:verify-certificate true
 set ssl:check-hostname true
 open --env-password -u "${FTP_USER}" -p ${FTP_PORT} ftp://${FTP_HOST}
 cd scripts/migrations || mkdir -p scripts/migrations
+put "${local_root}/scripts/migrations/curate-content-topics-conservative.php" -o "/scripts/migrations/curate-content-topics-conservative.php"
+put "${local_root}/scripts/migrations/create-content-topics.php" -o "/scripts/migrations/create-content-topics.php"
 put "${local_root}/scripts/migrations/android-comments.sql" -o "/scripts/migrations/android-comments.sql"
 put "${local_root}/scripts/migrations/create-android-comments.php" -o "/scripts/migrations/create-android-comments.php"
 put "${local_root}/scripts/migrations/android-services.sql" -o "/scripts/migrations/android-services.sql"
@@ -266,6 +271,7 @@ put "${local_root}/scripts/migrations/update-moonrise-title-template.sql" -o "/s
 put "${local_root}/scripts/migrations/update-moonrise-title-template.php" -o "/scripts/migrations/update-moonrise-title-template.php"
 put "${local_root}/scripts/migrations/registry.php" -o "/scripts/migrations/registry.php"
 put "${local_root}/scripts/run-scheduled-tasks.php" -o "/scripts/run-scheduled-tasks.php"
+put "${local_root}/scripts/update-comets.php" -o "/scripts/update-comets.php"
 put "${local_root}/scripts/update-satellite-tles.php" -o "/scripts/update-satellite-tles.php"
 put "${local_root}/scripts/cleanup-astronomy-request-log.php" -o "/scripts/cleanup-astronomy-request-log.php"
 bye

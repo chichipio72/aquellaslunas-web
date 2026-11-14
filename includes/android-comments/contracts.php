@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 require_once dirname(__DIR__) . '/android/contracts.php';
+require_once __DIR__ . '/wear-diagnostics.php';
 
 function commentsKeys(array $data, array $allowed): void
 {
@@ -19,7 +20,7 @@ function commentsTechnical(mixed $input): ?array
 {
     if ($input === null) return null;
     if (!is_array($input) || $input === []) throw new InvalidArgumentException('Datos técnicos inválidos.');
-    commentsKeys($input, ['android_version', 'app_version_name', 'app_version_code', 'device_model', 'observation_time', 'screen', 'location']);
+    commentsKeys($input, ['android_version', 'app_version_name', 'app_version_code', 'device_model', 'observation_time', 'screen', 'location', 'wear']);
     foreach ($input as $value) if ($value === null) throw new InvalidArgumentException('Omití los campos técnicos desconocidos en lugar de enviarlos como null.');
     $result = [];
     foreach (['android_version' => 32, 'app_version_name' => 32, 'device_model' => 80] as $field => $max) {
@@ -63,7 +64,8 @@ function commentsTechnical(mixed $input): ?array
         if (array_key_exists('name', $location)) $normalized['name'] = androidText($location['name'],120);
         $result['location'] = $normalized;
     }
-    if ($result === [] || strlen(androidJson($result)) > 4096) throw new InvalidArgumentException('Datos técnicos vacíos o demasiado grandes.');
+    if (isset($input['wear'])) $result['wear'] = commentsWearDiagnostics($input['wear']);
+    if ($result === [] || strlen(androidJson($result)) > (isset($result['wear']) ? 12288 : 4096)) throw new InvalidArgumentException('Datos técnicos vacíos o demasiado grandes.');
     return $result;
 }
 

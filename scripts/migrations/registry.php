@@ -184,6 +184,26 @@ return [
         },
     ],
     [
+        'id' => '20261108_content_topics',
+        'mode' => 'automatic',
+        'blocks_tasks' => false,
+        'checksum_file' => __DIR__ . '/create-content-topics.php',
+        'run' => static function (PDO $connection): void {
+            require_once __DIR__ . '/create-content-topics.php';
+            runContentTopicsMigration($connection);
+        },
+    ],
+    [
+        'id' => '20261108_content_topics_conservative',
+        'mode' => 'automatic',
+        'blocks_tasks' => false,
+        'checksum_file' => __DIR__ . '/curate-content-topics-conservative.php',
+        'run' => static function (PDO $connection): void {
+            require_once __DIR__ . '/curate-content-topics-conservative.php';
+            runContentTopicsConservativeMigration($connection);
+        },
+    ],
+    [
         'id' => '20261109_star_map_menu',
         'mode' => 'manual', // Local task must not write the shared menu database.
         'blocks_tasks' => false,

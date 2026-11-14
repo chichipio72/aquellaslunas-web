@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/content-topics.php';
+
 /**
  * @return array{slug:string,titulo:string,resumen:string,visible:bool,actualizado_en:string,trivias_count:int,sabias_que_count:int}
  */
@@ -229,6 +231,7 @@ function astronomyContentDbLoadArticleRaw(PDO $connection, string $slug): ?array
             'imagen_posicion_y' => 50,
             'titulo' => (string) ($article['titulo'] ?? ''),
             'resumen' => (string) ($article['resumen'] ?? ''),
+            'topics' => astronomyContentDbTopics($connection, $articleId),
             'palabras_clave' => $palabrasClave,
             'relaciones' => $relaciones,
             'sabias_que' => $sabiasQue,

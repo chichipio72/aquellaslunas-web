@@ -1,0 +1,23 @@
+Milky Way panorama eso0932a — ESO/S. Brunier
+Embedded authors: Serge Brunier - Frédéric Tapissier
+Embedded copyright: © Serge brunier et Frédéric Tapissier
+
+Source page: https://www.eso.org/public/images/eso0932a/
+Public source: https://cdn.eso.org/images/large/eso0932a.jpg (6000 x 3000)
+License: Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+ESO conditions: https://www.eso.org/public/outreach/copyright/
+
+Adaptations by Aquellas Lunas, 2026-11-08: 2048 x 1024 reduction,
+empirical spherical registration using 29 catalog stars with 28 held-out checks,
+point-source detection/masking, inpainting, median and linear-light smoothing.
+No generative AI. This is a diffuse illustrative texture, not calibrated radiance.
+The restricted 800-million-pixel original is NOT used or distributed.
+No endorsement by ESO or its staff is implied. ESO logo is not used.
+
+Provenance, source/texture SHA-256, transformation matrix, stellar identities,
+roles and residuals: milky-way-registration-v1.json.
+Deterministic recipe and pinned public input: tools/milky-way/build.py in source.
+Credit, adaptation details and source/license links are accessible from
+Map options > Visualización > Información del fondo.
+This image license does not license the rest of the application.

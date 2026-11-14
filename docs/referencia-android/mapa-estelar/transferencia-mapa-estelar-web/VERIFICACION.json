@@ -1,0 +1,12 @@
+{
+  "fecha_utc": "2026-11-09T02:43:17.271733+00:00",
+  "copias_originales_verificadas": 110,
+  "nombres_inventario_cubiertos": 84,
+  "imagenes": "WebP/JPEG decodificados completamente con Pillow, sin generar imágenes",
+  "datos": "JSON y gzip, SQLite y geometría se verifican también con verificar_paquete.py",
+  "seleccion": "Lista explícita de fuentes y recursos, sin recorrer configuraciones/cachés privadas",
+  "credenciales": "Sin archivos privados/configuraciones locales ni patrones de claves privadas/API identificados en contenido seleccionado",
+  "compilacion_android": "No aplica: referencias, no build completo",
+  "capturas": "Ninguna",
+  "documentos_originales": "Copiados sin modificar; enlaces contextuales fuera de alcance identificados separadamente"
+}

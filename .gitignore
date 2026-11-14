@@ -48,3 +48,7 @@ web-produccion.zip
 
 explorador/benchmarks/results/*
 !explorador/benchmarks/results/.gitkeep
+
+# Estado operativo y copias locales: no forman parte del código
+/storage/
+/local-tools/content-editor/backups/

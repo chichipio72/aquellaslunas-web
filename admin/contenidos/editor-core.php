@@ -31,6 +31,7 @@ function contentEditorDbReviewExport(PDO $connection): array
             'titulo' => (string) $row['titulo'],
             'visible' => (int) $row['visible'] === 1,
             'resumen' => (string) $row['resumen'],
+            'topics' => astronomyContentDbTopics($connection, $articleId),
             'palabras_clave' => array_map('strval', $words->fetchAll(PDO::FETCH_COLUMN)),
             'relaciones' => array_map('strval', $relations->fetchAll(PDO::FETCH_COLUMN)),
         ];
@@ -131,7 +132,7 @@ function contentEditorDbPreviewReview(PDO $connection, string $json): array
     foreach (contentEditorDbReviewExport($connection)['articulos'] as $article) {
         $catalog[$article['slug']] = $article;
     }
-    $allowed = ['slug', 'titulo', 'visible', 'resumen', 'palabras_clave', 'relaciones'];
+    $allowed = ['slug', 'titulo', 'visible', 'resumen', 'palabras_clave', 'relaciones', 'topics'];
     $seenSlugs = [];
     $changes = [];
     $missing = [];
@@ -189,7 +190,12 @@ function contentEditorDbPreviewReview(PDO $connection, string $json): array
             continue;
         }
         $current = $catalog[$slug];
-        if ($current['palabras_clave'] === $newWords && $current['relaciones'] === $newRelations) {
+        $newTopics = $article['topics'] ?? $current['topics'];
+        if (array_key_exists('topics', $article) && !astronomyContentTopicsValid($article['topics'])) {
+            $errors[] = astronomyContentError($field . '.topics', 'Debe ser una lista de identificadores únicos del catálogo de temas.');
+            continue;
+        }
+        if ($current['palabras_clave'] === $newWords && $current['relaciones'] === $newRelations && $current['topics'] === $newTopics) {
             $unchanged++;
             continue;
         }
@@ -203,6 +209,9 @@ function contentEditorDbPreviewReview(PDO $connection, string $json): array
         $relationsRemoved += count($removedRelations);
         $changes[] = [
             'slug' => $slug,
+            'topics' => array_key_exists('topics', $article) ? $newTopics : null,
+            'topics_agregados' => array_values(array_diff($newTopics, $current['topics'])),
+            'topics_eliminados' => array_values(array_diff($current['topics'], $newTopics)),
             'palabras_clave' => $newWords,
             'relaciones' => $newRelations,
             'palabras_agregadas' => $addedWords,
@@ -245,6 +254,7 @@ function contentEditorDbApplyReview(PDO $connection, string $json): array
             $connection->prepare('DELETE FROM contenido_articulos_relaciones WHERE articulo_id = :id')->execute(['id' => $articleId]);
             contentEditorDbInsertWords($connection, $articleId, $change['palabras_clave']);
             contentEditorDbInsertRelations($connection, $articleId, $change['relaciones']);
+            if ($change['topics'] !== null) contentEditorDbSaveTopics($connection, $articleId, $change['topics']);
         }
         $connection->commit();
         return ['applied' => true, 'errors' => [], 'summary' => $preview['summary']];
@@ -404,6 +414,7 @@ function contentEditorDbLoadArticleRaw(PDO $connection, string $slug): ?array
         'imagen_posicion_y' => 50,
         'titulo' => (string) $article['titulo'],
         'resumen' => (string) $article['resumen'],
+        'topics' => astronomyContentDbTopics($connection, $articleId),
         'palabras_clave' => $palabrasClave,
         'relaciones' => $relaciones,
         'sabias_que' => $sabiasQue,
@@ -524,6 +535,7 @@ function contentEditorEmptyArticle(): array
         'imagen_posicion_y' => 50,
         'titulo' => '',
         'resumen' => '',
+        'topics' => [],
         'palabras_clave' => [],
         'relaciones' => [],
         'sabias_que' => [],
@@ -616,6 +628,7 @@ function contentEditorNormalizePost(array $post): array
         'imagen_posicion_y' => astronomyContentImagePosition($post['imagen_posicion_y'] ?? 50),
         'titulo' => trim((string) ($post['titulo'] ?? '')),
         'resumen' => trim((string) ($post['resumen'] ?? '')),
+        'topics' => $post['topics'] ?? [],
         'palabras_clave' => contentEditorLines($post['palabras_clave'] ?? ''),
         'relaciones' => contentEditorLines($post['relaciones'] ?? ''),
         'sabias_que' => [],
@@ -835,6 +848,7 @@ function contentEditorDbSaveArticle(PDO $connection, string $originalSlug, strin
             contentEditorDbDeleteArticleCollections($connection, (int) $articleId);
         }
 
+        if (array_key_exists('topics', $raw)) contentEditorDbSaveTopics($connection, (int) $articleId, $raw['topics']);
         contentEditorDbInsertWords($connection, (int) $articleId, is_array($raw['palabras_clave'] ?? null) ? $raw['palabras_clave'] : []);
         contentEditorDbInsertRelations($connection, (int) $articleId, is_array($raw['relaciones'] ?? null) ? $raw['relaciones'] : []);
         contentEditorDbInsertTrivias($connection, (int) $articleId, is_array($raw['trivias'] ?? null) ? $raw['trivias'] : []);
@@ -977,6 +991,14 @@ function contentEditorDbDeleteArticleCollections(PDO $connection, int $articleId
     $connection->prepare('DELETE FROM contenido_sabias_que WHERE articulo_id = :articulo_id')->execute(['articulo_id' => $articleId]);
     $connection->prepare('DELETE FROM contenido_articulos_palabras_clave WHERE articulo_id = :articulo_id')->execute(['articulo_id' => $articleId]);
     $connection->prepare('DELETE FROM contenido_articulos_relaciones WHERE articulo_id = :articulo_id')->execute(['articulo_id' => $articleId]);
+}
+
+function contentEditorDbSaveTopics(PDO $connection, int $articleId, array $topics): void
+{
+    if (!astronomyContentTopicsValid($topics)) throw new InvalidArgumentException('Temas inválidos.');
+    $connection->prepare('DELETE FROM contenido_articulos_topics WHERE articulo_id = :id')->execute(['id' => $articleId]);
+    $statement = $connection->prepare('INSERT INTO contenido_articulos_topics (articulo_id, topic_id) VALUES (:id, :topic)');
+    foreach ($topics as $topic) $statement->execute(['id' => $articleId, 'topic' => $topic]);
 }
 
 function contentEditorDbInsertWords(PDO $connection, int $articleId, array $words): void
@@ -1172,6 +1194,7 @@ function contentEditorPackageFromRaw(string $slug, array $raw): array
             'titulo' => (string) ($raw['titulo'] ?? ''),
             'resumen' => (string) ($raw['resumen'] ?? ''),
             'imagen_principal' => contentEditorNullableText($raw['imagen'] ?? null),
+            'topics' => array_values($raw['topics'] ?? []),
             'palabras_clave' => array_values(is_array($raw['palabras_clave'] ?? null) ? $raw['palabras_clave'] : []),
             'relaciones' => array_values(is_array($raw['relaciones'] ?? null) ? $raw['relaciones'] : []),
             'markdown' => (string) ($raw['articulo'] ?? ''),
@@ -1270,7 +1293,7 @@ function contentEditorValidatePackageJson(string $json, ?string $imageDirectory 
         $errors[] = contentEditorPackageError('articulo', 'Debe ser un objeto JSON.');
         $article = [];
     }
-    contentEditorPackageValidateKeys($article, ['slug', 'version', 'visible', 'titulo', 'resumen', 'imagen_principal', 'palabras_clave', 'relaciones', 'markdown'], 'articulo', $errors);
+    contentEditorPackageValidateKeys($article, ['slug', 'version', 'visible', 'titulo', 'resumen', 'imagen_principal', 'palabras_clave', 'relaciones', 'topics', 'markdown'], 'articulo', $errors);
     $slug = contentEditorPackageString($article['slug'] ?? null, 'articulo.slug', $errors) ?? '';
     $articleVersion = $article['version'] ?? null;
     if (!is_int($articleVersion) || $articleVersion < 1) {
@@ -1294,6 +1317,13 @@ function contentEditorValidatePackageJson(string $json, ?string $imageDirectory 
         'trivias' => [],
         'sabias_que' => [],
     ];
+    if (array_key_exists('topics', $article)) {
+        $raw['topics'] = $article['topics'];
+        if (!astronomyContentTopicsValid($raw['topics'])) {
+            $errors[] = contentEditorPackageError('articulo.topics', 'Debe ser una lista de identificadores únicos del catálogo de temas.');
+            $raw['topics'] = [];
+        }
+    }
     foreach ($raw['relaciones'] as $index => $relation) {
         if (preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $relation) !== 1) {
             $errors[] = contentEditorPackageError('articulo.relaciones[' . $index . ']', 'Debe tener formato de slug válido.');

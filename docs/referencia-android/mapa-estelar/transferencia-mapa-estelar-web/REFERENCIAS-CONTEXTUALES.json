@@ -1,0 +1,197 @@
+[
+  {
+    "documento": "docs/astronomia.md",
+    "enlace_historico": "motor-astronomico.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "docs/astronomia.md",
+    "enlace_historico": "validacion-astronomica.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "docs/astronomia.md",
+    "enlace_historico": "optimizacion-candidatos-inicio-2026-10-25.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "docs/navegacion-android.md",
+    "enlace_historico": "compatibilidad-edge-to-edge-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "docs/navegacion-android.md",
+    "enlace_historico": "content-topics-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "docs/navegacion-android.md",
+    "enlace_historico": "contrato-tarjetas-acontecimientos.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "docs/navegacion-android.md",
+    "enlace_historico": "trivias-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/release-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/servicios-publicos-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/sobre-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/widget-luna-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/widget-calendario-lunar-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/widget-calendario-solar-lunar-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/pendientes-interfaz.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/eventos-planes-abc.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/contrato-tarjetas-acontecimientos.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/release-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/validacion-astronomia.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/inicio-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/contenido-listado-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/content-topics-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/visibilidad-lunar.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "visibilidad-lunar-transferencia.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/firebase-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/servicios-publicos-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/comentarios-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/inicio-portada-web.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/cielo-hoy-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/cielo-noche-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/calendario-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/planificador-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/renderizador-lunar.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/diseno-nocturno.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/densidad-cielo-hoy.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/pendientes-interfaz.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/trivias-android.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/settings-places.md#datos-y-actualizaciones--25102026",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "reglas-android/README.md",
+    "enlace_historico": "docs/arquitectura.md",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  },
+  {
+    "documento": "tools/constellations/sources/description.md",
+    "enlace_historico": "www.sciencedaily.com/releases/2013/03/130307145103.htm",
+    "motivo": "Referencia contextual a documentación ajena al mapa, no requerida para su reproducción; consultar el repositorio Android si se necesita ese otro componente."
+  }
+]

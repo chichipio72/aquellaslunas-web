@@ -11,7 +11,15 @@ try {
         http_response_code(405);
         exit;
     }
-    $snapshot = astronomyContentExportRead(getWebDatabaseConnection(), isContentEnabled());
+    $schema = $_GET['schema'] ?? '1';
+    if (!is_string($schema) || !in_array($schema, ['1', '2'], true)) {
+        http_response_code(400);
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo '{"error":"Versión de catálogo no soportada"}';
+        exit;
+    }
+    $snapshot = astronomyContentExportRead(getWebDatabaseConnection(), isContentEnabled(), (int) $schema);
     $revision = astronomyContentExportRevision($snapshot);
     header('Content-Type: application/json; charset=utf-8');
     header('X-Content-Type-Options: nosniff');

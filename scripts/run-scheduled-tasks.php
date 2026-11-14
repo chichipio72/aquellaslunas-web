@@ -7,6 +7,16 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 
+// Independent shutdown task: runs even when another job exits with an error.
+register_shutdown_function(static function (): void {
+    try {
+        require_once __DIR__ . '/update-comets.php';
+        updateCometsIfDue();
+    } catch (Throwable $error) {
+        error_log('Optional comet scheduler unavailable [' . get_debug_type($error) . '].');
+    }
+});
+
 require_once dirname(__DIR__) . '/includes/scheduled-tasks.php';
 
 function scheduledTasksOutput(string $message): void

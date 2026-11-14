@@ -1224,3 +1224,64 @@ se comprobaron mediante validate_only, sin entrega. El cron registró success
 tras cargarla. Falta verificar recepción en Android con un token de prueba y
 consentimiento; no se envió a usuarios reales. Contratos y despliegue:
 [Comentarios Android](android-comments.md).
+
+### Widget didáctico de fases lunares
+
+`embeds/fases-lunares.php` sirve `embeds/fases-lunares.html`, una entrada estática
+compartida con Android WebView. Sólo necesita `assets/css/lunar-phases-widget.css`
+y `assets/js/lunar-phases-widget.js`, sin bibliotecas, texturas, API ni reloj del sitio. El wrapper PHP usa
+la ubicación centralizada sólo para resolver el hemisferio inicial. El wrapper también
+aplica `versionedAssetUrl()` al CSS y JavaScript para invalidar la caché del
+navegador/CDN tras desplegar; el HTML offline conserva las rutas estáticas. Para Android se empaquetan esos tres archivos conservando las
+rutas relativas y se abre el HTML mediante el mecanismo local de assets de la app;
+no hace falta ejecutar PHP. No se modificó aún la aplicación Android.
+
+Es un modelo circular visto desde el norte: Sol fijo a la derecha, órbita lunar
+antihoraria y hemisferios diurnos siempre a la derecha en el esquema orbital.
+Un único ángulo controla órbita, nombre, porcentaje y proyección ortográfica del
+disco observado. La fracción iluminada es `(1 - cos(ángulo)) / 2`; el terminador
+proyectado tiene semieje horizontal `cos(ángulo)` por el radio de cada sección del
+disco. El creciente aparece a la derecha en la presentación norte y a la izquierda
+en la sur. Sólo se invierte la presentación del disco, sin simular el horizonte local
+ni cambiar el esquema orbital visto desde el norte. Se omiten eclipses y escalas físicas. Referencias científicas:
+[NASA](https://science.nasa.gov/moon/moon-phases/) y
+[USNO](https://aa.usno.navy.mil/faq/moon_phases).
+
+El generador `admin/widgets-lunares/` registra “¿Por qué la Luna tiene fases?” y
+permite `autoplay=0|1`, `angle=0..360`, `speed=0.25..4` y
+`hemisphere=auto|north|south`. `north` y `south` tienen prioridad sobre la ubicación
+activa. Sin parámetro válido (o con `auto`), PHP utiliza la latitud de
+`astronomyLocationContext()`. El HTML offline no obtiene ubicación: la app debe
+pasar `hemisphere=south` o `hemisphere=north`; sin parámetro usa norte. Por ejemplo:
+`fases-lunares.html?hemisphere=south&autoplay=0`. Son parámetros locales
+de la URL, sin almacenamiento en base de datos. Por defecto reproduce el ciclo
+con pausas de un segundo en 0°, 90°, 180° y 270°; respeta movimiento reducido y
+suspende los frames cuando el documento no está visible. El deslizador y el
+arrastre pausan la animación. No hay explicaciones de rotación sincronizada.
+
+Durante las pausas cardinales aparece un observador estático, con los pies sobre
+la superficie terrestre en dirección a la Luna y una línea discreta hacia ella.
+Las leyendas son Mediodía (0°/360°), Atardecer (90°), Medianoche (180°) y Amanecer
+(270°). También se muestran al seleccionar manualmente una fase cardinal; al
+reproducir fuera de la pausa o salir de esa posición se ocultan. No hay giro
+terrestre animado: son cuatro posiciones ilustrativas independientes, sin mezclar
+el ciclo diario con el mensual. La inversión de hemisferio sólo afecta al disco
+observado; el esquema orbital sigue visto desde el norte. La figura conserva
+un tamaño mínimo legible y su leyenda HTML reserva espacio para evitar saltos
+entre movimiento y pausa. Los rayos solares aumentan ligeramente grosor y contraste.
+
+
+La vista responde a la relación de aspecto del iframe/WebView: horizontal con
+paneles contiguos y vertical/cuadrada con paneles apilados, usando la altura
+disponible sin scroll interno. Conserva el contrato de altura y sandbox del
+renderer existente; no requiere excepciones en la allowlist ni dimensiones
+editoriales. El artículo puede incorporarlo posteriormente con:
+
+```text
+[[embed url="https://aquellaslunas.com.ar/astro/embeds/fases-lunares.php"]]
+```
+
+La tarea de incorporación del widget no modifica el artículo, menú ni sitemap.
+Prueba reproducible: `tests/lunar-phases-browser.py` con Playwright y Chromium
+(`BASE_URL` y `CHROMIUM_EXECUTABLE` opcionales). Verifica área iluminada, fases,
+arrastre, pausa/reproducción, pausas cardinales, siete tamaños y carga local offline.

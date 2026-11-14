@@ -60,7 +60,7 @@ try {
     astronomyEditorialRestoreBlock($connection, 'tonight');
     editorialAssert(astronomyEditorialNumber('tonight.highlights.planets_max') === 2.0, 'Restaurar no recuperó el cupo nocturno histórico.');
     $precedence = homeMoonSituationPresentation(['above_horizon' => true, 'altitude_degrees' => 85.0, 'azimuth_degrees' => 90.0, 'instant' => new DateTimeImmutable('2026-01-01T20:00:00Z')], .5);
-    editorialAssert($precedence['text'] === 'Está sobre el horizonte, pero es prácticamente imposible verla.', 'Una regla posterior de altura desplazó la precedencia de Luna nueva.');
+    editorialAssert($precedence['text'] === astronomyEditorialText('moon.observation.above_unknown'), 'Sin geometría solar no debe inferirse observabilidad desde la edad lunar.');
 } finally {
     $connection->exec('DELETE FROM admin_parametros_editoriales');
     $connection->exec('DELETE FROM admin_textos_editoriales');

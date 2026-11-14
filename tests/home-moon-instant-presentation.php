@@ -19,11 +19,13 @@ homeMoonInstantAssert(homeMoonInstantPhaseLabel(['phase_name' => 'luna nueva', '
 
 $validated = homeValidateMoonInstant([
     'datetime' => ['local' => '2026-10-25T20:00:00-03:00'],
-    'observer' => ['altitude_degrees' => 30.0, 'azimuth_degrees' => 90.0, 'above_horizon' => true],
+    'observer' => ['altitude_degrees' => 30.0, 'azimuth_degrees' => 90.0, 'above_horizon' => false],
     'phase' => ['name' => 'gibosa creciente', 'age_days' => 14.0, 'cycle_angle_degrees' => 170.0, 'illumination_percent' => 99.6],
     'distance' => ['topocentric_kilometers' => 380000.0],
 ]);
 homeMoonInstantAssert(is_array($validated) && $validated['illumination_percent'] === 99.6, 'La presentación perdió la iluminación instantánea.');
 homeMoonInstantAssert(is_numeric($validated['apparent_size_percent']) && $validated['apparent_size_percent'] > 100.0, 'El tamaño aparente no se derivó de la distancia instantánea.');
+
+homeMoonInstantAssert($validated['above_horizon'] === true, 'La altura positiva debe corregir el flag contradictorio del proveedor.');
 
 echo "Presentación lunar instantánea de Inicio: OK\n";

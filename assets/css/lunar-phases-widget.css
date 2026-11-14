@@ -1,0 +1,41 @@
+/* Standalone: these three widget files can also be bundled in an Android WebView. */
+:root { color-scheme: dark; font: 15px/1.4 system-ui, sans-serif; color: #e6e9ef; background: #080e1b; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+.phase-widget { height: 100vh; height: 100dvh; padding: clamp(8px, 2vmin, 20px); display: flex; flex-direction: column; gap: 10px; }
+h1 { font-size: clamp(17px, 2.8vmin, 23px); margin: 0; }
+p { margin: 4px 0 0; color: #abb8cc; font-size: .9rem; }
+.phase-widget__views { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+figure { margin: 0; min-width: 0; min-height: 0; border: 1px solid #29364c; border-radius: 12px; background: #02050c; display: flex; flex-direction: column; align-items: center; padding: 8px; }
+figcaption { color: #b8c9e0; font-size: .85rem; text-align: center; }
+svg { display: block; width: 100%; flex: 1; min-height: 0; }
+svg text { fill: #bac9dd; font: 15px system-ui, sans-serif; }
+[data-phase-orbit] { touch-action: none; user-select: none; }
+[data-phase-moon] { cursor: grab; }
+[data-phase-moon]:active { cursor: grabbing; }
+.phase-widget__readout { text-align: center; display: flex; flex-direction: column; font-size: .9rem; }
+.phase-widget__readout strong { font-size: 1.1rem; color: #f0deb1; }
+.phase-widget__controls { display: flex; gap: 16px; align-items: center; padding: 8px 12px; border: 1px solid #29364c; border-radius: 12px; background: #101a2b; }
+button { min-height: 44px; min-width: 110px; border: 1px solid #6985a5; border-radius: 8px; background: #243b57; color: #eef4ff; font: inherit; cursor: pointer; }
+button:hover { background: #345372; } button:active { background: #182d45; }
+button:disabled { opacity: .5; cursor: default; }
+button:focus-visible, input:focus-visible { outline: 2px solid #f0d58c; outline-offset: 3px; }
+label { flex: 1; min-width: 0; font-size: .85rem; }
+input[type=range] { display: block; width: 100%; height: 32px; margin: 0; accent-color: #a5c6ee; cursor: pointer; }
+footer { font-size: .75rem; color: #a3afc2; }
+@media (max-aspect-ratio: 1/1) { .phase-widget__views { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; } }
+@media (max-height: 440px) and (min-aspect-ratio: 1/1) { .phase-widget { gap: 5px; padding: 6px; } header p { display: none; } figure { padding: 4px; } footer { font-size: .65rem; } .phase-widget__controls { padding: 2px 8px; } }
+@media (max-height: 600px) and (max-aspect-ratio: 1/1) {
+  .phase-widget { gap: 5px; padding: 6px; }
+  header p, .phase-widget__hint { display: none; }
+  figure { padding: 4px; }
+  .phase-widget__controls { padding: 3px 8px; }
+  svg text { font-size: 19px; }
+  .phase-widget__readout { font-size: .8rem; }
+  .phase-widget__readout strong { font-size: .95rem; }
+}
+
+.phase-widget__sun-rays { pointer-events: none; }
+.phase-widget__observer { fill: #f0deb1; stroke: #f0deb1; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.phase-widget__observer-line { stroke: #b6b49e; stroke-opacity: .65; stroke-width: 1.2; stroke-dasharray: 3 4; pointer-events: none; }
+.phase-widget__observer-caption { flex-shrink: 0; min-height: 1.4em; font-size: .85rem; text-align: center; color: #f0deb1; }

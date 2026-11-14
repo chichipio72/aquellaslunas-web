@@ -1,0 +1,22 @@
+{
+  "30665": {
+    "dec_deg": 13.10117283989,
+    "epoch": "ICRS, epoch/equinox J2000 as supplied by SIMBAD",
+    "evidence_sha256": "a342da5bb6312a697f88d0a24c73b704d0189db6049dbcd92829bedb0808f1ec",
+    "geometric_only": true,
+    "identity": "HD 45194",
+    "position_source": "SIMBAD; astrometry reference 2020yCat.1350....0G",
+    "ra_deg": 96.66336725905,
+    "source_url": "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=HIP+30665&output.format=ASCII"
+  },
+  "33165": {
+    "dec_deg": -23.92833981107,
+    "epoch": "ICRS, epoch/equinox J2000 as supplied by SIMBAD",
+    "evidence_sha256": "0b9a9a0c8ed77fa9ac68b6ddc49e6b16018e26d46277c1059434df148cb4710d",
+    "geometric_only": true,
+    "identity": "EZ CMa / HD 50896 / HR 2583",
+    "position_source": "SIMBAD; astrometry reference 2020yCat.1350....0G",
+    "ra_deg": 103.55434983683001,
+    "source_url": "https://simbad.cfa.harvard.edu/simbad/sim-id?Ident=HIP+33165&output.format=ASCII"
+  }
+}

@@ -302,13 +302,17 @@ function astronomyDataAltitudeProfile(array $location, string $date, string $tar
     );
 }
 
-/** @return array<string,mixed> */
-function astronomyDataTonight(array $location, string $date, string $detail, string $label, int $timeout = 12, ?DateTimeImmutable $now = null): array
+/**
+ * @param null|callable $resolver Source resolver; defaults to the common API/PHP selection.
+ * @return array<string,mixed>
+ */
+function astronomyDataTonight(array $location, string $date, string $detail, string $label, int $timeout = 12, ?DateTimeImmutable $now = null, ?callable $resolver = null): array
 {
     $parameters = ['date' => $date, 'detail' => $detail] + astronomyDataLocationParameters($location);
     $calculator = new TonightCalculator();
     $portable = null;
-    $result = astronomyDataResolve(
+    $resolver ??= 'astronomyDataResolve';
+    $result = $resolver(
         'tonight',
         static function () use ($calculator, $date, $location, $detail, $now, &$portable): array {
             $portable = $calculator->calculate(
@@ -329,7 +333,9 @@ function astronomyDataTonight(array $location, string $date, string $detail, str
             }
         }
     );
-    if (!is_array($result['moon_encounters'] ?? null) || !is_array($result['moon_scenes'] ?? null) || $now !== null) {
+    // Refresh both halves together: older API eligibility must not suppress portable scenes.
+    if (($result['moon_encounter_policy_version'] ?? null) !== TonightCalculator::MOON_ENCOUNTER_POLICY_VERSION
+        || !is_array($result['moon_encounters'] ?? null) || !is_array($result['moon_scenes'] ?? null) || $now !== null) {
         if (!is_array($portable)) {
             $portable = $calculator->calculate(
                 new DateTimeImmutable($date, new DateTimeZone((string) $location['timezone'])),
@@ -338,8 +344,9 @@ function astronomyDataTonight(array $location, string $date, string $detail, str
                 $now
             );
         }
-        if (!is_array($result['moon_encounters'] ?? null)) $result['moon_encounters'] = $portable['moon_encounters'] ?? [];
-        if (!is_array($result['moon_scenes'] ?? null) || $now !== null) $result['moon_scenes'] = $portable['moon_scenes'] ?? [];
+        $result['moon_encounters'] = $portable['moon_encounters'] ?? [];
+        $result['moon_scenes'] = $portable['moon_scenes'] ?? [];
+        $result['moon_encounter_policy_version'] = TonightCalculator::MOON_ENCOUNTER_POLICY_VERSION;
     }
     return $result;
 }

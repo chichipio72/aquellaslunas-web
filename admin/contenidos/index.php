@@ -469,7 +469,7 @@ $tabErrorCounts = editorTabErrorCounts($errors);
         <div>
             <p class="eyebrow">REVISIÓN EDITORIAL</p>
             <h3 id="editor-review-title">Revisión editorial</h3>
-            <p>Exportá una instantánea editable. Al importarla sólo se actualizan palabras clave y relaciones.</p>
+            <p>Exportá una instantánea editable. Al importarla se actualizan palabras clave, relaciones y temas.</p>
         </div>
         <div class="editor-heading__actions">
             <a class="editor-button editor-button--quiet" href="index.php?action=review_export">Exportar revisión</a>
@@ -532,7 +532,7 @@ $tabErrorCounts = editorTabErrorCounts($errors);
     </div>
     <section class="editor-panel editor-import-help">
         <h3>Actualización limitada y segura</h3>
-        <p>El slug sólo identifica artículos existentes. Título, resumen y visibilidad son contexto de lectura; la importación únicamente puede reemplazar <code>palabras_clave</code> y <code>relaciones</code>. No se crearán artículos para slugs inexistentes.</p>
+        <p>El slug sólo identifica artículos existentes. Título, resumen y visibilidad son contexto de lectura; la importación puede reemplazar <code>palabras_clave</code>, <code>relaciones</code> y, opcionalmente, <code>topics</code> (identificadores del catálogo de temas). Si se omite <code>topics</code>, conserva las asignaciones actuales. No se crearán artículos para slugs inexistentes.</p>
     </section>
     <form class="editor-form editor-import-form" method="post" enctype="multipart/form-data">
         <input type="hidden" name="csrf_token" value="<?= editorHtml(contentEditorCsrfToken()) ?>">
@@ -559,7 +559,7 @@ $tabErrorCounts = editorTabErrorCounts($errors);
                 <div><dt>Relaciones</dt><dd>+<?= (int) $summary['relaciones_agregadas'] ?> / −<?= (int) $summary['relaciones_eliminadas'] ?></dd></div>
             </dl>
             <?php if ($summary['slugs_inexistentes'] !== []): ?><p><strong>No se crearán:</strong> <?= editorHtml(implode(', ', $summary['slugs_inexistentes'])) ?></p><?php endif; ?>
-            <?php if ($reviewPreview['changes'] !== []): ?><ul class="editor-review-changes"><?php foreach ($reviewPreview['changes'] as $change): ?><li><code><?= editorHtml($change['slug']) ?></code>: palabras +<?= count($change['palabras_agregadas']) ?>/−<?= count($change['palabras_eliminadas']) ?>; relaciones +<?= count($change['relaciones_agregadas']) ?>/−<?= count($change['relaciones_eliminadas']) ?></li><?php endforeach; ?></ul><?php endif; ?>
+            <?php if ($reviewPreview['changes'] !== []): ?><ul class="editor-review-changes"><?php foreach ($reviewPreview['changes'] as $change): ?><li><code><?= editorHtml($change['slug']) ?></code>: palabras +<?= count($change['palabras_agregadas']) ?>/−<?= count($change['palabras_eliminadas']) ?>; relaciones +<?= count($change['relaciones_agregadas']) ?>/−<?= count($change['relaciones_eliminadas']) ?>; temas +<?= count($change['topics_agregados']) ?>/−<?= count($change['topics_eliminados']) ?></li><?php endforeach; ?></ul><?php endif; ?>
             <p class="editor-title-note">Todavía no se modificó MySQL. Usá “Confirmar y aplicar” para guardar estos cambios.</p>
         </section>
     <?php endif; ?>
@@ -681,6 +681,13 @@ $tabErrorCounts = editorTabErrorCounts($errors);
                 <label>Resumen<textarea name="resumen" rows="3" required><?= editorHtml($raw['resumen'] ?? '') ?></textarea><?php editorFieldErrors($errors, 'resumen'); ?></label>
                 <label>Palabras clave <small>Una por línea</small><textarea name="palabras_clave" rows="6"><?= editorHtml(implode("\n", is_array($raw['palabras_clave'] ?? null) ? $raw['palabras_clave'] : [])) ?></textarea></label>
             </div>
+            <fieldset class="editor-topics"><legend>Temas educativos</legend>
+                <p>Seleccioná todos los temas que explica este artículo.</p>
+                <?php editorFieldErrors($errors, 'topics'); ?>
+                <?php foreach (astronomyContentTopics() as $topicId => $topicLabel): ?>
+                    <label class="editor-check"><input type="checkbox" name="topics[]" value="<?= editorHtml($topicId) ?>"<?= in_array($topicId, is_array($raw['topics'] ?? null) ? $raw['topics'] : [], true) ? ' checked' : '' ?>> <?= editorHtml($topicLabel) ?></label>
+                <?php endforeach; ?>
+            </fieldset>
             <?php renderEditorRelationSelector($dbArticles, is_array($raw['relaciones'] ?? null) ? $raw['relaciones'] : [], $slug, $errors); ?>
         </section>
         <section class="editor-panel">

@@ -6,6 +6,7 @@ require_once __DIR__ . '/current-datetime.php';
 require_once __DIR__ . '/asset-url.php';
 require_once __DIR__ . '/web-database.php';
 require_once __DIR__ . '/content-database.php';
+require_once __DIR__ . '/content-topics.php';
 require_once __DIR__ . '/store-admin-auth.php';
 require_once __DIR__ . '/site-configuration.php';
 
@@ -394,6 +395,9 @@ function astronomyContentValidateArticle(string $slug, $raw, string $filename): 
         if (!astronomyContentNonEmptyString($raw[$field] ?? null)) {
             $errors[] = astronomyContentError($field, 'El campo es obligatorio y no puede estar vacío.');
         }
+    }
+    if (!astronomyContentTopicsValid(array_key_exists('topics', $raw) ? $raw['topics'] : [])) {
+        $errors[] = astronomyContentError('topics', 'Seleccioná temas únicos del catálogo.');
     }
     foreach (['palabras_clave', 'relaciones'] as $field) {
         if (!astronomyContentStringList($raw[$field] ?? null)) {
@@ -1080,10 +1084,11 @@ function astronomyContentRelatedArticles(array $catalog, array $article, int $li
     return $related;
 }
 
-function renderAstronomyContentIndexCard(array $article): void
+function renderAstronomyContentIndexCard(array $article, string $topic = '', string $query = ''): void
 {
     $raw = is_array($article['raw'] ?? null) ? $article['raw'] : [];
     $articleUrl = astronomyContentArticleUrl((string) ($article['slug'] ?? ''));
+    if ($topic !== '' || $query !== '') $articleUrl .= '&' . http_build_query(['topic' => $topic, 'q' => $query], '', '&', PHP_QUERY_RFC3986);
     ?>
     <article class="card content-index-card<?= ($article['image']['url'] ?? null) !== null ? ' content-index-card--with-image' : '' ?>">
         <?php if (($article['image']['url'] ?? null) !== null): ?>
@@ -1103,13 +1108,13 @@ function renderAstronomyContentIndexCard(array $article): void
     <?php
 }
 
-function renderAstronomyContentBreadcrumb(string $title): void
+function renderAstronomyContentBreadcrumb(string $title, string $topic = '', string $query = ''): void
 {
     ?>
     <nav class="content-breadcrumb" aria-label="Ruta de navegación">
         <ol>
             <li><a href="<?= htmlspecialchars(astronomyInternalUrl('index.php'), ENT_QUOTES, 'UTF-8') ?>">Inicio</a></li>
-            <li><a href="<?= htmlspecialchars(astronomyInternalUrl('contenidos.php'), ENT_QUOTES, 'UTF-8') ?>">Contenidos</a></li>
+            <li><a href="<?= htmlspecialchars(astronomyContentTopicUrl($topic, $query), ENT_QUOTES, 'UTF-8') ?>">Contenidos</a></li>
             <li aria-current="page"><?= htmlspecialchars($title) ?></li>
         </ol>
     </nav>

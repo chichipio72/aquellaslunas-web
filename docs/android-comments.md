@@ -297,7 +297,11 @@ la sesión administrativa y CSRF. Todos los cambios son POST; GET no marca como
 leído ni modifica estado. La lista usa páginas de 50 por actividad reciente y
 permite buscar apodo, referencia o texto, con SQL parametrizado y comodines
 literales. Filtros: pendientes de respuesta, mensajes sin leer por administración,
-respuestas sin leer por Android, resueltas y bloqueadas.
+respuestas sin leer por Android, resueltas, bloqueadas y «Sin mensajes».
+Por defecto y en los demás filtros se exige al menos un mensaje de cualquier autor
+mediante EXISTS antes de LIMIT/OFFSET. Las vacías no son pendientes y no admiten
+respuesta administrativa (control servidor bajo lock y formulario oculto). Se
+conservan identidades, credenciales y tokens; POST identities no cambia.
 
 El listado presenta una fila compacta por instalación, inicialmente contraída,
 con apodo o «Sin apodo», referencia abreviada, vista previa del último mensaje,
@@ -713,3 +717,21 @@ Se conservaron weather, play_review y compatibility sin cambios.
 La identidad sintética y su mensaje se retiraron mediante la administración;
 la sesión de prueba se cerró y el diagnóstico protegido temporal se eliminó,
 comprobando que su URL ya no estaba disponible. El servicio quedó habilitado.
+
+
+## Wear feedback metadata (13/11/2026)
+
+El adjunto consentido admite `wear`: lotes, nodo, versiones, fechas, cobertura,
+planificacion estimada y evidencia de recepcion. `historical: true` identifica
+datos persistidos, no una consulta actual. Lista cerrada y validacion en
+`includes/android-comments/wear-diagnostics.php`. No se aceptan nombres de lugar,
+elevacion ni coordenadas precisas Wear: se usan grados enteros. Android aplica
+esa misma aproximacion a toda ubicacion saliente, incluida la principal.
+Se conserva el contrato y la idempotencia de clientes anteriores. Limite de
+adjunto: 12 KiB con Wear, 4 KiB sin Wear; cuerpo HTTP sin cambios. Preparar el
+adjunto no consulta al reloj ni genera ni transfiere datos astronomicos.
+
+Pruebas: `php tests/android-comments-wear.php` (9 comprobaciones puras),
+`php tests/android-comments.php` (75 comprobaciones, SQLite aislado).
+Desplegar solo los dos archivos de contrato: primero wear-diagnostics.php y
+luego contracts.php. Sin migraciones ni cambios en bases de datos.

@@ -1,0 +1,538 @@
+{
+  "version": "android-stars-test-v1",
+  "stars": 8406,
+  "ordinary_identities": 8405,
+  "ordinary_points": 8387,
+  "special": 1,
+  "neutral_colors": 247,
+  "variables": 785,
+  "integrity_check": [
+    [
+      "ok"
+    ]
+  ],
+  "foreign_key_check": [],
+  "original_coordinates_exactly_preserved": true,
+  "sqlite_bytes": 3682304,
+  "sqlite_sha256": "afb9046291e013e6f1b0161f85f0a61b0f93f2cf169416a2e97cc3d84cbf9072",
+  "samples": [
+    {
+      "id": 35310,
+      "name": "Sirius",
+      "ra_deg": 101.287083,
+      "dec_deg": -16.716111,
+      "position_source": "BSC V/50",
+      "constellation_id": 14,
+      "catalog_v": -1.46,
+      "visual_magnitude": -1.46,
+      "magnitude_source": "BSC V/50",
+      "magnitude_kind": "catalog",
+      "bv": 0,
+      "bp_rp": null,
+      "color_source": "BSC V/50",
+      "spectral_type": "A1Vm",
+      "is_special": 0,
+      "ordinary_visible": 1,
+      "render_id": 35310,
+      "warnings": [],
+      "included": true
+    },
+    {
+      "id": 34930,
+      "name": "Betelgeuse",
+      "ra_deg": 88.792917,
+      "dec_deg": 7.406944,
+      "position_source": "BSC V/50",
+      "constellation_id": 60,
+      "catalog_v": 0.5,
+      "visual_magnitude": 0.5,
+      "magnitude_source": "BSC V/50",
+      "magnitude_kind": "catalog",
+      "bv": 1.85,
+      "bp_rp": null,
+      "color_source": "BSC V/50",
+      "spectral_type": "M1-2Ia-Iab",
+      "is_special": 0,
+      "ordinary_visible": 1,
+      "render_id": 34930,
+      "warnings": [
+        "variable_static_value_not_time_prediction",
+        "variable_representative_unverified"
+      ],
+      "included": true
+    },
+    {
+      "id": 49473,
+      "name": "Proxima Centauri",
+      "ra_deg": 217.39232147201,
+      "dec_deg": -62.67607511677,
+      "position_source": "Gaia DR3",
+      "constellation_id": 19,
+      "catalog_v": null,
+      "visual_magnitude": 11.01,
+      "magnitude_source": "NASA PSCompPars:3158",
+      "magnitude_kind": "catalog",
+      "bv": null,
+      "bp_rp": 3.80458,
+      "color_source": null,
+      "spectral_type": null,
+      "is_special": 1,
+      "ordinary_visible": 0,
+      "render_id": 49473,
+      "warnings": [
+        "neutral_color_no_validated_bv",
+        "special_search_only_excluded_from_ordinary"
+      ],
+      "included": true
+    },
+    {
+      "id": 49447,
+      "name": "Chechia",
+      "ra_deg": 304.02483344585,
+      "dec_deg": 4.58056349425,
+      "position_source": "Gaia DR3",
+      "constellation_id": 5,
+      "catalog_v": null,
+      "visual_magnitude": 6.45591,
+      "magnitude_source": "NASA PSCompPars:705",
+      "magnitude_kind": "catalog",
+      "bv": null,
+      "bp_rp": 1.044633,
+      "color_source": null,
+      "spectral_type": null,
+      "is_special": 0,
+      "ordinary_visible": 1,
+      "render_id": 49447,
+      "warnings": [
+        "neutral_color_no_validated_bv"
+      ],
+      "included": true
+    },
+    {
+      "id": 38528,
+      "name": "Blaze Star",
+      "ra_deg": 239.875833,
+      "dec_deg": 25.920278,
+      "position_source": "BSC V/50",
+      "constellation_id": 27,
+      "catalog_v": 2,
+      "visual_magnitude": 9.8,
+      "magnitude_source": "https://doi.org/10.1093/mnras/stad735",
+      "magnitude_kind": "published_quiescent_mean",
+      "bv": null,
+      "bp_rp": null,
+      "color_source": null,
+      "spectral_type": "sdBe+gM3+Q",
+      "is_special": 0,
+      "ordinary_visible": 0,
+      "render_id": 38528,
+      "warnings": [
+        "bsc_multiple_scope_unresolved",
+        "extreme_g_minus_v",
+        "bsc_multiple",
+        "variable_static_value_not_time_prediction",
+        "historical_outburst_max_not_used",
+        "quiescent_mean_not_current_brightness",
+        "bsc_n_Vmag:H",
+        "bsc_color_not_verified_for_quiescent_state",
+        "neutral_color_no_validated_bv"
+      ],
+      "reason": "representative_v_outside_cutoff",
+      "included": false
+    },
+    {
+      "id": 49475,
+      "name": "Uñallamacha",
+      "ra_deg": 259.2731050362,
+      "dec_deg": -44.77861240065,
+      "position_source": "Gaia DR3",
+      "constellation_id": 73,
+      "catalog_v": null,
+      "visual_magnitude": 6.487,
+      "magnitude_source": "WGSN snapshot; SIMBAD V 2000A&A...355L..27H",
+      "magnitude_kind": "catalog",
+      "bv": null,
+      "bp_rp": 0.374086,
+      "color_source": null,
+      "spectral_type": null,
+      "is_special": 0,
+      "ordinary_visible": 1,
+      "render_id": 49475,
+      "warnings": [
+        "near_v_limit",
+        "neutral_color_no_validated_bv"
+      ],
+      "included": true
+    }
+  ],
+  "collision_groups": [
+    {
+      "ids": [
+        38424,
+        38425
+      ],
+      "render_id": 38424,
+      "reason": "display_collision_within_1arcsec; component_photometry_scope_not_proven"
+    },
+    {
+      "ids": [
+        38195,
+        38196
+      ],
+      "render_id": 38195,
+      "reason": "display_collision_within_1arcsec; component_photometry_scope_not_proven"
+    },
+    {
+      "ids": [
+        39452,
+        39453
+      ],
+      "render_id": 39453,
+      "reason": "display_collision_within_1arcsec; component_photometry_scope_not_proven"
+    },
+    {
+      "ids": [
+        39694,
+        39695
+      ],
+      "render_id": 39694,
+      "reason": "display_collision_within_1arcsec; component_photometry_scope_not_proven"
+    },
+    {
+      "ids": [
+        35719,
+        35720
+      ],
+      "render_id": 35719,
+      "reason": "display_collision_within_1arcsec; component_photometry_scope_not_proven"
+    },
+    {
+      "ids": [
+        38547,
+        38548
+      ],
+      "render_id": 38548,
+      "reason": "display_collision_within_1arcsec; component_photometry_scope_not_proven"
+    },
+    {
+      "ids": [
+        35184,
+        35185
+      ],
+      "render_id": 35184,
+      "reason": "display_collision_within_1arcsec; component_photometry_scope_not_proven"
+    },
+    {
+      "ids": [
+        34153,
+        34154
+      ],
+      "render_id": 34154,
+      "reason": "display_collision_within_1arcsec; component_photometry_scope_not_proven"
+    },
+    {
+      "ids": [
+        37465,
+        37466
+      ],
+      "render_id": 37465,
+      "reason": "display_collision_within_1arcsec; component_photometry_scope_not_proven"
+    },
+    {
+      "ids": [
+        33571,
+        33572
+      ],
+      "render_id": 33572,
+      "reason": "display_collision_within_1arcsec; component_photometry_scope_not_proven"
+    },
+    {
+      "ids": [
+        38072,
+        38073
+      ],
+      "render_id": 38073,
+      "reason": "display_collision_within_1arcsec; component_photometry_scope_not_proven"
+    },
+    {
+      "ids": [
+        37600,
+        37601
+      ],
+      "render_id": 37600,
+      "reason": "display_collision_within_1arcsec; component_photometry_scope_not_proven"
+    },
+    {
+      "ids": [
+        35957,
+        35958
+      ],
+      "render_id": 35957,
+      "reason": "display_collision_within_1arcsec; component_photometry_scope_not_proven"
+    },
+    {
+      "ids": [
+        33844,
+        33845
+      ],
+      "render_id": 33844,
+      "reason": "display_collision_within_1arcsec; component_photometry_scope_not_proven"
+    },
+    {
+      "ids": [
+        38100,
+        38101
+      ],
+      "render_id": 38101,
+      "reason": "display_collision_within_1arcsec; component_photometry_scope_not_proven"
+    },
+    {
+      "ids": [
+        38310,
+        38311
+      ],
+      "render_id": 38310,
+      "reason": "display_collision_within_1arcsec; component_photometry_scope_not_proven"
+    },
+    {
+      "ids": [
+        38406,
+        38407
+      ],
+      "render_id": 38407,
+      "reason": "display_collision_within_1arcsec; component_photometry_scope_not_proven"
+    },
+    {
+      "ids": [
+        38914,
+        38915
+      ],
+      "render_id": 38915,
+      "reason": "display_collision_within_1arcsec; component_photometry_scope_not_proven"
+    }
+  ],
+  "near_pairs_1arcsec": [
+    {
+      "ids": [
+        38424,
+        38425
+      ],
+      "separation_arcsec": 0.6239080849923726
+    },
+    {
+      "ids": [
+        38195,
+        38196
+      ],
+      "separation_arcsec": 0.0
+    },
+    {
+      "ids": [
+        39453,
+        39452
+      ],
+      "separation_arcsec": 0.3461872368281091
+    },
+    {
+      "ids": [
+        39694,
+        39695
+      ],
+      "separation_arcsec": 0.0
+    },
+    {
+      "ids": [
+        35719,
+        35720
+      ],
+      "separation_arcsec": 0.8349035354203491
+    },
+    {
+      "ids": [
+        38547,
+        38548
+      ],
+      "separation_arcsec": 0.0
+    },
+    {
+      "ids": [
+        35184,
+        35185
+      ],
+      "separation_arcsec": 0.0
+    },
+    {
+      "ids": [
+        34153,
+        34154
+      ],
+      "separation_arcsec": 0.4488624420187604
+    },
+    {
+      "ids": [
+        37465,
+        37466
+      ],
+      "separation_arcsec": 0.0
+    },
+    {
+      "ids": [
+        33571,
+        33572
+      ],
+      "separation_arcsec": 0.0
+    },
+    {
+      "ids": [
+        38072,
+        38073
+      ],
+      "separation_arcsec": 0.0
+    },
+    {
+      "ids": [
+        37600,
+        37601
+      ],
+      "separation_arcsec": 0.0
+    },
+    {
+      "ids": [
+        35957,
+        35958
+      ],
+      "separation_arcsec": 0.0
+    },
+    {
+      "ids": [
+        33845,
+        33844
+      ],
+      "separation_arcsec": 0.4362510353183764
+    },
+    {
+      "ids": [
+        38101,
+        38100
+      ],
+      "separation_arcsec": 0.7891658667802441
+    },
+    {
+      "ids": [
+        38310,
+        38311
+      ],
+      "separation_arcsec": 0.0
+    },
+    {
+      "ids": [
+        38406,
+        38407
+      ],
+      "separation_arcsec": 0.6074002065764635
+    },
+    {
+      "ids": [
+        38914,
+        38915
+      ],
+      "separation_arcsec": 0.8723851461933968
+    }
+  ],
+  "source_component_label_conflicts": [
+    {
+      "system_id": 95,
+      "component": "A",
+      "ids": [
+        33844,
+        33845
+      ]
+    },
+    {
+      "system_id": 98,
+      "component": "A",
+      "ids": [
+        34153,
+        34154
+      ]
+    },
+    {
+      "system_id": 115,
+      "component": "A",
+      "ids": [
+        36053,
+        36054
+      ]
+    },
+    {
+      "system_id": 123,
+      "component": "A",
+      "ids": [
+        37100,
+        37101
+      ]
+    },
+    {
+      "system_id": 140,
+      "component": "A",
+      "ids": [
+        38406,
+        38407
+      ]
+    },
+    {
+      "system_id": 157,
+      "component": "A",
+      "ids": [
+        39250,
+        39251
+      ]
+    }
+  ],
+  "excluded_after_representative_v": [
+    {
+      "id": 38528,
+      "name": "Blaze Star",
+      "ra_deg": 239.875833,
+      "dec_deg": 25.920278,
+      "position_source": "BSC V/50",
+      "constellation_id": 27,
+      "catalog_v": 2,
+      "visual_magnitude": 9.8,
+      "magnitude_source": "https://doi.org/10.1093/mnras/stad735",
+      "magnitude_kind": "published_quiescent_mean",
+      "bv": null,
+      "bp_rp": null,
+      "color_source": null,
+      "spectral_type": "sdBe+gM3+Q",
+      "is_special": 0,
+      "ordinary_visible": 0,
+      "render_id": 38528,
+      "warnings": [
+        "bsc_multiple_scope_unresolved",
+        "extreme_g_minus_v",
+        "bsc_multiple",
+        "variable_static_value_not_time_prediction",
+        "historical_outburst_max_not_used",
+        "quiescent_mean_not_current_brightness",
+        "bsc_n_Vmag:H",
+        "bsc_color_not_verified_for_quiescent_state",
+        "neutral_color_no_validated_bv"
+      ],
+      "reason": "representative_v_outside_cutoff"
+    }
+  ],
+  "decisions": {
+    "Chechia": "NASA V=6.45591",
+    "Unallamacha": "WGSN/SIMBAD V=6.487",
+    "Proxima": "NASA V=11.01; only special, never ordinary",
+    "T CrB": "Published quiescent mean V=9.8; excluded from stars; catalog V=2 and audit retained in metadata"
+  },
+  "pending": [
+    "No variable light curves/epochs; non-exceptional variables retain static catalog V with warning",
+    "Coincident components use a brightest proxy, not a proven combined-system magnitude",
+    "Subpixel grouping at other angular scales depends on the future map zoom/resolution",
+    "NULL B-V requests neutral colour; no alternate-colour conversion adopted",
+    "Positions are deliberately unpropagated; constellations are copied, not recomputed"
+  ]
+}

@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/api-config.php';
 require_once __DIR__ . '/editorial-configuration.php';
+require_once __DIR__ . '/moon-observability.php';
 
 function homeNormalizeDailyIntervals($value, string $date, string $timezoneName): ?array
 {
@@ -116,7 +117,7 @@ function homeValidateMoonInstant($value): ?array
         'instant' => $instant,
         'altitude_degrees' => (float) $altitude,
         'azimuth_degrees' => fmod(fmod((float) $azimuth, 360.0) + 360.0, 360.0),
-        'above_horizon' => $aboveHorizon,
+        'above_horizon' => (float) $altitude > 0.0,
         'age_days' => $ageDays,
         'illumination_percent' => $illumination,
         'cycle_angle_degrees' => $cycleAngle,
@@ -256,19 +257,10 @@ function homeMoonSituationPresentation(
     int $moonriseNoticeMaxMinutes = DEFAULT_MOONRISE_NOTICE_MAX_MINUTES
 ): array
 {
-    if ($instantData['above_horizon'] === false) {
+    if (is_numeric($instantData['altitude_degrees'] ?? null) && (float) $instantData['altitude_degrees'] <= 0.0) {
         return homeMoonriseNoticePresentation($instantData['instant'], $nextRise, $moonriseNoticeMaxMinutes);
     }
-    if ($newMoonDifferenceDays !== null && $newMoonDifferenceDays <= astronomyEditorialNumber('home.new_moon.impossible_days')) {
-        return ['text' => astronomyEditorialText('home.moon.new_impossible'), 'level' => null];
-    }
-    if ($newMoonDifferenceDays !== null && $newMoonDifferenceDays <= astronomyEditorialNumber('home.new_moon.thin_days')) {
-        return ['text' => astronomyEditorialText('home.moon.new_thin'), 'level' => null];
-    }
-    return [
-        'text' => homeMoonVisibleSituation($instantData['altitude_degrees'], $instantData['azimuth_degrees']),
-        'level' => null,
-    ];
+    return ['text' => astronomyMoonObservability($instantData)['text'], 'level' => null];
 }
 
 function homeMoonSituation(

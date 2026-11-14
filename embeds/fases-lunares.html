@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>¿Por qué la Luna tiene fases? · Widget</title>
+<link rel="stylesheet" href="../assets/css/lunar-phases-widget.css">
+<script src="../assets/js/lunar-phases-widget.js" defer></script>
+</head>
+<body>
+<main class="phase-widget" data-phase-widget data-hemisphere="north">
+  <header><h1>¿Por qué la Luna tiene fases?</h1><p>El Sol ilumina siempre una mitad. Desde la Tierra vemos distintas porciones de esa mitad.</p></header>
+  <div class="phase-widget__views">
+    <figure><figcaption>Órbita vista desde el norte</figcaption>
+      <svg data-phase-orbit viewBox="0 0 400 340" role="img" aria-label="Tierra central y Luna en órbita, con luz solar desde la derecha">
+        <defs><clipPath id="earth-disk"><circle r="28"/></clipPath><clipPath id="moon-disk"><circle r="15"/></clipPath><marker id="sun-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#e8cd82"/></marker></defs>
+        <g class="phase-widget__sun-rays" stroke="#e8cd82" opacity=".85" stroke-width="1.7" marker-end="url(#sun-arrow)"><path d="M390 95H295"/><path d="M390 170H295"/><path d="M390 245H295"/></g>
+        <text x="390" y="32" text-anchor="end" fill="#e8cd82">Luz del Sol ←</text>
+        <circle cx="190" cy="170" r="112" fill="none" stroke="#65728b" stroke-dasharray="4 5"/>
+        <path d="M190 58h-18l8 -7m-8 7 8 7" fill="none" stroke="#9aaac2"/>
+        <line data-phase-sight x1="190" y1="170" x2="302" y2="170" stroke="#7187a2" stroke-dasharray="3 5"/>
+        <line data-phase-observer-line class="phase-widget__observer-line" visibility="hidden"/>
+        <g transform="translate(190 170)"><circle r="28" fill="#02050c" stroke="#486580"/><g clip-path="url(#earth-disk)"><path d="M0 -28H28V28H0Z" fill="#427ea0"/><path d="M8 -23 20 -13 14 -3 23 8 11 19 5 8 10 -5 3 -14Z" fill="#81a89a"/></g></g>
+        <g data-phase-observer class="phase-widget__observer" visibility="hidden" aria-hidden="true">
+          <circle cx="0" cy="-14" r="3"/>
+          <path d="M0 -11V-5M-5 -8H5M0 -5 -4 0M0 -5 4 0"/>
+        </g>
+        <text x="151" y="209" text-anchor="middle">Tierra</text>
+        <g data-phase-moon transform="translate(302 170)"><circle r="15" fill="#02050c" stroke="#697386" stroke-width=".8"/><path d="M0 -15A15 15 0 0 1 0 15Z" fill="#e4e5e7"/><circle r="24" fill="transparent" data-phase-hit/><text x="25" y="5" text-anchor="start">Luna</text></g>
+      </svg>
+      <div class="phase-widget__observer-caption" data-phase-observer-caption aria-live="polite" aria-atomic="true"></div>
+    </figure>
+    <figure><figcaption>La Luna vista desde la Tierra · <span data-phase-hemisphere>hemisferio norte</span></figcaption>
+      <svg viewBox="0 0 300 300" role="img" data-phase-disk aria-label="Luna nueva, 0 por ciento iluminada">
+        <circle cx="150" cy="150" r="112" fill="#02050c" stroke="#596173" stroke-width=".8"/>
+        <path data-phase-lit fill="#e4e5e7"/>
+      </svg>
+      <div class="phase-widget__readout"><strong data-phase-name>Luna nueva</strong><span data-phase-percent>≈ 0 % iluminada</span></div>
+    </figure>
+  </div>
+  <section class="phase-widget__controls" aria-label="Control del ciclo lunar">
+    <button type="button" data-phase-toggle disabled>Reproducir</button>
+    <label for="phase-cycle">Recorrer el ciclo<input id="phase-cycle" data-phase-slider type="range" min="0" max="360" step="0.1" value="0" disabled aria-valuetext="Luna nueva, 0 % iluminada"></label>
+  </section>
+  <footer><span class="phase-widget__hint">Arrastrá el deslizador o la Luna. </span>Modelo sin escala ni eclipses. Orientación por hemisferio, sin simular el horizonte local.</footer>
+  <noscript>Activá JavaScript para recorrer las fases; el esquema muestra la Luna nueva.</noscript>
+</main>
+</body>
+</html>

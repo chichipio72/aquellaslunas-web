@@ -72,7 +72,7 @@ $selectedRendered=false;
 <p class="status-info"><?= $fcmReady?'Credenciales FCM presentes: el cron común procesa los avisos genéricos pendientes; el envío requiere configuración válida.':'FCM pendiente de credenciales: las conversaciones funcionan y las respuestas pueden consultarse sin notificaciones.' ?></p>
 <form method="get" class="store-admin-form comments-admin__search">
 <label>Buscar por apodo, referencia o texto<input name="q" maxlength="120" value="<?= $html($term) ?>"></label>
-<label>Mostrar<select name="filter"><?php foreach(['all'=>'Todas','pending'=>'Pendientes de respuesta','unread'=>'Mensajes sin leer por administración','unread_replies'=>'Respuestas sin leer por Android','resolved'=>'Resueltas','blocked'=>'Bloqueadas']as$key=>$label): ?><option value="<?= $key ?>"<?= $filter===$key?' selected':'' ?>><?= $html($label) ?></option><?php endforeach; ?></select></label>
+<label>Mostrar<select name="filter"><?php foreach(['all'=>'Con mensajes','empty'=>'Sin mensajes','pending'=>'Pendientes de respuesta','unread'=>'Mensajes sin leer por administración','unread_replies'=>'Respuestas sin leer por Android','resolved'=>'Resueltas','blocked'=>'Bloqueadas']as$key=>$label): ?><option value="<?= $key ?>"<?= $filter===$key?' selected':'' ?>><?= $html($label) ?></option><?php endforeach; ?></select></label>
 <button class="button" type="submit">Buscar</button></form>
 <div class="comments-admin__list">
 <?php foreach(array_slice($rows,0,50)as$row):

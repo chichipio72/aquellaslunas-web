@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/includes/content-topics.php';
 require_once __DIR__ . '/includes/api-client.php';
 require_once __DIR__ . '/includes/astronomy-data.php';
 require_once __DIR__ . '/includes/astronomy-events.php';
@@ -73,7 +74,7 @@ function todayDayPart(DateTimeImmutable $date): string
     return $hour < astronomyEditorialNumber('today.daypart.morning_hour') ? 'la madrugada' : ($hour < astronomyEditorialNumber('today.daypart.afternoon_hour') ? 'la mañana' : ($hour < astronomyEditorialNumber('today.daypart.night_hour') ? 'la tarde' : 'la noche'));
 }
 
-function todayMoonSummary(array $moon, string $timezone, DateTimeImmutable $reference, bool $isToday): string
+function todayMoonSummary(array $moon, string $timezone): string
 {
     $intervals = is_array($moon['visibility_intervals'] ?? null) ? $moon['visibility_intervals'] : [];
     if ($intervals === []) {
@@ -89,25 +90,6 @@ function todayMoonSummary(array $moon, string $timezone, DateTimeImmutable $refe
     }
     if ($normalized === []) {
         return astronomyEditorialText('today.moon.unavailable');
-    }
-    if ($isToday) {
-        foreach ($normalized as $interval) {
-            if ($reference >= $interval['start'] && $reference < $interval['end']) {
-                $minutes = (int) floor(($interval['end']->getTimestamp() - $reference->getTimestamp()) / 60);
-                return $minutes > 0 && $minutes <= astronomyEditorialNumber('today.visibility.soon_minutes')
-                    ? astronomyEditorialText('today.moon.sets_soon', ['minutos' => $minutes . ' minutos'])
-                    : astronomyEditorialText('today.moon.visible_part', ['parte_dia' => todayDayPart($interval['end'])]);
-            }
-        }
-        foreach ($normalized as $interval) {
-            if ($interval['start'] > $reference) {
-                $minutes = (int) floor(($interval['start']->getTimestamp() - $reference->getTimestamp()) / 60);
-                return $minutes > 0 && $minutes <= astronomyEditorialNumber('today.visibility.soon_minutes')
-                    ? astronomyEditorialText('today.moon.rises_soon', ['minutos' => $minutes . ' minutos'])
-                    : astronomyEditorialText('today.moon.returns_part', ['parte_dia' => todayDayPart($interval['start'])]);
-            }
-        }
-        return astronomyEditorialText('today.moon.finished');
     }
     $first = $normalized[0];
     $last = $normalized[count($normalized) - 1];
@@ -213,7 +195,12 @@ if (astronomyTimingsEnabled()) {
 }
 $moonProfileUrl = 'altitude-profile.php?' . http_build_query(['target' => 'moon', 'date' => $requestedDate] + $common);
 $sunProfileUrl = 'altitude-profile.php?' . http_build_query(['target' => 'sun', 'date' => $requestedDate] + $common);
-$moonSummary = $daily !== null ? todayMoonSummary($moon, $timezoneName, $isToday ? $now : $parsedDate, $isToday) : '';
+$moonSummary = $daily !== null ? todayMoonSummary($moon, $timezoneName) : '';
+$moonVisibilityReading = $daily !== null && $isToday ? astronomyMoonVisibilityReading($now, $location) : null;
+if ($daily !== null && $isToday) {
+    $moonSummary = $moonVisibilityReading !== null ? moonVisibilitySummary($moonVisibilityReading) : astronomyEditorialText('moon.observation.unknown');
+}
+
 $horizonReference = $isToday ? $now : $parsedDate;
 $moonDays = array_values(array_filter([$moon, $nextDaily['moon'] ?? null], 'is_array'));
 $nextRise = todayNextHorizonEvent($moonDays, 'rise', $horizonReference, $timezoneName);
@@ -302,6 +289,8 @@ $pageSeo = aquellasLunasSeoPage('El cielo hoy | Aquellas Lunas', 'Resumen de la 
                 <div class="today-summary__copy">
                     <h2><?= htmlspecialchars($phase) ?></h2>
                     <p class="today-lead"><?= htmlspecialchars($moonSummary) ?></p>
+                    <?php if ($isToday): renderMoonVisibilityBlock($moonVisibilityReading, $timezoneName); endif; ?>
+                    <?php if ($horizonEvents !== []): ?><p class="eyebrow moon-horizon-heading"><?= $isToday ? 'PRÓXIMA SALIDA Y PUESTA' : 'SALIDA Y PUESTA' ?></p><?php endif; ?>
                     <div class="today-highlights">
                         <p><strong><?= $illumination !== null ? htmlspecialchars((string) $illumination) . ' %' : '—' ?></strong><span>iluminada</span></p>
                         <?php foreach ($horizonEvents as $event): $eventDay = $event['date']->format('Y-m-d') === $requestedDate ? 'hoy' : 'mañana'; ?>
@@ -350,7 +339,7 @@ $pageSeo = aquellasLunasSeoPage('El cielo hoy | Aquellas Lunas', 'Resumen de la 
         <?php if ($events !== [] || $todayMoonScene !== null): ?><article class="today-card atmosphere-card--night" aria-labelledby="today-events-title">
             <h2 id="today-events-title">Qué sucede hoy</h2>
             <div class="today-events-layout<?= $events === [] ? ' today-events-layout--scene-only' : '' ?>">
-                <?php if ($events !== []): ?><div class="today-events"><?php foreach ($events as $event): $eventDate = astronomyEventDateTime($event['datetime'] ?? null, $timezoneName); $presentation = astronomyEventPresentation($event, $timezoneName); $isEveningFullMoonObservation = ($event['type'] ?? '') === 'full_moon_observation' && ($event['subtype'] ?? '') === 'evening'; ?><section><?php renderAstronomyIcon($event, $latitude, 'today-event-icon'); ?><time datetime="<?= htmlspecialchars($eventDate?->format(DateTimeInterface::ATOM) ?? '') ?>"><?= htmlspecialchars($eventDate?->format('H:i') ?? '—') ?></time><div><h3><?= htmlspecialchars($presentation['title']) ?></h3><?php if ($presentation['summary'] !== ''): ?><p><?= htmlspecialchars($presentation['summary']) ?></p><?php endif; ?><?php if (($presentation['visibility'] ?? '') !== ''): ?><p><?= htmlspecialchars($presentation['visibility']) ?></p><?php endif; ?><?php if ($isEveningFullMoonObservation): ?><p class="today-event-editorial"><?= htmlspecialchars(astronomyEditorialText('today.venus_belt.full_moon')) ?></p><?php endif; ?></div></section><?php endforeach; ?></div><?php endif; ?>
+                <?php if ($events !== []): ?><div class="today-events"><?php foreach ($events as $event): $eventDate = astronomyEventDateTime($event['datetime'] ?? null, $timezoneName); $presentation = astronomyEventPresentation($event, $timezoneName); $isEveningFullMoonObservation = ($event['type'] ?? '') === 'full_moon_observation' && ($event['subtype'] ?? '') === 'evening'; ?><section><?php renderAstronomyIcon($event, $latitude, 'today-event-icon'); ?><time datetime="<?= htmlspecialchars($eventDate?->format(DateTimeInterface::ATOM) ?? '') ?>"><?= htmlspecialchars($eventDate?->format('H:i') ?? '—') ?></time><div><h3><?= htmlspecialchars($presentation['title']) ?></h3><div class="event-actions"><?php renderAstronomyEventReadingLink($event); ?></div><?php if ($presentation['summary'] !== ''): ?><p><?= htmlspecialchars($presentation['summary']) ?></p><?php endif; ?><?php if (($presentation['visibility'] ?? '') !== ''): ?><p><?= htmlspecialchars($presentation['visibility']) ?></p><?php endif; ?><?php if ($isEveningFullMoonObservation): ?><p class="today-event-editorial"><?= htmlspecialchars(astronomyEditorialText('today.venus_belt.full_moon')) ?></p><?php endif; ?></div></section><?php endforeach; ?></div><?php endif; ?>
                 <?php if ($todayMoonScene !== null): ?><div class="today-events__moon-scene"><?php renderHomeTonightMoonScene($todayMoonScene); ?></div><?php endif; ?>
             </div>
         </article><?php endif; ?>

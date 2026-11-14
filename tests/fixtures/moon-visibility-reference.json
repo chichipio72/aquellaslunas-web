@@ -1,0 +1,137 @@
+{
+  "reference": "Astronomy Engine 2.1.19 Python, same documented commit 61dc07020aaa6885d2c7f688a4d82beaf6edb9ef; generated for numerical isolation, not a production dependency",
+  "positions": [
+    {
+      "utc": "2026-11-25T01:00:00Z",
+      "latitude": -34.6037,
+      "longitude": -58.3816,
+      "elevation": 25,
+      "sun": {
+        "rightAscensionHours": 16.046888749036782,
+        "declinationDegrees": -20.708585987691865,
+        "distanceKm": 147686176.46144065,
+        "altitudeDegrees": -22.84321373807687,
+        "azimuthDegrees": 220.8156867214265,
+        "angularDiameterDegrees": 0.5398043633361866
+      },
+      "moon": {
+        "rightAscensionHours": 4.4527060333400605,
+        "declinationDegrees": 27.315763834466487,
+        "distanceKm": 358329.574471181,
+        "altitudeDegrees": 14.228783400128577,
+        "azimuthDegrees": 41.39948008943005,
+        "angularDiameterDegrees": 0.5556118414943103
+      }
+    },
+    {
+      "utc": "2026-11-17T19:00:00Z",
+      "latitude": -34.6037,
+      "longitude": -58.3816,
+      "elevation": 25,
+      "sun": {
+        "rightAscensionHours": 15.540253898695926,
+        "declinationDegrees": -19.120811633713434,
+        "distanceKm": 147900956.4489827,
+        "altitudeDegrees": 43.0082797876776,
+        "azimuthDegrees": 275.7022489763991,
+        "angularDiameterDegrees": 0.5390204601557058
+      },
+      "moon": {
+        "rightAscensionHours": 22.094210660142764,
+        "declinationDegrees": -11.171626976437214,
+        "distanceKm": 391975.4623015182,
+        "altitudeDegrees": 40.61231447451827,
+        "azimuthDegrees": 73.64794969670369,
+        "angularDiameterDegrees": 0.5079196166820422
+      }
+    },
+    {
+      "utc": "2026-11-20T20:00:00Z",
+      "latitude": -34.6037,
+      "longitude": -58.3816,
+      "elevation": 25,
+      "sun": {
+        "rightAscensionHours": 15.751372091150342,
+        "declinationDegrees": -19.825973565969885,
+        "distanceKm": 147804665.55631644,
+        "altitudeDegrees": 31.160904498628554,
+        "azimuthDegrees": 266.3116355924979,
+        "angularDiameterDegrees": 0.5393716205487705
+      },
+      "moon": {
+        "rightAscensionHours": 0.4401841082207487,
+        "declinationDegrees": 6.849106723777947,
+        "distanceKm": 376941.90278536215,
+        "altitudeDegrees": 16.015174725112843,
+        "azimuthDegrees": 69.58771863662896,
+        "angularDiameterDegrees": 0.5281770960653893
+      }
+    },
+    {
+      "utc": "2026-11-09T15:00:00Z",
+      "latitude": -34.6037,
+      "longitude": -58.3816,
+      "elevation": 25,
+      "sun": {
+        "rightAscensionHours": 14.983909422898012,
+        "declinationDegrees": -16.974092958455003,
+        "distanceKm": 148181019.03182545,
+        "altitudeDegrees": 70.49269446931348,
+        "azimuthDegrees": 27.697915817141048,
+        "angularDiameterDegrees": 0.5380017023316586
+      },
+      "moon": {
+        "rightAscensionHours": 15.154345087141731,
+        "declinationDegrees": -22.60521636917243,
+        "distanceKm": 392584.15738934407,
+        "altitudeDegrees": 74.11939496572842,
+        "azimuthDegrees": 44.06300050105845,
+        "angularDiameterDegrees": 0.5071320907723398
+      }
+    },
+    {
+      "utc": "2026-11-07T08:15:00Z",
+      "latitude": -34.6037,
+      "longitude": -58.3816,
+      "elevation": 25,
+      "sun": {
+        "rightAscensionHours": 14.831362273403803,
+        "declinationDegrees": -16.313631109718795,
+        "distanceKm": 148269855.234421,
+        "altitudeDegrees": -6.763529405659199,
+        "azimuthDegrees": 115.18121388728557,
+        "angularDiameterDegrees": 0.5376793550884872
+      },
+      "moon": {
+        "rightAscensionHours": 13.32664359132784,
+        "declinationDegrees": -12.043686556396345,
+        "distanceKm": 390618.82509264286,
+        "altitudeDegrees": 8.446497988730783,
+        "azimuthDegrees": 98.84875963304935,
+        "angularDiameterDegrees": 0.5096836565668794
+      }
+    },
+    {
+      "utc": "2026-11-10T05:47:40Z",
+      "latitude": -40,
+      "longitude": -155,
+      "elevation": 0,
+      "sun": {
+        "rightAscensionHours": 15.025229685081522,
+        "declinationDegrees": -17.147105985353182,
+        "distanceKm": 148165890.64488316,
+        "altitudeDegrees": -7.5136442881439365,
+        "azimuthDegrees": 240.0744609123501,
+        "angularDiameterDegrees": 0.5380566350675597
+      },
+      "moon": {
+        "rightAscensionHours": 15.626012502296033,
+        "declinationDegrees": -24.088715741202005,
+        "distanceKm": 399986.3500242969,
+        "altitudeDegrees": 3.362245974757016,
+        "azimuthDegrees": 241.02521290324913,
+        "angularDiameterDegrees": 0.49774698735943357
+      }
+    }
+  ]
+}

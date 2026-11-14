@@ -28,7 +28,9 @@ $futureFormalCase = $calculator->calculate(
 $venus = array_values(array_filter($futureFormalCase['moon_encounters'], static fn(array $item): bool => $item['id'] === 'venus'));
 tonightEncounterAssert(count($venus) === 1, 'El caso real Luna–Venus previo a la conjunción formal no produjo encuentro.');
 tonightEncounterAssert($venus[0]['minimum_separation_degrees'] <= 10.0, 'El caso real Luna–Venus superó el umbral.');
-tonightEncounterAssert($venus[0]['minimum_separation_at'] === '2026-08-15T20:50:00-03:00', 'Cambió inesperadamente el mínimo observable Luna–Venus.');
+tonightEncounterAssert($venus[0]['observation_time'] === '2026-08-15T20:50:00-03:00'
+    && new DateTimeImmutable($venus[0]['minimum_separation_at']) > new DateTimeImmutable($venus[0]['observation_time']),
+    'La ventana baja perdió su mínimo o desplazó una oportunidad disponible a mayor altura.');
 
 $currentObservedCase = $calculator->calculate(
     new DateTimeImmutable('2026-08-16', $observer->timezone),

@@ -118,6 +118,8 @@ if ($draft !== null) {
 <body class="store-admin">
 <?php renderStoreAdminNavigation('android', 'Android'); ?>
 <main class="store-admin-main android-admin">
+    <section class="card" id="niveles"><h2>Niveles de uso</h2><p>Administrar funciones por nivel y filtros predeterminados de Eventos lunares.</p><a class="button" href="usage-policy.php">Administrar niveles de uso</a></section>
+
     <?php if ($errors !== [] || isset($_GET['saved'])): ?>
     <section class="card" aria-label="Resultado de la operación">
         <?php foreach ($errors as $error): ?><p class="api-error-notice" role="alert"><?= $html($error) ?></p><?php endforeach; ?>

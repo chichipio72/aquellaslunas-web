@@ -1,0 +1,24 @@
+.usage-tabs { display: flex; gap: .5rem; margin-bottom: .8rem; }
+.usage-tabs[hidden], [data-usage-panel][hidden] { display: none; }
+.usage-tabs .button { flex: 1; min-height: 44px; }
+.usage-tabs [aria-selected="true"] { color: #fff; background: #293b67; border-color: #b9c9ff; }
+.usage-tabs button:focus-visible { outline: 2px solid #b9c9ff; outline-offset: 3px; }
+.usage-tabs:has([role="tab"]) ~ [role="tabpanel"] > .usage-area-title { display: none; }
+.usage-group { margin-block: .6rem; }
+.android-admin .usage-group > summary { padding: .75rem .85rem; }
+.usage-group > summary small { display: inline; margin-left: .5rem; text-transform: none; letter-spacing: normal; font-weight: 400; }
+.usage-row { display: grid; grid-template-columns: minmax(0, 1fr) 11rem 11rem; align-items: center; gap: .6rem 1rem; padding: .6rem .15rem; }
+.usage-row + .usage-row { border-top: 1px solid var(--border); }
+.usage-row > label:first-child { color: var(--text); font-weight: 600; margin: 0; }
+.usage-level { min-width: 0; }
+.usage-level label { display: block; margin-bottom: .2rem; color: var(--muted); font-size: .75rem; }
+.android-admin__form .usage-level select { min-height: 44px; padding: .5rem 2rem .5rem .65rem; appearance: none; color-scheme: dark; background: #0d1428 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23b9c9ff' stroke-width='2'/%3E%3C/svg%3E") no-repeat right .7rem center; }
+.usage-level select:hover { border-color: #b9c9ff; }
+.usage-level select:disabled { opacity: .45; cursor: not-allowed; }
+.usage-hidden { min-height: 44px; margin: 0; color: var(--muted); font-size: .8rem; font-weight: 400; cursor: pointer; }
+@media (max-width: 650px) {
+  .usage-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .35rem .7rem; }
+  .usage-row > label:first-child { grid-column: 1 / -1; }
+  .usage-hidden { align-self: end; }
+  .usage-group > summary small { display: block; margin-left: 0; }
+}

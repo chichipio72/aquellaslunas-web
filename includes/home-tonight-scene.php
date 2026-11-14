@@ -64,6 +64,10 @@ function homeTonightMoonSceneForAnchor(?array $data, string $anchorId, DateTimeI
     if ($image === null || $instant === null || $instant < $now || !is_numeric($moon['altitude_degrees'] ?? null)) return null;
     $model = astronomyMoonSceneModel($moon, $objects, $instant, $latitude, $longitude, $timezone);
     $model['anchor_id'] = $anchorId;
+    $model['observation_conditions'] = [
+        'low_altitude' => count(array_filter($objects, static fn(array $object): bool => !empty($object['observation_conditions']['low_altitude']))) > 0,
+        'twilight' => count(array_filter($objects, static fn(array $object): bool => !empty($object['observation_conditions']['twilight']))) > 0,
+    ];
     $model['photography_url'] = $photographyLocation !== null ? photographyTonightSceneUrl($model, $photographyLocation) : null;
     return $model;
 }
@@ -172,7 +176,7 @@ function homeTonightEncounterCandidates(?array $data, array $events, DateTimeImm
         if (!is_array($encounter) || !in_array($encounter['object_kind'] ?? '', ['planet', 'star'], true)) continue;
         $id = is_string($encounter['id'] ?? null) ? trim($encounter['id']) : '';
         $end = astronomyTonightDateTime($encounter['visibility_end'] ?? null, $timezone);
-        if ($id === '' || $end === null || $end <= $now) continue;
+        if ($id === '' || $end === null || $end < $now) continue;
         $configurationEvent = ['type' => 'conjunction', 'subtype' => $id];
         if (!homeTonightEventEnabled($configurationEvent)) continue;
         $encounter['formal_event'] = $formal[$id] ?? null;
@@ -195,8 +199,8 @@ function homeTonightEncounterCandidates(?array $data, array $events, DateTimeImm
 function homeTonightEncounterSentence(array $encounter, DateTimeImmutable $now, string $timezone): string
 {
     $name = trim((string) ($encounter['name'] ?? ''));
-    $best = astronomyTonightDateTime($encounter['minimum_separation_at'] ?? null, $timezone);
-    $separation = number_format((float) ($encounter['minimum_separation_degrees'] ?? 0.0), 1, ',', '');
+    $best = astronomyTonightDateTime($encounter['observation_time'] ?? $encounter['minimum_separation_at'] ?? null, $timezone);
+    $separation = number_format((float) ($encounter['observation_separation_degrees'] ?? $encounter['minimum_separation_degrees'] ?? 0.0), 1, ',', '');
     $formal = is_array($encounter['formal_event'] ?? null) ? $encounter['formal_event'] : null;
     $details = is_array($formal['details'] ?? null) ? $formal['details'] : [];
     $classification = (string) ($details['visibility_classification'] ?? '');
@@ -474,7 +478,7 @@ function renderHomeTonightMoonScene(array $model, bool $includePhotographyLink =
                 </g>
             <?php endforeach; ?>
         </svg>
-        <figcaption><?php if (isset($model['separation_degrees'])): ?><span>Separación local: <?= htmlspecialchars(astronomyEventNumber($model['separation_degrees'], 2)) ?>°</span><span><?= $model['observable'] ? 'Horario observable' : 'Máximo exacto · no observable desde esta ubicación' ?></span><?php endif; ?><span>Posiciones el <?= htmlspecialchars($model['datetime']->format('d/m'), ENT_QUOTES, 'UTF-8') ?> a las <?= htmlspecialchars($model['datetime']->format('H:i'), ENT_QUOTES, 'UTF-8') ?> · escala angular</span><?php if ($includePhotographyLink) { $photoUrl = is_string($model['photography_url'] ?? null) ? $model['photography_url'] : null; renderAstronomyPlannerLink(astronomyTonightPlannerUrl($photoUrl), 'home-tonight-scene__photography'); renderPhotographyEventLink($photoUrl, 'home-tonight-scene__photography'); } ?></figcaption>
+        <figcaption><?php if (!empty($model['observation_conditions']['low_altitude'])): ?><span><?= htmlspecialchars(astronomyEditorialText('tonight.moon_encounter.low_altitude'), ENT_QUOTES, 'UTF-8') ?></span><?php endif; ?><?php if (!empty($model['observation_conditions']['twilight'])): ?><span><?= htmlspecialchars(astronomyEditorialText('tonight.moon_encounter.twilight'), ENT_QUOTES, 'UTF-8') ?></span><?php endif; ?><?php if (isset($model['separation_degrees'])): ?><span>Separación local: <?= htmlspecialchars(astronomyEventNumber($model['separation_degrees'], 2)) ?>°</span><span><?= $model['observable'] ? 'Horario observable' : 'Máximo exacto · no observable desde esta ubicación' ?></span><?php endif; ?><span>Posiciones el <?= htmlspecialchars($model['datetime']->format('d/m'), ENT_QUOTES, 'UTF-8') ?> a las <?= htmlspecialchars($model['datetime']->format('H:i'), ENT_QUOTES, 'UTF-8') ?> · escala angular</span><?php if ($includePhotographyLink) { $photoUrl = is_string($model['photography_url'] ?? null) ? $model['photography_url'] : null; renderAstronomyPlannerLink(astronomyTonightPlannerUrl($photoUrl), 'home-tonight-scene__photography'); renderPhotographyEventLink($photoUrl, 'home-tonight-scene__photography'); } ?></figcaption>
     </figure>
     <?php
 }

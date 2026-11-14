@@ -23,7 +23,11 @@ if (!$contentEnabled && !$adminPreview) {
 $catalog = astronomyLoadContentCatalog();
 $rawSearchQuery = $_GET['q'] ?? '';
 $searchQuery = is_string($rawSearchQuery) ? astronomyContentSearchLimitQuery($rawSearchQuery) : '';
-$articles = astronomyContentSearchArticles(astronomyContentVisibleArticles($catalog), $searchQuery);
+$topicValue = $_GET['topic'] ?? '';
+$topic = is_string($topicValue) && isset(astronomyContentTopics()[$topicValue]) ? $topicValue : '';
+$invalidTopic = $topicValue !== '' && $topic === '';
+if ($invalidTopic) http_response_code(404);
+$articles = $invalidTopic ? [] : astronomyContentSearchArticles(astronomyContentTopicFilter(astronomyContentVisibleArticles($catalog), $topic), $searchQuery);
 $location = astronomyLocationContext();
 $now = get_current_datetime($location['timezone']);
 $pageSeo = aquellasLunasSeoPage(
@@ -32,7 +36,7 @@ $pageSeo = aquellasLunasSeoPage(
     '/contenidos.php',
     'collection'
 );
-$pageSeo['robots'] = $searchQuery === '' ? 'index, follow' : 'noindex, follow';
+$pageSeo['robots'] = $searchQuery === '' && $topic === '' && !$invalidTopic ? 'index, follow' : 'noindex, follow';
 ?>
 <!doctype html>
 <html lang="es">
@@ -59,16 +63,20 @@ $pageSeo['robots'] = $searchQuery === '' ? 'index, follow' : 'noindex, follow';
             <?php if (!$contentEnabled && $adminPreview): ?><p class="status-info">La sección pública de contenidos está deshabilitada en la configuración del sitio.</p><?php endif; ?>
         </header>
         <form class="content-search" method="get" action="contenidos.php" role="search">
+            <?php if ($topic !== ''): ?>
+                <input type="hidden" name="topic" value="<?= htmlspecialchars($topic, ENT_QUOTES, 'UTF-8') ?>">
+                <p> Tema: <strong><?= htmlspecialchars(astronomyContentTopics()[$topic], ENT_QUOTES, 'UTF-8') ?></strong> · <a class="content-card__read-link" href="<?= htmlspecialchars(astronomyContentTopicUrl('', $searchQuery), ENT_QUOTES, 'UTF-8') ?>">Quitar filtro</a></p>
+            <?php elseif ($invalidTopic): ?><p>El tema solicitado no está disponible.</p><?php endif; ?>
             <label for="content-search-query">Buscar en contenidos</label>
             <div class="content-search__controls">
                 <input id="content-search-query" name="q" type="search" value="<?= htmlspecialchars($searchQuery, ENT_QUOTES, 'UTF-8') ?>" maxlength="120" placeholder="Buscar en contenidos..." autocomplete="off">
                 <button type="submit">Buscar</button>
-                <?php if ($searchQuery !== ''): ?><a href="contenidos.php">Limpiar</a><?php endif; ?>
+                <?php if ($searchQuery !== ''): ?><a href="<?= htmlspecialchars(astronomyContentTopicUrl($topic), ENT_QUOTES, 'UTF-8') ?>">Limpiar</a><?php endif; ?>
             </div>
         </form>
         <section class="content-index" aria-label="Artículos">
             <?php foreach ($articles as $article): ?>
-                <?php renderAstronomyContentIndexCard($article); ?>
+                <?php renderAstronomyContentIndexCard($article, $topic, $searchQuery); ?>
             <?php endforeach; ?>
             <?php if ($articles === [] && $searchQuery !== '' && !astronomyContentDebugEnabled()): ?><div class="card content-search-empty"><p>No encontramos contenidos relacionados con “<?= htmlspecialchars($searchQuery, ENT_QUOTES, 'UTF-8') ?>”.</p></div><?php endif; ?>
             <?php if ($articles === [] && $searchQuery === '' && !astronomyContentDebugEnabled()): ?><div class="card content-search-empty"><p>No hay artículos disponibles por el momento.</p></div><?php endif; ?>

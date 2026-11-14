@@ -14,6 +14,7 @@ final class TonightCalculator
 {
     private const STEP = 300;
     public const MOON_ENCOUNTER_MAX_SEPARATION_DEGREES = 10.0;
+    public const MOON_ENCOUNTER_POLICY_VERSION = 2;
     private const STATUS_ORDER = ['visible_now'=>0,'visible_later'=>1,'visible_earlier'=>2];
     private readonly MeeusSolarPositionCalculator $sun;
     private readonly MeeusLunarCalculator $moon;
@@ -60,8 +61,23 @@ final class TonightCalculator
         $reason=$nightRun===null?'no_civil_darkness':($count===0?'no_visible_planets':null);
         $encounters=$nightBounds!==null?$this->moonEncounters($samples,$sun,$moon,$observer,$nightBounds):[];
         $result=['date'=>$localDate->format('Y-m-d'),'timezone'=>$observer->timezone->getName(),'location'=>['latitude'=>$observer->latitudeDegrees,'longitude'=>$observer->longitudeDegrees],'detail'=>$detail,'night'=>$night,'generated_at'=>$now->setTimezone($observer->timezone)->setTime((int)$now->setTimezone($observer->timezone)->format('H'),(int)$now->setTimezone($observer->timezone)->format('i'),(int)$now->setTimezone($observer->timezone)->format('s'))->format(DATE_ATOM),'planets'=>$planetResults,'summary'=>['visible_planet_count'=>$count,'has_visible_planets'=>$count>0,'night_available'=>$nightRun!==null]];
+        $result['moon_encounter_policy_version']=self::MOON_ENCOUNTER_POLICY_VERSION;
+        $scenes=$this->moonScenes($encounters,$observer,$samples,$sun,$moon,$nightBounds,$now);
+        $scenesByAnchor=array_column($scenes,null,'anchor_id');
+        $encounters=array_values(array_filter($encounters,static fn(array $encounter):bool=>new DateTimeImmutable($encounter['visibility_end'])>=$now));
+        foreach($encounters as &$encounter){
+            $scene=$scenesByAnchor[$encounter['id']]??null;
+            if($scene===null)continue;
+            foreach($scene['objects'] as $object)if($object['id']===$encounter['id']){
+                $encounter['observation_time']=$scene['datetime'];
+                $encounter['observation_separation_degrees']=$object['separation_degrees'];
+                $encounter['observation_conditions']=$object['observation_conditions'];
+                break;
+            }
+        }
+        unset($encounter);
         $result['moon_encounters']=$encounters;
-        $result['moon_scenes']=$this->moonScenes($encounters,$observer,$samples,$sun,$moon,$nightBounds,$now);
+        $result['moon_scenes']=$scenes;
         if($reason!==null)$result['summary']['reason']=$reason;
         if($detail==='full'){$result['stars']=$stars;$result['deep_sky_objects']=$deep;if($moonResult!==null)$result['moon']=$moonResult;}
         return $result;
@@ -88,22 +104,48 @@ final class TonightCalculator
         return$base;
     }
 
+    /**
+     * Conservative clear-horizon opportunity, not a prediction of actual visibility.
+     * Keep general tonight objects and diffuse clusters on their existing thresholds.
+     * Known bright stars can remain detectable in twilight; unknown magnitudes retain
+     * the previous darkness requirement. Quality is separate from eligibility.
+     * @return array{low_altitude:bool,twilight:bool}|null
+     */
+    private function moonEncounterConditions(ConjunctionTarget $target,float $moonAltitude,float $targetAltitude,float $sunAltitude,float $solarElongation):?array
+    {
+        $minimumAltitude=$target->kind==='open_cluster'?15.0:3.0;
+        $minimumMoonAltitude=$target->kind==='open_cluster'?10.0:3.0;
+        $maximumSunAltitude=-6.0;
+        if($target->kind==='open_cluster')$maximumSunAltitude=-18.0;
+        if($target->kind==='star'){
+            $magnitude=null;
+            foreach(TonightCatalog::stars() as $star)if($star['id']===$target->id){$magnitude=(float)$star['magnitude'];break;}
+            $maximumSunAltitude=$magnitude!==null&&$magnitude<=1.5?-8.0:($magnitude!==null&&$magnitude<=2.5?-10.0:-12.0);
+        }
+        if($moonAltitude<$minimumMoonAltitude||$targetAltitude<$minimumAltitude||$sunAltitude>$maximumSunAltitude
+            ||($target->kind==='planet'&&$solarElongation<15.0))return null;
+        return ['low_altitude'=>min($moonAltitude,$targetAltitude)<10.0,'twilight'=>$sunAltitude>-12.0];
+    }
+
     /** @param list<DateTimeImmutable> $samples @param list<SolarPosition> $sun @param list<LunarPosition> $moon @param array{0:DateTimeImmutable,1:DateTimeImmutable} $nightBounds @return list<array<string,mixed>> */
     private function moonEncounters(array $samples,array $sun,array $moon,AstronomyObserver $observer,array $nightBounds):array
     {
         $names=ConjunctionCatalog::names();$results=[];
         foreach(ConjunctionCatalog::targets() as $target){
-            $best=null;$minimum=INF;$visibleIndexes=[];$maxSun=$target->kind==='planet'?-6.0:($target->kind==='star'?-12.0:-18.0);$minAltitude=$target->kind==='open_cluster'?15.0:10.0;
+            $best=null;$minimum=INF;$visibleIndexes=[];$quality=null;
             foreach($samples as $i=>$instant){
                 if($instant<$nightBounds[0]||$instant>$nightBounds[1])continue;
                 $equatorial=$target->kind==='planet'?$this->planets->target($target->id,$instant):$this->planets->fixed($target,$instant);
                 $position=$this->horizontal($equatorial,$instant,$observer);
-                if($moon[$i]->altitudeDegrees<10.0||$position['alt']<$minAltitude||$sun[$i]->altitudeDegrees>$maxSun)continue;
-                $visibleIndexes[]=$i;$separation=$this->separation($position['alt'],$position['az'],$moon[$i]->altitudeDegrees,$moon[$i]->azimuthDegrees);
-                if($separation<$minimum){$minimum=$separation;$best=$i;}
+                $conditions=$this->moonEncounterConditions($target,$moon[$i]->altitudeDegrees,$position['alt'],$sun[$i]->altitudeDegrees,$this->separation($position['alt'],$position['az'],$sun[$i]->altitudeDegrees,$sun[$i]->azimuthDegrees));
+                if($conditions===null)continue;
+                $separation=$this->separation($position['alt'],$position['az'],$moon[$i]->altitudeDegrees,$moon[$i]->azimuthDegrees);
+                if($separation>self::MOON_ENCOUNTER_MAX_SEPARATION_DEGREES)continue;
+                $visibleIndexes[]=$i;
+                if($separation<$minimum){$minimum=$separation;$best=$i;$quality=$conditions;}
             }
             if($best===null||$minimum>self::MOON_ENCOUNTER_MAX_SEPARATION_DEGREES)continue;
-            $results[]=['id'=>$target->id,'name'=>$names[$target->id]??$target->id,'object_kind'=>$target->kind,'minimum_separation_degrees'=>round($minimum,1),'minimum_separation_at'=>$samples[$best]->setTimezone($observer->timezone)->format(DATE_ATOM),'visibility_start'=>$samples[$visibleIndexes[0]]->setTimezone($observer->timezone)->format(DATE_ATOM),'visibility_end'=>$samples[$visibleIndexes[array_key_last($visibleIndexes)]]->setTimezone($observer->timezone)->format(DATE_ATOM)];
+            $results[]=['id'=>$target->id,'name'=>$names[$target->id]??$target->id,'object_kind'=>$target->kind,'observation_conditions'=>$quality,'minimum_separation_degrees'=>round($minimum,1),'minimum_separation_at'=>$samples[$best]->setTimezone($observer->timezone)->format(DATE_ATOM),'visibility_start'=>$samples[$visibleIndexes[0]]->setTimezone($observer->timezone)->format(DATE_ATOM),'visibility_end'=>$samples[$visibleIndexes[array_key_last($visibleIndexes)]]->setTimezone($observer->timezone)->format(DATE_ATOM)];
         }
         usort($results,static fn(array $a,array $b):int=>[$a['minimum_separation_at'],$a['minimum_separation_degrees']]<=>[$b['minimum_separation_at'],$b['minimum_separation_degrees']]);return$results;
     }
@@ -114,13 +156,14 @@ final class TonightCalculator
         if($nightBounds===null)return[];
         $targets=[];foreach(ConjunctionCatalog::targets() as $target)if(in_array($target->kind,['planet','star'],true))$targets[$target->id]=$target;
         $names=ConjunctionCatalog::names();$scenes=[];
-        foreach($encounters as $anchor){$anchorId=(string)($anchor['id']??'');if(!isset($targets[$anchorId]))continue;
-            try{$minimum=new DateTimeImmutable((string)$anchor['minimum_separation_at']);}catch(\Throwable){continue;}$best=null;$bestScore=[-1,INF];
-            foreach($samples as $i=>$instant){if($instant<$now||$instant<$nightBounds[0]||$instant>$nightBounds[1]||$moon[$i]->altitudeDegrees<10.0)continue;$objects=[];
-                foreach($targets as $target){$equatorial=$target->kind==='planet'?$this->planets->target($target->id,$instant):$this->planets->fixed($target,$instant);$position=$this->horizontal($equatorial,$instant,$observer);$maxSun=$target->kind==='planet'?-6.0:-12.0;
-                    if($position['alt']<10.0||$sun[$i]->altitudeDegrees>$maxSun)continue;$relative=$this->relativeToMoon($moon[$i]->altitudeDegrees,$moon[$i]->azimuthDegrees,$position['alt'],$position['az']);if($relative['separation_degrees']>self::MOON_ENCOUNTER_MAX_SEPARATION_DEGREES)continue;
-                    $objects[]=['id'=>$target->id,'name'=>$names[$target->id]??$target->id,'object_kind'=>$target->kind,'altitude_degrees'=>round($position['alt'],4),'azimuth_degrees'=>round($position['az'],4),'separation_degrees'=>round($relative['separation_degrees'],4),'relative_x_degrees'=>round($relative['x_degrees'],4),'relative_y_degrees'=>round($relative['y_degrees'],4)];}
-                if(!in_array($anchorId,array_column($objects,'id'),true))continue;$score=[count($objects),abs($instant->getTimestamp()-$minimum->getTimestamp())];if($score[0]>$bestScore[0]||($score[0]===$bestScore[0]&&$score[1]<$bestScore[1])){$bestScore=$score;$best=['instant'=>$instant,'moon'=>$moon[$i],'objects'=>$objects];}}
+        foreach($encounters as $anchor){if(new DateTimeImmutable($anchor['visibility_end'])<$now)continue;$anchorId=(string)($anchor['id']??'');if(!isset($targets[$anchorId]))continue;
+            try{$minimum=new DateTimeImmutable((string)$anchor['minimum_separation_at']);}catch(\Throwable){continue;}$best=null;$bestScore=[-1,-1,-INF];
+            foreach($samples as $i=>$instant){if($instant<$now||$instant<$nightBounds[0]||$instant>$nightBounds[1])continue;$objects=[];
+                foreach($targets as $target){$equatorial=$target->kind==='planet'?$this->planets->target($target->id,$instant):$this->planets->fixed($target,$instant);$position=$this->horizontal($equatorial,$instant,$observer);
+                    $conditions=$this->moonEncounterConditions($target,$moon[$i]->altitudeDegrees,$position['alt'],$sun[$i]->altitudeDegrees,$this->separation($position['alt'],$position['az'],$sun[$i]->altitudeDegrees,$sun[$i]->azimuthDegrees));
+                    if($conditions===null)continue;$relative=$this->relativeToMoon($moon[$i]->altitudeDegrees,$moon[$i]->azimuthDegrees,$position['alt'],$position['az']);if($relative['separation_degrees']>self::MOON_ENCOUNTER_MAX_SEPARATION_DEGREES)continue;
+                    $objects[]=['id'=>$target->id,'name'=>$names[$target->id]??$target->id,'object_kind'=>$target->kind,'observation_conditions'=>$conditions,'altitude_degrees'=>round($position['alt'],4),'azimuth_degrees'=>round($position['az'],4),'separation_degrees'=>round($relative['separation_degrees'],4),'relative_x_degrees'=>round($relative['x_degrees'],4),'relative_y_degrees'=>round($relative['y_degrees'],4)];}
+                if(!in_array($anchorId,array_column($objects,'id'),true))continue;$comfortable=!array_filter($objects,static fn(array $object):bool=>$object['observation_conditions']['low_altitude']);$score=[count($objects),(int)$comfortable,-abs($instant->getTimestamp()-$minimum->getTimestamp())];if($score>$bestScore){$bestScore=$score;$best=['instant'=>$instant,'moon'=>$moon[$i],'objects'=>$objects];}}
             if($best===null)continue;usort($best['objects'],static fn(array $a,array $b):int=>$a['separation_degrees']<=>$b['separation_degrees']);$instant=$best['instant'];$moonAtScene=$best['moon'];
             $scenes[]=['anchor_id'=>$anchorId,'datetime'=>$instant->setTimezone($observer->timezone)->format(DATE_ATOM),'moon'=>['altitude_degrees'=>round($moonAtScene->altitudeDegrees,4),'azimuth_degrees'=>round($moonAtScene->azimuthDegrees,4),'illumination_percent'=>round($moonAtScene->illuminationFraction*100,4),'age_days'=>round($moonAtScene->ageDays,6),'angular_diameter_degrees'=>round($moonAtScene->geocentricApparentDiameterArcminutes()/60,6)],'objects'=>$best['objects']];}
         return$scenes;

@@ -89,6 +89,10 @@ final class CommentsRepository
         return $this->transaction($id,function(array $c)use($id,$message,$author,$hash,$adminReadThrough):array{
             if($author==='user')$this->writable($c);
             elseif((bool)$c['blocked']||$c['credential_hash']===null)throw new AndroidServiceError(403,'sender_blocked','La conversación está bloqueada o anonimizada');
+            if($author==='admin'){
+                $existing=$this->db->prepare('SELECT 1 FROM android_comment_messages WHERE conversation_id=? LIMIT 1');$existing->execute([$id]);
+                if($existing->fetchColumn()===false)throw new InvalidArgumentException('No se puede responder a una conversación sin mensajes.');
+            }
             $q=$this->db->prepare('SELECT id,author,payload_hash FROM android_comment_messages WHERE conversation_id=? AND client_message_id=?');
             $q->execute([$id,$message['client_message_id']]);$old=$q->fetch(PDO::FETCH_ASSOC);
             if(is_array($old)){
@@ -189,7 +193,8 @@ final class CommentsRepository
     {
         $term=androidText($term,120,false);$where=[];$params=[];
         if($term!==''){$like='%'.strtr($term,['!'=>'!!','%'=>'!%','_'=>'!_']).'%';$where[]="(c.nickname LIKE ? ESCAPE '!' OR c.id LIKE ? ESCAPE '!' OR EXISTS (SELECT 1 FROM android_comment_messages s WHERE s.conversation_id=c.id AND s.body LIKE ? ESCAPE '!'))";$params=[$like,$like,$like];}
-        $condition=match($filter){'pending'=>"c.status='open' AND c.last_user_id>c.last_admin_id",'unread'=>"c.last_user_id>c.admin_read_through",'unread_replies'=>"c.last_admin_id>c.user_read_through",'blocked'=>'c.blocked=1','resolved'=>"c.status='resolved'",'all'=>'1=1',default=>throw new InvalidArgumentException('Filtro inválido.')};
+        $condition=match($filter){'pending'=>"c.status='open' AND c.last_user_id>c.last_admin_id",'unread'=>"c.last_user_id>c.admin_read_through",'unread_replies'=>"c.last_admin_id>c.user_read_through",'blocked'=>'c.blocked=1','resolved'=>"c.status='resolved'",'all','empty'=>'1=1',default=>throw new InvalidArgumentException('Filtro inválido.')};
+        $where[]=($filter==='empty'?'NOT EXISTS':'EXISTS').' (SELECT 1 FROM android_comment_messages m WHERE m.conversation_id=c.id)';
         $where[]=$condition;
         $q=$this->db->prepare('SELECT c.id,c.nickname,c.blocked,c.status,c.updated_at_utc,c.last_user_id,c.last_admin_id,c.admin_read_through,c.user_read_through FROM android_comment_conversations c WHERE '.implode(' AND ',$where).' ORDER BY c.updated_at_utc DESC,c.id DESC LIMIT 51 OFFSET '.max(0,min(100000,$offset)));
         $q->execute($params);return $q->fetchAll(PDO::FETCH_ASSOC);

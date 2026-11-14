@@ -529,13 +529,12 @@ function astronomyTonightMoonEncounters(array $data, array $events, DateTimeImmu
     $nightStart = astronomyTonightDateTime($data['night']['start'] ?? null, $timezone);
     $nightEnd = astronomyTonightDateTime($data['night']['end'] ?? null, $timezone);
     if ($nightStart === null || $nightEnd === null) return [];
-    $currentNight = $now >= $nightStart && $now <= $nightEnd;
     $encounters = [];
     foreach (is_array($data['moon_encounters'] ?? null) ? $data['moon_encounters'] : [] as $encounter) {
         if (!is_array($encounter)) continue;
         $id = is_string($encounter['id'] ?? null) ? trim($encounter['id']) : '';
         $end = astronomyTonightDateTime($encounter['visibility_end'] ?? null, $timezone);
-        if ($id === '' || isset($formal[$id]) || ($currentNight && ($end === null || $end <= $now))) continue;
+        if ($id === '' || isset($formal[$id]) || $end === null || $end < $now) continue;
         $encounters[] = $encounter;
     }
     return $encounters;

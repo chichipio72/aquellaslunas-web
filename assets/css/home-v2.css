@@ -666,8 +666,8 @@
 
 .home-v2-event__actions {
   display: flex;
-  flex: 0 0 auto;
-  flex-wrap: nowrap;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: .3rem;
   margin: -.25rem -.25rem 0 0;
@@ -1092,3 +1092,10 @@
     transition: none;
   }
 }
+
+/* Shared lunar forecast within the existing Home and Today cards. */
+.moon-next-visibility { margin: .75rem 0; min-width: 0; }
+.moon-next-visibility > p { margin: .25rem 0; }
+.moon-next-visibility__interval { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.moon-next-visibility__detail { color: var(--muted); font-size: .85rem; line-height: 1.45; }
+.moon-horizon-heading { margin: .75rem 0 .35rem; }

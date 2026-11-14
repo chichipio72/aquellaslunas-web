@@ -1,0 +1,598 @@
+{
+  "seccion": "7 de la especificación principal",
+  "archivos": [
+    {
+      "nombre": "AGENTS.md",
+      "rutas": [
+        "reglas-android/AGENTS.md"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "AppRoute.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/navigation/AppRoute.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "Astronomy.kt",
+      "rutas": [
+        "astronomy-core/src/main/kotlin/com/aquellaslunas/astronomy/Astronomy.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "AstronomyEngine.kt",
+      "rutas": [
+        "astronomy-engine/src/main/kotlin/com/aquellaslunas/astronomy/engine/AstronomyEngine.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "CardActions.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/design/CardActions.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "ConstellationCatalog.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/starmap/ConstellationCatalog.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "ConstellationsTest.kt",
+      "rutas": [
+        "app/src/test/java/com/aquellaslunas/app/starmap/ConstellationsTest.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "DirectionalSkyCamera.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/starmap/DirectionalSkyCamera.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "DirectionalSkyCameraTest.kt",
+      "rutas": [
+        "app/src/test/java/com/aquellaslunas/app/starmap/DirectionalSkyCameraTest.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "DirectionalSkyCanvas.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/starmap/DirectionalSkyCanvas.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "EquatorialFromGeocentric.kt",
+      "rutas": [
+        "astronomy-engine/src/main/kotlin/com/aquellaslunas/astronomy/engine/EquatorialFromGeocentric.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "EvaluationEarthStates.kt",
+      "rutas": [
+        "astronomy-engine/src/main/kotlin/com/aquellaslunas/astronomy/engine/EvaluationEarthStates.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "EventTemporalSelector.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/design/EventTemporalSelector.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "EventToolActions.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/navigation/EventToolActions.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "EventToolContext.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/navigation/EventToolContext.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "EventToolContextTest.kt",
+      "rutas": [
+        "app/src/test/java/com/aquellaslunas/app/navigation/EventToolContextTest.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "FixedEquatorialSkyFrame.kt",
+      "rutas": [
+        "astronomy-engine/src/main/kotlin/com/aquellaslunas/astronomy/engine/FixedEquatorialSkyFrame.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "FixedEquatorialSkyFrameTest.kt",
+      "rutas": [
+        "astronomy-engine/src/test/kotlin/com/aquellaslunas/astronomy/engine/FixedEquatorialSkyFrameTest.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "HomeData.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/home/HomeData.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "LunasApp.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/LunasApp.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "MainActivity.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/MainActivity.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "MoonRendererInstrumentation.kt",
+      "rutas": [
+        "app/src/androidTest/java/com/aquellaslunas/app/moon/MoonRendererInstrumentation.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "NavigationHeader.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/design/NavigationHeader.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "ObjectAstronomyEngine.kt",
+      "rutas": [
+        "astronomy-engine/src/main/kotlin/com/aquellaslunas/astronomy/engine/ObjectAstronomyEngine.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "ObserverSettings.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/observer/ObserverSettings.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "ObserverStore.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/observer/ObserverStore.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "PhaseDiskGeometry.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/moon/PhaseDiskGeometry.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "README.md",
+      "rutas": [
+        "astronomy-vendor/README.md",
+        "reglas-android/README.md",
+        "tools/constellations/README.md",
+        "tools/milky-way/README.md"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "ScientificViewerSurface.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/design/ScientificViewerSurface.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "ScreenHeading.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/design/ScreenHeading.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "SectionIndex.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/navigation/SectionIndex.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "SectionNavigationTest.kt",
+      "rutas": [
+        "app/src/test/java/com/aquellaslunas/app/navigation/SectionNavigationTest.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "SectionTabs.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/design/SectionTabs.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "SkyBackgroundBenchmark.kt",
+      "rutas": [
+        "app/src/androidTest/java/com/aquellaslunas/app/starmap/SkyBackgroundBenchmark.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "SkyBackgroundDrawing.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/starmap/SkyBackgroundDrawing.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "SkyBackgroundModel.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/starmap/SkyBackgroundModel.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "SkyBackgroundTest.kt",
+      "rutas": [
+        "app/src/test/java/com/aquellaslunas/app/starmap/SkyBackgroundTest.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "SkyLabelLayout.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/starmap/SkyLabelLayout.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "SkyMapImmersiveWindow.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/starmap/SkyMapImmersiveWindow.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "SkyMapMagnitude.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/starmap/SkyMapMagnitude.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "SkyMapMagnitudeTest.kt",
+      "rutas": [
+        "app/src/test/java/com/aquellaslunas/app/starmap/SkyMapMagnitudeTest.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "SkyMapObjects.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/starmap/SkyMapObjects.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "SkyMapObjectsTest.kt",
+      "rutas": [
+        "app/src/test/java/com/aquellaslunas/app/starmap/SkyMapObjectsTest.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "SkyMapOverlayDrawing.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/starmap/SkyMapOverlayDrawing.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "SkyMapReferenceFrame.kt",
+      "rutas": [
+        "astronomy-engine/src/main/kotlin/com/aquellaslunas/astronomy/engine/SkyMapReferenceFrame.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "SkyMapSearch.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/starmap/SkyMapSearch.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "SkyMapSearchDialog.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/starmap/SkyMapSearchDialog.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "SkyMapSearchTest.kt",
+      "rutas": [
+        "app/src/test/java/com/aquellaslunas/app/starmap/SkyMapSearchTest.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "StarMapCatalog.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/starmap/StarMapCatalog.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "StarMapGeometry.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/starmap/StarMapGeometry.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "StarMapGeometryTest.kt",
+      "rutas": [
+        "app/src/test/java/com/aquellaslunas/app/starmap/StarMapGeometryTest.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "StarMapInstrumentation.kt",
+      "rutas": [
+        "app/src/androidTest/java/com/aquellaslunas/app/starmap/StarMapInstrumentation.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "StarMapScreen.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/starmap/StarMapScreen.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "StarMapStarDrawing.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/starmap/StarMapStarDrawing.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "StarMapTimeBar.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/starmap/StarMapTimeBar.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "StarMapTimeNavigation.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/starmap/StarMapTimeNavigation.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "StarMapTimeNavigationTest.kt",
+      "rutas": [
+        "app/src/test/java/com/aquellaslunas/app/starmap/StarMapTimeNavigationTest.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "TemporalControls.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/design/TemporalControls.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "Theme.kt",
+      "rutas": [
+        "app/src/main/java/com/aquellaslunas/app/design/Theme.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "aquellas-lunas-stars-test-v1.sqlite",
+      "rutas": [
+        "app/src/main/assets/star-map/aquellas-lunas-stars-test-v1.sqlite"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "astronomia.md",
+      "rutas": [
+        "docs/astronomia.md"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "astronomy.kt",
+      "rutas": [
+        "astronomy-vendor/src/main/kotlin/io/github/cosinekitty/astronomy/astronomy.kt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "build.py",
+      "rutas": [
+        "tools/constellations/build.py",
+        "tools/milky-way/build.py",
+        "tools/star-catalog/build.py"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "catalogo-estelar-prueba.md",
+      "rutas": [
+        "docs/catalogo-estelar-prueba.md"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "catalogos-celestes.md",
+      "rutas": [
+        "docs/catalogos-celestes.md"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "constellations-NOTICE.txt",
+      "rutas": [
+        "app/src/main/assets/star-map/constellations-NOTICE.txt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "constellations-modern-v1.json",
+      "rutas": [
+        "app/src/main/assets/star-map/constellations-modern-v1.json"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "constellations-modern-v1.sha256",
+      "rutas": [
+        "app/src/main/assets/star-map/constellations-modern-v1.sha256"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "eso0932a.jpg",
+      "rutas": [
+        "tools/milky-way/sources/eso0932a.jpg"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "fotografia-planificador-android.md",
+      "rutas": [
+        "docs/fotografia-planificador-android.md"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "fuentes-y-creditos.json",
+      "rutas": [
+        "app/src/main/assets/about/fuentes-y-creditos.json"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "independent-validation.json",
+      "rutas": [
+        "artifacts/star-catalog-test-v1/independent-validation.json"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "mapa-cielo-android.md",
+      "rutas": [
+        "docs/mapa-cielo-android.md"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "mapa-cielo-contaminacion-luminica.md",
+      "rutas": [
+        "docs/mapa-cielo-contaminacion-luminica.md"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "mapa-cielo-fondos-realistas-investigacion.md",
+      "rutas": [
+        "docs/mapa-cielo-fondos-realistas-investigacion.md"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "milky-way-NOTICE.txt",
+      "rutas": [
+        "app/src/main/assets/star-map/milky-way-NOTICE.txt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "milky-way-diffuse-v1.webp",
+      "rutas": [
+        "app/src/main/assets/star-map/milky-way-diffuse-v1.webp"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "milky-way-registration-v1.json",
+      "rutas": [
+        "app/src/main/assets/star-map/milky-way-registration-v1.json"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "navegacion-android.md",
+      "rutas": [
+        "docs/navegacion-android.md"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "optimizacion-zonas-horarias.md",
+      "rutas": [
+        "docs/optimizacion-zonas-horarias.md"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "requirements.txt",
+      "rutas": [
+        "tools/milky-way/requirements.txt"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "source-snapshot.json.gz",
+      "rutas": [
+        "artifacts/star-catalog-test-v1/source-snapshot.json.gz"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "ubicacion-observador.md",
+      "rutas": [
+        "docs/ubicacion-observador.md"
+      ],
+      "estado": "incluido"
+    },
+    {
+      "nombre": "validation.json",
+      "rutas": [
+        "artifacts/star-catalog-test-v1/validation.json"
+      ],
+      "estado": "incluido"
+    }
+  ]
+}

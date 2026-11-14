@@ -595,7 +595,19 @@ traducción en miles de objetos ni mostrar IDs internos de fuentes. Las etimolog
 individuales permanecen ocultas hasta contar con una estrategia específica.
 
 Los widgets lunares para contenidos viven exclusivamente bajo `embeds/` y no se
-incorporan a menú, portada ni sitemap. `embeds/luna-interactiva.php` monta el motor
+incorporan a menú, portada ni sitemap.
+
+El esquema didáctico `embeds/fases-lunares.php` sirve el HTML estático compartido
+`embeds/fases-lunares.html`, reutilizable offline en WebView con su CSS y JS locales.
+Conservar un único ángulo para órbita, terminador y porcentaje, con luz solar fija;
+no introducir efemérides, dependencias de red en la animación ni orientación del
+horizonte local en ese modelo. `hemisphere=north|south` controla la presentación
+del disco observado y tiene prioridad sobre la ubicación centralizada; el wrapper
+PHP la usa como fallback y la app offline pasa explícitamente el hemisferio. El wrapper
+web debe versionar CSS y JS con `versionedAssetUrl()`; el HTML offline conserva
+rutas estáticas. No depender de Ctrl+F5 para invalidar la caché del CDN.
+
+`embeds/luna-interactiva.php` monta el motor
 existente sin modificar la página pública; bloqueo de giro y ocultamiento de
 controles se resuelven en la superficie wrapper. `embeds/libracion-lunar.php`
 recibe 121 muestras topocéntricas delimitadas por dos lunas nuevas consecutivas
@@ -1061,6 +1073,11 @@ alternativos en el contrato Android como sustituto de ese ajuste.
 
 ## 30. Comentarios Android
 
+La administración excluye conversaciones sin mensajes mediante SQL antes de paginar,
+salvo el filtro explícito «Sin mensajes». No permite respuestas administrativas
+a conversaciones vacías. Conservar esas identidades, credenciales y tokens: el
+POST identities continúa creando conversaciones para Android heredado.
+
 Las conversaciones usan exclusivamente `/android/comments/v1/` y
 `includes/android-comments/`, separados de los GET públicos `/android/v1/`.
 Cada credencial aleatoria pertenece a una sola conversación; se guarda sólo su
@@ -1128,6 +1145,25 @@ vacíos, verificar todas las páginas y rechazar cambios no publicados. No agreg
 FastAPI/mini PC como dependencia pública. Publicar sólo los archivos del servicio.
 Contrato y recuperación: [Eventos históricos Android](docs/android-events-history.md).
 
+## 34. Temas educativos de eventos
+
+Los temas de Contenidos son IDs estables del catálogo controlado de
+`includes/content-topics.php`, adicionales a palabras clave y relaciones.
+Las asignaciones múltiples se editan en Admin y se guardan transaccionalmente en
+`contenido_articulos_topics`; nunca inferirlas por títulos ni resembrarlas al leer.
+Los JSON de importación conservan su versión: `topics` es opcional y sólo admite
+IDs únicos del catálogo; omitirlo en revisión masiva preserva las asignaciones.
+`content-export.php` conserva v1 por defecto; temas, reglas y asignaciones sólo se
+publican mediante `?schema=2`, juntos en una instantánea consistente con checksum
+y revisión propia. El libro usa las reglas comunes de tipo/subtipo y sólo aparece
+con artículos válidos y visibles; no cargar el catálogo completo en Inicio.
+Contrato, siembra y adaptación Android: [Temas educativos](docs/content-topics.md).
+
+El criterio editorial de temas exige una relación evidente con la explicación del
+evento, no una mención secundaria: hasta tres artículos por tema de evento y hasta
+dos temas por artículo, sin obligación de completar cupos. Mantener esta selección
+en las asignaciones editoriales; no ocultar excesos truncando consultas públicas.
+
 ## 35. Mapa estelar web
 
 `mapa-estelar.php` usa exclusivamente su Worker local y Astronomy Engine JavaScript
@@ -1174,3 +1210,22 @@ calculan en EQJ geocéntrico en el Worker, con intervalos anclados al activarlas
 cambiar su período; se proyectan todas al mismo instante observado. Nunca
 recalcular su horizonte por fecha de muestra ni deslizar ventanas con cada tick.
 Anclas y reproducción son contexto de sesión, no preferencias visuales.
+
+
+## 36. Catálogo dinámico de cometas
+
+`android/v1/comets.php` sólo lee una instantánea validada: nunca consultar JPL
+ni calcular efemérides desde el GET público. `scripts/update-comets.php` se ejecuta
+exclusivamente por CLI en el hosting, bajo lock propio y backoff, registrado como
+shutdown del scheduler para aislar errores de trabajos ajenos. No depende de la
+mini PC ni de FastAPI. Respetar las versiones, identidades y límites de calidad
+SBDB/Horizons; una actualización fallida no reemplaza una copia válida. No
+rejuvenecer las efemérides al releerlas ni extrapolar fuera de cobertura. La capa
+es opcional: ante datos ausentes, inválidos o vencidos, Android omite cometas sin
+mensajes ni bloqueo del mapa. No modificar las bases originales ni el catálogo
+SQLite estelar. Contrato y validación: `docs/cometas-mapa-cielo.md`.
+
+
+## Niveles de uso Android
+
+La política de niveles tiene contrato, revisión y almacenamiento independientes en includes/android/usage-policy.php y storage/android-usage-policy/. Nunca desplegar storage/ ni mezclar estas reglas con config operativa, artículos o menú PHP. Los IDs conocidos y catálogo se versionan con Android; publicar snapshots completos y restaurar como revisión nueva. El nivel personal se confirma sólo en Android. Detalles: docs/android-usage-policy.md.

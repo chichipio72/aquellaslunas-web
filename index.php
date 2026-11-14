@@ -305,6 +305,7 @@ foreach (($phasesData['items'] ?? []) as $event) {
 }
 uasort($nextPhases, static fn(array $a, array $b): int => (homeV2Date($a['datetime'] ?? null, $timezoneName)?->getTimestamp() ?? PHP_INT_MAX) <=> (homeV2Date($b['datetime'] ?? null, $timezoneName)?->getTimestamp() ?? PHP_INT_MAX));
 $moonInstant = homeValidateMoonInstant($moonInstantRaw);
+$moonVisibilityReading = $moonInstant !== null ? astronomyMoonVisibilityReading($now, $location) : null;
 if ($showHomeTodayCard && $moonInstant === null) $hasApiError = true;
 $moonSituation = null;
 $moonriseNoticeLevel = null;
@@ -317,16 +318,7 @@ $moonHorizonEvents = array_values(array_filter([
 ]));
 usort($moonHorizonEvents, static fn(array $a, array $b): int => $a['date'] <=> $b['date']);
 if ($moonInstant !== null) {
-    $difference = homeNearestNewMoonDifferenceDays($phasesData['items'] ?? [], $moonInstant['instant'], $timezoneName) ?? homeNewMoonDifferenceFromAge($moonInstant['age_days']);
-    try {
-        $moonriseNoticeMaxMinutes = (int) astronomyEditorialNumber('home.moonrise.max_minutes');
-    } catch (RuntimeException $exception) {
-        error_log('Aquellas Lunas home v2 moonrise configuration error: ' . $exception->getMessage());
-        $moonriseNoticeMaxMinutes = DEFAULT_MOONRISE_NOTICE_MAX_MINUTES;
-    }
-    $moonSituationPresentation = homeMoonSituationPresentation($moonInstant, $difference, $nextMoonRise, $moonriseNoticeMaxMinutes);
-    $moonSituation = $moonSituationPresentation['text'];
-    $moonriseNoticeLevel = $moonSituationPresentation['level'];
+    $moonSituation = $moonVisibilityReading !== null ? moonVisibilitySummary($moonVisibilityReading) : astronomyEditorialText('moon.observation.unknown');
 }
 $moon = $daily['moon'] ?? [];
 $moonPhase = $moonInstant !== null
@@ -485,10 +477,11 @@ $homePageProfileContentMilliseconds = 0.0;
                 </div>
                 <div class="home-v2-moon__copy">
                     <h2><?= htmlspecialchars($moonPhase) ?></h2>
-                    <?php if ($moonHorizonEvents !== []): ?><div class="home-v2-horizon<?= count($moonHorizonEvents) >= 2 ? ' home-v2-horizon--two-events' : '' ?>" aria-label="Próximos horarios de la Luna">
+                    <?php if ($moonSituation !== null): ?><p class="home-v2-situation<?= $moonriseNoticeLevel !== null ? ' moonrise-notice moonrise-notice--' . htmlspecialchars($moonriseNoticeLevel) : '' ?>"><?= htmlspecialchars($moonSituation) ?></p><?php endif; ?>
+                    <?php renderMoonVisibilityBlock($moonVisibilityReading, $timezoneName); ?>
+                    <?php if ($moonHorizonEvents !== []): ?><p class="eyebrow moon-horizon-heading">PRÓXIMA SALIDA Y PUESTA</p><div class="home-v2-horizon<?= count($moonHorizonEvents) >= 2 ? ' home-v2-horizon--two-events' : '' ?>" aria-label="Próximos horarios de la Luna">
                         <?php foreach ($moonHorizonEvents as $horizonEvent): $isMoonrise = $horizonEvent['kind'] === 'rise'; ?><p><time datetime="<?= htmlspecialchars($horizonEvent['date']->format(DateTimeInterface::ATOM)) ?>"><?= htmlspecialchars(homeV2HorizonLabel($horizonEvent['kind'], $horizonEvent['date'], $now)) ?></time><span class="event-actions home-v2-horizon__actions"><?php renderAstronomyEventToolLinks(['type' => $isMoonrise ? 'moonrise' : 'moonset', 'datetime' => $horizonEvent['date']->format(DateTimeInterface::ATOM)], $location, 'calendar-action--home'); ?><?php if ($isMoonrise && $nextMoonRise !== null) renderHomeNotificationLink('moonrise'); ?></span></p><?php endforeach; ?>
                     </div><?php endif; ?>
-                    <?php if ($moonSituation !== null): ?><p class="home-v2-situation<?= $moonriseNoticeLevel !== null ? ' moonrise-notice moonrise-notice--' . htmlspecialchars($moonriseNoticeLevel) : '' ?>"><?= htmlspecialchars($moonSituation) ?></p><?php endif; ?>
                     <?php if ($illumination !== null): ?><p class="home-v2-illumination"><strong><?= htmlspecialchars($illumination) ?></strong> iluminada</p><?php endif; ?>
                     <?php if ($moonDistanceNumber !== null || $apparentSizeNumber !== null): ?><p class="home-v2-supermoon"><?php if ($moonDistanceNumber !== null): ?>A unos <?= htmlspecialchars(number_format($moonDistanceNumber, 0, ',', '.')) ?> km<?php endif; ?><?php if ($moonDistanceNumber !== null && $apparentSizeNumber !== null): ?> <span aria-hidden="true">·</span> <?php endif; ?><?php if ($apparentSizeNumber !== null): ?>Tamaño aparente: <?= htmlspecialchars(number_format($apparentSizeNumber, 1, ',', '.')) ?>% del promedio<?php endif; ?></p><?php endif; ?>
                     <p class="event-cloud-cover home-v2-clouds" data-current-cloud-cover hidden></p>
@@ -548,12 +541,12 @@ $homePageProfileContentMilliseconds = 0.0;
                     $starMapUrl = astronomyStarMapEventUrl($event, $location);
                     $plannerUrl = astronomyPlannerEventUrl($event, $location);
                     $photographyUrl = photographyEventUrl($event, $location);
-                    $hasEventActions = $starMapUrl !== null || $calendarEvent !== null || $plannerUrl !== null || $photographyUrl !== null || $notificationType !== null;
+                    $hasEventActions = $starMapUrl !== null || astronomyContentEventTopicUrl($event) !== null || $calendarEvent !== null || $plannerUrl !== null || $photographyUrl !== null || $notificationType !== null;
                     homeUpcomingProfileAdd('preparación de acciones de tarjetas', (hrtime(true) - $calendarPreparationStarted) / 1_000_000);
                     $cardRenderStarted = hrtime(true);
                 ?>
                 <section class="<?= $index === 0 ? 'home-v2-event home-v2-event--featured' : 'home-v2-event' ?><?= $hasEventActions ? ' home-v2-event--with-actions' : '' ?>">
-                    <div class="home-v2-event__top"><?php renderAstronomyIcon($event, $latitude, 'home-v2-event__icon'); ?><?php if ($hasEventActions): ?><div class="event-actions home-v2-event__actions"><?php renderAstronomyCalendarLink($calendarEvent, 'calendar-action--home'); ?><?php renderAstronomyStarMapLink($starMapUrl, 'calendar-action--home'); ?><?php renderAstronomyPlannerLink($plannerUrl, 'calendar-action--home'); ?><?php renderPhotographyEventLink($photographyUrl, 'calendar-action--home'); ?><?php if ($notificationType !== null) renderHomeNotificationLink($notificationType); ?></div><?php endif; ?></div>
+                    <div class="home-v2-event__top"><?php renderAstronomyIcon($event, $latitude, 'home-v2-event__icon'); ?><?php if ($hasEventActions): ?><div class="event-actions home-v2-event__actions"><?php renderAstronomyEventReadingLink($event, 'calendar-action--home'); ?><?php renderAstronomyCalendarLink($calendarEvent, 'calendar-action--home'); ?><?php renderAstronomyStarMapLink($starMapUrl, 'calendar-action--home'); ?><?php renderAstronomyPlannerLink($plannerUrl, 'calendar-action--home'); ?><?php renderPhotographyEventLink($photographyUrl, 'calendar-action--home'); ?><?php if ($notificationType !== null) renderHomeNotificationLink($notificationType); ?></div><?php endif; ?></div>
                     <?php if ($date !== null): ?><?php renderAstronomyEventDateHeader($date, $now, astronomyNearbyEventDate($date) . ($presentation['show_time'] && ($event['type'] ?? null) === 'conjunction' ? ' · ' . $presentation['time_label'] : ''), ['class' => 'home-v2-event__date', 'observational_night' => true]); ?><?php endif; ?>
                     <div><h3><?= htmlspecialchars($presentation['title']) ?></h3><?php if ($presentation['summary'] !== ''): ?><p><?= htmlspecialchars($presentation['summary']) ?></p><?php endif; ?><?php if ($observation !== null): ?><p class="home-v2-event__times"><?= htmlspecialchars($observation['first_label']) ?> <?= htmlspecialchars($observation['first_time']->format('H:i')) ?> · <?= htmlspecialchars($observation['second_label']) ?> <?= htmlspecialchars($observation['second_time']->format('H:i')) ?></p><?php elseif ($horizonDetail !== null): ?><p class="home-v2-event__horizon"><span><?= htmlspecialchars($horizonDetail['label']) ?> · <time datetime="<?= htmlspecialchars($horizonDetail['date']->format(DateTimeInterface::ATOM), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($horizonDetail['date']->format('H:i')) ?></time></span></p><?php endif; ?><?php if ($cloudDate !== null): ?><p class="home-v2-event__horizon" data-cloud-cover-event="<?= htmlspecialchars($cloudDate->format(DateTimeInterface::ATOM), ENT_QUOTES, 'UTF-8') ?>"><span>Nubosidad prevista</span><span class="weather-cloud-icon weather-cloud-icon--compact" data-cloud-cover-icon hidden></span></p><?php endif; ?><?php if ($presentation['explanation'] !== ''): ?><p><?= htmlspecialchars($presentation['explanation']) ?></p><?php endif; ?></div>
                 </section>

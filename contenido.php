@@ -31,6 +31,10 @@ if ($article === null || (!$debug && (!$article['valid'] || (!$article['visible'
     $article = null;
 }
 
+$topicValue = $_GET['topic'] ?? '';
+$topic = is_string($topicValue) && isset(astronomyContentTopics()[$topicValue]) ? $topicValue : '';
+$searchQuery = is_string($_GET['q'] ?? null) ? astronomyContentSearchLimitQuery($_GET['q']) : '';
+$returnUrl = astronomyContentTopicUrl($topic, $searchQuery);
 $location = astronomyLocationContext();
 $now = get_current_datetime($location['timezone']);
 $title = $article !== null && is_array($article['raw']) ? (string) ($article['raw']['titulo'] ?? 'Contenido con errores') : 'Contenido no encontrado';
@@ -88,7 +92,7 @@ if ($articleIsPublic) {
         <?php else: ?>
             <?php if (astronomyContentDebugEnabled() && ($article['warnings'] ?? []) !== []): ?><?php renderAstronomyContentWarning(['slug' => $article['slug'], 'warnings' => $article['warnings']]); ?><?php endif; ?>
             <article class="content-article">
-                <?php if ($articleIsPublic): ?><?php renderAstronomyContentBreadcrumb((string) $article['raw']['titulo']); ?><?php endif; ?>
+                <?php if ($articleIsPublic): ?><?php renderAstronomyContentBreadcrumb((string) $article['raw']['titulo'], $topic, $searchQuery); ?><?php endif; ?>
                 <header class="content-article__header">
                     <h1><?= htmlspecialchars((string) $article['raw']['titulo']) ?></h1>
                     <p><?= htmlspecialchars((string) $article['raw']['resumen']) ?></p>
@@ -99,7 +103,7 @@ if ($articleIsPublic) {
                         <?php if (!$article['visible']): ?><p class="content-local-note">Contenido oculto</p><?php endif; ?>
                         <a class="content-local-edit-link" href="<?= htmlspecialchars('admin/contenidos/?action=edit&slug=' . rawurlencode($article['slug']), ENT_QUOTES, 'UTF-8') ?>">Editar artículo <span aria-hidden="true">→</span></a>
                     <?php else: ?>
-                        <a class="content-local-edit-link" href="contenidos.php"><span aria-hidden="true">←</span> Ver otros temas</a>
+                        <a class="content-local-edit-link" href="<?= htmlspecialchars($returnUrl, ENT_QUOTES, 'UTF-8') ?>"><span aria-hidden="true">←</span> Ver otros temas</a>
                     <?php endif; ?>
                 </div>
                 <?php if (($article['image']['url'] ?? null) !== null): ?>
@@ -122,7 +126,7 @@ if ($articleIsPublic) {
                     </section>
                 <?php endif; ?>
                 <footer class="content-local-actions">
-                    <a class="content-local-edit-link" href="contenidos.php"><span aria-hidden="true">←</span> Ver otros temas</a>
+                    <a class="content-local-edit-link" href="<?= htmlspecialchars($returnUrl, ENT_QUOTES, 'UTF-8') ?>"><span aria-hidden="true">←</span> Ver otros temas</a>
                 </footer>
             </article>
         <?php endif; ?>

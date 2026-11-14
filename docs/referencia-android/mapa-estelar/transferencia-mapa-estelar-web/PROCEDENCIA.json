@@ -1,0 +1,666 @@
+{
+  "fecha": "2026-11-08",
+  "copias_sin_modificar": [
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/starmap/ConstellationCatalog.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/starmap/ConstellationCatalog.kt",
+      "bytes": 5873,
+      "sha256": "3e09c2f0f581e90a5ffc3f4ecad8f03e4c7d2cd1374cdd85dc64e93ecc91a920"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/starmap/DirectionalSkyCamera.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/starmap/DirectionalSkyCamera.kt",
+      "bytes": 5671,
+      "sha256": "0ed66d8e97364148800c12e5f999d6291bcd9fdb26257c7b334ab5c13f93ae11"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/starmap/DirectionalSkyCanvas.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/starmap/DirectionalSkyCanvas.kt",
+      "bytes": 7229,
+      "sha256": "268c10f67f6aa5b314080bf6f1a0a8e6cfc1707fc2f3880d3f414f38bdfdadfa"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/starmap/SkyBackgroundDrawing.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/starmap/SkyBackgroundDrawing.kt",
+      "bytes": 5530,
+      "sha256": "2e366300b28bf1d2cd8c59a3bb9ab1e42ce1b6b63c41411525c29d453a312088"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/starmap/SkyBackgroundModel.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/starmap/SkyBackgroundModel.kt",
+      "bytes": 2830,
+      "sha256": "69887927a4e13835853b1df771727422dcb0f06dd5ff6a6fab39d44fffb98338"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/starmap/SkyLabelLayout.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/starmap/SkyLabelLayout.kt",
+      "bytes": 785,
+      "sha256": "f5a2822d13ae688633846dd5b6492e05dc2f57bfdbfd12e89fc38bc8c1b66103"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/starmap/SkyMapImmersiveWindow.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/starmap/SkyMapImmersiveWindow.kt",
+      "bytes": 2322,
+      "sha256": "e3331cd1f4f3ccd233ca4f2855c10172201a6a9fc0dd99f8413eeaa46b0b9f49"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/starmap/SkyMapMagnitude.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/starmap/SkyMapMagnitude.kt",
+      "bytes": 2399,
+      "sha256": "d3679ed4487bd17ef48479bd467c5e517301977e9467d45336bc71f26aecbaab"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/starmap/SkyMapObjects.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/starmap/SkyMapObjects.kt",
+      "bytes": 8574,
+      "sha256": "3fd20cff843ba8a982820e3221f881858e531bc7bc5497243d526e2534092bb5"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/starmap/SkyMapOverlayDrawing.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/starmap/SkyMapOverlayDrawing.kt",
+      "bytes": 4796,
+      "sha256": "0a589a9af070b5352b1b5e62f51672fc4e80ed1eb4d26e73430e6d61018993d9"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/starmap/SkyMapSearch.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/starmap/SkyMapSearch.kt",
+      "bytes": 3493,
+      "sha256": "b71f375dfeb68dfc7e57f8632136401eb1047f63bc4f3978aad5d89b22297d51"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/starmap/SkyMapSearchDialog.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/starmap/SkyMapSearchDialog.kt",
+      "bytes": 2607,
+      "sha256": "885f868034ef22a6e87d632daef13b3c39d0b2cf90915e9b57078f1d12c1f05c"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/starmap/StarMapCatalog.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/starmap/StarMapCatalog.kt",
+      "bytes": 7287,
+      "sha256": "bd281ea7c218bba2de2bce79e8035e7ce910924cdb79e5fdad03a741880e5e25"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/starmap/StarMapGeometry.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/starmap/StarMapGeometry.kt",
+      "bytes": 4258,
+      "sha256": "f78c3ffc5c71e1dbf1edfc5e35e73633650139e911a8b5e667e91d490dc74c64"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/starmap/StarMapScreen.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/starmap/StarMapScreen.kt",
+      "bytes": 39534,
+      "sha256": "74637b2d952cc3ca4aa5312515310c785c5322cc7c3bbffa36084a1846fe610c"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/starmap/StarMapStarDrawing.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/starmap/StarMapStarDrawing.kt",
+      "bytes": 1037,
+      "sha256": "20130cb80e76177ac1fd6f0858da90995ed0536b47977f91632459c341d753f2"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/starmap/StarMapTimeBar.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/starmap/StarMapTimeBar.kt",
+      "bytes": 5170,
+      "sha256": "86f7537b5476414bbc11e949a0b60b69892cec9e76b9e6079d92e53601dcb19c"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/starmap/StarMapTimeNavigation.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/starmap/StarMapTimeNavigation.kt",
+      "bytes": 1217,
+      "sha256": "f13f9d9081dd1f6cef1527e9bfa441874e194981e3a7a32e1ad5535f9a68714f"
+    },
+    {
+      "original": "app/src/test/java/com/aquellaslunas/app/starmap/ConstellationsTest.kt",
+      "paquete": "app/src/test/java/com/aquellaslunas/app/starmap/ConstellationsTest.kt",
+      "bytes": 9297,
+      "sha256": "49ca24d4cd06845f6b77c90494cfc69158302a7975154c0a7a3cdae77bbb01cf"
+    },
+    {
+      "original": "app/src/test/java/com/aquellaslunas/app/starmap/DirectionalSkyCameraTest.kt",
+      "paquete": "app/src/test/java/com/aquellaslunas/app/starmap/DirectionalSkyCameraTest.kt",
+      "bytes": 6974,
+      "sha256": "7bc997576c2448d624e6e37ab2c0a653381620407e56005e0247f30191b0bc9c"
+    },
+    {
+      "original": "app/src/test/java/com/aquellaslunas/app/starmap/SkyBackgroundTest.kt",
+      "paquete": "app/src/test/java/com/aquellaslunas/app/starmap/SkyBackgroundTest.kt",
+      "bytes": 3075,
+      "sha256": "bda3ad23ab12a2bccb80c126f527d8ae4545ccdd6d9ec45f58c5b721540d48e6"
+    },
+    {
+      "original": "app/src/test/java/com/aquellaslunas/app/starmap/SkyMapMagnitudeTest.kt",
+      "paquete": "app/src/test/java/com/aquellaslunas/app/starmap/SkyMapMagnitudeTest.kt",
+      "bytes": 2425,
+      "sha256": "388afec76a4cf5044f935a8ffb83cd9f6c26e2ec318b415b4f1037f07d58d2b9"
+    },
+    {
+      "original": "app/src/test/java/com/aquellaslunas/app/starmap/SkyMapObjectsTest.kt",
+      "paquete": "app/src/test/java/com/aquellaslunas/app/starmap/SkyMapObjectsTest.kt",
+      "bytes": 6249,
+      "sha256": "1ee8d0bc56376bac55e97b0b4dc748c19a757c9485a4f2dc75a5a06891337acd"
+    },
+    {
+      "original": "app/src/test/java/com/aquellaslunas/app/starmap/SkyMapSearchTest.kt",
+      "paquete": "app/src/test/java/com/aquellaslunas/app/starmap/SkyMapSearchTest.kt",
+      "bytes": 3991,
+      "sha256": "3dee79d48062c49af535c8eda9d5d13a51068142acdabbd1f3a268049307c816"
+    },
+    {
+      "original": "app/src/test/java/com/aquellaslunas/app/starmap/StarMapGeometryTest.kt",
+      "paquete": "app/src/test/java/com/aquellaslunas/app/starmap/StarMapGeometryTest.kt",
+      "bytes": 5252,
+      "sha256": "b8186d2c25b9b2d2716ee7c626396fc44e6eecf1c2f97e3a331f506800f67b59"
+    },
+    {
+      "original": "app/src/test/java/com/aquellaslunas/app/starmap/StarMapTimeNavigationTest.kt",
+      "paquete": "app/src/test/java/com/aquellaslunas/app/starmap/StarMapTimeNavigationTest.kt",
+      "bytes": 3785,
+      "sha256": "0e825be81df18014b863d880c70480bd08ee3de0c0cadba1cd5f68d95f083837"
+    },
+    {
+      "original": "app/src/androidTest/java/com/aquellaslunas/app/starmap/SkyBackgroundBenchmark.kt",
+      "paquete": "app/src/androidTest/java/com/aquellaslunas/app/starmap/SkyBackgroundBenchmark.kt",
+      "bytes": 5274,
+      "sha256": "6f115468e206c813a5896e5e3f0a40f8469e11a09acbc607ad8931e0d2605870"
+    },
+    {
+      "original": "app/src/androidTest/java/com/aquellaslunas/app/starmap/StarMapInstrumentation.kt",
+      "paquete": "app/src/androidTest/java/com/aquellaslunas/app/starmap/StarMapInstrumentation.kt",
+      "bytes": 37296,
+      "sha256": "382d2c8622291cabaa840f3b35268e393035171b0d418127ffb0c9ea481c6943"
+    },
+    {
+      "original": "app/src/main/assets/star-map/.gitattributes",
+      "paquete": "app/src/main/assets/star-map/.gitattributes",
+      "bytes": 74,
+      "sha256": "b7b2cb35aacf6f2dd25b8d1f1cadc994ac5b284993474558736db3964ba731fe"
+    },
+    {
+      "original": "app/src/main/assets/star-map/aquellas-lunas-stars-test-v1.sqlite",
+      "paquete": "app/src/main/assets/star-map/aquellas-lunas-stars-test-v1.sqlite",
+      "bytes": 3682304,
+      "sha256": "afb9046291e013e6f1b0161f85f0a61b0f93f2cf169416a2e97cc3d84cbf9072"
+    },
+    {
+      "original": "app/src/main/assets/star-map/constellations-modern-v1.json",
+      "paquete": "app/src/main/assets/star-map/constellations-modern-v1.json",
+      "bytes": 216276,
+      "sha256": "d3adab6cd353a0cda6eb67eba0ea4708efa79a883244945da6d02a532d952405"
+    },
+    {
+      "original": "app/src/main/assets/star-map/constellations-modern-v1.sha256",
+      "paquete": "app/src/main/assets/star-map/constellations-modern-v1.sha256",
+      "bytes": 65,
+      "sha256": "0e8fcb688575a849d6869adc8b10ea92b868189caa1e762464cf952aad43a6c0"
+    },
+    {
+      "original": "app/src/main/assets/star-map/constellations-NOTICE.txt",
+      "paquete": "app/src/main/assets/star-map/constellations-NOTICE.txt",
+      "bytes": 1555,
+      "sha256": "81891a36344d6ecf993c0e6b3e545a790d3eead5899ff3df1ea157bf9a661d17"
+    },
+    {
+      "original": "app/src/main/assets/star-map/milky-way-diffuse-v1.webp",
+      "paquete": "app/src/main/assets/star-map/milky-way-diffuse-v1.webp",
+      "bytes": 595310,
+      "sha256": "aaedaffd11adf4ef39a9aa5237f6938088d313bdf87cfc2a9cab0fad7ede18d5"
+    },
+    {
+      "original": "app/src/main/assets/star-map/milky-way-NOTICE.txt",
+      "paquete": "app/src/main/assets/star-map/milky-way-NOTICE.txt",
+      "bytes": 1328,
+      "sha256": "c2564190b85b83eca665e9baab13d9a5268d1ea40b39e27f447a6d1d417b0895"
+    },
+    {
+      "original": "app/src/main/assets/star-map/milky-way-registration-v1.json",
+      "paquete": "app/src/main/assets/star-map/milky-way-registration-v1.json",
+      "bytes": 15209,
+      "sha256": "82789dd1ed082e063d6263a7811eee2e958aeaf62e82cb0b8d3fbd1def88328d"
+    },
+    {
+      "original": "app/src/main/assets/about/fuentes-y-creditos.json",
+      "paquete": "app/src/main/assets/about/fuentes-y-creditos.json",
+      "bytes": 14253,
+      "sha256": "1eb51f9925f7f85ca8eb7c3c27414a7b707571be8c4a8bb635aaa7597b45d1b2"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/LunasApp.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/LunasApp.kt",
+      "bytes": 28398,
+      "sha256": "78e3d12fa1fd1c4058ed0f04aa4c0775c23b934410c1071f86ef7c7ba0a3bba5"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/MainActivity.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/MainActivity.kt",
+      "bytes": 12316,
+      "sha256": "09d5f2a438a9878dc14ee3dee48ae39aa74a6c696e1e72336081fe8264f9ca89"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/moon/PhaseDiskGeometry.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/moon/PhaseDiskGeometry.kt",
+      "bytes": 643,
+      "sha256": "1e713c3451697d4386c99b447e4225946ff03bc50479f656e2607fef266ea74d"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/home/HomeData.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/home/HomeData.kt",
+      "bytes": 11487,
+      "sha256": "b901ad9c60e43bfb6451fae6987da8b015c9c62981d4181bd68b6c45f3bfb5bc"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/observer/ObserverSettings.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/observer/ObserverSettings.kt",
+      "bytes": 6875,
+      "sha256": "be46807215a42a6df7b440e31d2bde7dd596b5caf95ca2cb184d1dd6c0a40ebd"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/observer/ObserverStore.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/observer/ObserverStore.kt",
+      "bytes": 4245,
+      "sha256": "98f6a7d2a40029fc58f59099eb9e5ffaa288c657a225d936e92bce330ebb83a5"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/navigation/EventToolActions.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/navigation/EventToolActions.kt",
+      "bytes": 2429,
+      "sha256": "bd608826e480593ff70a2d739babfeb33f1d86c8db4b1cbc1bfa8e0d42e66547"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/navigation/EventToolContext.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/navigation/EventToolContext.kt",
+      "bytes": 8253,
+      "sha256": "cac52899c10863f0a99f8723c39723a80fb200228b64d24edd7757e9bc801155"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/navigation/SectionIndex.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/navigation/SectionIndex.kt",
+      "bytes": 2779,
+      "sha256": "fb1f6e51927ccec64a4490a8cb12c3a9c54972c6b8873ff2f4932b4fd839e43a"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/navigation/AppRoute.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/navigation/AppRoute.kt",
+      "bytes": 985,
+      "sha256": "0f506411145629b1d83aec7f56446b17f5c10c5c7f98bde3d5c6b8a15f95a75e"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/design/Theme.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/design/Theme.kt",
+      "bytes": 4501,
+      "sha256": "2c570ba1d977328ec128047e3a7c192b7910bc234ff99c2635684daced861bf2"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/design/ScientificViewerSurface.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/design/ScientificViewerSurface.kt",
+      "bytes": 1902,
+      "sha256": "073116ae7da06e08ea52dcc0c617568ee31d9ec7ba9e950b060454c3a985d0fc"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/design/TemporalControls.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/design/TemporalControls.kt",
+      "bytes": 9799,
+      "sha256": "9b9e5fa2ac028cbe92cdb0c7df52409e10637108ca9e470d946a930429e78564"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/design/EventTemporalSelector.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/design/EventTemporalSelector.kt",
+      "bytes": 3432,
+      "sha256": "e83d2eb5ec14efaecf005d094f9cd50fa48998105ec2909615af4734ddc57fbf"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/design/NavigationHeader.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/design/NavigationHeader.kt",
+      "bytes": 1641,
+      "sha256": "e5374f0fd2b17404789e58601a5617cdd04aa64500bc76f906a8a820f878c46f"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/design/ScreenHeading.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/design/ScreenHeading.kt",
+      "bytes": 1690,
+      "sha256": "ecc351895729f410ce685bb16f0e5333734cee1913059d1c7faf300d45feab6d"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/design/SectionTabs.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/design/SectionTabs.kt",
+      "bytes": 2088,
+      "sha256": "f39afa21b4463d236537e0f67b65e6c127f7eb1c36410ad9b3ab2edf3251e828"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/design/CardActions.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/design/CardActions.kt",
+      "bytes": 2116,
+      "sha256": "cbfe738b47b64ac7987e585d906790789ce2bf1956898f27bd651f2ea036c942"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/design/Components.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/design/Components.kt",
+      "bytes": 2293,
+      "sha256": "74d51e48ea3d8ea012e04c056eb01d455ca2464a3015516e051af8fc2d71f2ac"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/design/NavigationSymbol.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/design/NavigationSymbol.kt",
+      "bytes": 6215,
+      "sha256": "a9f77c881b4021e821a26dc1ee310108d8bbc5b84da111ad1873c88837e5355f"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/design/DetailComponents.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/design/DetailComponents.kt",
+      "bytes": 5945,
+      "sha256": "7c147b081bfb0b27ff7c24ab2fcc90797c8740c6f8f547d5d825f7725436b8e7"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/sky/SkyData.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/sky/SkyData.kt",
+      "bytes": 6517,
+      "sha256": "d184f2850ba9de9228c948eb1b636ba5d3831c87e14c850fd9ee0dc8a8a03001"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/sky/TimeSpan.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/sky/TimeSpan.kt",
+      "bytes": 2461,
+      "sha256": "def0acca7ca2eb736ef0d079bd1e2d4968854c75ebd749c34cd72287b0ec98a5"
+    },
+    {
+      "original": "app/src/main/java/com/aquellaslunas/app/performance/SessionAstronomy.kt",
+      "paquete": "app/src/main/java/com/aquellaslunas/app/performance/SessionAstronomy.kt",
+      "bytes": 5441,
+      "sha256": "0ffe1cbce7a41a3fde482dcae7f205a018fcfdacf0f80b90fac05c22a0608a99"
+    },
+    {
+      "original": "app/src/androidTest/java/com/aquellaslunas/app/moon/MoonRendererInstrumentation.kt",
+      "paquete": "app/src/androidTest/java/com/aquellaslunas/app/moon/MoonRendererInstrumentation.kt",
+      "bytes": 18574,
+      "sha256": "4f250591ed5ec584cbeaf8677323e12418d1b3edfc7f58b4c1609ba28dfea43f"
+    },
+    {
+      "original": "app/src/test/java/com/aquellaslunas/app/navigation/SectionNavigationTest.kt",
+      "paquete": "app/src/test/java/com/aquellaslunas/app/navigation/SectionNavigationTest.kt",
+      "bytes": 2012,
+      "sha256": "ad795e1ed186e042690d144a34882b134e59012d3230ddec7bf6d366cbf14891"
+    },
+    {
+      "original": "app/src/test/java/com/aquellaslunas/app/navigation/EventToolContextTest.kt",
+      "paquete": "app/src/test/java/com/aquellaslunas/app/navigation/EventToolContextTest.kt",
+      "bytes": 6211,
+      "sha256": "8c8a4793bea1265a0b4d0813827eacdef968b6a58ae2fce1432bf49c613097ee"
+    },
+    {
+      "original": "astronomy-core/src/main/kotlin/com/aquellaslunas/astronomy/Astronomy.kt",
+      "paquete": "astronomy-core/src/main/kotlin/com/aquellaslunas/astronomy/Astronomy.kt",
+      "bytes": 7734,
+      "sha256": "e580f187846bfece43cebae8ab8d18ff23302dec34564ddae80503bcbbbd8739"
+    },
+    {
+      "original": "astronomy-core/src/main/kotlin/com/aquellaslunas/astronomy/CelestialObjects.kt",
+      "paquete": "astronomy-core/src/main/kotlin/com/aquellaslunas/astronomy/CelestialObjects.kt",
+      "bytes": 4181,
+      "sha256": "4654201886f54720fde794f64f4fb68398ab20441afb1660881f48786c07e362"
+    },
+    {
+      "original": "astronomy-core/src/main/kotlin/com/aquellaslunas/astronomy/CelestialObjectEpochs.kt",
+      "paquete": "astronomy-core/src/main/kotlin/com/aquellaslunas/astronomy/CelestialObjectEpochs.kt",
+      "bytes": 480,
+      "sha256": "bd451c0daded96036070db6d62c90bae792e7f4fcd43281a97238370f7fcb44c"
+    },
+    {
+      "original": "astronomy-core/src/main/kotlin/com/aquellaslunas/astronomy/CelestialCatalog.kt",
+      "paquete": "astronomy-core/src/main/kotlin/com/aquellaslunas/astronomy/CelestialCatalog.kt",
+      "bytes": 5717,
+      "sha256": "a4b6c4b4393115de8018e0ed0e8bbf09b7cef8c5d9551094063795743774ea73"
+    },
+    {
+      "original": "astronomy-core/src/main/kotlin/com/aquellaslunas/astronomy/CalculationDiagnostics.kt",
+      "paquete": "astronomy-core/src/main/kotlin/com/aquellaslunas/astronomy/CalculationDiagnostics.kt",
+      "bytes": 1737,
+      "sha256": "3bfff01af3b3f521f68195978819a67648dd6b80c2c28acae001a27edcecd0d5"
+    },
+    {
+      "original": "astronomy-engine/src/main/kotlin/com/aquellaslunas/astronomy/engine/FixedEquatorialSkyFrame.kt",
+      "paquete": "astronomy-engine/src/main/kotlin/com/aquellaslunas/astronomy/engine/FixedEquatorialSkyFrame.kt",
+      "bytes": 1416,
+      "sha256": "82b12b0e55ac2fd83f6b070a98d65d0dee59f9acb9f45b8a5cec7aaf9f990758"
+    },
+    {
+      "original": "astronomy-engine/src/main/kotlin/com/aquellaslunas/astronomy/engine/SkyMapReferenceFrame.kt",
+      "paquete": "astronomy-engine/src/main/kotlin/com/aquellaslunas/astronomy/engine/SkyMapReferenceFrame.kt",
+      "bytes": 1252,
+      "sha256": "085a2b0a27605bae7e3cee23c454469b2884b94f656520c670e1d3a3df663cea"
+    },
+    {
+      "original": "astronomy-engine/src/main/kotlin/com/aquellaslunas/astronomy/engine/AstronomyEngine.kt",
+      "paquete": "astronomy-engine/src/main/kotlin/com/aquellaslunas/astronomy/engine/AstronomyEngine.kt",
+      "bytes": 13375,
+      "sha256": "3fadbcfd0b7aab129030f047c8ee807276ee8d224de7c2a249ec33c3c9587861"
+    },
+    {
+      "original": "astronomy-engine/src/main/kotlin/com/aquellaslunas/astronomy/engine/ObjectAstronomyEngine.kt",
+      "paquete": "astronomy-engine/src/main/kotlin/com/aquellaslunas/astronomy/engine/ObjectAstronomyEngine.kt",
+      "bytes": 7170,
+      "sha256": "50747caef0e8eefe50a694d7ef9e9d07e8dc620c93b12223f3295a20399ba683"
+    },
+    {
+      "original": "astronomy-engine/src/main/kotlin/com/aquellaslunas/astronomy/engine/EquatorialFromGeocentric.kt",
+      "paquete": "astronomy-engine/src/main/kotlin/com/aquellaslunas/astronomy/engine/EquatorialFromGeocentric.kt",
+      "bytes": 721,
+      "sha256": "3f76208c8555b1bea18546499d14eaf843e410a290fd44d4fdcb767375132132"
+    },
+    {
+      "original": "astronomy-engine/src/main/kotlin/com/aquellaslunas/astronomy/engine/EvaluationEarthStates.kt",
+      "paquete": "astronomy-engine/src/main/kotlin/com/aquellaslunas/astronomy/engine/EvaluationEarthStates.kt",
+      "bytes": 1173,
+      "sha256": "dd1d651b35ae5aa0a21cc5269f6195e0ca5f4d0d66dab1f0e620ceedffe805a0"
+    },
+    {
+      "original": "astronomy-engine/src/main/kotlin/com/aquellaslunas/astronomy/engine/Geometry.kt",
+      "paquete": "astronomy-engine/src/main/kotlin/com/aquellaslunas/astronomy/engine/Geometry.kt",
+      "bytes": 1544,
+      "sha256": "d554e10f71975d9d6a856a58175d008c13a0ca93d11e86658ffa83c9c7a943b5"
+    },
+    {
+      "original": "astronomy-engine/src/test/kotlin/com/aquellaslunas/astronomy/engine/FixedEquatorialSkyFrameTest.kt",
+      "paquete": "astronomy-engine/src/test/kotlin/com/aquellaslunas/astronomy/engine/FixedEquatorialSkyFrameTest.kt",
+      "bytes": 2193,
+      "sha256": "675b4ec454a30baddcad7851893547b6c55a9fd2b1a496074170799d906381b1"
+    },
+    {
+      "original": "astronomy-vendor/README.md",
+      "paquete": "astronomy-vendor/README.md",
+      "bytes": 926,
+      "sha256": "5291c90febe121266e4dd27c3f5ac59ca0579d6d7aab6213ac90735135b84563"
+    },
+    {
+      "original": "astronomy-vendor/LICENSE",
+      "paquete": "astronomy-vendor/LICENSE",
+      "bytes": 1095,
+      "sha256": "690dd98cb13ba4db77c6327deea852a816892bb9debbad5943405c66972f8023"
+    },
+    {
+      "original": "astronomy-vendor/build.gradle.kts",
+      "paquete": "astronomy-vendor/build.gradle.kts",
+      "bytes": 823,
+      "sha256": "883f842c7aae9d167acb697d34cf32eb5c6d34ce1a2070ef18859bc9fc8041fb"
+    },
+    {
+      "original": "astronomy-vendor/src/main/kotlin/io/github/cosinekitty/astronomy/astronomy.kt",
+      "paquete": "astronomy-vendor/src/main/kotlin/io/github/cosinekitty/astronomy/astronomy.kt",
+      "bytes": 432884,
+      "sha256": "b698f7564fdbd6db78fa5777778c2538b377c1506470dfaa5669c57399c81c9a"
+    },
+    {
+      "original": "docs/mapa-estelar-especificacion-web.md",
+      "paquete": "docs/mapa-estelar-especificacion-web.md",
+      "bytes": 84871,
+      "sha256": "7a9e8b0433e5ed333028de0dc8ddf0c4751d390d71a37598b21f332fffe7dc32"
+    },
+    {
+      "original": "docs/mapa-cielo-android.md",
+      "paquete": "docs/mapa-cielo-android.md",
+      "bytes": 43996,
+      "sha256": "af14cff0059cf2cc778c10ec2f643c9be6ac2ade7867ef5f5b59b41e247632d6"
+    },
+    {
+      "original": "docs/mapa-cielo-fondos-realistas-investigacion.md",
+      "paquete": "docs/mapa-cielo-fondos-realistas-investigacion.md",
+      "bytes": 16457,
+      "sha256": "c7278e35c9c33903d47633728c22503087892eee67b794e2431ad02712c033fb"
+    },
+    {
+      "original": "docs/mapa-cielo-contaminacion-luminica.md",
+      "paquete": "docs/mapa-cielo-contaminacion-luminica.md",
+      "bytes": 7638,
+      "sha256": "7784cc786cfbb23f20571c324c8d867940357e9df00d0a12aa2ee2ef654f5556"
+    },
+    {
+      "original": "docs/catalogo-estelar-prueba.md",
+      "paquete": "docs/catalogo-estelar-prueba.md",
+      "bytes": 10885,
+      "sha256": "696fb5f2947147b94d3943a27e1a485dd04b756b092ae1a49b5be38ebbb98793"
+    },
+    {
+      "original": "docs/astronomia.md",
+      "paquete": "docs/astronomia.md",
+      "bytes": 1185,
+      "sha256": "c47a7dbf90863d54a6c1878ec32b6c9dde7bfe67243d781653e266bd8454daaf"
+    },
+    {
+      "original": "docs/catalogos-celestes.md",
+      "paquete": "docs/catalogos-celestes.md",
+      "bytes": 6467,
+      "sha256": "75e1d54ff08394edc7d98291f572f3aa069eac235abbe60f398546f698d5cd8f"
+    },
+    {
+      "original": "docs/navegacion-android.md",
+      "paquete": "docs/navegacion-android.md",
+      "bytes": 15051,
+      "sha256": "75f472db85e362417be00c5500a5f4a6372e6fa3f6ebacfec8f740d8680854ea"
+    },
+    {
+      "original": "docs/ubicacion-observador.md",
+      "paquete": "docs/ubicacion-observador.md",
+      "bytes": 22320,
+      "sha256": "804c69188aa63b8c5724c0c8b711a00acda6870fb37a553fe55e4293236abb9a"
+    },
+    {
+      "original": "docs/optimizacion-zonas-horarias.md",
+      "paquete": "docs/optimizacion-zonas-horarias.md",
+      "bytes": 8459,
+      "sha256": "d32f75e2bf4441b2dad1fe3f0b756f75341a98acf5954bdf870d912d55b76e8a"
+    },
+    {
+      "original": "docs/fotografia-planificador-android.md",
+      "paquete": "docs/fotografia-planificador-android.md",
+      "bytes": 26173,
+      "sha256": "704ee216953a2a27c705c1edaeb9ec0128746616c51dcf41fcb6c4f303d25dd9"
+    },
+    {
+      "original": "README.md",
+      "paquete": "reglas-android/README.md",
+      "bytes": 31108,
+      "sha256": "5e639a6255a5c6694fe20769adbe0a729e81942c1b0304668702bd2118ca1260"
+    },
+    {
+      "original": "AGENTS.md",
+      "paquete": "reglas-android/AGENTS.md",
+      "bytes": 1762,
+      "sha256": "6a06be4935a00777d93286e133fb76a5e0b73d49fde7922d3a02a16e3e7315b9"
+    },
+    {
+      "original": "tools/constellations/build.py",
+      "paquete": "tools/constellations/build.py",
+      "bytes": 5793,
+      "sha256": "86d1b391a17e55a3122ea86fbf9c35c8befc8ceed2be0a8a9ca901b7e8fd7b6f"
+    },
+    {
+      "original": "tools/constellations/README.md",
+      "paquete": "tools/constellations/README.md",
+      "bytes": 2517,
+      "sha256": "8d2c793c0b2bc43b21c52911277ef5185a68dd39d15f0455b443c3bba74d8fec"
+    },
+    {
+      "original": "tools/constellations/sources/.gitattributes",
+      "paquete": "tools/constellations/sources/.gitattributes",
+      "bytes": 8,
+      "sha256": "705fd4d6451a31d36b3df7de96f83f30ac976c9b4a6d1e51671d8e2f33e2d0da"
+    },
+    {
+      "original": "tools/constellations/sources/description.md",
+      "paquete": "tools/constellations/sources/description.md",
+      "bytes": 53269,
+      "sha256": "4b58344f63168d7c816fdfef405103b5770fda2e1f4a4bf5c8871041ce042586"
+    },
+    {
+      "original": "tools/constellations/sources/external-anchors.json",
+      "paquete": "tools/constellations/sources/external-anchors.json",
+      "bytes": 959,
+      "sha256": "05c48bff42f59ba75abcea1021f1083938a0e65654e3b0dd26f1301796443186"
+    },
+    {
+      "original": "tools/constellations/sources/HIP-30665-SIMBAD.txt",
+      "paquete": "tools/constellations/sources/HIP-30665-SIMBAD.txt",
+      "bytes": 357,
+      "sha256": "a342da5bb6312a697f88d0a24c73b704d0189db6049dbcd92829bedb0808f1ec"
+    },
+    {
+      "original": "tools/constellations/sources/HIP-33165-SIMBAD.txt",
+      "paquete": "tools/constellations/sources/HIP-33165-SIMBAD.txt",
+      "bytes": 354,
+      "sha256": "0b9a9a0c8ed77fa9ac68b6ddc49e6b16018e26d46277c1059434df148cb4710d"
+    },
+    {
+      "original": "tools/constellations/sources/index.json",
+      "paquete": "tools/constellations/sources/index.json",
+      "bytes": 205767,
+      "sha256": "1f2f5ffd6c9e25a7d0dcfdbf1f756e2db03dd3b8ed4ec016a2839b09f6b0fe1e"
+    },
+    {
+      "original": "tools/milky-way/build.py",
+      "paquete": "tools/milky-way/build.py",
+      "bytes": 5698,
+      "sha256": "d8a416a96fa387c3e9effaab83a8ed563b9389e02d1063caffa5bb33eb46a47f"
+    },
+    {
+      "original": "tools/milky-way/README.md",
+      "paquete": "tools/milky-way/README.md",
+      "bytes": 2676,
+      "sha256": "0b8b407ab76fbcdf38b34217c1ed70de86f032ffb330e5712dfc7355666f7c0c"
+    },
+    {
+      "original": "tools/milky-way/requirements.txt",
+      "paquete": "tools/milky-way/requirements.txt",
+      "bytes": 66,
+      "sha256": "b6a29f486ff81aeb73651dd6fc3a1e6ccfb20deaa51c34de7f3caa20d26c8680"
+    },
+    {
+      "original": "tools/milky-way/sources/eso0932a.jpg",
+      "paquete": "tools/milky-way/sources/eso0932a.jpg",
+      "bytes": 8228817,
+      "sha256": "60400c92c54b7c1bd12299c69e83b16e5b6256e7dabacc478c021758ecd28179"
+    },
+    {
+      "original": "tools/star-catalog/build.py",
+      "paquete": "tools/star-catalog/build.py",
+      "bytes": 21868,
+      "sha256": "38a88e4eb061f0fe3b52f78c617d85162587ec7d20aad9eb636d1ef09c876a78"
+    },
+    {
+      "original": "artifacts/star-catalog-test-v1/source-snapshot.json.gz",
+      "paquete": "artifacts/star-catalog-test-v1/source-snapshot.json.gz",
+      "bytes": 1501019,
+      "sha256": "ce45939c9ff7417d8f831bd0f95f7ba160de70ab6ffafec385dd08aabeb6d311"
+    },
+    {
+      "original": "artifacts/star-catalog-test-v1/validation.json",
+      "paquete": "artifacts/star-catalog-test-v1/validation.json",
+      "bytes": 12223,
+      "sha256": "adc3da6ef00bc675d2bca3d2a7ac0c0aa8789e5fff36f7a405072d2c76e8e178"
+    },
+    {
+      "original": "artifacts/star-catalog-test-v1/independent-validation.json",
+      "paquete": "artifacts/star-catalog-test-v1/independent-validation.json",
+      "bytes": 4451,
+      "sha256": "cc24098d3a4753c36b0c7bf0c89bc01a09b774cdbb4eb1238284a63b69a8f4da"
+    }
+  ],
+  "nota": "Rutas originales relativas a la raíz Android; README/AGENTS se guardan bajo reglas-android, como contexto, no como reglas de la web."
+}

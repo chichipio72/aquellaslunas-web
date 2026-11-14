@@ -28,6 +28,7 @@ document.querySelectorAll('[data-lunar-widget-builder]').forEach((builder) => {
   if (!kindControl || !preview || !urlOutput || !iframeOutput) return;
 
   const kinds = {
+    'lunar-phases': { filename: 'fases-lunares.php', title: '¿Por qué la Luna tiene fases?' },
     'lunar-globe': { filename: 'globo-lunar.php', title: 'Globo lunar · Eje y rotación' },
     libration: { filename: 'libracion-lunar.php', title: 'Libración lunar' },
     'lunar-scene': { filename: 'escena-lunar.php', title: 'Escena lunar configurable' },

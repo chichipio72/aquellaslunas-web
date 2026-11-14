@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/content-topics.php';
 
 require_once __DIR__ . '/event-presentation.php';
 require_once __DIR__ . '/calendar-event.php';
@@ -213,7 +214,7 @@ function renderAstronomyEclipseDetailTemplate(
                 <?php if ($model['observation'] !== ''): ?><p class="event-note"><?= htmlspecialchars($model['observation']) ?></p><?php endif; ?>
             </section>
             <?php if ($model['visibility_map'] !== null): ?><section class="eclipse-detail-world-map"><h3>Visibilidad mundial</h3><p>Este mapa muestra las regiones del mundo desde las que puede observarse el eclipse.</p><a class="eclipse-world-map__image-link" href="<?= htmlspecialchars($model['visibility_map']['url'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener"><img src="<?= htmlspecialchars($model['visibility_map']['url'], ENT_QUOTES, 'UTF-8') ?>" alt="<?= htmlspecialchars($model['visibility_map']['alt']) ?>" loading="lazy"></a><?php if ($model['visibility_map']['attribution'] !== ''): ?><p class="eclipse-world-map__attribution"><?= htmlspecialchars($model['visibility_map']['attribution']) ?></p><?php endif; ?><?php if ($model['visibility_map']['source_link'] !== null): ?><p class="eclipse-world-map__source"><a href="<?= htmlspecialchars($model['visibility_map']['source_link'], ENT_QUOTES, 'UTF-8') ?>" target="_blank" rel="noopener noreferrer">Consultar fuente del mapa</a></p><?php endif; ?></section><?php endif; ?>
-            <?php renderAstronomyCalendarLink($calendarEvent, 'calendar-action--eclipse-detail'); if ($location !== null) renderAstronomyStarMapLink(astronomyStarMapEventUrl($event, $location)); ?>
+            <div class="event-actions"><?php renderAstronomyCalendarLink($calendarEvent, 'calendar-action--eclipse-detail'); if ($location !== null) renderAstronomyStarMapLink(astronomyStarMapEventUrl($event, $location)); ?><?php renderAstronomyEventReadingLink($event); ?></div>
         </article>
     </template>
     <?php

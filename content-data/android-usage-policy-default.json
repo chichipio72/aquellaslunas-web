@@ -1,0 +1,200 @@
+{
+  "schema_version": 1,
+  "revision": 1,
+  "issued_at": "2026-11-10T00:00:00Z",
+  "expires_at": "2026-11-10T12:00:00Z",
+  "compatibility": {
+    "min_version_code": 9,
+    "catalog_version": 1
+  },
+  "rules": {
+    "screen.home": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "screen.day": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "screen.night": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "screen.calendar": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "screen.lunar": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "screen.eclipses": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "screen.sky-map": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "screen.trivias": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "screen.favorite": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "screen.moon": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "screen.content": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "screen.planner": {
+      "minimum_level": "photography",
+      "hidden": false
+    },
+    "screen.photography": {
+      "minimum_level": "photography",
+      "hidden": false
+    },
+    "screen.planet-visibility": {
+      "minimum_level": "complete",
+      "hidden": false
+    },
+    "screen.solar-system": {
+      "minimum_level": "complete",
+      "hidden": false
+    },
+    "screen.satellites": {
+      "minimum_level": "complete",
+      "hidden": false
+    },
+    "home.notices": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "home.today": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "home.tonight": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "home.phases": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "home.upcoming": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "home.facts": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "home.trivia": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "home.refresh": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "home.craters": {
+      "minimum_level": "complete",
+      "hidden": false
+    },
+    "home.lunar-details": {
+      "minimum_level": "basic",
+      "hidden": true
+    },
+    "day.date": {
+      "minimum_level": "photography",
+      "hidden": false
+    },
+    "day.moon": {
+      "minimum_level": "photography",
+      "hidden": false
+    },
+    "day.path": {
+      "minimum_level": "complete",
+      "hidden": false
+    },
+    "day.light": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "day.events": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "day.weather": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "night.date": {
+      "minimum_level": "photography",
+      "hidden": false
+    },
+    "night.boundaries": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "night.highlights": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "night.craters": {
+      "minimum_level": "complete",
+      "hidden": false
+    },
+    "night.planets": {
+      "minimum_level": "complete",
+      "hidden": false
+    },
+    "night.stars": {
+      "minimum_level": "complete",
+      "hidden": false
+    },
+    "night.encounters": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "night.weather": {
+      "minimum_level": "basic",
+      "hidden": false
+    },
+    "night.details": {
+      "minimum_level": "basic",
+      "hidden": true
+    }
+  },
+  "lunar_default_filters": {
+    "basic": [
+      "CONJUNCTION",
+      "PHASE",
+      "ECLIPSE"
+    ],
+    "photography": [
+      "CONJUNCTION",
+      "PHASE",
+      "ECLIPSE",
+      "EARTHSHINE",
+      "SOLAR_NEARNESS"
+    ],
+    "complete": [
+      "CONJUNCTION",
+      "PHASE",
+      "ECLIPSE",
+      "EARTHSHINE",
+      "SOLAR_NEARNESS",
+      "APSIS",
+      "NODE",
+      "LIBRATION"
+    ]
+  }
+}

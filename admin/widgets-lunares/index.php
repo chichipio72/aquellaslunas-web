@@ -33,7 +33,7 @@ $html = static fn(mixed $value): string => htmlspecialchars((string) $value, ENT
             <h2>Generador de embeds</h2>
             <p>Configurá una variante, comprobala en la vista previa y copiá la URL o el iframe. Estos widgets no aparecen en el sitio público.</p>
             <div class="lunar-widget-admin__grid">
-                <label><span>Widget</span><select data-widget-kind><option value="libration">Libración lunar</option><option value="lunar-scene">Escena lunar configurable</option><option value="interactive">Luna interactiva</option><option value="lunar-globe">Globo lunar · Eje y rotación</option><option value="earth-moon">Fases Tierra–Luna</option><option value="tides">La Luna y las dos mareas altas</option><option value="daily-motion">La Luna, noche tras noche, a la misma hora</option><option value="full-moon-sizes">Tamaño de próximas lunas llenas</option><option value="eclipse">Eclipse lunar</option><option value="real-lunar-eclipse">Eclipse lunar real</option><option value="real-solar-eclipse">Eclipse solar real</option><option value="solar-space-eclipse">Eclipse solar desde el espacio</option></select></label>
+                <label><span>Widget</span><select data-widget-kind><option value="libration">Libración lunar</option><option value="lunar-scene">Escena lunar configurable</option><option value="interactive">Luna interactiva</option><option value="lunar-globe">Globo lunar · Eje y rotación</option><option value="lunar-phases">¿Por qué la Luna tiene fases?</option><option value="earth-moon">Fases Tierra–Luna</option><option value="tides">La Luna y las dos mareas altas</option><option value="daily-motion">La Luna, noche tras noche, a la misma hora</option><option value="full-moon-sizes">Tamaño de próximas lunas llenas</option><option value="eclipse">Eclipse lunar</option><option value="real-lunar-eclipse">Eclipse lunar real</option><option value="real-solar-eclipse">Eclipse solar real</option><option value="solar-space-eclipse">Eclipse solar desde el espacio</option></select></label>
 
                 <fieldset data-widget-options="libration">
                     <legend>Apariencia lunar</legend>
@@ -135,6 +135,15 @@ $html = static fn(mixed $value): string => htmlspecialchars((string) $value, ENT
                     <label><span>Color del borde</span><input type="color" value="#263f62" data-option="sky_edge_color"></label>
                     <label><span>Brillo del borde</span><input type="number" min="0" max="2" step="0.05" value="1" data-option="sky_edge_brightness"></label>
                     <label><span>Extensión del gradiente (%)</span><input type="number" min="25" max="100" step="1" value="64" data-option="sky_gradient_radius"></label>
+                </fieldset>
+
+                <fieldset data-widget-options="lunar-phases" hidden>
+                    <legend>Fases lunares · Esquema orbital</legend>
+                    <label><span>Vista desde la Tierra</span><select data-option="hemisphere"><option value="auto">Según ubicación activa</option><option value="south">Hemisferio sur</option><option value="north">Hemisferio norte</option></select></label>
+                    <label><span>Reproducción automática</span><select data-option="autoplay"><option value="1">Sí</option><option value="0">No</option></select></label>
+                    <label><span>Ángulo inicial del ciclo (°)</span><input type="number" min="0" max="360" step="1" value="0" data-option="angle"></label>
+                    <label><span>Velocidad</span><input type="number" min="0.25" max="4" step="0.25" value="1" data-option="speed"></label>
+                    <p class="lunar-widget-admin__appearance-note">Órbita y fase sincronizadas, con pausas en las cuatro fases principales. Sin efemérides; la ubicación sólo determina el hemisferio de la vista terrestre.</p>
                 </fieldset>
 
                 <fieldset data-widget-options="tides" hidden>
