@@ -1,3 +1,9 @@
+# Recursos lunares del componente compartido
+
+Esta distribución usa `lroc_color_2k.jpg` y `ldem_4_normal.png`, conservados byte por byte desde Aquellas Lunas. Proceden del CGI Moon Kit de NASA Scientific Visualization Studio (Ernie Wright / USRA), con datos LRO/LROC/LOLA: https://svs.gsfc.nasa.gov/4720/ . Los SHA-256 de los derivados distribuidos se registran en el manifiesto del paquete. Se preservan las atribuciones originales; este paquete no concede una licencia nueva sobre recursos ajenos.
+
+La ficha histórica de AL se conserva a continuación; sus mapas adicionales no son dependencias de este componente.
+
 # Fuentes de los mapas astronómicos
 
 ## NASA Blue Marble 2048

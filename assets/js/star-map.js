@@ -1,8 +1,10 @@
 /* Aquellas Lunas: scene orchestration, Canvas renderer and accessible browser interactions. */
 (function() {
     'use strict';
-    const root = document.querySelector('.star-map'),
-        config = JSON.parse(document.querySelector('#star-map-config').textContent),
+    function mount(root,config){
+    if(root.astroMapInstance)return root.astroMapInstance;
+    const abort=new AbortController(),listen=(target,type,fn,options={})=>target.addEventListener(type,fn,{...(typeof options==='boolean'?{capture:options}:options),signal:abort.signal});
+    const storagePrefix=config.storagePrefix||'al.star-map',
         C = StarMapCore,
         T = StarMapTime,
         $ = s => root.querySelector(s),
@@ -52,7 +54,7 @@
         disposed = false;
     let legacyVisual = null, temporaryGroundHidden = false;
     try {
-        const saved = JSON.parse(sessionStorage.getItem('al.star-map.screen.v1'));
+        const saved = JSON.parse(sessionStorage.getItem(storagePrefix+'.screen.v1'));
         if (saved && saved.version !== 2) legacyVisual = saved;
         if (saved && T.valid(saved.t, config.location.timezone)) {
             state = {
@@ -79,7 +81,7 @@
         }
     } catch {}
     let storedVisual = null;
-    try { storedVisual = JSON.parse(localStorage.getItem('al.star-map.visual.v1')); } catch {}
+    try { storedVisual = JSON.parse(localStorage.getItem(storagePrefix+'.visual.v1')); } catch {}
     Object.assign(state, C.visualPreferences(storedVisual, legacyVisual));
     if (!['references','display','time','paths'].includes(state.tab)) state.tab='references';
     if (state.showGround) state.direction.h = Math.max(0, state.direction.h);
@@ -87,12 +89,12 @@
     function groundVisible() { return state.showGround && !temporaryGroundHidden; }
     function saveVisual() {
         const visual = C.visualPreferences(state);
-        try { localStorage.setItem('al.star-map.visual.v1', JSON.stringify(visual)); } catch {}
+        try { localStorage.setItem(storagePrefix+'.visual.v1', JSON.stringify(visual)); } catch {}
     }
     saveVisual();
     let manual = null;
     try {
-        const raw = localStorage.getItem('al.star-map.magnitude.v1'),
+        const raw = localStorage.getItem(storagePrefix+'.magnitude.v1'),
             value = Number(raw);
         if (raw !== null && raw !== '' && Number.isFinite(value) && value >= -1.5 && value <= 6.5) manual =
             value;
@@ -127,7 +129,7 @@
     function save() {
         try {
             const {t,live,view,circle,direction,selected,tab,context,pathAnchors} = state;
-            sessionStorage.setItem('al.star-map.screen.v1', JSON.stringify({version:2,t,live,view,circle,direction,selected,tab,context,pathAnchors,mode:playback.mode,rate:playback.rate}));
+            sessionStorage.setItem(storagePrefix+'.screen.v1', JSON.stringify({version:2,t,live,view,circle,direction,selected,tab,context,pathAnchors,mode:playback.mode,rate:playback.rate}));
         } catch {}
     }
 
@@ -898,7 +900,7 @@
         }
     }
     $$('[data-step]').forEach(b => {
-        b.addEventListener('pointerdown', e => {
+        listen(b,'pointerdown', e => {
             if (e.button !== 0 || b.disabled) return;
             e.preventDefault();
             stopHold();
@@ -927,18 +929,18 @@
             };
             active.timer = setTimeout(repeat, 450);
         });
-        b.addEventListener('pointerup', e => {
+        listen(b,'pointerup', e => {
             e.preventDefault();
             const active = hold;
             stopHold();
             if (active && !active.repeated) actionStep(b);
         });
-        b.addEventListener('pointercancel', stopHold);
-        b.addEventListener('lostpointercapture', stopHold);
-        b.addEventListener('click', e => {
+        listen(b,'pointercancel', stopHold);
+        listen(b,'lostpointercapture', stopHold);
+        listen(b,'click', e => {
             if (e.detail === 0) actionStep(b);
         });
-        b.addEventListener('contextmenu', e => e.preventDefault());
+        listen(b,'contextmenu', e => e.preventDefault());
     });
     $('[data-date-form]').onsubmit = e => {
         e.preventDefault();
@@ -992,7 +994,7 @@
         $('#map-options').hidden = true;
         $('[data-options]').setAttribute('aria-expanded', 'false');
     }
-    document.addEventListener('pointerdown', e => {
+    listen(document, 'pointerdown', e => {
         if (!e.target.closest('#map-options') && !e.target.closest('[data-options]')) closeOptions();
     });
     $$('[data-tab]').forEach(b => b.onclick = () => {
@@ -1035,7 +1037,7 @@
     $('[data-magnitude]').oninput = e => {
         manual = Number(e.target.value);
         try {
-            localStorage.setItem('al.star-map.magnitude.v1', String(manual));
+            localStorage.setItem(storagePrefix+'.magnitude.v1', String(manual));
         } catch {}
         sync();
         draw(false);
@@ -1043,7 +1045,7 @@
     $('[data-magnitude-default]').onclick = () => {
         manual = null;
         try {
-            localStorage.removeItem('al.star-map.magnitude.v1');
+            localStorage.removeItem(storagePrefix+'.magnitude.v1');
         } catch {}
         sync();
         draw(false);
@@ -1166,16 +1168,16 @@
             else toggleImmersive(false);
         } else toggleImmersive(true);
     };
-    window.addEventListener('popstate', () => {
+    listen(window, 'popstate', () => {
         if (immersive) toggleImmersive(false);
     });
-    document.addEventListener('fullscreenchange', () => {
+    listen(document, 'fullscreenchange', () => {
         if (immersive && !document.fullscreenElement) {
             if (history.state?.starMapImmersive) history.back();
             else toggleImmersive(false);
         }
     });
-    document.addEventListener('keydown', e => {
+    listen(document, 'keydown', e => {
         if (e.key === 'Escape') {
             closeOptions();
             if (immersive && !document.fullscreenElement) history.back();
@@ -1200,7 +1202,7 @@
             distance: 0
         };
     }
-    canvas.addEventListener('pointerdown', e => {
+    listen(canvas,'pointerdown', e => {
         if (e.button !== 0) return;
         flushGesture();
         canvas.setPointerCapture(e.pointerId);
@@ -1233,7 +1235,7 @@
             ...m
         };
     }
-    canvas.addEventListener('pointermove', e => {
+    listen(canvas,'pointermove', e => {
         if (!pointers.has(e.pointerId) || !gesture) return;
         pointers.set(e.pointerId, pointerPos(e));
         if (gestureFrame === null) gestureFrame = requestAnimationFrame(flushGesture);
@@ -1257,9 +1259,9 @@
             sync();
         }
     }
-    canvas.addEventListener('pointerup', e => endPointer(e));
-    canvas.addEventListener('pointercancel', e => endPointer(e, true));
-    canvas.addEventListener('lostpointercapture', e => endPointer(e, true));
+    listen(canvas,'pointerup', e => endPointer(e));
+    listen(canvas,'pointercancel', e => endPointer(e, true));
+    listen(canvas,'lostpointercapture', e => endPointer(e, true));
 
     function move(delta, k, focus = [dimensions.w / 2, dimensions.h / 2]) {
         if (state.view === 'circular') {
@@ -1275,7 +1277,7 @@
         }
         save();
     }
-    canvas.addEventListener('wheel', e => {
+    listen(canvas,'wheel', e => {
         e.preventDefault();
         move([0, 0], Math.exp(-C.clamp(e.deltaY, -200, 200) * .002), pointerPos(e));
         sync();
@@ -1283,14 +1285,14 @@
     }, {
         passive: false
     });
-    canvas.addEventListener('dblclick', e => {
+    listen(canvas,'dblclick', e => {
         if (state.view === 'circular') {
             move([0, 0], 2, pointerPos(e));
             sync();
             draw();
         }
     });
-    canvas.addEventListener('keydown', e => {
+    listen(canvas,'keydown', e => {
         const deltas = {
             ArrowLeft: [25, 0],
             ArrowRight: [-25, 0],
@@ -1339,9 +1341,7 @@
             draw(false);
         }
     }
-    new ResizeObserver(() => {
-        draw();
-    }).observe(stage);
+    const resizeObserver=new ResizeObserver(()=>draw());resizeObserver.observe(stage);
 
     function requestPaths() {
         if (!ready) return;
@@ -1487,16 +1487,16 @@
     };
     $('[data-choose-date]').onclick=dateDialog;
 
-    document.addEventListener('visibilitychange', resumeClock);
-    window.addEventListener('blur', stopHold);
-    window.addEventListener('pagehide', () => {
+    listen(document, 'visibilitychange', resumeClock);
+    listen(window, 'blur', stopHold);
+    listen(window, 'pagehide', () => {
         save();
         stopHold();
         clearTimeout(clock);
         worker?.terminate();
         disposed = true;
     });
-    window.addEventListener('pageshow', e => {
+    listen(window, 'pageshow', e => {
         if (e.persisted) {
             disposed = false;
             start();
@@ -1506,4 +1506,8 @@
     sync();
     start();
     resumeClock();
+    return root.astroMapInstance={destroy(){resizeObserver.disconnect();save();stopHold();clearTimeout(clock);clearTimeout(searchTimer);worker?.terminate();backgroundRenderer?.dispose?.();backgroundRenderer?.destroy?.();disposed=true;abort.abort();delete root.astroMapInstance;}};
+    }
+    globalThis.AstroStarMap={mount};
+    const root=document.querySelector('.star-map');if(root)mount(root,JSON.parse(root.querySelector('#star-map-config').textContent));
 })();

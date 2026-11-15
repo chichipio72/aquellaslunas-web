@@ -9,8 +9,8 @@ const plannerReadMapState = (text) => {
     if (state.v !== 1 || !point(state.center) || !Number.isInteger(state.zoom)
       || state.zoom < 0 || state.zoom > 19 || !Array.isArray(state.points)
       || state.points.length > 100 || !state.points.every(point)
-      || !Array.isArray(state.hidden) || state.hidden.length > 6
-      || !state.hidden.every((key) => /^(sun|moon)-(rise|instant|set)$/.test(key))) return null;
+      || !Array.isArray(state.hidden) || state.hidden.length > 60
+      || !state.hidden.every((key) => /^[a-z_]+-(rise|instant|set)$/.test(key))) return null;
     return state;
   } catch { return null; }
 };
@@ -18,7 +18,8 @@ const plannerReadMapState = (text) => {
 const plannerShareUrl = (href, state, mapState) => {
   const url = new URL(href);
   url.search = new URLSearchParams({
-    date: state.date, time: state.time, lat: state.latitude, lon: state.longitude,
+    ...Object.fromEntries(['target','secondary','ra','dec','timezone'].filter(k=>url.searchParams.has(k)).map(k=>[k,url.searchParams.get(k)])),
+    date: state.date, time: state.time, lat: state.latitude, lon: state.longitude,...(state.shareTimezone?{timezone:state.shareTimezone,elevation:state.elevation}:{}),
     plan: JSON.stringify(mapState),
   });
   url.hash = '';
@@ -57,28 +58,32 @@ const plannerQuickMoments = (data) => ([
   return event ? [{ body, icon, label, date: data.date, time: event.time.slice(0, 5) }] : [];
 });
 
-document.addEventListener('DOMContentLoaded', () => {
-  const form = document.getElementById('planner-form');
-  const mapElement = document.querySelector('[data-directions-map]');
-  const submitButton = document.getElementById('planner-submit');
-  const useNowButton = document.getElementById('planner-use-now');
-  const pending = document.getElementById('planner-pending');
-  const loading = document.getElementById('planner-loading');
-  const errorBox = document.getElementById('planner-error');
-  const summary = document.getElementById('planner-summary');
-  const featuredDate = document.getElementById('planner-featured-date');
-  const featuredEnhancement = document.getElementById('planner-featured-enhancement');
-  const featuredTrigger = document.getElementById('planner-featured-trigger');
-  const featuredPanel = document.getElementById('planner-featured-panel');
-  const featuredBackdrop = document.getElementById('planner-featured-backdrop');
+function mountAstroPlanner(root,config={}) {
+  const abort=new AbortController(),listen=(node,type,fn,options={})=>node.addEventListener(type,fn,{...(typeof options==='boolean'?{capture:options}:options),signal:abort.signal});
+  root.querySelectorId=id=>root.querySelector('#'+id);
+  const form = root.querySelector('#planner-form');
+  if(!form||form.dataset.mounted)return;form.dataset.mounted='1';
+  const targetNames=JSON.parse(form.dataset.targets||'{"sun":"Sol","moon":"Luna"}'),targetIds=Object.keys(targetNames);
+  const mapElement = root.querySelector('[data-directions-map]');
+  const submitButton = root.querySelectorId('planner-submit');
+  const useNowButton = root.querySelectorId('planner-use-now');
+  const pending = root.querySelectorId('planner-pending');
+  const loading = root.querySelectorId('planner-loading');
+  const errorBox = root.querySelectorId('planner-error');
+  const summary = root.querySelectorId('planner-summary');
+  const featuredDate = root.querySelectorId('planner-featured-date');
+  const featuredEnhancement = root.querySelectorId('planner-featured-enhancement');
+  const featuredTrigger = root.querySelectorId('planner-featured-trigger');
+  const featuredPanel = root.querySelectorId('planner-featured-panel');
+  const featuredBackdrop = root.querySelectorId('planner-featured-backdrop');
   const featuredOptions = featuredPanel?.querySelector('.planner-featured-options');
-  const quickTimes = document.getElementById('planner-quick-times');
+  const quickTimes = root.querySelectorId('planner-quick-times');
   const quickTimeButtons = quickTimes?.querySelector('[data-quick-time-buttons]');
-  const mapShell = document.getElementById('planner-map-shell');
-  const mapOverlay = document.getElementById('planner-map-overlay');
-  const mapOverlayTitle = document.getElementById('planner-map-overlay-title');
-  const mapOverlayDetail = document.getElementById('planner-map-overlay-detail');
-  const mapUpdateButton = document.getElementById('planner-map-update');
+  const mapShell = root.querySelectorId('planner-map-shell');
+  const mapOverlay = root.querySelectorId('planner-map-overlay');
+  const mapOverlayTitle = root.querySelectorId('planner-map-overlay-title');
+  const mapOverlayDetail = root.querySelectorId('planner-map-overlay-detail');
+  const mapUpdateButton = root.querySelectorId('planner-map-update');
   const mapSpinner = mapOverlay?.querySelector('.planner-map-spinner');
   if (!form || !mapElement || !submitButton || typeof L === 'undefined' || typeof AstronomyMap === 'undefined') {
     if (errorBox) {
@@ -95,9 +100,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const observerMap = AstronomyMap.createObserverMap(mapElement, latitude, longitude, { zoom: 12 });
   if (!observerMap) return;
   const { map } = observerMap;
-  const shareButton = document.getElementById('planner-share');
-  const referenceButton = document.getElementById('planner-add-reference');
-  const shareStatus = document.getElementById('planner-share-status');
+  const shareButton = root.querySelectorId('planner-share');
+  const referenceButton = root.querySelectorId('planner-add-reference');
+  const shareStatus = root.querySelectorId('planner-share-status');
   const mapParameter = new URL(window.location.href).searchParams.get('plan');
   const restoredMapState = plannerReadMapState(mapParameter);
   if (mapParameter !== null && !restoredMapState) {
@@ -128,11 +133,11 @@ document.addEventListener('DOMContentLoaded', () => {
     numberReferences();
   };
   restoredMapState?.points.forEach(addReference);
-  const layerToggles = Array.from(document.querySelectorAll('[data-layer-toggle]'));
+  const layerToggles = Array.from(root.querySelectorAll('[data-layer-toggle]'));
   if (restoredMapState) layerToggles.forEach((toggle) => {
     toggle.checked = !restoredMapState.hidden.includes(toggle.dataset.layerToggle);
   });
-  referenceButton?.addEventListener('click', () => {
+  referenceButton && listen(referenceButton,'click', () => {
     if (requestInProgress) return;
     const active = referenceButton.getAttribute('aria-pressed') !== 'true';
     pickLocationButton?.setAttribute('aria-pressed', 'false');
@@ -174,6 +179,7 @@ document.addEventListener('DOMContentLoaded', () => {
     'moon-instant': { color: '#b51c91', weight: 3, label: '☾ Posición' },
     'moon-set': { color: '#5030a6', weight: 2, dashArray: '10 7', label: '☾ Puesta' },
   };
+  for(const [i,id]of targetIds.entries())for(const ev of ['rise','instant','set'])if(!styles[id+'-'+ev])styles[id+'-'+ev]={color:['#79b8dd','#e7b96b','#c399d7'][i%3],weight:ev==='instant'?3:2,dashArray:ev==='instant'?null:'4 6',label:targetNames[id]+' · '+ev};
   const formatNumber = (value) => Number(value).toLocaleString('es-AR', {
     minimumFractionDigits: 1, maximumFractionDigits: 1,
   });
@@ -247,11 +253,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
   const queryState = () => ({
+    ...Object.fromEntries(['target','secondary','ra','dec'].filter(k=>form.elements[k]).map(k=>[k,form.elements[k].value])),
     date: form.elements.date.value,
     time: form.elements.time.value,
     latitude,
     longitude,
     timezone,
+    ...(form.dataset.profile==='general'?{shareTimezone:timezone,elevation:form.dataset.elevation}:{}),
   });
   const referencePoints = () => Array.from(references, (marker) => {
     const point = marker.getLatLng().wrap();
@@ -269,8 +277,8 @@ document.addEventListener('DOMContentLoaded', () => {
       quickTimes.hidden = !appliedData || form.elements.date.value !== appliedData.date;
     }
   };
-  form.elements.date.addEventListener('input', updateDirty);
-  form.elements.time.addEventListener('input', updateDirty);
+  listen(form.elements.date,'input', updateDirty);
+  listen(form.elements.time,'input', updateDirty);
 
   const zonedNow = () => {
     const effectiveNow = globalThis.siteTimeContext?.simulated
@@ -283,7 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }).formatToParts(effectiveNow).filter((part) => part.type !== 'literal').map((part) => [part.type, part.value]));
     return { date: `${parts.year}-${parts.month}-${parts.day}`, time: `${parts.hour}:${parts.minute}` };
   };
-  featuredDate?.addEventListener('change', () => {
+  featuredDate && listen(featuredDate,'change', () => {
     if (!featuredDate.value) return;
     form.elements.date.value = featuredDate.value;
     updateDirty();
@@ -326,7 +334,7 @@ document.addEventListener('DOMContentLoaded', () => {
           button.hidden = true;
           button.dataset.featuredExtra = 'true';
         }
-        button.addEventListener('click', () => {
+        listen(button,'click', () => {
           featuredDate.value = option.value;
           featuredDate.dispatchEvent(new Event('change', { bubbles: true }));
           featuredTrigger.textContent = option.textContent;
@@ -340,7 +348,7 @@ document.addEventListener('DOMContentLoaded', () => {
         more.type = 'button';
         more.className = 'planner-featured-more';
         more.textContent = `Ver más (${group.children.length - 8})`;
-        more.addEventListener('click', () => {
+        listen(more,'click', () => {
           list.querySelectorAll('[data-featured-extra]').forEach((item) => { item.hidden = false; });
           more.remove();
         });
@@ -350,12 +358,12 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     featuredDate.classList.add('is-enhanced');
     featuredEnhancement.hidden = false;
-    featuredTrigger.addEventListener('click', () => (
+    listen(featuredTrigger,'click', () => (
       featuredTrigger.getAttribute('aria-expanded') === 'true' ? close() : open()
     ));
-    featuredBackdrop.addEventListener('click', () => close());
-    closeButtons.forEach((button) => button.addEventListener('click', () => close()));
-    document.addEventListener('keydown', (event) => {
+    listen(featuredBackdrop,'click', () => close());
+    closeButtons.forEach((button) => listen(button,'click', () => close()));
+    listen(document,'keydown', (event) => {
       if (event.key === 'Escape' && !featuredPanel.hidden) {
         event.preventDefault();
         close();
@@ -382,13 +390,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!group) {
       group = L.layerGroup();
       layers.set(key, group);
-      const toggle = document.querySelector(`[data-layer-toggle="${key}"]`);
+      const toggle = root.querySelector(`[data-layer-toggle="${key}"]`);
       if (!toggle || toggle.checked) group.addTo(map);
     }
     group.addLayer(line);
   };
   const renderDirections = (data, referenceIndex = null) => {
-    for (const bodyKey of ['sun', 'moon']) {
+    for (const bodyKey of targetIds) {
       const body = data[bodyKey];
       if (body.rise) addDirection(`${bodyKey}-rise`, body.rise.azimuth_degrees, data.observer, referenceIndex);
       if (body.instant.above_horizon) addDirection(`${bodyKey}-instant`, body.instant.azimuth_degrees, data.observer, referenceIndex);
@@ -399,7 +407,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ? `<div><dt>${eventLabel}</dt><dd>${formatClock(value.time)} · Azimut ${formatNumber(value.azimuth_degrees)}°</dd></div>`
     : `<div><dt>${eventLabel}</dt><dd>${bodyLabel} no ${eventName} durante este día civil.</dd></div>`;
   const renderBody = (bodyKey, bodyLabel, eventBodyLabel, body, selectedTime) => {
-    const target = document.querySelector(`[data-body-results="${bodyKey}"]`);
+    const target = root.querySelector(`[data-body-results="${bodyKey}"]`);
     const instant = body.instant;
     target.innerHTML = `<dl>
       ${eventMarkup(bodyLabel, `Salida ${eventBodyLabel}`, body.rise, 'sale')}
@@ -418,7 +426,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const isApplied = appliedMomentLabel === label;
       button.classList.toggle('is-applied', isApplied);
       button.setAttribute('aria-pressed', isApplied ? 'true' : 'false');
-      button.addEventListener('click', () => {
+      listen(button,'click', () => {
         applyCompleteMoment(date, time, label, button);
       });
       quickTimeButtons.append(button);
@@ -429,12 +437,12 @@ document.addEventListener('DOMContentLoaded', () => {
     clearLayers();
     renderDirections(data);
     appliedReferences.forEach((reference, index) => renderDirections(reference, index));
-    for (const bodyKey of ['sun', 'moon']) {
+    for (const bodyKey of targetIds) {
       const body = data[bodyKey];
       renderBody(
         bodyKey,
-        bodyKey === 'sun' ? 'El Sol' : 'La Luna',
-        bodyKey === 'sun' ? 'del Sol' : 'de la Luna',
+        form.dataset.profile==='general'?targetNames[bodyKey]:(bodyKey==='sun'?'El Sol':'La Luna'),
+        form.dataset.profile==='general'?'de '+targetNames[bodyKey]:(bodyKey==='sun'?'del Sol':'de la Luna'),
         body,
         data.time.slice(0, 5),
       );
@@ -456,8 +464,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   };
 
-  document.querySelectorAll('[data-layer-toggle]').forEach((toggle) => {
-    toggle.addEventListener('change', () => {
+  root.querySelectorAll('[data-layer-toggle]').forEach((toggle) => {
+    listen(toggle,'change', () => {
       const layer = layers.get(toggle.dataset.layerToggle);
       if (!layer) return;
       toggle.checked ? layer.addTo(map) : map.removeLayer(layer);
@@ -493,7 +501,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const params = { ...state, latitude: observer[0], longitude: observer[1] };
         const cacheKey = JSON.stringify(params);
         if (directionsCache.has(cacheKey)) return directionsCache.get(cacheKey);
-        const url = new URL('astronomy-directions.php', window.location.href);
+        const url = new URL(form.dataset.directionsUrl||'astronomy-directions.php', window.location.href);
         url.search = new URLSearchParams(params);
         const response = await fetch(url, { signal: controller.signal, cache: 'no-store' });
         const data = await response.json();
@@ -565,12 +573,13 @@ document.addEventListener('DOMContentLoaded', () => {
     );
   };
   useNowButton?.setAttribute('aria-pressed', 'false');
-  useNowButton?.addEventListener('click', () => {
+  useNowButton && listen(useNowButton,'click', () => {
     const now = zonedNow();
     applyCompleteMoment(now.date, now.time, 'Ahora', useNowButton);
   });
-  form.addEventListener('submit', (event) => {
+  listen(form,'submit', (event) => {
     event.preventDefault();
+    if(form.elements.target){const u=new URL(sharedUrl());for(const k of ['target','secondary','ra','dec'])u.searchParams.set(k,form.elements[k].value);window.location.assign(u);return;}
     requestDirections(submitButton);
   });
   const sharedUrl = (observer = queryState(), recenter = false) => {
@@ -581,9 +590,9 @@ document.addEventListener('DOMContentLoaded', () => {
       hidden: layerToggles.filter((toggle) => !toggle.checked).map((toggle) => toggle.dataset.layerToggle),
     });
   };
-  const locationStatus = document.getElementById('planner-location-status');
-  const customLocation = document.getElementById('planner-custom-location');
-  const pickLocationButton = document.getElementById('planner-pick-location');
+  const locationStatus = root.querySelectorId('planner-location-status');
+  const customLocation = root.querySelectorId('planner-custom-location');
+  const pickLocationButton = root.querySelectorId('planner-pick-location');
   const applyLocation = (lat, lon, usual = false) => {
     if (!form.reportValidity()) return;
     const latitude = Number(lat);
@@ -597,27 +606,27 @@ document.addEventListener('DOMContentLoaded', () => {
     if (usual) { url.searchParams.delete('lat'); url.searchParams.delete('lon'); }
     window.location.assign(url.href);
   };
-  document.querySelectorAll('[name="planner-location-mode"]').forEach((radio) => {
-    radio.addEventListener('change', () => {
+  root.querySelectorAll('[name="planner-location-mode"]').forEach((radio) => {
+    listen(radio,'change', () => {
       const usual = radio.value === 'usual';
       customLocation.hidden = usual;
       pickLocationButton.setAttribute('aria-pressed', 'false');
       if (usual) applyLocation(form.dataset.usualLatitude, form.dataset.usualLongitude, true);
     });
   });
-  document.getElementById('planner-location-coordinates')?.addEventListener('submit', (event) => {
+  root.querySelectorId('planner-location-coordinates')?.addEventListener('submit', (event) => {
     event.preventDefault();
     const fields = event.currentTarget.elements;
     applyLocation(fields.latitude.value, fields.longitude.value);
   });
-  pickLocationButton?.addEventListener('click', () => {
+  pickLocationButton && listen(pickLocationButton,'click', () => {
     const active = pickLocationButton.getAttribute('aria-pressed') !== 'true';
     pickLocationButton.setAttribute('aria-pressed', String(active));
     referenceButton.setAttribute('aria-pressed', 'false');
     locationStatus.textContent = active ? 'Tocá el mapa para elegir el observador principal.' : '';
     if (active) mapElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
-  document.getElementById('planner-location-search')?.addEventListener('submit', async (event) => {
+  root.querySelectorId('planner-location-search')?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const searchForm = event.currentTarget;
     const button = searchForm.querySelector('button');
@@ -636,11 +645,11 @@ document.addEventListener('DOMContentLoaded', () => {
       button.disabled = false;
     }
   });
-  shareButton?.addEventListener('click', async () => {
+  shareButton && listen(shareButton,'click', async () => {
     if (!form.reportValidity()) return;
     const url = sharedUrl();
-    const fallback = document.getElementById('planner-share-fallback');
-    const output = document.getElementById('planner-share-url');
+    const fallback = root.querySelectorId('planner-share-fallback');
+    const output = root.querySelectorId('planner-share-url');
     output.value = url;
     try {
       await navigator.clipboard.writeText(url);
@@ -653,6 +662,9 @@ document.addEventListener('DOMContentLoaded', () => {
       shareStatus.textContent = 'Copiá el enlace seleccionado para compartir la planificación.';
     }
   });
-  mapUpdateButton?.addEventListener('click', () => requestDirections(mapUpdateButton));
+  mapUpdateButton && listen(mapUpdateButton,'click', () => requestDirections(mapUpdateButton));
   requestDirections();
-});
+  return root.astroPlanner={destroy(){activeController?.abort();abort.abort();map.remove();delete form.dataset.mounted;}};
+}
+globalThis.AstroPlanner={mount:mountAstroPlanner};
+document.addEventListener('DOMContentLoaded',()=>{const root=document.querySelector('.planner-page');if(root)mountAstroPlanner(root)});

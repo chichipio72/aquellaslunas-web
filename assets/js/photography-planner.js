@@ -123,10 +123,7 @@
   let orientationManuallyChanged = false;
   const focalToSlider = (focal) => Math.log(Math.max(1, Math.min(3000, focal))) / Math.log(3000) * 1000;
   const sliderToFocal = (position) => Math.exp(Math.max(0, Math.min(1000, position)) / 1000 * Math.log(3000));
-  const fieldOfView = (focal) => ({
-    horizontal: Math.atan(sensorWidth / (2 * focal)) * 360 / Math.PI,
-    vertical: Math.atan(sensorHeight / (2 * focal)) * 360 / Math.PI,
-  });
+  const fieldOfView = focal => AstroCamera.fov(sensorWidth,sensorHeight,focal);
   const clamp = (value, minimum = 0, maximum = 1) => Math.max(minimum, Math.min(maximum, value));
   const smoothstep = (edge0, edge1, value) => {
     const normalized = clamp((value - edge0) / Math.max(1e-9, edge1 - edge0));
@@ -265,10 +262,7 @@
     if (state.aim === 'manual') return { x: state.automaticCenter.x + state.offset.x, y: state.automaticCenter.y + state.offset.y };
     return { ...state.automaticCenter };
   };
-  const cameraOffset = (x, y) => {
-    const angle = state.roll * Math.PI / 180; const cosine = Math.cos(angle); const sine = Math.sin(angle);
-    return { x: cosine * x + sine * y, y: -sine * x + cosine * y };
-  };
+  const cameraOffset = (x,y) => AstroCamera.rotate(x,y,state.roll);
   const skyOffset = (x, y) => {
     const angle = state.roll * Math.PI / 180; const cosine = Math.cos(angle); const sine = Math.sin(angle);
     return { x: cosine * x - sine * y, y: sine * x + cosine * y };
@@ -413,7 +407,7 @@
       const fraction = Math.max(0, Math.min(1, payload.astronomy.moon.illumination_fraction));
       const terminatorRadius = Math.abs(1 - 2 * fraction) * radius;
       const illuminated = document.createElementNS(svg.namespaceURI, 'path');
-      illuminated.setAttribute('d', `M 0 ${-radius} A ${radius} ${radius} 0 0 1 0 ${radius} A ${terminatorRadius} ${radius} 0 0 ${fraction > 0.5 ? 1 : 0} 0 ${-radius} Z`);
+      illuminated.setAttribute('d', AstroCamera.moonPath(fraction,radius));
       illuminated.setAttribute('transform', `rotate(${payload.astronomy.moon.bright_limb_angle_degrees - 90})`);
       illuminated.setAttribute('class', 'photography-moon-illuminated'); moonGroup.append(illuminated);
     }

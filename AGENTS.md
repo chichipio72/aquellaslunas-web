@@ -1235,3 +1235,8 @@ La política de niveles tiene contrato, revisión y almacenamiento independiente
 Aquellos Cielos ejecuta los algoritmos. El cliente se mantiene en `/srv/proyectos/aquelloscielos/clients/php` y se distribuye con su herramienta; no editar sólo la copia de AL. En producción se admite `resolve_ip` en la configuración privada para conectar al origen manteniendo HTTPS, hostname, SNI y validación TLS; el tráfico público conserva Cloudflare. Reutilizar conexiones y resultados exactos durante una petición, agrupar operaciones relacionadas y ejecutar las búsquedas por muestras en el propietario. No redondear instantes/coordenadas ni sustituir la reevaluación actual de visibilidad por un pronóstico almacenado. Preservar contratos, fallback y presentación.
 
 Mediciones, límites y reversión de esta versión: `docs/latencia-motor/README.md` en Aquellos Cielos.
+
+
+## Componentes visuales compartidos (2026-11-15)
+
+Mapa/Worker, planificador, geometría de cámara y controlador lunar se mantienen en `/srv/proyectos/aquelloscielos/packages/astro-tools/src`. Las copias públicas y `includes/shared-tools/` son generadas por `tools/shared/distribute.py ac al cb` desde AC; no corregirlas por separado. Revisar `assets/shared/astro-tools-manifest.json` y hashes antes de publicar. Los adaptadores `mapa-estelar.php`, `planificador.php` y `fotografia.php` conservan shell, reloj, preferencias, perfil solar/lunar y contratos originales. No decidir perfiles por hostname, cambiar modelos ni introducir dependencias visuales hacia otro hosting. Distribuir Leaflet/Three.js/transitivas y licencias localmente. Procedimiento, pruebas y reversión: `docs/componentes-compartidos.md`.

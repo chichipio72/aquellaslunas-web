@@ -109,7 +109,7 @@ with sync_playwright() as p:
  # Options remain overlays; nine buttons stay on one line and Ahora centered.
  for width,height in [(1280,900),(800,600),(390,844),(328,568),(844,390)]:
   page.set_viewport_size({'width':width,'height':height});page.wait_for_timeout(150)
-  layout=page.evaluate('''()=>{const main=document.querySelector('.star-map'),bar=main.querySelector('[data-time-bar]'),buttons=[...bar.querySelectorAll('button')].map(e=>e.getBoundingClientRect().toJSON()),r=bar.getBoundingClientRect(),canvas=main.querySelector('canvas').getBoundingClientRect();return {width:document.documentElement.scrollWidth,buttons,center:r.x+r.width/2,canvas:canvas.toJSON()};}''')
+  layout=page.evaluate('''()=>{const main=document.querySelector('.star-map'),bar=main.querySelector('[data-time-bar]'),buttons=[...bar.querySelectorAll('[data-step]')].map(e=>e.getBoundingClientRect().toJSON()),r=bar.getBoundingClientRect(),canvas=main.querySelector('canvas').getBoundingClientRect();return {width:document.documentElement.scrollWidth,buttons,center:r.x+r.width/2,canvas:canvas.toJSON()};}''')
   assert layout['width']<=width,(width,layout)
   assert max(b['y'] for b in layout['buttons'])-min(b['y'] for b in layout['buttons'])<1
   now=layout['buttons'][4];assert abs(now['x']+now['width']/2-layout['center'])<1

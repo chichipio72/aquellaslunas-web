@@ -166,5 +166,6 @@
             return true;
         }
     }
+    StarMapBackground.prototype.dispose=function(){this.lost=true;if(this.gl){this.gl.getExtension('WEBGL_lose_context')?.loseContext();this.gl=null;}};
     root.StarMapBackground = StarMapBackground;
 })(globalThis);

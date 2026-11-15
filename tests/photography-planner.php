@@ -76,7 +76,7 @@ photographyTest($rolledPoint['visibility'] === 'inside', 'Un astro proyectado de
 photographyTest(photographyHorizonIntersectsFrame(0.0, ['x_degrees' => 0.0, 'y_degrees' => 0.0], ['horizontal_degrees' => 10.0, 'vertical_degrees' => 6.0], 30.0), 'El horizonte inclinado no intersecta el sensor según su geometría final.');
 $plannerSource = file_get_contents(__DIR__ . '/../assets/js/photography-planner.js');
 $photographyStyles = file_get_contents(__DIR__ . '/../assets/css/photography.css');
-$photographyPageSource = file_get_contents(__DIR__ . '/../fotografia.php');
+$photographyPageSource = file_get_contents(__DIR__ . '/../fotografia.php') . file_get_contents(__DIR__ . '/../includes/shared-tools/photography-lunar.php');
 photographyTest(is_string($plannerSource) && str_contains($plannerSource, 'photography-scene-layer'), 'El renderer no separa la escena rotada de los overlays.');
 photographyTest(is_string($photographyStyles) && !str_contains($photographyStyles, 'rotate(var(--photography-roll'), 'Las guías de tercios todavía reciben el giro de cámara.');
 photographyTest(!preg_match('/photography-moon-illuminated[^}]*drop-shadow/', (string) $photographyStyles), 'El resplandor CSS lunar anterior sigue activo junto al halo opcional de Three.js.');

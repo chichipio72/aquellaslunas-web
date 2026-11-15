@@ -1,0 +1,247 @@
+{
+  "package": "aquellos-cielos-astro-tools",
+  "version": "1.0.0",
+  "source": "Aquellos Cielos",
+  "files": [
+    {
+      "path": "assets/css/photography.css",
+      "sha256": "1a4b8506acdeb736c5d53eabe73014b71a2a186c34be6f8b24df8744fb9357da",
+      "bytes": 14899
+    },
+    {
+      "path": "assets/css/planner.css",
+      "sha256": "3ddbdca691263a41a0ef31bc87be63da9fa805dfc6cc373d2ed86bd3eae3f389",
+      "bytes": 13108
+    },
+    {
+      "path": "assets/css/star-map.css",
+      "sha256": "baf2c0773f4e1c5efd9d6e115ecb751ef08187f6f66ffa2361ac40e889e64055",
+      "bytes": 9471
+    },
+    {
+      "path": "assets/data/star-map/catalog-NOTICE.txt",
+      "sha256": "9596231448d1dfa8ee16d72d4e61ea4125c241a475c6567017406ba2d86369a2",
+      "bytes": 2090
+    },
+    {
+      "path": "assets/data/star-map/constellations-NOTICE.txt",
+      "sha256": "81891a36344d6ecf993c0e6b3e545a790d3eead5899ff3df1ea157bf9a661d17",
+      "bytes": 1555
+    },
+    {
+      "path": "assets/data/star-map/constellations-modern-v1.json",
+      "sha256": "d3adab6cd353a0cda6eb67eba0ea4708efa79a883244945da6d02a532d952405",
+      "bytes": 216276
+    },
+    {
+      "path": "assets/data/star-map/constellations-modern-v1.sha256",
+      "sha256": "0e8fcb688575a849d6869adc8b10ea92b868189caa1e762464cf952aad43a6c0",
+      "bytes": 65
+    },
+    {
+      "path": "assets/data/star-map/integrity-v1.json",
+      "sha256": "a296e67e1463ad58beb18eceebec91513c80d0b99fce8c9d39c874e82e89e119",
+      "bytes": 406
+    },
+    {
+      "path": "assets/data/star-map/milky-way-NOTICE.txt",
+      "sha256": "c2564190b85b83eca665e9baab13d9a5268d1ea40b39e27f447a6d1d417b0895",
+      "bytes": 1328
+    },
+    {
+      "path": "assets/data/star-map/milky-way-diffuse-v1.webp",
+      "sha256": "aaedaffd11adf4ef39a9aa5237f6938088d313bdf87cfc2a9cab0fad7ede18d5",
+      "bytes": 595310
+    },
+    {
+      "path": "assets/data/star-map/milky-way-nasa-2048.webp",
+      "sha256": "d626b394499075db4e519c945a798f4c045fd26f7055aec3c1928dc78d31897a",
+      "bytes": 639010
+    },
+    {
+      "path": "assets/data/star-map/milky-way-nasa-4096.webp",
+      "sha256": "f8ef97d79033aa7176cae30d6edc28f220257d5195a11569ff27cc8f2a2b09ab",
+      "bytes": 3330884
+    },
+    {
+      "path": "assets/data/star-map/milky-way-nasa-NOTICE.txt",
+      "sha256": "8435b870b248faa583577641d4583dbe9e60e702a65ab9bce8293398dffe7347",
+      "bytes": 1078
+    },
+    {
+      "path": "assets/data/star-map/milky-way-nasa.json",
+      "sha256": "b04bf80c46ead08ab092dff028cd49e30049b64c1b8091c8436e7875fe3ab077",
+      "bytes": 939
+    },
+    {
+      "path": "assets/data/star-map/milky-way-registration-v1.json",
+      "sha256": "82789dd1ed082e063d6263a7811eee2e958aeaf62e82cb0b8d3fbd1def88328d",
+      "bytes": 15209
+    },
+    {
+      "path": "assets/data/star-map/stars-v1.json",
+      "sha256": "55d35fa3166131d979f733d4942f5715464502192f641fcb0729b4a691c14400",
+      "bytes": 2950685
+    },
+    {
+      "path": "assets/images/moon-three/SOURCES.md",
+      "sha256": "d43bdf9ea840caf147501f0f76050efe24317728893ed1545dd5d631dc88e105",
+      "bytes": 1868
+    },
+    {
+      "path": "assets/images/moon-three/ldem_4_normal.png",
+      "sha256": "7ed3e1a5fd346ff5f60ed0f33ce02ca11dfb232e3808132e7445c2ffd4705096",
+      "bytes": 665403
+    },
+    {
+      "path": "assets/images/moon-three/lroc_color_2k.jpg",
+      "sha256": "f7130a1822681fa7512d7dcfd40db8c10b9ba4f06777910348698260ed7a2170",
+      "bytes": 457942
+    },
+    {
+      "path": "assets/js/astro-map.js",
+      "sha256": "7d48bc81af581cd6001d0a32ec3a4e775fee91a5655a2cd204a1bbd2548f1227",
+      "bytes": 10296
+    },
+    {
+      "path": "assets/js/camera-core.js",
+      "sha256": "abf4a65f5cd88523144d094567aa8f8e9ed7a87bc002686bf83f32e695e59a48",
+      "bytes": 1374
+    },
+    {
+      "path": "assets/js/photography-moon-three.js",
+      "sha256": "1c9b9f87632a1be7af53ab74f4fa3c34a358558616fbd7c0435cef92b41ae6fe",
+      "bytes": 16825
+    },
+    {
+      "path": "assets/js/photography-planner.js",
+      "sha256": "b9618c431e7b12d7cff4365f34a9b261495fa0f45e5d4c294c838209604d85e9",
+      "bytes": 49653
+    },
+    {
+      "path": "assets/js/planner.js",
+      "sha256": "595f502fbb5cf2a735b0b184959ee32ec7c4c8a79b52086729fe6528bcd09aca",
+      "bytes": 31484
+    },
+    {
+      "path": "assets/js/star-map-background.js",
+      "sha256": "26c6250ce8d759f65ec07741f6a111149a0f4b834e0d8c4e03354f19b1c6158b",
+      "bytes": 9531
+    },
+    {
+      "path": "assets/js/star-map-core.js",
+      "sha256": "a64e9c6b12464f7430303de731944f73ddb84e83c4ccb6bad66a2a0370711b1b",
+      "bytes": 13507
+    },
+    {
+      "path": "assets/js/star-map-time.js",
+      "sha256": "2b96084460eca18adb46aac656683c137c32e0088fca506ad0644e7cff75f0d4",
+      "bytes": 5590
+    },
+    {
+      "path": "assets/js/star-map-worker.js",
+      "sha256": "a85be5af9b7650513f39874dba6a6ce1d45c9bd7b701776e07ee474c6c810e92",
+      "bytes": 18638
+    },
+    {
+      "path": "assets/js/star-map.js",
+      "sha256": "dd53f07095a25328c3ed7f9633513ecf7ba24bfa35f838e337990223d7ac456c",
+      "bytes": 61321
+    },
+    {
+      "path": "assets/js/vendor/three-LICENSE.txt",
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc",
+      "bytes": 1081
+    },
+    {
+      "path": "assets/js/vendor/three.core.min.js",
+      "sha256": "0e9dd2793e01d0d9eb4f2ab00b4ffcdd4488275ebebee5c31fa8d347bc29f0bf",
+      "bytes": 385390
+    },
+    {
+      "path": "assets/js/vendor/three.module.min.js",
+      "sha256": "86bcee248b64f44bcfc23c331ae74619061957d59cab040171dcb6fb5900beb6",
+      "bytes": 365552
+    },
+    {
+      "path": "assets/vendor/astronomy-engine/LICENSE",
+      "sha256": "690dd98cb13ba4db77c6327deea852a816892bb9debbad5943405c66972f8023",
+      "bytes": 1095
+    },
+    {
+      "path": "assets/vendor/astronomy-engine/PROVENANCE.txt",
+      "sha256": "a0337999565576117b44dcd3bea3188e3c56c3d821ff34e743e4aca2e913cc18",
+      "bytes": 318
+    },
+    {
+      "path": "assets/vendor/astronomy-engine/astronomy-2.1.19.min.js",
+      "sha256": "f41139a87941ea017ab902b954c9389fa27ea72083d7fab4971756d7769d14e6",
+      "bytes": 116424
+    },
+    {
+      "path": "assets/vendor/leaflet/1.9.4/LICENSE",
+      "sha256": "53e8dc25862014e4324741ca18fbe3611e11d42ef69f59f86ea8c5389647d4cb",
+      "bytes": 1395
+    },
+    {
+      "path": "assets/vendor/leaflet/1.9.4/images/layers-2x.png",
+      "sha256": "066daca850d8ffbef007af00b06eac0015728dee279c51f3cb6c716df7c42edf",
+      "bytes": 1259
+    },
+    {
+      "path": "assets/vendor/leaflet/1.9.4/images/layers.png",
+      "sha256": "1dbbe9d028e292f36fcba8f8b3a28d5e8932754fc2215b9ac69e4cdecf5107c6",
+      "bytes": 696
+    },
+    {
+      "path": "assets/vendor/leaflet/1.9.4/images/marker-icon-2x.png",
+      "sha256": "00179c4c1ee830d3a108412ae0d294f55776cfeb085c60129a39aa6fc4ae2528",
+      "bytes": 2464
+    },
+    {
+      "path": "assets/vendor/leaflet/1.9.4/images/marker-icon.png",
+      "sha256": "574c3a5cca85f4114085b6841596d62f00d7c892c7b03f28cbfa301deb1dc437",
+      "bytes": 1466
+    },
+    {
+      "path": "assets/vendor/leaflet/1.9.4/images/marker-shadow.png",
+      "sha256": "264f5c640339f042dd729062cfc04c17f8ea0f29882b538e3848ed8f10edb4da",
+      "bytes": 618
+    },
+    {
+      "path": "assets/vendor/leaflet/1.9.4/leaflet.css",
+      "sha256": "a7837102824184820dfa198d1ebcd109ff6d0ff9a2672a074b9a1b4d147d04c6",
+      "bytes": 14806
+    },
+    {
+      "path": "assets/vendor/leaflet/1.9.4/leaflet.js",
+      "sha256": "db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a",
+      "bytes": 147552
+    },
+    {
+      "path": "includes/location-map.php",
+      "sha256": "759af40204157d6ce27087f6b64d69e03d62c59ea4a55797ced13bb18dc5c838",
+      "bytes": 910
+    },
+    {
+      "path": "includes/photography-geometry.php",
+      "sha256": "f2048c71fcb3f3e7e886bf8bd71d1558feba911bb15d065ec48ce196a3c3c766",
+      "bytes": 8502
+    },
+    {
+      "path": "includes/shared-tools/photography-lunar.php",
+      "sha256": "e2b752cc0baadfd2d35dfd332ea5c98d4fab3f092ca88462260e305f02553ef9",
+      "bytes": 16642
+    },
+    {
+      "path": "includes/shared-tools/planner.php",
+      "sha256": "5c306ad41e41dde4f9d7c1f60d9309a95e76bc783347362fb55d718a08de0fe3",
+      "bytes": 11322
+    },
+    {
+      "path": "includes/shared-tools/star-map.php",
+      "sha256": "a896a2556e3a93f2ae6e95d5462ebb244ad418e23568ec1d1f26ad0d5c0a2315",
+      "bytes": 9043
+    }
+  ]
+}

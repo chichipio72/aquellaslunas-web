@@ -52,7 +52,7 @@ function photographyFrameElementVisibility(array $point, array $center, array $f
         $visible = photographyHorizonIntersectsFrame((float) $point['y'], $center, $fov, $roll);
         return ['visibility' => $visible ? 'partial' : 'outside', 'in_frame' => $visible, 'outside_by_degrees' => $visible ? 0.0 : hypot(max(0.0, abs($offset['x']) - $halfWidth), max(0.0, abs($offset['y']) - $halfHeight)), 'camera_x' => $offset['x'], 'camera_y' => $offset['y']];
     }
-    $radius = ($point['id'] ?? '') === 'moon' ? max(0.0, (float) ($point['diameter'] ?? 0.0) / 2.0) : 0.0;
+    $radius = (($point['id'] ?? '') === 'moon'||($point['primary']??false)) ? max(0.0, (float) ($point['diameter'] ?? 0.0) / 2.0) : 0.0;
     $fullyInside = abs($offset['x']) + $radius <= $halfWidth && abs($offset['y']) + $radius <= $halfHeight;
     $visible = abs($offset['x']) - $radius <= $halfWidth && abs($offset['y']) - $radius <= $halfHeight;
     $visibility = $fullyInside ? 'inside' : ($visible ? 'partial' : 'outside');
@@ -62,14 +62,14 @@ function photographyFrameElementVisibility(array $point, array $center, array $f
 
 function photographyFraming(array $state, array $includedIds, bool $includeHorizon, float $sensorWidth, float $sensorHeight, float $focal, string $orientation, string $aim = 'automatic', float $manualOffsetX = 0.0, float $manualOffsetY = 0.0, float $roll = 0.0): array
 {
-    $points = [['id' => 'moon', 'x' => 0.0, 'y' => 0.0, 'diameter' => (float) $state['moon']['angular_diameter_degrees']]];
+    $primary=$state['primary']??$state['moon'];$points = [['id' => $primary['id']??'moon', 'x' => 0.0, 'y' => 0.0, 'diameter' => (float) $primary['angular_diameter_degrees']]];if(isset($state['primary']))$points[0]['primary']=true;
     foreach ($state['objects'] as $object) if (in_array($object['id'], $includedIds, true)) $points[] = ['id' => $object['id'], 'x' => (float) $object['relative_x_degrees'], 'y' => (float) $object['relative_y_degrees'], 'diameter' => 0.08];
     if ($includeHorizon) $points[] = ['id' => 'horizon', 'x' => 0.0, 'y' => (float) $state['horizon']['relative_y_degrees'], 'diameter' => 0.0];
     $xs = array_column($points, 'x'); $ys = array_column($points, 'y');
     $automaticCenter = ['x_degrees' => (min($xs) + max($xs)) / 2.0, 'y_degrees' => (min($ys) + max($ys)) / 2.0];
-    $aim = in_array($aim, ['moon', 'manual'], true) ? $aim : 'automatic';
+    $aim = in_array($aim, ['moon', 'primary', 'manual'], true) ? $aim : 'automatic';
     $center = match ($aim) {
-        'moon' => ['x_degrees' => 0.0, 'y_degrees' => 0.0],
+        'moon', 'primary' => ['x_degrees' => 0.0, 'y_degrees' => 0.0],
         'manual' => ['x_degrees' => $automaticCenter['x_degrees'] + $manualOffsetX, 'y_degrees' => $automaticCenter['y_degrees'] + $manualOffsetY],
         default => $automaticCenter,
     };
