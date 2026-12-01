@@ -159,6 +159,10 @@
         const platform = getPlatform();
         const browser = getBrowser();
         const embedded = getEmbeddedBrowserContext();
+        const nativePromotion = document.querySelector('meta[name="android-app-promotion"]')?.content;
+        if (platform.isAndroid && nativePromotion && nativePromotion !== 'off') {
+            return { kind: 'native_app', visible: false };
+        }
         if (isInstalledApp() || installOutcomePending) {
             return { kind: 'installed', visible: false };
         }
@@ -298,6 +302,7 @@
         const copy = document.querySelector('[data-install-guide-copy]');
         const help = document.querySelector('[data-install-guide-help]');
         guide.dataset.installState = state.kind;
+        if (state.kind === 'native_app') { guide.hidden = true; return; }
         if (state.kind === 'installed') {
             if (copy) copy.textContent = 'Ya estás usando Aquellas Lunas como aplicación instalada.';
             if (help) help.textContent = 'Podés seguir navegando y configurar tu ubicación y tus avisos desde Ajustes.';
@@ -517,7 +522,7 @@
         const state = getInstallExperienceState();
         const source = installSource(trigger);
         lastInstallSource = source;
-        if (state.kind === 'installed' || state.kind === 'unavailable') return;
+        if (state.kind === 'native_app' || state.kind === 'installed' || state.kind === 'unavailable') return;
         if (state.kind === 'open_external_browser') {
             trackInstallEvent('pwa_embedded_browser_notice', source, embedded.provider || 'embedded');
             const card = document.querySelector('[data-install-card]');
@@ -648,7 +653,7 @@
     function initialize() {
         bindEvents();
         updateCardContent();
-        if (isInstalledApp()) {
+        if (getInstallExperienceState().kind === 'native_app' || isInstalledApp()) {
             clearInstallIntent();
             return;
         }

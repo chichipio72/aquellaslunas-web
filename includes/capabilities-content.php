@@ -28,12 +28,12 @@ function astronomyCapabilitiesBlocks(mixed $blocks): ?array
     if (!is_array($blocks) || $blocks === []) return null;
     $validated = [];
     foreach ($blocks as $block) {
-        if (!is_array($block)) return null;
+        if (!is_array($block) || (isset($block['requires_web_push']) && !is_bool($block['requires_web_push']))) return null;
         $type = (string) ($block['type'] ?? '');
         if ($type === 'paragraph') {
             $text = astronomyCapabilitiesString($block['text'] ?? null);
             if ($text === null) return null;
-            $validated[] = ['type' => 'paragraph', 'text' => $text];
+            $validated[] = ['type' => 'paragraph', 'text' => $text] + (isset($block['requires_web_push']) ? ['requires_web_push' => $block['requires_web_push']] : []);
             continue;
         }
         if ($type === 'list' && is_array($block['items'] ?? null) && $block['items'] !== []) {
@@ -43,7 +43,7 @@ function astronomyCapabilitiesBlocks(mixed $blocks): ?array
                 if ($text === null) return null;
                 $items[] = $text;
             }
-            $validated[] = ['type' => 'list', 'items' => $items];
+            $validated[] = ['type' => 'list', 'items' => $items] + (isset($block['requires_web_push']) ? ['requires_web_push' => $block['requires_web_push']] : []);
             continue;
         }
         return null;
@@ -98,6 +98,10 @@ function astronomyCapabilitiesContentLoad(?string $path = null): ?array
                 if ($linkText === null || $linkUrl === null) throw new RuntimeException('Enlace inválido.');
                 $validatedCard['link'] = ['text' => $linkText, 'url' => $linkUrl];
             }
+            if (isset($card['requires_web_push'])) {
+                if (!is_bool($card['requires_web_push'])) throw new RuntimeException('Visibilidad inválida.');
+                $validatedCard['requires_web_push'] = $card['requires_web_push'];
+            }
             $mainCards[] = $validatedCard;
         }
         $allowedStyles = ['location', 'calculation', 'forecast', 'technical', 'calendar', 'install'];
@@ -141,7 +145,9 @@ function astronomyCapabilitiesContentLoad(?string $path = null): ?array
 
 function renderAstronomyCapabilitiesBlocks(array $blocks): void
 {
+    require_once __DIR__ . '/web-push-availability.php';
     foreach ($blocks as $block) {
+        if (($block['requires_web_push'] ?? false) && !astronomyWebPushEnabled()) continue;
         if ($block['type'] === 'paragraph') {
             ?><p><?= htmlspecialchars($block['text'], ENT_QUOTES, 'UTF-8') ?></p><?php
         } elseif ($block['type'] === 'list') {
@@ -152,13 +158,14 @@ function renderAstronomyCapabilitiesBlocks(array $blocks): void
 
 function renderAstronomyCapabilitiesContent(array $content): void
 {
+    require_once __DIR__ . '/web-push-availability.php';
     ?><header class="capabilities-hero">
         <p class="eyebrow"><?= htmlspecialchars($content['page']['eyebrow'], ENT_QUOTES, 'UTF-8') ?></p>
         <h1><?= htmlspecialchars($content['page']['title'], ENT_QUOTES, 'UTF-8') ?></h1>
         <?php foreach ($content['page']['introduction'] as $paragraph): ?><p><?= htmlspecialchars($paragraph, ENT_QUOTES, 'UTF-8') ?></p><?php endforeach; ?>
     </header>
     <section class="capabilities-grid" aria-label="<?= htmlspecialchars($content['main_label'], ENT_QUOTES, 'UTF-8') ?>">
-        <?php foreach ($content['main_cards'] as $card): ?><article class="card capability-card">
+        <?php foreach ($content['main_cards'] as $card): if (($card['requires_web_push'] ?? false) && !astronomyWebPushEnabled()) continue; ?><article class="card capability-card">
             <header class="capability-card__heading"><?php renderAstronomyIcon($card['icon'], -34.53, 'capability-card__icon'); ?><h2><?= htmlspecialchars($card['title'], ENT_QUOTES, 'UTF-8') ?></h2></header>
             <?php renderAstronomyCapabilitiesBlocks($card['blocks']); ?>
             <?php if (isset($card['link'])): ?><a class="capability-card__link" href="<?= htmlspecialchars(astronomyInternalUrl($card['link']['url']), ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($card['link']['text'], ENT_QUOTES, 'UTF-8') ?></a><?php endif; ?>

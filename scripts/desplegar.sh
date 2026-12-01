@@ -8,6 +8,8 @@ readonly FTP_PORT='21'
 readonly FTP_USER='andres@aquellaslunas.com.ar'
 readonly ROOT_ROBOTS_REMOTE_PATH='robots.txt'
 readonly -a DEPLOY_EXPLICIT_FILES=(
+    'scripts/migrations/create-content-products.php'
+    'scripts/migrate-content-products.php'
     'scripts/migrations/curate-content-topics-conservative.php'
     'scripts/migrations/create-content-topics.php'
     'scripts/migrations/android-comments.sql'
@@ -234,6 +236,8 @@ set ssl:check-hostname true
 open --env-password -u "${FTP_USER}" -p ${FTP_PORT} ftp://${FTP_HOST}
 cd scripts/migrations || mkdir -p scripts/migrations
 put "${local_root}/scripts/migrations/curate-content-topics-conservative.php" -o "/scripts/migrations/curate-content-topics-conservative.php"
+put "${local_root}/scripts/migrate-content-products.php" -o "/scripts/migrate-content-products.php"
+put "${local_root}/scripts/migrations/create-content-products.php" -o "/scripts/migrations/create-content-products.php"
 put "${local_root}/scripts/migrations/create-content-topics.php" -o "/scripts/migrations/create-content-topics.php"
 put "${local_root}/scripts/migrations/android-comments.sql" -o "/scripts/migrations/android-comments.sql"
 put "${local_root}/scripts/migrations/create-android-comments.php" -o "/scripts/migrations/create-android-comments.php"

@@ -235,3 +235,13 @@
 .editor-topics { min-width: 0; margin: 1rem 0; padding: .85rem; border: 1px solid rgba(170,178,197,.24); border-radius: .65rem; }
 .editor-topics .editor-check { display: flex; align-items: center; gap: .55rem; margin: .5rem 0; }
 .editor-topics input { accent-color: #8eb4ff; width: 1rem; height: 1rem; flex: 0 0 auto; }
+
+/* Article-list filters reuse the editor form and button styles. */
+.editor-list-filters__fields { display: grid; grid-template-columns: minmax(12rem, 2fr) repeat(2, minmax(10rem, 1fr)) auto; align-items: end; gap: .75rem; }
+.editor-list-filter { display: grid; min-width: 0; gap: .3rem; color: var(--muted); font-size: .875rem; }
+.editor-list-filters__fields input, .editor-list-filters__fields select { min-width: 0; max-width: 100%; min-height: 44px; }
+.editor-list-filters__fields .editor-button { min-height: 44px; }
+.editor-list-filters__fields :is(input, select):focus-visible { outline: 2px solid #9fb7e6; outline-offset: 2px; }
+.editor-list-filters__count { margin: .75rem 0 0; color: var(--muted); font-size: .875rem; }
+@media (max-width: 1000px) { .editor-list-filters__fields { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 540px) { .editor-list-filters__fields { grid-template-columns: minmax(0, 1fr); } .editor-list-filters__fields .editor-heading__actions { justify-content: flex-start; } }

@@ -1,0 +1,6 @@
+# Shared modules are small; revalidate transitive imports as well as the entry.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(js|mjs)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>

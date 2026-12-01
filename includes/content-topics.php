@@ -2,7 +2,7 @@
 declare(strict_types=1);
 
 /** Stable editorial IDs. Extend this catalog without renaming published IDs. */
-function astronomyContentTopics(): array
+function astronomyContentTopics(bool $general = true): array
 {
     return [
         'moon.phases' => 'Fases lunares',
@@ -15,7 +15,18 @@ function astronomyContentTopics(): array
         'moon.horizon' => 'La Luna al amanecer y al atardecer',
         'moon.eclipse.lunar' => 'Eclipses lunares',
         'moon.eclipse.solar' => 'Eclipses solares',
-    ];
+    ] + ($general ? [
+        'astronomy.observation' => 'Observación del cielo',
+        'astronomy.solar-system' => 'Sistema Solar',
+        'astronomy.sun' => 'El Sol',
+        'astronomy.stars' => 'Estrellas',
+        'astronomy.double-stars' => 'Estrellas dobles y múltiples',
+        'astronomy.clusters' => 'Cúmulos estelares',
+        'astronomy.nebulae' => 'Nebulosas y remanentes',
+        'astronomy.galaxies' => 'Galaxias',
+        'astronomy.cosmology' => 'Universo y cosmología',
+        'astronomy.meteors' => 'Meteoros y cometas',
+    ] : []);
 }
 
 function astronomyContentTopicsValid(mixed $topics): bool
@@ -89,7 +100,7 @@ function astronomyContentTopicUrl(string $topic, string $query = ''): string
 /** Read only assigned, visible candidates; do not load the full catalog on Home. */
 function astronomyContentAvailableTopicIds(PDO $connection): array
 {
-    $rows = $connection->query('SELECT DISTINCT a.slug FROM contenido_articulos a INNER JOIN contenido_articulos_topics t ON t.articulo_id = a.id WHERE a.visible = 1 ORDER BY a.slug')->fetchAll(PDO::FETCH_COLUMN);
+    $rows = $connection->query('SELECT DISTINCT a.slug FROM contenido_articulos a INNER JOIN contenido_articulos_topics t ON t.articulo_id = a.id WHERE a.visible = 1' . astronomyContentPublicationSql($connection) . ' ORDER BY a.slug')->fetchAll(PDO::FETCH_COLUMN);
     $available = [];
     foreach ($rows as $slug) {
         $loaded = astronomyContentDbLoadArticleRaw($connection, $slug);

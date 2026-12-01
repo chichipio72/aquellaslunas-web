@@ -5,6 +5,11 @@ declare(strict_types=1);
 require_once dirname(__DIR__) . '/includes/api-client.php';
 require_once dirname(__DIR__) . '/includes/home-notification-links.php';
 
+$cache = &astronomySiteConfigRuntimeCache();
+$cache['loaded'] = true;
+$cache['values'] = astronomySiteConfigDefaults();
+$cache['values']['notifications.web_push.enabled'] = true;
+
 function homeNotificationAssert(bool $condition, string $message): void
 {
     if (!$condition) throw new RuntimeException($message);
@@ -43,5 +48,9 @@ ob_start();
 renderHomeNotificationLink('not_available');
 $unsupported = (string) ob_get_clean();
 homeNotificationAssert($unsupported === '', 'No debe renderizar categorías inexistentes.');
+
+$cache['values']['notifications.web_push.enabled'] = false;
+ob_start(); renderHomeNotificationLink('moonrise'); $disabled = ob_get_clean();
+homeNotificationAssert($disabled === '', 'La campana debe ocultarse con Web Push deshabilitado.');
 
 echo "OK: accesos contextuales de notificaciones\n";

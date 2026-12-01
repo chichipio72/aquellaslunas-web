@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/web-database.php';
+require_once __DIR__ . '/web-push-availability.php';
 
 const WEB_PUSH_ENDPOINT_MAX_LENGTH = 2048;
 const WEB_PUSH_KEY_MAX_LENGTH = 255;
@@ -48,6 +49,7 @@ function astronomyWebPushValidateSubscription(array $payload): array
 
 function astronomyWebPushSaveSubscription(PDO $connection, array $subscription, ?string $userAgent): void
 {
+    astronomyWebPushRequireEnabled($connection);
     $userAgent = is_string($userAgent) && trim($userAgent) !== ''
         ? substr(trim($userAgent), 0, WEB_PUSH_USER_AGENT_MAX_LENGTH)
         : null;
@@ -141,6 +143,7 @@ function astronomyWebPushSend(
     string $url,
     array $transportOptions = []
 ): array {
+    astronomyWebPushRequireEnabled($connection);
     $autoload = dirname(__DIR__) . '/vendor/autoload.php';
     if (!is_file($autoload)) {
         throw new RuntimeException('La dependencia de envío Web Push no está instalada.');
@@ -194,6 +197,7 @@ function astronomyWebPushSend(
     }
 
     $result = ['sent' => count($rows), 'success' => 0, 'failed' => 0, 'errors' => []];
+    astronomyWebPushRequireEnabled($connection);
     foreach ($sender->flush() as $report) {
         $endpoint = (string) $report->getEndpoint();
         $id = $idsByEndpointHash[hash('sha256', $endpoint)] ?? null;

@@ -9,6 +9,12 @@ function capabilitiesAssert(bool $condition, string $message): void
     if (!$condition) throw new RuntimeException($message);
 }
 
+require_once __DIR__ . '/../includes/web-push-availability.php';
+$cache = &astronomySiteConfigRuntimeCache();
+$cache['loaded'] = true;
+$cache['values'] = astronomySiteConfigDefaults();
+$cache['values']['notifications.web_push.enabled'] = true;
+
 $content = astronomyCapabilitiesContentLoad();
 capabilitiesAssert(is_array($content), 'No se pudo validar el contenido JSON vigente.');
 $mainCardCount = count($content['main_cards']);

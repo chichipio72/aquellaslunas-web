@@ -1,0 +1,25 @@
+<?php
+declare(strict_types=1);
+require __DIR__.'/../includes/content-export.php';
+require_once __DIR__.'/../includes/content-widgets.php';
+ob_start();require __DIR__.'/content-export.php';ob_end_clean();
+$settings=&astronomyEditorialCache();$settings['parameters_loaded']=$settings['parameters_available']=true;$settings['parameters']=['event.supermoon.min_percent'=>95];
+$db=exportFixtureDatabase();$db->exec('CREATE TABLE contenido_articulos_topics (articulo_id INTEGER,topic_id TEXT)');
+$before=astronomyContentExportData(astronomyContentExportRead($db,true,2));
+$original=astronomyContentRenderMarkdown('[[embed url="https://chichipiosblog.com.ar/astronomia/sol-tierra-luna/?embed=1&view=eclipse"]]');
+exportAssert(str_contains($original,'src="https://chichipiosblog.com.ar/'),'Legacy Android HTML changed.');
+$url=acWidgetUrl('hr-diagram',['hr'=>2491]);$directive='[[embed url="'.$url.'"]]';
+$legacy=astronomyContentRenderMarkdown($directive);$web=astronomyContentRenderMarkdownForWeb($directive);
+exportAssert(!str_contains($legacy,'<iframe')&&str_contains($legacy,'content-widget-link'),'Legacy reader needs unsupported iframe.');
+exportAssert(str_contains($web,'data-ac-widget="hr-diagram"')&&str_contains($web,'loading="lazy"'),'Web widget missing.');
+exportAssert(astronomyContentRenderMarkdown($directive)===$legacy,'Web profile leaked into export.');
+exportAssert(!str_contains(astronomyContentRenderMarkdown('[[embed url="https://aquelloscielos.com.ar/widgets/hr-diagram/?script=bad"]]'),'<iframe'),'Invalid widget executed.');
+$webOld=astronomyContentRenderMarkdownForWeb('[[embed url="https://chichipiosblog.com.ar/astronomia/sol-tierra-luna/?embed=1&view=eclipse"]]');
+exportAssert(str_contains($webOld,'https://aquelloscielos.com.ar/widgets/sun-earth-moon/')&&!str_contains($webOld,'chichipiosblog.com.ar'),'Web still depends on CB.');
+$opt=astronomyContentExportData(astronomyContentExportRead($db,true,2,CONTENT_PRODUCT_CIELOS,true));
+exportAssert($opt['widget_contract_version']===1&&count($opt['articles'][0]['widgets'])===1,'Opt-in descriptors missing.');
+$normal=astronomyContentExportData(astronomyContentExportRead($db,true,2));
+exportAssert($normal===$before&&!isset($normal['articles'][0]['widgets']),'Legacy schema2 acquired extra fields or changed body.');
+$encoded=astronomyContentExportEncode(astronomyContentExportRead($db,true,2,CONTENT_PRODUCT_CIELOS,true));
+if(($argv[1]??'')==='--fixture')echo $encoded;
+else echo "PASS legacy schemas unchanged, new widgets link fallback on Android contract, web-only iframe profile, opt-in descriptors, legacy CB transition, strict parameters\n";

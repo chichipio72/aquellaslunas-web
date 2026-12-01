@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/site-navigation.php';
+require_once __DIR__ . '/android-app-promotion.php';
 require_once __DIR__ . '/location-context.php';
 require_once __DIR__ . '/current-datetime.php';
 require_once __DIR__ . '/content-debug.php';
@@ -114,6 +115,7 @@ function renderAstronomySiteHeader(string $currentSectionId, ?array $location = 
         </section>
         <?php endif; ?>
     <?php renderAstronomySiteNavigation($currentSectionId, $rootPrefix, null, $indexGroup); ?>
+    <?php renderAstronomyAndroidAppBanner($currentSectionId, $rootPrefix); ?>
     <script>window.siteTimeContext=<?= json_encode([
         'simulated' => $simulationActive,
         'now' => $localDate->format(DateTimeInterface::ATOM),

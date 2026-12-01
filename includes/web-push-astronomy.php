@@ -505,6 +505,7 @@ function astronomyPushDeviceNotificationPreferences(PDO $connection, int $subscr
 /** @return list<array<string,mixed>> */
 function astronomyPushAdminUpcomingEvents(array $device, array $preferences, DateTimeImmutable $nowUtc, ?callable $eventResolver = null): array
 {
+    if (!astronomyWebPushEnabled()) return [];
     $eventResolver ??= 'astronomyPushProviderEvents';
     $results = [];
     foreach ($preferences as $preference) {
@@ -693,6 +694,8 @@ function astronomyPushComplete(PDO $connection, int $subscriptionId, string $not
 function astronomyPushProcess(PDO $connection, array $devices, DateTimeImmutable $nowUtc, bool $dryRun,
     ?callable $eventResolver = null, ?callable $sender = null, ?callable $output = null): array
 {
+    if (!astronomyWebPushEnabled($connection)) return astronomyWebPushZeroCounts();
+    $resumedAt = astronomyWebPushResumedAt($connection);
     $eventResolver ??= static fn(array $device, DateTimeImmutable $now): array => astronomyPushProviderEvents($device, $now);
     $sender ??= static function (array $device, array $message, array $transportOptions) use ($connection): array {
         return astronomyWebPushSend($connection, loadWebPushServerConfig(), (int) $device['subscription_id'],
@@ -703,6 +706,7 @@ function astronomyPushProcess(PDO $connection, array $devices, DateTimeImmutable
         'skipped' => 0, 'deduplicated' => 0];
     $eventCache = [];
     foreach ($devices as $device) {
+        if (!astronomyWebPushEnabled($connection)) break;
         $notificationType = (string) ($device['notification_type'] ?? ASTRONOMY_PUSH_MOONRISE_TYPE);
         $device['notification_type'] = $notificationType;
         $identity = 'Dispositivo ' . $device['device_name'] . ' (ID ' . (int) $device['subscription_id'] . ')';
@@ -724,6 +728,7 @@ function astronomyPushProcess(PDO $connection, array $devices, DateTimeImmutable
         }
         $output($identity . '; ubicación ' . $device['location_name'] . '.');
         foreach ($eventCache[$cacheKey] as $event) {
+            if (!astronomyWebPushEnabled($connection)) break 2;
             $counts['evaluated']++;
             if (!isset($event['event_key']) || !($event['event_time_utc'] ?? null) instanceof DateTimeImmutable) {
                 $counts['failed']++;
@@ -754,6 +759,7 @@ function astronomyPushProcess(PDO $connection, array $devices, DateTimeImmutable
                 . $nominalUtc->setTimezone(new DateTimeZone((string) $device['timezone']))->format('Y-m-d H:i:s T')
                 . ($notificationUtc != $nominalUtc ? '; entrega pospuesta '
                     . $notificationUtc->setTimezone(new DateTimeZone((string) $device['timezone']))->format('Y-m-d H:i:s T') : '') . '.');
+            if ($event['event_time_utc'] <= $nowUtc || ($resumedAt !== null && $notificationUtc <= $resumedAt)) continue;
             if (!astronomyPushIsDue($notificationUtc, $nowUtc, astronomyPushLookbackMinutes($notificationType))) {
                 $output('Decisión: fuera de la ventana retrospectiva.');
                 continue;
@@ -815,6 +821,7 @@ function astronomyPushProcess(PDO $connection, array $devices, DateTimeImmutable
                 $transportOptions = astronomyPushTransportOptions(
                     $notificationType, $event['event_time_utc'], $nowUtc
                 );
+                astronomyWebPushRequireEnabled($connection);
                 $result = $sender($device, $content, $transportOptions);
                 $success = (int) ($result['success'] ?? 0) === 1 && (int) ($result['failed'] ?? 0) === 0;
                 $error = $success ? null : (string) ($result['errors'][0]['message'] ?? 'Error de envío Web Push');
@@ -836,6 +843,7 @@ function astronomyPushProcess(PDO $connection, array $devices, DateTimeImmutable
 function astronomyPushScheduleTest(PDO $connection, int $subscriptionId, int $delayMinutes,
     bool $respectQuietHours, ?DateTimeImmutable $nowUtc = null): array
 {
+    astronomyWebPushRequireEnabled($connection);
     if (!in_array($delayMinutes, [1, 3, 5], true)) {
         throw new InvalidArgumentException('El plazo de la prueba debe ser de 1, 3 o 5 minutos.');
     }
@@ -961,6 +969,8 @@ function astronomyPushFinishScheduledTest(PDO $connection, int $testId, string $
 function astronomyPushProcessScheduledTests(PDO $connection, DateTimeImmutable $nowUtc, bool $dryRun,
     ?int $subscriptionId = null, ?callable $sender = null, ?callable $output = null): array
 {
+    if (!astronomyWebPushEnabled($connection)) return astronomyWebPushZeroTestCounts();
+    $resumedAt = astronomyWebPushResumedAt($connection);
     $nowUtc = astronomyPushUtc($nowUtc);
     $cutoff = $nowUtc->modify('-' . ASTRONOMY_PUSH_TEST_LOOKBACK_MINUTES . ' minutes');
     $sender ??= static function (array $device, array $message) use ($connection): array {
@@ -991,7 +1001,8 @@ function astronomyPushProcessScheduledTests(PDO $connection, DateTimeImmutable $
         $testId = (int) $test['id'];
         $scheduled = new DateTimeImmutable((string) $test['scheduled_at_utc'], new DateTimeZone('UTC'));
         $prefix = 'Prueba ' . $testId . ' para suscripción ' . (int) $test['subscription_id'] . ': ';
-        if ($scheduled < $cutoff) {
+        if (!astronomyWebPushEnabled($connection)) break;
+        if ($scheduled < $cutoff || ($resumedAt !== null && $scheduled <= $resumedAt)) {
             if ($dryRun) {
                 $output($prefix . 'vencida; dry-run sin escritura.');
             } elseif (astronomyPushClaimScheduledTest($connection, $testId)) {
@@ -1080,6 +1091,7 @@ function astronomyPushProcessScheduledTests(PDO $connection, DateTimeImmutable $
             continue;
         }
         try {
+            astronomyWebPushRequireEnabled($connection);
             $result = $sender($device, $content);
             $success = (int) ($result['success'] ?? 0) === 1 && (int) ($result['failed'] ?? 0) === 0;
             $error = $success ? null : (string) ($result['errors'][0]['message'] ?? 'Error de envío Web Push');
@@ -1101,6 +1113,13 @@ function astronomyPushProcessScheduledTests(PDO $connection, DateTimeImmutable $
 function astronomyPushRunReminderCycle(PDO $connection, DateTimeImmutable $nowUtc, bool $dryRun = false,
     ?int $subscriptionId = null, ?callable $detailOutput = null): array
 {
+    if (!astronomyWebPushEnabled($connection)) {
+        $empty = astronomyWebPushZeroCounts();
+        return ['disabled' => true, 'moonrise' => $empty, 'eclipse' => $empty,
+            'lunar_conjunction' => $empty, 'satellite_transit' => $empty,
+            'tests' => astronomyWebPushZeroTestCounts(),
+            'summary' => ['tests_processed' => 0, 'evaluated' => 0, 'sent' => 0, 'skipped' => 0, 'errors' => 0]];
+    }
     $detailOutput ??= static function (string $message): void {};
     $devices = astronomyPushConfiguredDevices($connection, $subscriptionId);
     $byType = [];

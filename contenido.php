@@ -79,6 +79,8 @@ if ($articleIsPublic) {
     <script src="<?= htmlspecialchars(versionedAssetUrl('assets/js/location.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
     <script src="<?= htmlspecialchars(versionedAssetUrl('assets/js/protected-photos.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
     <script src="<?= htmlspecialchars(versionedAssetUrl('assets/js/navigation-indicator.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
+<link rel="stylesheet" href="<?= htmlspecialchars(versionedAssetUrl('assets/css/content-widgets.css'), ENT_QUOTES, 'UTF-8') ?>">
+<script src="<?= htmlspecialchars(versionedAssetUrl('assets/js/content-widgets.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
 </head>
 <body>
     <?php require __DIR__ . '/includes/navigation-indicator.php'; ?>
@@ -114,7 +116,7 @@ if ($articleIsPublic) {
                         '--image-position-x: ' . $article['image_position_x'] . '%; --image-position-y: ' . $article['image_position_y'] . '%;'
                     ) ?></figure>
                 <?php endif; ?>
-                <div class="content-article__body"><?= astronomyContentRenderMarkdown(astronomyContentArticleBodyMarkdown((string) $article['raw']['articulo'])) ?></div>
+                <div class="content-article__body"><?= astronomyContentRenderMarkdownForWeb(astronomyContentArticleBodyMarkdown((string) $article['raw']['articulo'])) ?></div>
                 <?php if ($relatedArticles !== []): ?>
                     <section class="content-related" aria-labelledby="content-related-title">
                         <h2 id="content-related-title">Contenidos relacionados</h2>

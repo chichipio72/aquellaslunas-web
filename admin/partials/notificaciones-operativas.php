@@ -60,7 +60,7 @@ foreach ($notificationTypes as $notificationType) {
                     <label class="astronomy-notifications-admin__field astronomy-notifications-admin__field--full">Mensaje<textarea name="body" maxlength="500" rows="3" required>Esta es una notificación de prueba.</textarea></label>
                     <label class="astronomy-notifications-admin__field astronomy-notifications-admin__field--full">URL a abrir<input type="text" name="target_url" maxlength="2048" required value="./"></label>
                 </div>
-                <div class="astronomy-notifications-admin__actions"><button type="submit" class="button button-primary">Enviar ahora</button></div>
+                <div class="astronomy-notifications-admin__actions"><button type="submit" class="button button-primary"<?= !astronomyWebPushEnabled() ? ' disabled' : '' ?>>Enviar ahora</button></div>
             </form>
         </div>
     </details>
@@ -77,7 +77,7 @@ foreach ($notificationTypes as $notificationType) {
                 <label class="astronomy-notifications-admin__field">Dispositivo<select name="subscription_id" required><?php foreach ($subscriptions as $subscription): $id = (int) $subscription['subscription_id']; ?><option value="<?= $id ?>"<?= $selectedId === $id ? ' selected' : '' ?>><?= astronomyPushAdminHtml($subscription['device_name'] ?: 'Sin configurar') ?> — <?= astronomyPushAdminHtml($subscription['support_id'] ?: 'sin ID de soporte') ?> — <?= astronomyPushAdminHtml(astronomyPushAdminAgent($subscription['user_agent'])) ?> — ID interno <?= $id ?> · <?= (int) $subscription['active'] === 1 ? 'activa' : 'inactiva' ?></option><?php endforeach; ?></select></label>
                 <fieldset class="astronomy-notifications-admin__choices"><legend>Enviar dentro de</legend><?php foreach ([1, 3, 5] as $delay): ?><label class="astronomy-notifications-admin__choice"><input type="radio" name="delay_minutes" value="<?= $delay ?>"<?= $delay === 1 ? ' checked' : '' ?>><span><?= $delay ?> <?= $delay === 1 ? 'minuto' : 'minutos' ?></span></label><?php endforeach; ?></fieldset>
                 <label class="astronomy-notifications-admin__switch"><span>Respetar No molestar</span><input type="checkbox" name="respect_quiet_hours" value="1" checked><span class="astronomy-notifications-admin__switch-control" aria-hidden="true"></span></label>
-                <button type="submit" class="button button-primary">Programar prueba</button>
+                <button type="submit" class="button button-primary"<?= !astronomyWebPushEnabled() ? ' disabled' : '' ?>>Programar prueba</button>
             </form>
             <?php endif; ?>
             <h3>Pruebas del dispositivo seleccionado</h3>

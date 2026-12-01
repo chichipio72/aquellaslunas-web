@@ -4,6 +4,16 @@ declare(strict_types=1);
 
 return [
     [
+        'id' => '20261121_content_products',
+        'mode' => 'manual',
+        'blocks_tasks' => false,
+        'checksum_file' => __DIR__ . '/create-content-products.php',
+        'run' => static function (PDO $connection): void {
+            require_once __DIR__ . '/create-content-products.php';
+            runContentProductsMigration($connection);
+        },
+    ],
+    [
         'id' => '20260804_web_push_astronomy_config',
         'mode' => 'automatic',
         'blocks_tasks' => true,
@@ -211,6 +221,16 @@ return [
         'run' => static function (PDO $connection): void {
             require_once __DIR__ . '/register-star-map-menu.php';
             runStarMapMenuMigration($connection);
+        },
+    ],
+    [
+        'id' => '20261129_android_app_menu',
+        'mode' => 'automatic',
+        'blocks_tasks' => false,
+        'checksum_file' => __DIR__ . '/register-android-app-menu.php',
+        'run' => static function (PDO $connection): void {
+            require_once __DIR__ . '/register-android-app-menu.php';
+            runAndroidAppMenuMigration($connection);
         },
     ],
 ];

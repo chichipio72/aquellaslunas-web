@@ -1,0 +1,103 @@
+.android-app-banner[hidden] { display: none; }
+.android-app-banner { display: flex; align-items: center; gap: 1rem; position: relative; margin-block: .8rem; padding: .8rem 3.4rem .8rem 1rem; border: 1px solid var(--surface-border); border-radius: 16px; background: var(--surface-strong); color: var(--text); }
+.android-app-icon { flex: 0 0 auto; border-radius: 18%; object-fit: contain; }
+.android-app-banner__copy { flex: 1; min-width: 0; }
+.android-app-banner__copy strong { display: block; }
+.android-app-banner__copy p { margin: .3rem 0; color: var(--muted); overflow-wrap: anywhere; }
+.android-app-banner__benefits { display: block; color: var(--lunar); font-size: .85rem; }
+.android-app-banner--launch { padding-block: 1.15rem; border-color: var(--lunar); background: linear-gradient(110deg, rgba(241,213,138,.09), transparent), var(--surface-strong); }
+.android-app-banner--launch strong { font-size: 1.15rem; }
+.android-app-banner--permanent .android-app-banner__benefits { display: none; }
+.android-app-banner--permanent .android-app-icon { width: 48px; height: 48px; }
+.android-app-banner--permanent p { font-size: .88rem; }
+.android-app-text-link, .android-app-text-link:visited { display: inline-block; color: var(--interactive); text-decoration: none; padding-block: .4rem; }
+.android-app-text-link:hover { text-decoration: underline; }
+.android-app-play { display: inline-flex; flex: 0 0 auto; border-radius: 8px; line-height: 0; }
+.android-app-play img { width: 180px; height: auto; }
+.android-app-banner__close { position: absolute; top: .35rem; right: .35rem; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-size: 1.7rem; cursor: pointer; }
+.android-app-banner__close:hover { color: var(--text); background: var(--surface-inner); }
+.android-app-banner__close:active { transform: scale(.94); }
+.android-app-play:hover { filter: brightness(1.12); }
+.android-app-play:focus-visible, .android-app-text-link:focus-visible, .android-app-banner__close:focus-visible, .android-app-gallery:focus-visible { outline: 2px solid var(--interactive); outline-offset: 4px; }
+.android-app-page { color: var(--text); display: grid; gap: 1.4rem; }
+.android-app-page > .card { min-width: 0; padding: clamp(1.2rem, 3vw, 2.4rem); }
+.android-app-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 2rem; }
+.android-app-hero h1 { margin-block: .7rem; font-size: clamp(1.7rem, 4vw, 2.7rem); line-height: 1.2; overflow-wrap: anywhere; }
+.android-app-hero p { color: var(--muted); max-width: 65ch; }
+.android-app-hero .android-app-icon { width: 80px; height: 80px; }
+.android-app-kicker { color: var(--lunar); font-weight: 600; }
+.android-app-benefits { font-weight: 700; color: var(--text) !important; }
+.android-app-qr { margin: 0; max-width: 220px; text-align: center; }
+.android-app-qr > a { display: block; flex: 0 0 auto; line-height: 0; }
+.android-app-qr img { display: block; width: 180px; height: 180px; background: white; border-radius: 8px; }
+.android-app-qr figcaption { color: var(--muted); font-size: .88rem; }
+.android-app-features { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.5rem; }
+.android-app-features h3 { font-size: 1.05rem; margin-bottom: .5rem; }
+.android-app-features p, .android-app-widget-copy p { color: var(--muted); }
+.android-app-gallery { display: flex; gap: 1rem; overflow-x: auto; padding: .4rem 0 1rem; scroll-snap-type: x proximity; scroll-behavior: smooth; scrollbar-width: none; }
+.android-app-gallery figure { flex: 0 0 260px; margin: 0; scroll-snap-align: start; }
+.android-app-phone { position: relative; padding: 7px; border: 1px solid #617084; border-radius: 27px; background: linear-gradient(105deg, #9ba8b7, #26313d 4%, #111722 12%, #111722 88%, #6c7a8d 97%, #26313d); box-shadow: inset 0 0 0 2px #283344, inset 0 1px 0 #c9d1db, 0 4px 12px rgba(0,0,0,.18); }
+.android-app-phone__screen { position: relative; overflow: hidden; aspect-ratio: 266 / 608; border-radius: 19px; background: #0e1725; }
+.android-app-phone__screen img { display: block; width: 100%; height: auto; border: 0; border-radius: 0; }
+.android-app-phone__screen:not(.android-app-phone__screen--widget) > img { margin-top: 6%; }
+.android-app-phone__screen::before { content: ''; position: absolute; z-index: 1; top: 4px; left: calc(50% - 4px); width: 8px; height: 8px; border: 2px solid #070b11; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #35516e, #080e18 65%); box-shadow: 0 0 0 1px #263240; pointer-events: none; }
+.android-app-phone__buttons { position: absolute; top: 17%; right: -2px; width: 2px; height: 7%; border-radius: 2px; background: linear-gradient(90deg, #26313d, #b7c2cf); box-shadow: 0 0 1px #101722; }
+.android-app-phone__buttons::before, .android-app-phone__buttons::after { content: ''; position: absolute; right: 0; width: 2px; height: 70%; border-radius: 2px; background: inherit; }
+.android-app-phone__buttons::before { top: 150%; }
+.android-app-phone__buttons::after { top: 240%; }
+.android-app-phone__screen--widget { padding: 15% 3% 0; background: radial-gradient(ellipse at 18% 73%, rgba(75,202,255,.95), transparent 40%), radial-gradient(ellipse at 92% 43%, #116bc6, transparent 56%), repeating-conic-gradient(from 220deg at -35% 120%, transparent 0deg 18deg, rgba(105,185,255,.2) 22deg 27deg, transparent 30deg 48deg), linear-gradient(155deg, #081a40 8%, #16428a 44%, #217fbb 72%, #0b2863); }
+.android-app-phone__status { position: absolute; top: 6px; left: 6%; right: 6%; display: flex; justify-content: space-between; align-items: center; color: #fff; font: 600 9px/1.3 system-ui, sans-serif; pointer-events: none; }
+.android-app-phone__status svg { width: 39px; height: 12px; }
+.android-app-phone__dock { position: absolute; bottom: 6%; left: 6%; right: 6%; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
+.android-app-phone__dock span { display: block; width: 14%; aspect-ratio: 1; filter: drop-shadow(0 2px 3px rgba(0,0,0,.25)); }
+.android-app-phone__dock svg { display: block; width: 100%; height: 100%; }
+.android-app-phone__screen--widget::after { content: ''; position: absolute; bottom: 2%; left: 36%; width: 28%; height: 3px; border-radius: 3px; background: rgba(235,242,250,.65); }
+.android-app-gallery figcaption { margin-top: .6rem; font-weight: 600; }
+.android-app-wear { display: grid; grid-template-columns: minmax(0,1fr) minmax(240px, 42%); align-items: center; gap: 2rem; }
+.android-app-wear figure { margin: 0; }
+.android-app-wear img { width: 100%; height: auto; border-radius: 18px; }
+.android-app-wear figcaption { color: var(--muted); font-size: .85rem; margin-top: .5rem; }
+.android-app-page > .android-app-artwork-card { padding: 0; overflow: hidden; }
+.android-app-artwork-link { display: block; line-height: 0; }
+.android-app-artwork-link:focus-visible { outline: 3px solid var(--interactive); outline-offset: -4px; }
+.android-app-artwork { display: block; width: 100%; height: auto; }
+@media (max-width: 760px) {
+    .android-app-banner { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "icon title title" "message message message" "benefits benefits benefits" "play play details"; gap: .45rem .5rem; padding: .8rem 2.75rem .8rem .8rem; }
+    .android-app-banner__copy { display: contents; }
+    .android-app-banner .android-app-icon { grid-area: icon; width: 44px; height: 44px; align-self: start; }
+    .android-app-banner__copy strong { grid-area: title; align-self: center; }
+    .android-app-banner__copy p { grid-area: message; font-size: .85rem; line-height: 1.45; margin: 0; }
+    .android-app-banner__benefits { grid-area: benefits; font-size: .78rem; }
+    .android-app-banner .android-app-play { grid-area: play; justify-self: start; }
+    .android-app-banner .android-app-play img { width: 140px; }
+    .android-app-banner__copy .android-app-text-link { grid-area: details; font-size: .83rem; white-space: nowrap; }
+    .android-app-banner--permanent { grid-template-areas: "icon title title" "message message message" "play play details"; }
+    .android-app-hero { grid-template-columns: 1fr; gap: 1rem; }
+    .android-app-qr { max-width: none; display: flex; align-items: center; gap: 1rem; text-align: left; }
+    .android-app-qr img { width: 130px; height: 130px; }
+    .android-app-features { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 440px) {
+    .android-app-banner { margin-inline: 1rem; width: auto; }
+    .android-app-features { grid-template-columns: 1fr; gap: .5rem; }
+    .android-app-gallery figure { flex-basis: min(260px, 100%); }
+}
+
+.android-app-hero { scroll-margin-top: calc(var(--site-header-height, 5rem) + 5rem); }
+
+.android-app-gallery::-webkit-scrollbar { display: none; }
+.android-app-carousel { position: relative; }
+.android-app-carousel__arrow { position: absolute; top: 43%; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--surface-border); border-radius: 50%; background: var(--surface-strong); backdrop-filter: blur(8px); color: var(--text); font: inherit; font-size: 2rem; line-height: 1; cursor: pointer; box-shadow: 0 2px 12px rgba(0,0,0,.2); opacity: .85; }
+.android-app-carousel__arrow--previous { left: .45rem; }
+.android-app-carousel__arrow--next { right: .45rem; }
+.android-app-carousel__arrow:hover { opacity: 1; border-color: var(--interactive); }
+.android-app-carousel__arrow:active { transform: scale(.94); }
+.android-app-carousel__arrow:focus-visible, .android-app-carousel__positions button:focus-visible { outline: 2px solid var(--interactive); outline-offset: 2px; }
+.android-app-carousel__positions { display: flex; justify-content: center; flex-wrap: wrap; gap: .1rem; }
+.android-app-carousel__positions button { display: grid; place-items: center; width: 28px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; }
+.android-app-carousel__positions button::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .45; }
+.android-app-carousel__positions button[aria-current="true"] { color: var(--interactive); }
+.android-app-carousel__positions button[aria-current="true"]::before, .android-app-carousel__positions button:hover::before { opacity: 1; }
+.android-app-carousel__arrow[hidden], .android-app-carousel__positions[hidden] { display: none; }
+@media (max-width: 760px) { .android-app-wear { grid-template-columns: 1fr; } .android-app-wear figure { max-width: 440px; margin-inline: auto; } }
+@media (prefers-reduced-motion: reduce) { .android-app-gallery { scroll-behavior: auto; } }

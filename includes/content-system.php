@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/api-config.php';
+require_once __DIR__ . '/shared-widgets/widget-contract.php';
 require_once __DIR__ . '/content-debug.php';
 require_once __DIR__ . '/current-datetime.php';
 require_once __DIR__ . '/asset-url.php';
@@ -44,6 +45,8 @@ function astronomyContentResolveEmbedUrl(mixed $value): ?array
     if (!is_string($value) || $value === '' || trim($value) !== $value || filter_var($value, FILTER_VALIDATE_URL) === false) {
         return null;
     }
+    $widget=acWidgetFromUrl($value);
+    if($widget!==null)return ['url'=>$widget['url'],'title'=>$widget['title'],'widget'=>$widget];
     $parts = parse_url($value);
     if (
         !is_array($parts)
@@ -88,6 +91,12 @@ function astronomyContentEmbedHtml(array $attributes): string
     $embed = astronomyContentResolveEmbedUrl($attributes['url']);
     if ($embed === null) {
         return '';
+    }
+    $widget=acWidgetFromUrl($embed['url'],true);
+    if($widget!==null){
+        if(($GLOBALS['astronomy_content_web_widgets']??false)===true)return astronomyContentWidgetHtml($widget);
+        if(isset($embed['widget']))return '<p><a class="content-widget-link" href="'.htmlspecialchars($widget['url'],ENT_QUOTES,'UTF-8').'">Abrir recurso interactivo: '.htmlspecialchars($widget['title'],ENT_QUOTES,'UTF-8').'</a></p>';
+        // Existing CB embeds retain their exact legacy HTML in schemas 1/2.
     }
     // La altura técnica pertenece al renderer, nunca al Markdown o a la query.
     $isLunarTides = parse_url($embed['url'], PHP_URL_HOST) === 'aquellaslunas.com.ar'
@@ -1388,4 +1397,17 @@ function astronomyContentRenderMarkdown(string $markdown): string
 function astronomyContentArticleBodyMarkdown(string $markdown): string
 {
     return preg_replace('/\A(?:\x{FEFF})?[ \t]*#[ \t]+[^\r\n]*(?:\R|$)/u', '', $markdown, 1) ?? $markdown;
+}
+
+
+function astronomyContentWidgetHtml(array $widget): string
+{
+    return '<figure class="editorial-widget"><iframe data-ac-widget="'.htmlspecialchars($widget['id'],ENT_QUOTES,'UTF-8').'" src="'.htmlspecialchars($widget['url'],ENT_QUOTES,'UTF-8').'" title="'.htmlspecialchars($widget['title'],ENT_QUOTES,'UTF-8').'" loading="lazy" sandbox="allow-scripts allow-same-origin allow-popups" referrerpolicy="strict-origin-when-cross-origin" width="100%" height="'.(int)$widget['height'].'"></iframe><figcaption><a href="'.htmlspecialchars($widget['url'],ENT_QUOTES,'UTF-8').'" target="_blank" rel="noopener">Abrir '.htmlspecialchars($widget['title'],ENT_QUOTES,'UTF-8').' en otra pestaña</a></figcaption></figure>';
+}
+
+function astronomyContentRenderMarkdownForWeb(string $markdown): string
+{
+    $previous=$GLOBALS['astronomy_content_web_widgets']??false;
+    try{$GLOBALS['astronomy_content_web_widgets']=true;return astronomyContentRenderMarkdown($markdown);}
+    finally{$GLOBALS['astronomy_content_web_widgets']=$previous;}
 }

@@ -13,6 +13,9 @@ ob_start();
 require __DIR__ . '/../sitemap.php';
 $xml = (string) ob_get_clean();
 
+$appCanonical = aquellasLunasCanonicalUrl('/app-android.php');
+sitemapAssert(substr_count($xml, '<loc>' . $appCanonical . '</loc>') === 1, 'La aplicación debe aparecer una sola vez con canonical limpia.');
+
 $photographyCanonical = aquellasLunasCanonicalUrl('/fotografia.php');
 $photographyEntry = '<loc>' . htmlspecialchars($photographyCanonical, ENT_XML1 | ENT_QUOTES, 'UTF-8') . '</loc>';
 

@@ -93,7 +93,10 @@ function moonDailyMotionPayload(array $options, array $location): array
     if ($options['hours'] !== []) {
         $day = $cycle['start']->setTimezone($zone)->setTime(12, 0)->modify('-1 day');
         $last = $cycle['end']->setTimezone($zone)->setTime(12, 0);
-        if(function_exists('aquellosCielosScientificPrefetch')){$tasks=[];$obs=new \AstronomyEngine\Facade\AstronomyObserver($lat,$lon,$zone->getName(),$elevation);for($d=$day;$d<=$last;$d=$d->modify('+1 day')){$actual=$options['minute']>=1440?$d->modify('+1 day'):$d;$wall=$actual->format('Y-m-d').' '.$options['time'];$at=new DateTimeImmutable($wall,$zone);if($at->format('Y-m-d H:i')!==$wall||$at<$cycle['start']||$at>=$cycle['end'])continue;$args=[$at,$lat,$lon,$elevation];foreach(['MeeusLunarCalculator','MeeusSolarPositionCalculator']as$class)$tasks[]=['class'=>$class,'method'=>'calculate','arguments'=>$args];$tasks[]=['class'=>'MoonBrightLimbCalculator','method'=>'calculate','arguments'=>[$at,$obs]];foreach(ConjunctionCatalog::targets()as$t)$tasks[]=['class'=>'LunarEventCalculator','method'=>'conjunctionVisualGeometry','arguments'=>[$at,$t->id,$lat,$lon,$elevation]];}aquellosCielosScientificPrefetch($tasks);}
+        if(function_exists('aquellosCielosScientificPrefetch')){$tasks=[];$obs=new \AstronomyEngine\Facade\AstronomyObserver($lat,$lon,$zone->getName(),$elevation);for($d=$day;$d<=$last;$d=$d->modify('+1 day')){$actual=$options['minute']>=1440?$d->modify('+1 day'):$d;$wall=$actual->format('Y-m-d').' '.$options['time'];$at=new DateTimeImmutable($wall,$zone);if($at->format('Y-m-d H:i')!==$wall||$at<$cycle['start']||$at>=$cycle['end'])continue;$args=[$at,$lat,$lon,$elevation];foreach(['MeeusLunarCalculator','MeeusSolarPositionCalculator']as$class)$tasks[]=['class'=>$class,'method'=>'calculate','arguments'=>$args];$tasks[]=['class'=>'MoonBrightLimbCalculator','method'=>'calculate','arguments'=>[$at,$obs]];// Rows serialize ATOM timestamps and are read back with a fixed-offset timezone.
+            // Use that same representation in the memo key, rather than the IANA zone.
+            $encounterInstant = new DateTimeImmutable($at->format(DateTimeInterface::ATOM));
+            foreach(ConjunctionCatalog::targets()as$t)$tasks[]=['class'=>'LunarEventCalculator','method'=>'conjunctionVisualGeometry','arguments'=>[$encounterInstant,$t->id,$lat,$lon,$elevation]];}aquellosCielosScientificPrefetch($tasks);}
         for (; $day <= $last; $day = $day->modify('+1 day')) {
             $actualDay = $options['minute'] >= 1440 ? $day->modify('+1 day') : $day;
             $wallTime = $actualDay->format('Y-m-d') . ' ' . $options['time'];
@@ -125,6 +128,8 @@ function moonDailyMotionPayload(array $options, array $location): array
     $middle = $rows === [] ? $options['reference'] : new DateTimeImmutable($rows[intdiv(count($rows), 2)]['datetime']);
     $names = ConjunctionCatalog::names();
     $targets = [];
+    $representatives = [];
+    $coordinateTasks = [];
     foreach (ConjunctionCatalog::targets() as $target) {
         $closest = null;
         foreach ($rows as $index => &$row) {
@@ -145,8 +150,34 @@ function moonDailyMotionPayload(array $options, array $location): array
         unset($row);
         $representative = $target->kind === 'planet' && $closest !== null
             ? new DateTimeImmutable($rows[$closest['index']]['datetime']) : $middle;
-        $eq = $target->kind === 'planet' ? $planets->target($target->id, $representative) : $planets->fixed($target, $representative);
-        $horizontal = $events->horizontal($eq, $representative, $lat, $lon);
+        $representatives[] = ['target' => $target, 'instant' => $representative, 'closest' => $closest];
+        $coordinateTasks[] = [
+            'class' => 'ApproximatePlanetCalculator',
+            'method' => $target->kind === 'planet' ? 'target' : 'fixed',
+            'arguments' => [$target->kind === 'planet' ? $target->id : $target, $representative],
+        ];
+    }
+    // These dates depend on the closest approaches above. Batch each dependent stage
+    // so hosting does not pay a separate network round trip for every reference.
+    if (function_exists('aquellosCielosScientificPrefetch')) aquellosCielosScientificPrefetch($coordinateTasks);
+    $horizontalTasks = [];
+    foreach ($representatives as &$reference) {
+        $target = $reference['target'];
+        $representative = $reference['instant'];
+        $reference['coordinates'] = $target->kind === 'planet'
+            ? $planets->target($target->id, $representative) : $planets->fixed($target, $representative);
+        $horizontalTasks[] = [
+            'class' => 'LunarEventCalculator', 'method' => 'horizontal',
+            'arguments' => [$reference['coordinates'], $representative, $lat, $lon],
+        ];
+    }
+    unset($reference);
+    if (function_exists('aquellosCielosScientificPrefetch')) aquellosCielosScientificPrefetch($horizontalTasks);
+    foreach ($representatives as $reference) {
+        $target = $reference['target'];
+        $representative = $reference['instant'];
+        $closest = $reference['closest'];
+        $horizontal = $events->horizontal($reference['coordinates'], $representative, $lat, $lon);
         $targets[] = [
             'id' => $target->id, 'name' => $names[$target->id], 'kind' => $target->kind,
             'datetime' => $representative->format(DateTimeInterface::ATOM),

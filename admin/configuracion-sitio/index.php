@@ -21,17 +21,22 @@ function siteConfigHtml(mixed $value): string
 
 $errors = [];
 $notice = '';
+$configurationReadOnly = webDatabaseReadOnly();
+$readOnlyMessage = 'La configuración está en modo de solo lectura. Los cambios no pueden guardarse en esta conexión; para editar localmente hace falta una base de desarrollo separada.';
+$readOnlyAttributes = $configurationReadOnly ? ' disabled title="' . siteConfigHtml($readOnlyMessage) . '"' : '';
 
 try {
     $connection = getWebDatabaseConnection();
-    astronomySiteConfigInitialize($connection);
+    if (!$configurationReadOnly) astronomySiteConfigInitialize($connection);
 } catch (Throwable $exception) {
     $connection = null;
     $errors[] = 'No se pudo preparar la configuración del sitio.';
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if ($connection === null) {
+    if ($configurationReadOnly) {
+        $errors[] = $readOnlyMessage;
+    } elseif ($connection === null) {
         $errors[] = 'No hay conexión disponible para guardar cambios.';
     } elseif (!storeAdminCsrfIsValid($_POST['csrf_token'] ?? null)) {
         $errors[] = 'La sesión expiró o el token CSRF no es válido. Recargá la página.';
@@ -63,6 +68,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $updates[$key] = isset($_POST['settings']) && is_array($_POST['settings']) && array_key_exists($key, $_POST['settings']);
                 }
                 astronomySiteConfigUpdate($connection, $updates);
+            } elseif ($mode === 'save_android_app') {
+                $settings = is_array($_POST['android_app'] ?? null) ? $_POST['android_app'] : [];
+                $updates = [];
+                foreach (['mode', 'title', 'message', 'play_url'] as $field) {
+                    $key = 'app.android.' . $field;
+                    $value = $settings[$field] ?? null;
+                    if (!is_string($value) || astronomySiteConfigNormalizeValue($key, $value) !== trim($value)) {
+                        throw new InvalidArgumentException('Revisá la modalidad, los textos y la URL de la app oficial en Google Play.');
+                    }
+                    $updates[$key] = trim($value);
+                }
+                astronomySiteConfigUpdateValues($connection, $updates);
             } elseif ($mode === 'save_eclipses') {
                 $settings = is_array($_POST['eclipse_settings'] ?? null) ? $_POST['eclipse_settings'] : [];
                 astronomySiteConfigUpdateValues($connection, [
@@ -77,7 +94,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             header('Location: index.php?saved=1', true, 303);
             exit;
         } catch (InvalidArgumentException $exception) {
-            $errors[] = 'Se recibió una clave de configuración inválida.';
+            $errors[] = ($mode ?? '') === 'save_android_app' ? $exception->getMessage() : 'Se recibió una clave de configuración inválida.';
         } catch (Throwable $exception) {
             error_log('Aquellas Lunas site config save error: ' . $exception->getMessage());
             $errors[] = 'No se pudo guardar la configuración del sitio.';
@@ -85,12 +102,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-if (isset($_GET['saved'])) {
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST' && !$configurationReadOnly && isset($_GET['saved'])) {
     $notice = 'La configuración del sitio se guardó correctamente.';
 }
 
 $values = astronomySiteConfigLoadAll();
-$configurationGroups = array_values(array_filter(astronomySiteConfigGroupEntries($values), static fn(array $group): bool => !in_array(($group['id'] ?? ''), ['menu', 'eclipses'], true)));
+$configurationGroups = array_values(array_filter(astronomySiteConfigGroupEntries($values), static fn(array $group): bool => !in_array(($group['id'] ?? ''), ['menu', 'eclipses', 'android_app'], true)));
 $menu = astronomySiteMenuLoad();
 $sectionCatalog = astronomySiteSectionCatalog();
 unset($sectionCatalog['home']);
@@ -112,6 +129,8 @@ unset($sectionCatalog['home']);
             <h2>Menú principal</h2>
             <p>La navegación principal conserva Inicio, Eventos, Explorar, Ajustes y Sobre. Las herramientas de cada índice respetan las asignaciones, el orden y la visibilidad independiente para público y administradores de esta tabla. Los grupos adicionales aparecen dentro de Explorar, en el orden configurado; los cinco destinos principales conservan sus nombres y posiciones.</p>
 
+            <?php if ($configurationReadOnly): ?><p class="status-info" role="status"><?= siteConfigHtml($readOnlyMessage) ?></p><?php endif; ?>
+
             <?php if ($notice !== ''): ?>
                 <p class="status-info" role="status"><?= siteConfigHtml($notice) ?></p>
             <?php endif; ?>
@@ -131,7 +150,7 @@ unset($sectionCatalog['home']);
                 <input type="hidden" name="csrf_token" value="<?= siteConfigHtml(storeAdminCsrfToken()) ?>">
                 <input type="hidden" name="mode" value="create_group">
                 <label><span>Nuevo grupo</span><input type="text" name="group_label" maxlength="120" required placeholder="Nombre visible"></label>
-                <button type="submit" class="button compact-secondary-button">Crear grupo</button>
+                <button type="submit" class="button compact-secondary-button"<?= $readOnlyAttributes ?>>Crear grupo</button>
             </form>
 
             <form method="post">
@@ -144,7 +163,7 @@ unset($sectionCatalog['home']);
                             <code><?= siteConfigHtml($group['id']) ?></code>
                             <label><span>Nombre</span><input type="text" name="groups[<?= siteConfigHtml($group['id']) ?>][label]" maxlength="120" required value="<?= siteConfigHtml($group['label']) ?>"></label>
                             <label><span>Orden</span><input type="number" name="groups[<?= siteConfigHtml($group['id']) ?>][sort_order]" step="1" required value="<?= siteConfigHtml($group['sort_order']) ?>"></label>
-                            <button type="submit" class="button compact-secondary-button" name="delete_group" value="<?= siteConfigHtml($group['id']) ?>" formmethod="post" formaction="index.php" <?= $sectionCount > 0 ? 'disabled title="Mové primero sus secciones"' : '' ?>>Eliminar</button>
+                            <button type="submit" class="button compact-secondary-button" name="delete_group" value="<?= siteConfigHtml($group['id']) ?>" formmethod="post" formaction="index.php" <?= $configurationReadOnly ? $readOnlyAttributes : ($sectionCount > 0 ? 'disabled title="Mové primero sus secciones"' : '') ?>>Eliminar</button>
                         </div>
                     <?php endforeach; ?>
                 </div>
@@ -168,7 +187,7 @@ unset($sectionCatalog['home']);
                 </div>
 
                 <div class="site-menu-admin__actions">
-                    <button type="submit" class="button button-primary">Guardar menú</button>
+                    <button type="submit" class="button button-primary"<?= $readOnlyAttributes ?>>Guardar menú</button>
                     <a href="../index.php" class="button compact-secondary-button">Volver al panel</a>
                 </div>
             </form>
@@ -184,7 +203,25 @@ unset($sectionCatalog['home']);
                 <label><span>Anticipación del aviso (días)</span><input type="number" name="eclipse_settings[days]" min="1" max="90" step="1" required value="<?= siteConfigHtml($values['eclipse.upcoming_notice.days'] ?? 10) ?>"></label>
                 <label><span>URL base/configuración Eclipse solar real</span><textarea name="eclipse_settings[solar_url]" rows="5" spellcheck="false" required><?= siteConfigHtml($values['eclipse.widget.solar_url'] ?? '') ?></textarea></label>
                 <label><span>URL base/configuración Eclipse lunar real</span><textarea name="eclipse_settings[lunar_url]" rows="5" spellcheck="false" required><?= siteConfigHtml($values['eclipse.widget.lunar_url'] ?? '') ?></textarea></label>
-                <button type="submit" class="button button-primary">Guardar configuración de eclipses</button>
+                <button type="submit" class="button button-primary"<?= $readOnlyAttributes ?>>Guardar configuración de eclipses</button>
+            </form>
+        </section>
+
+        <section class="card site-menu-admin site-menu-admin--secondary">
+            <h2>App para Android</h2>
+            <p>El banner aparece sólo en Android. Lanzamiento destaca el mensaje y la propuesta; la promoción permanente es más compacta. El cierre se recuerda durante 30 días en ambas modalidades. Desactivada oculta el banner y devuelve la promoción habitual de la PWA; la página pública y su entrada de menú continúan disponibles.</p>
+            <form method="post" class="site-config-eclipses-form">
+                <input type="hidden" name="csrf_token" value="<?= siteConfigHtml(storeAdminCsrfToken()) ?>">
+                <input type="hidden" name="mode" value="save_android_app">
+                <label><span>Modalidad</span><select name="android_app[mode]">
+                    <?php foreach (['launch' => 'Lanzamiento', 'permanent' => 'Promoción permanente', 'off' => 'Desactivada'] as $mode => $label): ?>
+                    <option value="<?= siteConfigHtml($mode) ?>"<?= $values['app.android.mode'] === $mode ? ' selected' : '' ?>><?= siteConfigHtml($label) ?></option>
+                    <?php endforeach; ?>
+                </select></label>
+                <label><span>Título promocional</span><input name="android_app[title]" maxlength="100" required value="<?= siteConfigHtml($values['app.android.title']) ?>"></label>
+                <label><span>Mensaje promocional</span><textarea name="android_app[message]" maxlength="300" rows="3" required><?= siteConfigHtml($values['app.android.message']) ?></textarea></label>
+                <label><span>URL de Google Play (aplicación com.aquellaslunas.app)</span><input type="url" name="android_app[play_url]" required value="<?= siteConfigHtml($values['app.android.play_url']) ?>"></label>
+                <button type="submit" class="button button-primary"<?= $readOnlyAttributes ?>>Guardar promoción de Android</button>
             </form>
         </section>
 
@@ -199,7 +236,7 @@ unset($sectionCatalog['home']);
                     <?php foreach (($group['entries'] ?? []) as $entry): ?><label class="editor-check site-menu-admin__flag"><input type="checkbox" name="settings[<?= siteConfigHtml($entry['key'] ?? '') ?>]" value="1"<?= (($entry['value'] ?? false) === true) ? ' checked' : '' ?>><?= siteConfigHtml($entry['label'] ?? '') ?></label><?php endforeach; ?>
                     </fieldset>
                 <?php endforeach; ?>
-                <button type="submit" class="button button-primary">Guardar otras opciones</button>
+                <button type="submit" class="button button-primary"<?= $readOnlyAttributes ?>>Guardar otras opciones</button>
             </form>
         </section>
     </main>

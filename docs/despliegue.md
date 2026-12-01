@@ -404,3 +404,12 @@ La navegación táctil, su aviso inicial y el panel se configuran por separado m
 CSS, JavaScript y miniaturas lunares locales se publican con URLs versionadas por `includes/asset-url.php` a partir de `filemtime()`. El despliegue debe incluir ese helper; no hace falta desactivar la caché de estáticos ni purgarla en cada publicación, porque la URL cambia junto con el archivo.
 
 Los favicon usan el mismo helper. Las páginas dinámicas principales mantienen `no-store`; `altitude-profile.php` también lo usa en éxito y error. Analytics se sirve desde Google y no hereda estas cabeceras.
+
+
+## Eclipses solares 3D publicados (26/11/2026)
+
+Catálogo ALSG, visor, accesos y API publicados mediante transferencia FTPS dirigida
+reanudable, sin ejecutar el mirror general ni migraciones. `storage/` continúa
+excluido del despliegue normal; este catálogo tiene un procedimiento separado de
+preparación privada, SHA-256 completo y rename atómico. Inventario, espacio, pruebas
+reales y reversión: [informe productivo](despliegue-eclipses-3d-2026-11-26.md).

@@ -39,6 +39,7 @@ if ($notificationReturnPath !== null) {
 $publicConfig = null;
 $configurationError = '';
 try {
+    if (!astronomyWebPushEnabled()) throw new RuntimeException('Web Push deshabilitado');
     $publicConfig = loadWebPushPublicConfig();
 } catch (Throwable $exception) {
     $configurationError = 'Las notificaciones todavía no están disponibles en este momento.';
@@ -49,6 +50,7 @@ $pageSeo = aquellasLunasSeoPage(
     '/notificaciones.php',
     'website'
 );
+if (!astronomyWebPushEnabled()) $pageSeo['robots'] = 'noindex, follow';
 ?>
 <!doctype html>
 <html lang="es">
@@ -79,10 +81,10 @@ $pageSeo = aquellasLunasSeoPage(
             <header class="notification-settings__heading">
                 <p class="eyebrow">Avisos en este dispositivo</p>
                 <h1>Configurar notificaciones</h1>
-                <p>Elegí qué avisos querés recibir en este dispositivo.</p>
+                <?php if (astronomyWebPushEnabled()): ?><p>Elegí qué avisos querés recibir en este dispositivo.</p><?php endif; ?>
             </header>
 
-            <?php if ($notificationCategory !== null): ?>
+            <?php if ($notificationCategory !== null && astronomyWebPushEnabled()): ?>
             <section class="card notification-settings__context" data-notification-context data-notification-type="<?= htmlspecialchars($notificationType, ENT_QUOTES, 'UTF-8') ?>" role="status">
                 <p class="eyebrow">Configuración por categoría</p>
                 <h2><?= htmlspecialchars($notificationCategory['label'], ENT_QUOTES, 'UTF-8') ?></h2>

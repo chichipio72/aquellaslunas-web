@@ -44,6 +44,7 @@ try {
             }
             $actionResult = ['message' => 'Prueba pendiente cancelada.'];
         } elseif ($action === 'send_manual_test') {
+            astronomyWebPushRequireEnabled($connection);
             $title = astronomyWebPushNormalizeMessage($_POST['title'] ?? '', 120, 'El título');
             $body = astronomyWebPushNormalizeMessage($_POST['body'] ?? '', 500, 'El mensaje');
             $targetUrl = astronomyWebPushNormalizeTargetUrl($_POST['target_url'] ?? '');

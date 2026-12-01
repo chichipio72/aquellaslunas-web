@@ -105,6 +105,7 @@ function astronomyPushPublicNotificationTypes(PDO $connection, int $subscription
 /** @return array<string,mixed> */
 function astronomyPushCurrentDeviceState(PDO $connection, array $subscriptionPayload): array
 {
+    astronomyWebPushRequireEnabled($connection);
     $subscription = astronomyPushIdentifyCurrentSubscription($connection, $subscriptionPayload);
     $subscriptionId = (int) $subscription['id'];
     $statement = $connection->prepare(
@@ -154,6 +155,7 @@ function astronomyPushCurrentDeviceState(PDO $connection, array $subscriptionPay
 /** @return array<string,mixed> */
 function astronomyPushSaveCurrentDevice(PDO $connection, array $subscriptionPayload, array $input): array
 {
+    astronomyWebPushRequireEnabled($connection);
     $subscription = astronomyPushIdentifyCurrentSubscription($connection, $subscriptionPayload);
     $allowedTypes = astronomyPushPublicNotificationTypes($connection, (int) $subscription['id']);
     $allowedCodes = array_column($allowedTypes, 'notification_type');
@@ -174,6 +176,7 @@ function astronomyPushSaveCurrentDevice(PDO $connection, array $subscriptionPayl
 /** @return array<string,mixed> */
 function astronomyPushUpdateCurrentDeviceLocation(PDO $connection, array $subscriptionPayload, array $input): array
 {
+    astronomyWebPushRequireEnabled($connection);
     $subscription = astronomyPushIdentifyCurrentSubscription($connection, $subscriptionPayload);
     $subscriptionId = (int) $subscription['id'];
     $locationName = trim((string) ($input['location_name'] ?? ''));

@@ -1,0 +1,61 @@
+{
+    "version": 1,
+    "articulo": {
+        "slug": "ejemplo-estrellas-color-luminosidad",
+        "version": 1,
+        "visible": true,
+        "titulo": "Color y luminosidad de las estrellas",
+        "resumen": "Explorá cómo se relacionan el color y la magnitud absoluta en un diagrama estelar.",
+        "imagen_principal": null,
+        "palabras_clave": [
+            "estrellas",
+            "diagrama HR"
+        ],
+        "relaciones": [],
+        "topics": [
+            "astronomy.stars"
+        ],
+        "products": [
+            "aquellos-cielos"
+        ],
+        "markdown": "# Color y luminosidad\n\nEl brillo que percibimos depende también de la distancia. El diagrama utiliza magnitud absoluta para comparar estrellas. Explorá sus regiones y consultá las explicaciones del widget.\n",
+        "widgets": [
+            {
+                "id": "hr-diagram",
+                "version": 1,
+                "parameters": {
+                    "hr": 2491
+                }
+            }
+        ]
+    },
+    "trivias": [
+        {
+            "codigo": "ejemplo-estrellas-trivia",
+            "visible": true,
+            "pregunta": "¿El brillo aparente permite comparar directamente la luminosidad de dos estrellas?",
+            "imagen": null,
+            "opciones": [
+                {
+                    "texto": "No, también depende de la distancia.",
+                    "correcta": true,
+                    "explicacion": "La magnitud absoluta compara el brillo a una distancia de referencia común."
+                },
+                {
+                    "texto": "Sí, la distancia no influye.",
+                    "correcta": false,
+                    "explicacion": null
+                }
+            ]
+        }
+    ],
+    "sabias_que": [
+        {
+            "codigo": "ejemplo-estrellas-curiosidad",
+            "visible": true,
+            "frase": "¿Sabías que las estrellas más rojas pueden tener luminosidades muy distintas?",
+            "detalle": "El diagrama separa regiones como la secuencia principal y las gigantes. El color por sí solo no determina la luminosidad.",
+            "imagen": null
+        }
+    ]
+}

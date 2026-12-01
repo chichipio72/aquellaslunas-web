@@ -8015,7 +8015,7 @@ body:has([data-site-navigation]) .header-inner { grid-template-columns: minmax(0
   .navigation-return { max-width: var(--public-content-max); }
 }
 /* The current site palette is dark in both OS modes; inherit any explicit site theme. */
-[data-theme="light"] .responsive-navigation, [data-theme="light"] .navigation-index, [data-theme="light"] .favorites-dialog {
+[data-theme="light"] .responsive-navigation, [data-theme="light"] .navigation-index, [data-theme="light"] .favorites-dialog, [data-theme="light"] .android-app-banner, [data-theme="light"] .android-app-page {
   --bg: #f5f7fb; --surface-main: #fff; --surface-strong: #e7edf6; --surface-inner: #fff; --surface-border: #c5cede; --text: #19253b; --muted: #4b5b72; --interactive: #225aac; --lunar: #795b15;
 }
 .navigation-index__heading { padding: 1rem 1.2rem; }
@@ -8049,3 +8049,6 @@ body:has([data-site-navigation]) .location-intro { z-index: 180; }
 .navigation-index__heading :is(h1, h2), .navigation-personalization h2 { color: var(--text); }
 .navigation-personalization p { color: var(--muted); }
 [data-theme="light"] .favorites-dialog select { color-scheme: light; }
+
+/* Eclipse globe action uses the existing circular context-action control. */
+.solar-simulation-link .navigation-icon { width: 1rem; height: 1rem; }

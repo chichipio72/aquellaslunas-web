@@ -681,7 +681,7 @@ if (canUseSiteDebugTools() && (string) ($_REQUEST['location_debug'] ?? '') === '
                                     <p class="eclipse-visibility"><?= htmlspecialchars($visibilityLabel) ?></p>
                                     <?php if (!$isVisible): ?><p class="eclipse-badge" aria-label="Evento no visible desde la ubicación seleccionada">No visible</p><?php endif; ?>
                                 </button>
-                                <div class="event-actions"><?php renderAstronomyCalendarLink($calendarEvent, 'calendar-action--eclipse'); renderAstronomyStarMapLink(astronomyStarMapEventUrl($event, $location)); ?><?php renderAstronomyEventReadingLink($event); ?></div>
+                                <div class="event-actions"><?php renderSolarSimulationLink($event, true); renderAstronomyCalendarLink($calendarEvent, 'calendar-action--eclipse'); renderAstronomyStarMapLink(astronomyStarMapEventUrl($event, $location)); ?><?php renderAstronomyEventReadingLink($event); ?></div>
                                 <?php if ($showEventInfographicLinks && $infographicUrl !== null): ?><a class="event-infographic-link" href="<?= htmlspecialchars($infographicUrl, ENT_QUOTES, 'UTF-8') ?>">Crear infografía</a><?php endif; ?>
                                 <?php renderAstronomyEclipseDetailTemplate($event, $timezoneName, $locationLabel, astronomyCalendarPageUrl('eclipses.php'), null, $location); ?>
 

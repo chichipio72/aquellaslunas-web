@@ -73,6 +73,16 @@ def main() -> int:
     connection = mysql.connector.connect(**database_config())
     try:
         cursor = connection.cursor(dictionary=True)
+        def push_enabled() -> bool:
+            cursor.execute("SELECT valor FROM admin_configuracion_sitio WHERE clave = %s", ("notifications.web_push.enabled",))
+            row = cursor.fetchone()
+            # End the read snapshot so a later disable is visible before every send.
+            connection.commit()
+            return bool(row) and str(row["valor"]).strip().lower() in ("1", "true", "on", "yes", "si", "sí")
+
+        if not push_enabled():
+            print("Web Push deshabilitado globalmente; no se enviaron notificaciones.")
+            return 0
         query = "SELECT id, endpoint, p256dh, auth FROM web_push_subscriptions WHERE active = 1"
         parameters: tuple[Any, ...] = ()
         if args.id is not None:
@@ -88,6 +98,9 @@ def main() -> int:
         successes = 0
         failures = 0
         for subscription in subscriptions:
+            if not push_enabled():
+                print("Web Push deshabilitado globalmente; se detiene el envío.")
+                break
             subscription_id = int(subscription["id"])
             try:
                 webpush(

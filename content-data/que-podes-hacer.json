@@ -150,6 +150,7 @@
     },
     {
       "id": "notificaciones",
+      "requires_web_push": true,
       "title": "Avisos astronómicos",
       "icon": { "type": "moon_phase", "subtype": "waning_crescent" },
       "blocks": [
@@ -212,7 +213,7 @@
       "blocks": [
         { "type": "paragraph", "text": "Muchos eventos pueden agregarse directamente a tu calendario para que no tengas que acordarte de ellos." },
         { "type": "paragraph", "text": "Aquellas Lunas prepara la fecha, hora y descripción del evento para que puedas incorporarlo fácilmente a aplicaciones de calendario compatibles." },
-        { "type": "paragraph", "text": "Y para algunos fenómenos también podés utilizar los avisos astronómicos de la propia web." }
+        { "type": "paragraph", "requires_web_push": true, "text": "Y para algunos fenómenos también podés utilizar los avisos astronómicos de la propia web." }
       ],
       "action": { "kind": "link", "text": "Ver eventos para agendar", "url": "eventos.php" }
     },
@@ -222,7 +223,7 @@
       "title": "Llevá Aquellas Lunas con vos",
       "blocks": [
         { "type": "paragraph", "text": "Aquellas Lunas puede instalarse en dispositivos compatibles y utilizarse desde un icono como cualquier otra aplicación." },
-        { "type": "paragraph", "text": "Sigue siendo la misma web y se mantiene actualizada automáticamente, pero queda mucho más a mano para consultar el cielo o recibir avisos astronómicos desde el celular." }
+        { "type": "paragraph", "requires_web_push": true, "text": "Sigue siendo la misma web y se mantiene actualizada automáticamente, pero queda mucho más a mano para consultar el cielo o recibir avisos astronómicos desde el celular." }
       ],
       "action": { "kind": "install", "text": "Instalar Aquellas Lunas" }
     }

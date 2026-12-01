@@ -71,3 +71,14 @@ seoAssert(str_contains((string) $robots, 'Disallow: /astro/admin/'), 'robots.txt
 seoAssert(str_contains((string) $robots, 'Disallow: /astro/pruebas-visuales.php'), 'robots.txt no excluye la página de pruebas.');
 
 echo "SEO técnico: OK\n";
+
+$appPage = aquellasLunasSeoPage('App de astronomía', 'Una app gratuita.', '/app-android.php', 'webpage');
+$appPage['software_application'] = ['name' => 'Aquellas Lunas </script><script>alert(1)</script>', 'operatingSystem' => 'Android', 'isAccessibleForFree' => true, 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'USD']];
+ob_start(); renderSeoHead($appPage); $appHead = ob_get_clean();
+preg_match('#<script type="application/ld\+json">\s*(.*?)\s*</script>#s', $appHead, $appMatch);
+$appGraph = json_decode($appMatch[1], true, 512, JSON_THROW_ON_ERROR)['@graph'];
+seoAssert(count($appGraph) === 2 && $appGraph[0]['@type'] === 'WebPage' && $appGraph[1]['@type'] === 'SoftwareApplication', 'La página y la aplicación no comparten un grafo coherente.');
+seoAssert($appGraph[0]['mainEntity']['@id'] === $appGraph[1]['@id'], 'WebPage no apunta a la aplicación.');
+seoAssert($appGraph[1]['name'] === $appPage['software_application']['name'], 'El JSON-LD perdió datos al escaparlos.');
+seoAssert(!str_contains($appMatch[1], '</script>'), 'El JSON-LD permite cerrar su script con datos de texto.');
+echo "SoftwareApplication y escape JSON-LD: OK\n";

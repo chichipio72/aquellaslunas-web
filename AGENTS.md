@@ -280,6 +280,16 @@ El iframe, sus atributos de seguridad y su contenedor responsive pertenecen al
 renderer; no permitir que Markdown o datos editoriales controlen `sandbox`, permisos,
 HTML, tamaño arbitrario ni proveedores fuera de la allowlist.
 
+Los cuatro widgets de Aquellos Cielos admitidos por `shared-widgets/widget-contract.php`
+usan rutas exactas HTTPS `/widgets/{id}/` y parámetros tipados de versión 1.
+La fuente canónica está en `/srv/proyectos/aquelloscielos/packages/editorial-widgets/`;
+no editar su copia generada de forma independiente. El renderer web puede convertir
+las cuatro referencias históricas de ChichipiosBlog, pero la exportación heredada
+debe conservar su HTML. Los widgets nuevos tienen enlace de respaldo en el lector
+heredado. Los descriptores enriquecidos sólo se exportan al producto Cielos mediante
+`schema=2&widgets=1`: no añadirlos por defecto a schema1/schema2. Ocultar un widget
+del selector no debe desactivar URLs publicadas ni cambiar sus parámetros válidos.
+
 La medición GA4 de trivias es progresiva y nunca debe bloquear su interacción:
 `trivia_view` se deduplica por elemento visible, `trivia_answer` por primera respuesta
 y `trivia_article_click` no intercepta la navegación. Mantener los parámetros
@@ -1240,3 +1250,97 @@ Mediciones, límites y reversión de esta versión: `docs/latencia-motor/README.
 ## Componentes visuales compartidos (2026-11-15)
 
 Mapa/Worker, planificador, geometría de cámara y controlador lunar se mantienen en `/srv/proyectos/aquelloscielos/packages/astro-tools/src`. Las copias públicas y `includes/shared-tools/` son generadas por `tools/shared/distribute.py ac al cb` desde AC; no corregirlas por separado. Revisar `assets/shared/astro-tools-manifest.json` y hashes antes de publicar. Los adaptadores `mapa-estelar.php`, `planificador.php` y `fotografia.php` conservan shell, reloj, preferencias, perfil solar/lunar y contratos originales. No decidir perfiles por hostname, cambiar modelos ni introducir dependencias visuales hacia otro hosting. Distribuir Leaflet/Three.js/transitivas y licencias localmente. Procedimiento, pruebas y reversión: `docs/componentes-compartidos.md`.
+
+
+## Publicación editorial por producto (2026-11-21)
+
+`contenido_articulos_publicacion` separa publicación de visibilidad global y temas.
+Los artículos existentes se comparten con AL/AC sin tocar sus IDs. La exportación
+histórica conserva sus URLs y esquemas 1/2; `content-export-cielos.php` es la
+representación nueva, con revisión propia. Antes de registrar la migración, AL
+mantiene lectura heredada; después, perder la tabla o una asignación es un error,
+nunca un catálogo vacío ni acceso a artículos exclusivos de AC. No eliminar el
+registro de migración como reversión. Los temas `moon.*` y las reglas de eventos
+no se renumeran ni reinterpretan. Las ediciones actualizan bloques/opciones por
+identidades verificadas contra su padre; no volver al borrado/reinserción masiva.
+La migración es manual y exige respaldo privado antes de aplicarse. Ver
+`docs/editorial-products.md`. Las regresiones nuevas usan SQLite/MariaDB efímeras;
+no ejecutar las pruebas antiguas que escriben en WEB_DB compartida.
+
+Los formularios de publicación envían `products_present=1`: omitir campos nuevos
+en formularios antiguos conserva las asignaciones; desmarcar ambos con marcador
+las retira explícitamente. Nunca equiparar omisión heredada con retirada.
+La activación productiva y el cron AC están verificados en el informe de
+`/srv/proyectos/aquelloscielos/docs/despliegue/editorial-produccion-2026-11-21.md`;
+no afirmar que la app instalada/offline fue probada: sólo se verificaron contratos
+y sincronización HTTP.
+
+
+## Paquetes JSON y widgets (2026-11-22)
+
+El importador de altas conserva version1 y nunca sobrescribe artículos.
+`articulo.widgets` opcional admite sólo IDs y parámetros del contrato compartido;
+se convierte a las directivas embed existentes al final del Markdown, sin datos
+paralelos ni cambios del renderer/exportador Android. Omitir products en altas
+heredadas conserva publicación compartida; [] retira todos los productos.
+Los embeds Markdown inválidos conservan su advertencia histórica, no un rechazo
+nuevo. No ejecutar content-package-import.php contra WEB_DB compartida: escribe.
+Usar content-import-central.php con SQLite aislada. Formato completo, defaults y
+ejemplo: docs/content-import-json.md.
+
+## Geometrías solares precalculadas ALSG
+
+Web y distribución Android comparten `includes/solar-geometry-catalog.php` y los
+paquetes originales de `storage/solar-eclipses/`, identificados por UUID/event_key
+del catálogo existente. No derivar IDs de fechas ni recalcular geometrías al servir.
+Validar manifiesto general, identidad y hashes; mantener storage bloqueado y PHP
+con permisos de lectura mínimos. `android/v1/solar-eclipses.php` entrega el gzip
+como `application/gzip` sin Content-Encoding ni recompresión, con ETag por recurso.
+El próximo eclipse de esta API es el próximo máximo global dentro de 1900–2050,
+sin filtros locales. Contrato y despliegue: `docs/solar-geometries-api.md`.
+Los visores bajo `local-tools/` siguen exclusivos de APP_ENV=local y fuera del
+despliegue. La iluminación por eje Besseliano es una aproximación explícita de
+presentación; no confundirla con una efeméride solar certificada ni corregir datos.
+
+La simulación solar dedicada se monta en `eclipse-simulacion.php`, desde las fichas
+existentes, sin selector público. Comparte plantilla en
+`includes/solar-eclipse-simulation-view.php`, renderer/decodificador en
+`assets/js/solar-eclipse/` y estilos en `assets/css/solar-eclipse-simulation.css`
+con el laboratorio; no mantener un segundo motor gráfico bajo `local-tools/`.
+Las fichas sólo consultan disponibilidad: no precargar geometrías ni Three.js.
+Para fuentes web sin UUID/event_key, la asociación de presentación en
+`includes/solar-eclipse-simulation.php` recupera el UUID existente mediante una
+coincidencia única de fecha global UTC y tipo cuando está disponible; nunca
+sintetiza un ID ni usa la fecha local. El regreso conserva filtros de Eclipses
+validados y reabre su ficha por UUID; no aceptar destinos externos.
+
+
+La publicación productiva ALSG usa una transferencia separada y reanudable de
+manifiestos/gzip hacia preparación privada, verificación SHA-256 completa y
+rename; no quitar la exclusión global de storage ni usar el mirror general para
+publicar el catálogo. Activar enlaces públicos sólo después de verificar datos,
+API y decodificación. Cuando PHP y FTP comparten propietario, el catálogo activo
+puede sellarse con archivos 0400/directorios 0500; verificar identidad antes de
+reproducir esos permisos. Mantener respaldo de los archivos públicos y una
+reversión dirigida, sin SQL ni borrado del catálogo como efecto colateral.
+Cloudflare puede debilitar ETag de JSON y omitir Content-Length; guardar el ETag
+opaco y comprobar 304. El recurso ALSG gzip debe conservar bytes/hash y ausencia
+de Content-Encoding. Informe y reversión de la publicación inicial:
+`docs/despliegue-eclipses-3d-2026-11-26.md`.
+
+## Visibilidad geográfica lunar 3D
+
+`eclipse-simulacion.php` integra también eclipses lunares por selección
+`lunar-AAAA-MM-DD` del máximo global UTC, validada contra el motor; no es un UUID
+ALSG. Contactos y vectores Sol/Luna se calculan al abrir la vista mediante
+`includes/lunar-eclipse-simulation.php`, reutilizando el motor PHP. Las zonas
+acumuladas se construyen dinámicamente en cliente y permanecen fijas, con prioridad
+excluyente totalidad, parcialidad sin totalidad y sólo penumbra. No persistir
+polígonos ni reutilizar la noche solar como máscara lunar. El horizonte instantáneo
+usa el centro lunar con paralaje sobre WGS84 a nivel del mar; se distingue de la
+ficha local que incluye limbo/refracción. Globo, controles y plantilla se comparten
+con el solar, cuya API y paquetes ALSG continúan independientes y precalculados.
+Los accesos de ambos tipos usan el globo con `context-action`, sin texto visible,
+con tooltip y descripción accesible «Simulación 3D», independientemente de su
+visibilidad local. No precargar el renderer o datos al listar eventos. Detalle y
+límites: `docs/eclipse-lunar-visibilidad-3d.md`.

@@ -172,6 +172,7 @@ $allowed = $selected !== null ? astronomyPushAllowedPlaceholders((string) $selec
 <body class="store-admin">
 <?php renderStoreAdminNavigation('notification_types', 'Tipos de notificación'); ?>
 <main class="store-admin-main notification-types-admin">
+    <?php renderAstronomyWebPushAdminAvailability(); ?>
     <?php if ($errors !== []): ?><section class="store-admin-alert" role="alert"><strong>No se pudo completar la operación</strong><ul><?php foreach ($errors as $error): ?><li><?= notificationTypeAdminHtml($error) ?></li><?php endforeach; ?></ul></section><?php endif; ?>
     <?php if ($success !== ''): ?><section class="store-admin-success" role="status"><strong><?= notificationTypeAdminHtml($success) ?></strong></section><?php endif; ?>
 

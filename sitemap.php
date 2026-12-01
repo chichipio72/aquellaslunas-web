@@ -28,6 +28,7 @@ function aquellasLunasSitemapEntries(array $catalog): array
         '/que-podes-hacer.php',
         '/fuentes-y-creditos.php',
         '/acerca-del-sitio.php',
+        '/app-android.php',
         '/contenidos.php',
     ];
     $entries = [];

@@ -5,9 +5,9 @@ require_once __DIR__ . '/../includes/content-export.php';
 function exportAssert(bool $ok, string $message): void { if (!$ok) { throw new RuntimeException($message); } }
 
 // These tests NEVER call getWebDatabaseConnection(). No shared or production writes.
-function exportFixtureDatabase(): PDO
+function exportFixtureDatabase(string $class = PDO::class): PDO
 {
-    $db = new PDO('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
+    $db = new $class('sqlite::memory:', null, null, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]);
     $db->sqliteCreateFunction('DATE_FORMAT', static fn(string $date, string $format): string => $date, 2);
     $db->exec('CREATE TABLE contenido_articulos (id INTEGER PRIMARY KEY,slug TEXT,version INTEGER,visible INTEGER,titulo TEXT,resumen TEXT,markdown TEXT,imagen_principal TEXT,actualizado_en TEXT);
         CREATE TABLE contenido_articulos_palabras_clave (articulo_id INTEGER,palabra_clave TEXT,orden INTEGER);
@@ -23,6 +23,8 @@ function exportFixtureDatabase(): PDO
         INSERT INTO contenido_trivias VALUES(11,1,'quiz-luna','¿Pregunta simulada?',NULL,1,0);
         INSERT INTO contenido_trivia_opciones VALUES(101,11,'Correcta',1,'Explicación completa',0),(102,11,'Incorrecta',0,'También conserva este texto',1);
         INSERT INTO contenido_sabias_que VALUES(21,1,'dato-luna','¿Sabías que?','Detalle completo de prueba',NULL,1,0);");
+    $db->exec('CREATE TABLE contenido_articulos_publicacion (articulo_id INTEGER PRIMARY KEY,aquellas_lunas INTEGER,aquellos_cielos INTEGER)');
+    $db->exec('INSERT INTO contenido_articulos_publicacion SELECT id,1,1 FROM contenido_articulos');
     return $db;
 }
 

@@ -15,6 +15,10 @@ function astronomyPushDeviceResponse(int $status, array $payload): never
     exit;
 }
 
+if (!astronomyWebPushEnabled()) {
+    astronomyPushDeviceResponse(503, ['ok' => false, 'code' => 'web_push_disabled', 'message' => 'Las notificaciones no están disponibles temporalmente.']);
+}
+
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
     header('Allow: POST');
     astronomyPushDeviceResponse(405, ['ok' => false, 'code' => 'method_not_allowed', 'message' => 'Método no permitido.']);

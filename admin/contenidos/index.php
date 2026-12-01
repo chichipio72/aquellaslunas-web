@@ -159,6 +159,7 @@ function renderEditorTrivia(array $trivia, int $index, array $errors, array $gal
     $correct = editorTriviaCorrectIndex($trivia);
     ?>
     <fieldset id="trivia-editor-<?= $index ?>" class="editor-block" data-trivia-block data-item-editor="<?= $index ?>"<?= $index === 0 ? '' : ' hidden' ?>>
+        <input type="hidden" name="trivias[<?= $index ?>][_database_id]" value="<?= (int)($trivia['_database_id'] ?? 0) ?>">
         <legend>Trivia <span data-block-number><?= $index + 1 ?></span></legend>
         <div class="editor-grid">
             <label>ID<input name="trivias[<?= $index ?>][id]" value="<?= editorHtml($trivia['id'] ?? '') ?>" required><?php editorFieldErrors($errors, 'trivias.' . $index . '.id'); ?></label>
@@ -169,6 +170,7 @@ function renderEditorTrivia(array $trivia, int $index, array $errors, array $gal
         <div class="editor-options" data-options>
             <?php foreach (array_values(is_array($trivia['opciones'] ?? null) ? $trivia['opciones'] : []) as $optionIndex => $option): ?>
             <div class="editor-option" data-option>
+                <input type="hidden" name="trivias[<?= $index ?>][opciones][<?= $optionIndex ?>][_database_id]" value="<?= (int)($option['_database_id'] ?? 0) ?>">
                 <label class="editor-correct"><input type="radio" name="trivias[<?= $index ?>][correct_option]" value="<?= $optionIndex ?>"<?= $correct === $optionIndex ? ' checked' : '' ?>> Correcta</label>
                 <label>Opción<input name="trivias[<?= $index ?>][opciones][<?= $optionIndex ?>][texto]" value="<?= editorHtml($option['texto'] ?? '') ?>" required></label>
                 <button class="editor-button editor-button--quiet" type="button" data-remove-option>Quitar</button>
@@ -187,6 +189,7 @@ function renderEditorFact(array $fact, int $index, array $errors, array $gallery
 {
     ?>
     <fieldset id="fact-editor-<?= $index ?>" class="editor-block" data-fact-block data-item-editor="<?= $index ?>"<?= $index === 0 ? '' : ' hidden' ?>>
+        <input type="hidden" name="sabias_que[<?= $index ?>][_database_id]" value="<?= (int)($fact['_database_id'] ?? 0) ?>">
         <legend>“Sabías que…” <span data-block-number><?= $index + 1 ?></span></legend>
         <div class="editor-grid">
             <label>ID<input name="sabias_que[<?= $index ?>][id]" value="<?= editorHtml($fact['id'] ?? '') ?>" required><?php editorFieldErrors($errors, 'sabias_que.' . $index . '.id'); ?></label>
@@ -217,6 +220,7 @@ $reviewPreview = null;
 
 $dbArticles = [];
 $dbArticleDiagnostics = [];
+$dbArticleProducts = [];
 $dbGlobalWarnings = [];
 $dbConnection = null;
 
@@ -224,8 +228,9 @@ try {
     $dbConnection = getWebDatabaseConnection();
     $dbArticles = contentEditorDbListArticles($dbConnection);
     $dbGlobalWarnings = contentEditorDbGlobalWarnings($dbConnection);
+    $publicationMap = astronomyContentPublicationMap($dbConnection);
     foreach ($dbArticles as $dbArticle) {
-        $loaded = contentEditorDbLoadArticleRaw($dbConnection, $dbArticle['slug']);
+        $loaded = contentEditorDbLoadArticleRaw($dbConnection, $dbArticle['slug'], $publicationMap);
         if ($loaded === null) {
             $dbArticleDiagnostics[$dbArticle['slug']] = [
                 astronomyContentError('mysql', 'No se pudo cargar el artículo desde MySQL.'),
@@ -233,6 +238,7 @@ try {
             continue;
         }
         $dbArticleDiagnostics[$dbArticle['slug']] = $loaded['warnings'];
+        $dbArticleProducts[$dbArticle['slug']] = $loaded['raw']['products'] ?? array_keys(astronomyContentProducts());
     }
 } catch (Throwable $exception) {
     $errors[] = astronomyContentError(
@@ -420,6 +426,19 @@ $editing = ($action === 'edit' && $slug !== '') || $action === 'new';
 $importing = $action === 'import';
 $reviewing = $action === 'review_import';
 $isNewArticle = $action === 'new';
+$listQuery = astronomyContentSearchLimitQuery(is_string($_GET['q'] ?? null) ? $_GET['q'] : '');
+$listProduct = is_string($_GET['product'] ?? null) && isset(astronomyContentProducts()[$_GET['product']]) ? $_GET['product'] : '';
+$listVisibility = is_string($_GET['visibility_filter'] ?? null) && in_array($_GET['visibility_filter'], ['visible', 'hidden'], true) ? $_GET['visibility_filter'] : '';
+$listTerms = preg_split('/[^\p{L}\p{N}]+/u', astronomyContentSearchNormalize($listQuery), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+$filteredArticles = array_values(array_filter($dbArticles, static function (array $article) use ($listTerms, $listQuery, $listProduct, $listVisibility, $dbArticleProducts): bool {
+    if ($listProduct !== '' && !in_array($listProduct, $dbArticleProducts[$article['slug']] ?? [], true)) return false;
+    if ($listVisibility !== '' && $article['visible'] !== ($listVisibility === 'visible')) return false;
+    if ($listQuery !== '' && $listTerms === []) return false;
+    $text = astronomyContentSearchNormalize($article['titulo'] . ' ' . $article['slug']);
+    foreach ($listTerms as $term) if (!str_contains($text, $term)) return false;
+    return true;
+}));
+
 $editorImageGallery = contentEditorImageGallery();
 $saveFailed = $_SERVER['REQUEST_METHOD'] === 'POST' && $errors !== [];
 $tabErrorCounts = editorTabErrorCounts($errors);
@@ -479,17 +498,30 @@ $tabErrorCounts = editorTabErrorCounts($errors);
     <?php if ($errors !== []): ?>
         <p class="editor-title-note">No se muestra el listado porque la consulta a MySQL falló.</p>
     <?php else: ?>
+    <form class="editor-panel editor-form editor-list-filters" method="get" action="index.php" role="search" aria-label="Buscar artículos">
+        <div class="editor-list-filters__fields">
+            <div class="editor-list-filter"><label for="editor-list-query">Buscar artículos</label><input id="editor-list-query" type="search" name="q" value="<?= editorHtml($listQuery) ?>" placeholder="Título o slug" maxlength="120"></div>
+            <div class="editor-list-filter"><label for="editor-list-product">Producto</label><select id="editor-list-product" name="product"><option value="">Todos los productos</option><?php foreach (astronomyContentProducts() as $productId => $productLabel): ?><option value="<?= editorHtml($productId) ?>"<?= $listProduct === $productId ? ' selected' : '' ?>><?= editorHtml($productLabel) ?></option><?php endforeach; ?></select></div>
+            <div class="editor-list-filter"><label for="editor-list-visibility">Visibilidad</label><select id="editor-list-visibility" name="visibility_filter"><option value="">Visibles y ocultos</option><option value="visible"<?= $listVisibility === 'visible' ? ' selected' : '' ?>>Visibles</option><option value="hidden"<?= $listVisibility === 'hidden' ? ' selected' : '' ?>>Ocultos</option></select></div>
+            <div class="editor-heading__actions"><button class="editor-button editor-button--primary" type="submit">Filtrar</button><a class="editor-button editor-button--quiet" href="index.php">Limpiar</a></div>
+        </div>
+        <p class="editor-list-filters__count" role="status">Mostrando <?= count($filteredArticles) ?> de <?= count($dbArticles) ?> artículos.</p>
+    </form>
     <div class="editor-table-wrap">
         <table class="editor-table">
-            <thead><tr><th>Slug</th><th>Título</th><th>Visibilidad</th><th>Imagen principal</th><th>Estado</th><th>Trivias</th><th>Sabías que</th><th>Actualizado</th><th></th><th></th></tr></thead>
+            <thead><tr><th>Slug</th><th>Título</th><th>Visibilidad</th><th>Productos</th><th>Imagen principal</th><th>Estado</th><th>Trivias</th><th>Sabías que</th><th>Actualizado</th><th></th><th></th></tr></thead>
             <tbody>
-            <?php foreach ($dbArticles as $article): ?>
+            <?php foreach ($filteredArticles as $article): ?>
                 <?php
                 $articleWarnings = $dbArticleDiagnostics[$article['slug']] ?? [];
                 $state = $articleWarnings === [] ? 'valid' : 'warning';
                 $canReadArticle = true;
                 $articleTitle = (string) ($article['titulo'] ?? 'No disponible');
-                $articleReadUrl = '../../' . ltrim(astronomyContentArticleUrl((string) $article['slug']), '/');
+                $articleProducts = $dbArticleProducts[$article['slug']] ?? [];
+                $articleReadUrl = in_array(CONTENT_PRODUCT_LUNAS,$articleProducts,true)
+                    ? '../../' . ltrim(astronomyContentArticleUrl((string)$article['slug']), '/')
+                    : 'https://aquelloscielos.com.ar/contenido.php?slug=' . rawurlencode($article['slug']);
+                $canReadArticle = $articleProducts !== [];
                 ?>
                 <tr>
                     <td><code><?= editorHtml($article['slug']) ?></code></td>
@@ -510,6 +542,7 @@ $tabErrorCounts = editorTabErrorCounts($errors);
                             <button class="editor-visibility-toggle<?= $article['visible'] ? ' is-visible' : ' is-hidden' ?>" type="submit" aria-label="<?= $article['visible'] ? 'Ocultar' : 'Hacer visible' ?> <?= editorHtml($articleTitle) ?>"><?= $article['visible'] ? 'Visible' : 'Oculto' ?></button>
                         </form>
                     </td>
+                    <td><?= editorHtml(implode(', ', array_map(static fn($id) => astronomyContentProducts()[$id], $articleProducts))) ?></td>
                     <td><span class="editor-image-status<?= $article['has_main_image'] ? ' has-image' : '' ?>"><?= $article['has_main_image'] ? 'Sí' : 'No' ?></span></td>
                     <td><span class="editor-status editor-status--<?= $state ?>"><?php if ($state === 'warning'): ?>Con advertencias · <?= count($articleWarnings) ?> advertencia<?= count($articleWarnings) === 1 ? '' : 's' ?><?php else: ?>Válido<?php endif; ?></span></td>
                     <td><?= (int) $article['trivias_count'] ?></td>
@@ -518,8 +551,9 @@ $tabErrorCounts = editorTabErrorCounts($errors);
                     <td class="editor-action-cell"><a class="editor-link" href="index.php?action=edit&amp;slug=<?= rawurlencode($article['slug']) ?>">Editar</a></td>
                     <td class="editor-action-cell"><button class="editor-link editor-copy-content" type="button" data-copy-content-url="index.php?action=export&amp;slug=<?= rawurlencode($article['slug']) ?>" data-copy-content-title="<?= editorHtml($articleTitle) ?>">Copiar JSON</button></td>
                 </tr>
-                <?php if ($articleWarnings !== []): ?><tr class="editor-diagnostic-row"><td colspan="10"><ul><?php foreach ($articleWarnings as $warning): ?><li><code><?= editorHtml($warning['field']) ?></code>: <?= editorHtml($warning['message']) ?></li><?php endforeach; ?></ul></td></tr><?php endif; ?>
+                <?php if ($articleWarnings !== []): ?><tr class="editor-diagnostic-row"><td colspan="11"><ul><?php foreach ($articleWarnings as $warning): ?><li><code><?= editorHtml($warning['field']) ?></code>: <?= editorHtml($warning['message']) ?></li><?php endforeach; ?></ul></td></tr><?php endif; ?>
             <?php endforeach; ?>
+            <?php if ($filteredArticles === []): ?><tr><td colspan="11">No hay artículos que coincidan con los filtros.</td></tr><?php endif; ?>
             </tbody>
         </table>
     </div>
@@ -532,7 +566,7 @@ $tabErrorCounts = editorTabErrorCounts($errors);
     </div>
     <section class="editor-panel editor-import-help">
         <h3>Actualización limitada y segura</h3>
-        <p>El slug sólo identifica artículos existentes. Título, resumen y visibilidad son contexto de lectura; la importación puede reemplazar <code>palabras_clave</code>, <code>relaciones</code> y, opcionalmente, <code>topics</code> (identificadores del catálogo de temas). Si se omite <code>topics</code>, conserva las asignaciones actuales. No se crearán artículos para slugs inexistentes.</p>
+        <p>El slug sólo identifica artículos existentes. Título, resumen y visibilidad son contexto de lectura; la importación puede reemplazar <code>palabras_clave</code>, <code>relaciones</code> y, opcionalmente, <code>topics</code> (identificadores del catálogo de temas). Si se omite <code>topics</code>, conserva las asignaciones actuales. <code>products</code> es también opcional: al omitirlo conserva los productos; una lista vacía retira la publicación en ambos. No se crearán artículos para slugs inexistentes.</p>
     </section>
     <form class="editor-form editor-import-form" method="post" enctype="multipart/form-data">
         <input type="hidden" name="csrf_token" value="<?= editorHtml(contentEditorCsrfToken()) ?>">
@@ -559,7 +593,7 @@ $tabErrorCounts = editorTabErrorCounts($errors);
                 <div><dt>Relaciones</dt><dd>+<?= (int) $summary['relaciones_agregadas'] ?> / −<?= (int) $summary['relaciones_eliminadas'] ?></dd></div>
             </dl>
             <?php if ($summary['slugs_inexistentes'] !== []): ?><p><strong>No se crearán:</strong> <?= editorHtml(implode(', ', $summary['slugs_inexistentes'])) ?></p><?php endif; ?>
-            <?php if ($reviewPreview['changes'] !== []): ?><ul class="editor-review-changes"><?php foreach ($reviewPreview['changes'] as $change): ?><li><code><?= editorHtml($change['slug']) ?></code>: palabras +<?= count($change['palabras_agregadas']) ?>/−<?= count($change['palabras_eliminadas']) ?>; relaciones +<?= count($change['relaciones_agregadas']) ?>/−<?= count($change['relaciones_eliminadas']) ?>; temas +<?= count($change['topics_agregados']) ?>/−<?= count($change['topics_eliminados']) ?></li><?php endforeach; ?></ul><?php endif; ?>
+            <?php if ($reviewPreview['changes'] !== []): ?><ul class="editor-review-changes"><?php foreach ($reviewPreview['changes'] as $change): ?><li><code><?= editorHtml($change['slug']) ?></code>: palabras +<?= count($change['palabras_agregadas']) ?>/−<?= count($change['palabras_eliminadas']) ?>; relaciones +<?= count($change['relaciones_agregadas']) ?>/−<?= count($change['relaciones_eliminadas']) ?>; temas +<?= count($change['topics_agregados']) ?>/−<?= count($change['topics_eliminados']) ?>; productos +<?= count($change['products_agregados']) ?>/−<?= count($change['products_eliminados']) ?></li><?php endforeach; ?></ul><?php endif; ?>
             <p class="editor-title-note">Todavía no se modificó MySQL. Usá “Confirmar y aplicar” para guardar estos cambios.</p>
         </section>
     <?php endif; ?>
@@ -570,7 +604,7 @@ $tabErrorCounts = editorTabErrorCounts($errors);
     </div>
     <section class="editor-panel editor-import-help">
         <h3>Paquete editorial versionado</h3>
-        <p>La operación crea un artículo nuevo junto con todas sus trivias y tarjetas “Sabías que…”. Nunca reemplaza contenido existente.</p>
+        <p>La operación crea un artículo nuevo junto con todas sus trivias y tarjetas “Sabías que…”. Nunca reemplaza contenido existente. El formato conserva la versión 1: products y topics son opcionales; omitir products publica en ambos sitios. Los widgets pueden insertarse en el Markdown o declararse en articulo.widgets para agregarlos al final.</p>
     </section>
     <form class="editor-form editor-import-form" method="post" data-package-import>
         <input type="hidden" name="csrf_token" value="<?= editorHtml(contentEditorCsrfToken()) ?>">
@@ -579,6 +613,7 @@ $tabErrorCounts = editorTabErrorCounts($errors);
         <textarea id="package-json" name="package_json" rows="30" spellcheck="false" data-package-json required><?= editorHtml($importJson) ?></textarea>
         <div class="editor-import-actions">
             <button class="editor-button editor-button--quiet" type="button" data-copy-package-example>Copiar ejemplo</button>
+            <button class="editor-button editor-button--quiet" type="button" data-copy-package-cielos-example>Copiar ejemplo exclusivo de Cielos con widget</button>
             <button class="editor-button editor-button--quiet" type="submit" name="package_action" value="validate">Validar</button>
             <button class="editor-button editor-button--primary" type="submit" name="package_action" value="import"<?= is_array($importValidation) && ($importValidation['valid'] ?? false) ? '' : ' disabled' ?>>Importar</button>
         </div>
@@ -591,6 +626,9 @@ $tabErrorCounts = editorTabErrorCounts($errors);
             <dl>
                 <div><dt>Slug</dt><dd><code><?= editorHtml($summary['slug']) ?></code></dd></div>
                 <div><dt>Título</dt><dd><?= editorHtml($summary['titulo']) ?></dd></div>
+                <div><dt>Publicación</dt><dd><?= editorHtml(implode(', ', $summary['products'])) ?: 'Ningún producto' ?></dd></div>
+                <div><dt>Temas</dt><dd><?= editorHtml(implode(', ', $summary['topics'])) ?: 'Sin temas' ?></dd></div>
+                <div><dt>Widgets</dt><dd><?= (int) $summary['widgets'] ?></dd></div>
                 <div><dt>Palabras clave</dt><dd><?= (int) $summary['palabras_clave'] ?></dd></div>
                 <div><dt>Relaciones</dt><dd><?= (int) $summary['relaciones'] ?></dd></div>
                 <div><dt>Trivias</dt><dd><?= (int) $summary['trivias'] ?></dd></div>
@@ -598,6 +636,8 @@ $tabErrorCounts = editorTabErrorCounts($errors);
             </dl>
         </section>
     <?php endif; ?>
+    <?php if (!empty($importValidation['summary']['warnings'])): ?><section class="editor-panel"><h3>Advertencias de contenido</h3><ul><?php foreach ($importValidation['summary']['warnings'] as $warning): ?><li><?= editorHtml($warning['field'].': '.$warning['message']) ?></li><?php endforeach; ?></ul></section><?php endif; ?>
+    <script type="application/json" data-package-cielos-example><?= str_replace('</', '<\/', json_encode(contentEditorPackageCielosExample(), JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR)) ?></script>
     <script type="application/json" data-package-example><?= str_replace('</', '<\/', contentEditorPackageExampleJson()) ?></script>
 <?php else: ?>
     <div class="editor-heading">
@@ -681,6 +721,14 @@ $tabErrorCounts = editorTabErrorCounts($errors);
                 <label>Resumen<textarea name="resumen" rows="3" required><?= editorHtml($raw['resumen'] ?? '') ?></textarea><?php editorFieldErrors($errors, 'resumen'); ?></label>
                 <label>Palabras clave <small>Una por línea</small><textarea name="palabras_clave" rows="6"><?= editorHtml(implode("\n", is_array($raw['palabras_clave'] ?? null) ? $raw['palabras_clave'] : [])) ?></textarea></label>
             </div>
+            <fieldset class="editor-topics"><legend>Publicación por producto</legend>
+                <input type="hidden" name="products_present" value="1">
+                <p>La visibilidad global y la de cada trivia o curiosidad siguen siendo necesarias para publicar.</p>
+                <?php editorFieldErrors($errors, 'products'); ?>
+                <?php foreach (astronomyContentProducts() as $productId => $productLabel): ?>
+                    <label class="editor-check"><input type="checkbox" name="products[]" value="<?= editorHtml($productId) ?>"<?= in_array($productId, $raw['products'] ?? array_keys(astronomyContentProducts()), true) ? ' checked' : '' ?>> <?= editorHtml($productLabel) ?></label>
+                <?php endforeach; ?>
+            </fieldset>
             <fieldset class="editor-topics"><legend>Temas educativos</legend>
                 <p>Seleccioná todos los temas que explica este artículo.</p>
                 <?php editorFieldErrors($errors, 'topics'); ?>

@@ -100,6 +100,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $errors[] = 'No hay conexión disponible para realizar el envío.';
     } else {
         try {
+            astronomyWebPushRequireEnabled($connection);
             $subscriptionId = null;
             if ($selectedDestination !== 'all') {
                 $validatedId = filter_var($selectedDestination, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -224,6 +225,7 @@ $activeRows = array_values(array_filter($allRows, static fn(array $row): bool =>
 <body class="store-admin">
 <?php renderStoreAdminNavigation('notifications', 'Suscripciones'); ?>
 <main class="store-admin-main push-test-admin" data-live-admin-status data-status-kind="subscriptions" data-status-url="api/suscripciones.php<?= $search !== '' ? '?q=' . rawurlencode($search) : '' ?>">
+    <?php renderAstronomyWebPushAdminAvailability(); ?>
     <?php if ($errors !== []): ?><section class="store-admin-alert" role="alert"><strong>No se pudo completar todo</strong><ul><?php foreach (array_unique($errors) as $error): ?><li><?= pushAdminHtml($error) ?></li><?php endforeach; ?></ul></section><?php endif; ?>
     <?php if ($sendResult !== null): ?>
     <section class="store-admin-success push-admin__result" role="status">
@@ -243,7 +245,7 @@ $activeRows = array_values(array_filter($allRows, static fn(array $row): bool =>
             <div><dt>Suscripción</dt><dd data-push-subscription><?= $publicConfig !== null ? 'Comprobando…' : 'Sin configurar' ?></dd></div>
         </dl>
         <div class="push-test-admin__device-actions">
-            <button type="button" class="button button-primary" data-push-action<?= $publicConfig === null ? ' disabled' : '' ?>>Activar notificaciones en este dispositivo</button>
+            <button type="button" class="button button-primary" data-push-action<?= $publicConfig === null || !astronomyWebPushEnabled() ? ' disabled' : '' ?>>Activar notificaciones en este dispositivo</button>
             <button type="button" class="button compact-secondary-button" data-push-deactivate<?= $publicConfig === null ? ' disabled' : '' ?>>Desactivar notificaciones</button>
         </div>
         <p class="push-test-admin__device-message" role="status" aria-live="polite" data-push-status></p>
@@ -259,7 +261,7 @@ $activeRows = array_values(array_filter($allRows, static fn(array $row): bool =>
             <label class="push-test-admin__field push-test-admin__field--full">Mensaje<textarea name="body" maxlength="500" rows="3" required><?= pushAdminHtml($body) ?></textarea></label>
             <div class="push-test-admin__send-row">
                 <label class="push-test-admin__field">URL a abrir<input type="text" name="target_url" maxlength="2048" value="<?= pushAdminHtml($targetUrl) ?>" required><small><code>./</code> abre la portada de Aquellas Lunas, también bajo <code>/astro/</code>.</small></label>
-                <button type="submit" class="button button-primary push-test-admin__send-button"<?= !$serverConfigAvailable || $activeRows === [] ? ' disabled' : '' ?>>Enviar notificación</button>
+                <button type="submit" class="button button-primary push-test-admin__send-button"<?= !$serverConfigAvailable || $activeRows === [] || !astronomyWebPushEnabled() ? ' disabled' : '' ?>>Enviar notificación</button>
             </div>
         </form>
     </section>

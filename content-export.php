@@ -19,7 +19,14 @@ try {
         echo '{"error":"Versión de catálogo no soportada"}';
         exit;
     }
-    $snapshot = astronomyContentExportRead(getWebDatabaseConnection(), isContentEnabled(), (int) $schema);
+    $product = defined('ASTRONOMY_CONTENT_EXPORT_PRODUCT') ? ASTRONOMY_CONTENT_EXPORT_PRODUCT : CONTENT_PRODUCT_LUNAS;
+    $withWidgets=isset($_GET['widgets']);
+    if($withWidgets&&($_GET['widgets']!=='1'||$product!==CONTENT_PRODUCT_CIELOS||$schema!=='2')){
+        http_response_code(400);header('Content-Type: application/json; charset=utf-8');header('Cache-Control: no-store');echo '{"error":"Perfil de widgets no soportado"}';exit;
+    }
+    $snapshot = astronomyContentExportRead(getWebDatabaseConnection(), isContentEnabled(), (int) $schema, $product, $withWidgets);
+    // Validate before HEAD/304 too: an invalid snapshot must never be acknowledged.
+    astronomyContentExportData($snapshot);
     $revision = astronomyContentExportRevision($snapshot);
     header('Content-Type: application/json; charset=utf-8');
     header('X-Content-Type-Options: nosniff');

@@ -8,6 +8,11 @@ if (PHP_SAPI !== 'cli') {
 }
 
 require_once dirname(__DIR__) . '/includes/web-push-moonrise.php';
+if (!astronomyWebPushEnabled(getWebDatabaseConnection())) {
+    fwrite(STDOUT, "Web Push deshabilitado: recordatorio lunar omitido.\n");
+    exit(0);
+}
+
 
 function moonriseReminderOutput(string $message): void
 {
@@ -48,6 +53,7 @@ try {
         $eventDescription = 'Salida ' . $event['event_local']->format('Y-m-d H:i:s T')
             . '; aviso nominal ' . $event['notification_utc']->setTimezone($nowLocal->getTimezone())->format('Y-m-d H:i:s T') . '.';
         moonriseReminderOutput($eventDescription);
+        if ($event['event_utc'] <= $nowUtc || (($resumed = astronomyWebPushResumedAt($connection)) !== null && $event['notification_utc'] <= $resumed)) continue;
         if (!astronomyMoonrisePushIsDue($event['notification_utc'], $nowUtc)) {
             moonriseReminderOutput('Decisión: omitida por estar fuera de la ventana retrospectiva de ' . MOONRISE_PUSH_LOOKBACK_MINUTES . ' minutos.');
             continue;

@@ -3,6 +3,9 @@
 require_once __DIR__ . '/../../includes/content-system.php';
 require_once __DIR__ . '/../../includes/web-database.php';
 
+require_once __DIR__ . '/identity-core.php';
+require_once __DIR__ . '/package-widgets.php';
+
 const CONTENT_EDITOR_CSRF_KEY = 'content_editor_csrf';
 const CONTENT_PACKAGE_FORMAT_VERSION = 1;
 const CONTENT_REVIEW_FORMAT_VERSION = 1;
@@ -21,6 +24,7 @@ function contentEditorDbReviewExport(PDO $connection): array
     $relations = $connection->prepare(
         'SELECT slug_relacionado FROM contenido_articulos_relaciones WHERE articulo_id = :id ORDER BY orden ASC, slug_relacionado ASC'
     );
+    $publicationMap = astronomyContentPublicationMap($connection);
     $articles = [];
     foreach ($statement as $row) {
         $articleId = (int) $row['id'];
@@ -31,6 +35,7 @@ function contentEditorDbReviewExport(PDO $connection): array
             'titulo' => (string) $row['titulo'],
             'visible' => (int) $row['visible'] === 1,
             'resumen' => (string) $row['resumen'],
+            'products' => ($publicationMap === null ? array_keys(astronomyContentProducts()) : $publicationMap[$articleId]),
             'topics' => astronomyContentDbTopics($connection, $articleId),
             'palabras_clave' => array_map('strval', $words->fetchAll(PDO::FETCH_COLUMN)),
             'relaciones' => array_map('strval', $relations->fetchAll(PDO::FETCH_COLUMN)),
@@ -132,7 +137,7 @@ function contentEditorDbPreviewReview(PDO $connection, string $json): array
     foreach (contentEditorDbReviewExport($connection)['articulos'] as $article) {
         $catalog[$article['slug']] = $article;
     }
-    $allowed = ['slug', 'titulo', 'visible', 'resumen', 'palabras_clave', 'relaciones', 'topics'];
+    $allowed = ['slug', 'titulo', 'visible', 'resumen', 'palabras_clave', 'relaciones', 'topics', 'products'];
     $seenSlugs = [];
     $changes = [];
     $missing = [];
@@ -190,12 +195,17 @@ function contentEditorDbPreviewReview(PDO $connection, string $json): array
             continue;
         }
         $current = $catalog[$slug];
+        $newProducts = $article['products'] ?? $current['products'];
+        if (array_key_exists('products', $article) && !astronomyContentProductsValid($article['products'])) {
+            $errors[] = astronomyContentError($field . '.products', 'Productos de publicación inválidos.');
+            continue;
+        }
         $newTopics = $article['topics'] ?? $current['topics'];
         if (array_key_exists('topics', $article) && !astronomyContentTopicsValid($article['topics'])) {
             $errors[] = astronomyContentError($field . '.topics', 'Debe ser una lista de identificadores únicos del catálogo de temas.');
             continue;
         }
-        if ($current['palabras_clave'] === $newWords && $current['relaciones'] === $newRelations && $current['topics'] === $newTopics) {
+        if ($current['palabras_clave'] === $newWords && $current['relaciones'] === $newRelations && $current['topics'] === $newTopics && $current['products'] === $newProducts) {
             $unchanged++;
             continue;
         }
@@ -210,6 +220,9 @@ function contentEditorDbPreviewReview(PDO $connection, string $json): array
         $changes[] = [
             'slug' => $slug,
             'topics' => array_key_exists('topics', $article) ? $newTopics : null,
+            'products' => array_key_exists('products', $article) && $newProducts !== $current['products'] ? $newProducts : null,
+            'products_agregados' => array_values(array_diff($newProducts,$current['products'])),
+            'products_eliminados' => array_values(array_diff($current['products'],$newProducts)),
             'topics_agregados' => array_values(array_diff($newTopics, $current['topics'])),
             'topics_eliminados' => array_values(array_diff($current['topics'], $newTopics)),
             'palabras_clave' => $newWords,
@@ -254,6 +267,7 @@ function contentEditorDbApplyReview(PDO $connection, string $json): array
             $connection->prepare('DELETE FROM contenido_articulos_relaciones WHERE articulo_id = :id')->execute(['id' => $articleId]);
             contentEditorDbInsertWords($connection, $articleId, $change['palabras_clave']);
             contentEditorDbInsertRelations($connection, $articleId, $change['relaciones']);
+            if ($change['products'] !== null) astronomyContentSaveProducts($connection, $articleId, $change['products']);
             if ($change['topics'] !== null) contentEditorDbSaveTopics($connection, $articleId, $change['topics']);
         }
         $connection->commit();
@@ -331,7 +345,7 @@ function contentEditorDbGlobalWarnings(PDO $connection): array
 /**
  * @return array{raw: array, metadata: array{slug: string, actualizado_en: string}, warnings: array<int, array{field: string, message: string}>}|null
  */
-function contentEditorDbLoadArticleRaw(PDO $connection, string $slug): ?array
+function contentEditorDbLoadArticleRaw(PDO $connection, string $slug, array|false|null $publicationMap = false): ?array
 {
     $articleStatement = $connection->prepare(
         'SELECT id, slug, version, visible, titulo, resumen, markdown, imagen_principal, '
@@ -344,6 +358,7 @@ function contentEditorDbLoadArticleRaw(PDO $connection, string $slug): ?array
         return null;
     }
     $articleId = (int) $article['id'];
+    if ($publicationMap === false) $publicationMap = astronomyContentPublicationMap($connection);
 
     $wordsStatement = $connection->prepare(
         'SELECT palabra_clave FROM contenido_articulos_palabras_clave WHERE articulo_id = :articulo_id ORDER BY orden ASC, palabra_clave ASC'
@@ -364,7 +379,7 @@ function contentEditorDbLoadArticleRaw(PDO $connection, string $slug): ?array
     $triviaRows = $triviaStatement->fetchAll();
 
     $optionStatement = $connection->prepare(
-        'SELECT texto, correcta, explicacion, orden FROM contenido_trivia_opciones WHERE trivia_id = :trivia_id ORDER BY orden ASC, id ASC'
+        'SELECT id, texto, correcta, explicacion, orden FROM contenido_trivia_opciones WHERE trivia_id = :trivia_id ORDER BY orden ASC, id ASC'
     );
     $trivias = [];
     foreach ($triviaRows as $triviaRow) {
@@ -373,7 +388,7 @@ function contentEditorDbLoadArticleRaw(PDO $connection, string $slug): ?array
         $optionRows = $optionStatement->fetchAll();
         $options = [];
         foreach ($optionRows as $optionRow) {
-            $option = ['texto' => (string) $optionRow['texto']];
+            $option = ['texto' => (string) $optionRow['texto'], '_database_id' => (int)$optionRow['id']];
             if ((int) $optionRow['correcta'] === 1) {
                 $option['explicacion'] = $optionRow['explicacion'] !== null ? (string) $optionRow['explicacion'] : '';
             }
@@ -381,6 +396,7 @@ function contentEditorDbLoadArticleRaw(PDO $connection, string $slug): ?array
         }
         $trivias[] = [
             'id' => (string) $triviaRow['codigo'],
+            '_database_id' => (int)$triviaRow['id'],
             'visible' => ((int) $triviaRow['visible']) === 1,
             'pregunta' => (string) $triviaRow['pregunta'],
             'imagen' => contentEditorNullableText($triviaRow['imagen'] ?? null),
@@ -390,7 +406,7 @@ function contentEditorDbLoadArticleRaw(PDO $connection, string $slug): ?array
     }
 
     $factStatement = $connection->prepare(
-        'SELECT codigo, frase, detalle, imagen, visible, orden FROM contenido_sabias_que WHERE articulo_id = :articulo_id ORDER BY orden ASC, id ASC'
+        'SELECT id, codigo, frase, detalle, imagen, visible, orden FROM contenido_sabias_que WHERE articulo_id = :articulo_id ORDER BY orden ASC, id ASC'
     );
     $factStatement->execute(['articulo_id' => $articleId]);
     $factRows = $factStatement->fetchAll();
@@ -398,6 +414,7 @@ function contentEditorDbLoadArticleRaw(PDO $connection, string $slug): ?array
     foreach ($factRows as $factRow) {
         $sabiasQue[] = [
             'id' => (string) $factRow['codigo'],
+            '_database_id' => (int)$factRow['id'],
             'visible' => ((int) $factRow['visible']) === 1,
             'titulo' => (string) $factRow['frase'],
             'respuesta' => (string) $factRow['detalle'],
@@ -414,7 +431,8 @@ function contentEditorDbLoadArticleRaw(PDO $connection, string $slug): ?array
         'imagen_posicion_y' => 50,
         'titulo' => (string) $article['titulo'],
         'resumen' => (string) $article['resumen'],
-        'topics' => astronomyContentDbTopics($connection, $articleId),
+        'products' => ($publicationMap === null ? array_keys(astronomyContentProducts()) : $publicationMap[$articleId]),
+            'topics' => astronomyContentDbTopics($connection, $articleId),
         'palabras_clave' => $palabrasClave,
         'relaciones' => $relaciones,
         'sabias_que' => $sabiasQue,
@@ -422,6 +440,7 @@ function contentEditorDbLoadArticleRaw(PDO $connection, string $slug): ?array
         'articulo' => (string) $article['markdown'],
     ];
 
+    if ($publicationMap === null) unset($raw['products']);
     $warnings = contentEditorDbValidateLoadedArticle($slug, $raw);
 
     return [
@@ -535,6 +554,7 @@ function contentEditorEmptyArticle(): array
         'imagen_posicion_y' => 50,
         'titulo' => '',
         'resumen' => '',
+        'products' => array_keys(astronomyContentProducts()),
         'topics' => [],
         'palabras_clave' => [],
         'relaciones' => [],
@@ -628,6 +648,7 @@ function contentEditorNormalizePost(array $post): array
         'imagen_posicion_y' => astronomyContentImagePosition($post['imagen_posicion_y'] ?? 50),
         'titulo' => trim((string) ($post['titulo'] ?? '')),
         'resumen' => trim((string) ($post['resumen'] ?? '')),
+        'products' => $post['products'] ?? [],
         'topics' => $post['topics'] ?? [],
         'palabras_clave' => contentEditorLines($post['palabras_clave'] ?? ''),
         'relaciones' => contentEditorLines($post['relaciones'] ?? ''),
@@ -644,7 +665,7 @@ function contentEditorNormalizePost(array $post): array
         $options = [];
         foreach ((is_array($trivia['opciones'] ?? null) ? $trivia['opciones'] : []) as $index => $option) {
             $option = is_array($option) ? $option : [];
-            $normalized = ['texto' => trim((string) ($option['texto'] ?? ''))];
+            $normalized = ['texto' => trim((string) ($option['texto'] ?? '')), '_database_id' => $option['_database_id'] ?? null];
             if ($correctIndex !== false && $correctIndex === (int) $index) {
                 $normalized['explicacion'] = trim((string) ($trivia['explicacion'] ?? ''));
             }
@@ -652,6 +673,7 @@ function contentEditorNormalizePost(array $post): array
         }
         $raw['trivias'][] = [
             'id' => trim((string) ($trivia['id'] ?? '')),
+            '_database_id' => $trivia['_database_id'] ?? null,
             'visible' => isset($trivia['visible']),
             'pregunta' => trim((string) ($trivia['pregunta'] ?? '')),
             'imagen' => contentEditorNullableText($trivia['imagen'] ?? null),
@@ -665,12 +687,15 @@ function contentEditorNormalizePost(array $post): array
         }
         $raw['sabias_que'][] = [
             'id' => trim((string) ($fact['id'] ?? '')),
+            '_database_id' => $fact['_database_id'] ?? null,
             'visible' => isset($fact['visible']),
             'titulo' => trim((string) ($fact['titulo'] ?? '')),
             'respuesta' => trim((string) ($fact['respuesta'] ?? '')),
             'imagen' => contentEditorNullableText($fact['imagen'] ?? null),
         ];
     }
+    // Forms opened before product controls existed must preserve their assignments.
+    if (!array_key_exists('products', $post) && ($post['products_present'] ?? null) !== '1') unset($raw['products']);
     return $raw;
 }
 
@@ -845,14 +870,24 @@ function contentEditorDbSaveArticle(PDO $connection, string $originalSlug, strin
                 'markdown' => (string) $raw['articulo'],
                 'imagen_principal' => contentEditorNullableText($raw['imagen'] ?? null),
             ]);
-            contentEditorDbDeleteArticleCollections($connection, (int) $articleId);
+            $connection->prepare('DELETE FROM contenido_articulos_palabras_clave WHERE articulo_id = ?')->execute([$articleId]);
+            $connection->prepare('DELETE FROM contenido_articulos_relaciones WHERE articulo_id = ?')->execute([$articleId]);
         }
 
+        if (array_key_exists('products', $raw)) {
+            astronomyContentSaveProducts($connection, (int)$articleId, $raw['products']);
+        } elseif ($isNew) {
+            // Historical packages retain their original AL publication and are shared with AC.
+            try { $connection->query('SELECT articulo_id FROM contenido_articulos_publicacion LIMIT 0');
+                astronomyContentSaveProducts($connection, (int)$articleId, array_keys(astronomyContentProducts()));
+            } catch (PDOException $error) {
+                if ($error->getCode() !== '42S02' && !str_contains($error->getMessage(), 'no such table: contenido_articulos_publicacion')) throw $error;
+            }
+        }
         if (array_key_exists('topics', $raw)) contentEditorDbSaveTopics($connection, (int) $articleId, $raw['topics']);
         contentEditorDbInsertWords($connection, (int) $articleId, is_array($raw['palabras_clave'] ?? null) ? $raw['palabras_clave'] : []);
         contentEditorDbInsertRelations($connection, (int) $articleId, is_array($raw['relaciones'] ?? null) ? $raw['relaciones'] : []);
-        contentEditorDbInsertTrivias($connection, (int) $articleId, is_array($raw['trivias'] ?? null) ? $raw['trivias'] : []);
-        contentEditorDbInsertFacts($connection, (int) $articleId, is_array($raw['sabias_que'] ?? null) ? $raw['sabias_que'] : []);
+        contentEditorDbSyncCollections($connection, (int)$articleId, $raw['trivias'] ?? [], $raw['sabias_que'] ?? []);
 
         $connection->commit();
         return ['saved' => true, 'slug' => $slug, 'errors' => []];
@@ -900,6 +935,9 @@ function contentEditorDbValidateRelations(PDO $connection, string $sourceSlug, a
 function contentEditorValidateDbCandidate(string $slug, array $raw): array
 {
     $errors = [];
+    if (array_key_exists('products', $raw) && !astronomyContentProductsValid($raw['products'])) {
+        $errors[] = astronomyContentError('products', 'Productos de publicación inválidos.');
+    }
 
     if (preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug) !== 1) {
         $errors[] = astronomyContentError('slug', 'El slug debe usar minúsculas, números y guiones.');
@@ -1195,6 +1233,7 @@ function contentEditorPackageFromRaw(string $slug, array $raw): array
             'resumen' => (string) ($raw['resumen'] ?? ''),
             'imagen_principal' => contentEditorNullableText($raw['imagen'] ?? null),
             'topics' => array_values($raw['topics'] ?? []),
+            'products' => array_values($raw['products'] ?? array_keys(astronomyContentProducts())),
             'palabras_clave' => array_values(is_array($raw['palabras_clave'] ?? null) ? $raw['palabras_clave'] : []),
             'relaciones' => array_values(is_array($raw['relaciones'] ?? null) ? $raw['relaciones'] : []),
             'markdown' => (string) ($raw['articulo'] ?? ''),
@@ -1274,6 +1313,7 @@ function contentEditorValidatePackageJson(string $json, ?string $imageDirectory 
         return ['valid' => false, 'errors' => $errors, 'slug' => '', 'raw' => [], 'summary' => null];
     }
     try {
+        $document = json_decode($json, false, 64, JSON_THROW_ON_ERROR);
         $package = json_decode($json, true, 64, JSON_THROW_ON_ERROR);
     } catch (JsonException $exception) {
         $errors[] = contentEditorPackageError('json', 'JSON inválido: ' . $exception->getMessage());
@@ -1293,8 +1333,9 @@ function contentEditorValidatePackageJson(string $json, ?string $imageDirectory 
         $errors[] = contentEditorPackageError('articulo', 'Debe ser un objeto JSON.');
         $article = [];
     }
-    contentEditorPackageValidateKeys($article, ['slug', 'version', 'visible', 'titulo', 'resumen', 'imagen_principal', 'palabras_clave', 'relaciones', 'topics', 'markdown'], 'articulo', $errors);
+    contentEditorPackageValidateKeys($article, ['slug', 'version', 'visible', 'titulo', 'resumen', 'imagen_principal', 'palabras_clave', 'relaciones', 'topics', 'products', 'markdown', 'widgets'], 'articulo', $errors);
     $slug = contentEditorPackageString($article['slug'] ?? null, 'articulo.slug', $errors) ?? '';
+    if (array_key_exists('products', $article) && !astronomyContentProductsValid($article['products'])) $errors[] = contentEditorPackageError('articulo.products', 'Productos inválidos.');
     $articleVersion = $article['version'] ?? null;
     if (!is_int($articleVersion) || $articleVersion < 1) {
         $errors[] = contentEditorPackageError('articulo.version', 'Debe ser un entero mayor o igual a 1.');
@@ -1317,6 +1358,11 @@ function contentEditorValidatePackageJson(string $json, ?string $imageDirectory 
         'trivias' => [],
         'sabias_que' => [],
     ];
+    if (array_key_exists('widgets', $article)) {
+        $directives = contentEditorPackageWidgetDirectives($document->articulo->widgets, $errors);
+        if ($directives !== []) $raw['articulo'] = rtrim($raw['articulo']) . "\n\n" . implode("\n\n", $directives) . "\n";
+    }
+    if (array_key_exists('products', $article) && astronomyContentProductsValid($article['products'])) $raw['products'] = $article['products'];
     if (array_key_exists('topics', $article)) {
         $raw['topics'] = $article['topics'];
         if (!astronomyContentTopicsValid($raw['topics'])) {
@@ -1438,7 +1484,17 @@ function contentEditorValidatePackageJson(string $json, ?string $imageDirectory 
         };
         $errors[] = contentEditorPackageError($field, (string) ($error['message'] ?? 'Contenido inválido.'));
     }
+    $articleWarningsRaw=$raw;$articleWarningsRaw['version']=1;
+    $warnings=astronomyContentValidateArticle($slug,$articleWarningsRaw,$slug.'.php')['warnings']??[];
+    $widgetCount=0;
+    foreach(astronomyContentMarkdownComponents($raw['articulo']) as $component){
+        if(($component['type']??'')==='embed'&&is_array($component['attributes']??null)&&array_keys($component['attributes'])===['url']&&acWidgetFromUrl((string)($component['attributes']['url']??''),true)!==null)$widgetCount++;
+    }
     $summary = $errors === [] ? [
+        'products' => $raw['products'] ?? array_keys(astronomyContentProducts()),
+        'topics' => $raw['topics'] ?? [],
+        'widgets' => $widgetCount,
+        'warnings' => $warnings,
         'slug' => $slug,
         'titulo' => $raw['titulo'],
         'palabras_clave' => count($raw['palabras_clave']),

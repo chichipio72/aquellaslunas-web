@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/content-topics.php';
+require_once __DIR__ . '/content-products.php';
 
 /**
  * @return array{slug:string,titulo:string,resumen:string,visible:bool,actualizado_en:string,trivias_count:int,sabias_que_count:int}
@@ -23,7 +24,7 @@ function astronomyContentDbMapListRow(array $row): array
 /**
  * @return array<int, array{slug:string,titulo:string,resumen:string,visible:bool,actualizado_en:string,trivias_count:int,sabias_que_count:int}>
  */
-function astronomyContentDbListArticles(PDO $connection): array
+function astronomyContentDbListArticles(PDO $connection, string $product = CONTENT_PRODUCT_LUNAS): array
 {
     $statement = $connection->query(
         'SELECT '
@@ -34,7 +35,7 @@ function astronomyContentDbListArticles(PDO $connection): array
         . 'FROM contenido_articulos a '
         . 'LEFT JOIN (SELECT articulo_id, COUNT(*) AS cantidad FROM contenido_trivias GROUP BY articulo_id) t ON t.articulo_id = a.id '
         . 'LEFT JOIN (SELECT articulo_id, COUNT(*) AS cantidad FROM contenido_sabias_que GROUP BY articulo_id) s ON s.articulo_id = a.id '
-        . 'ORDER BY a.slug ASC'
+        . 'WHERE 1=1' . astronomyContentPublicationSql($connection, 'a', $product) . ' ORDER BY a.slug ASC'
     );
 
     $articles = [];
@@ -89,7 +90,7 @@ function astronomyContentDbRandomHomeTrivia(PDO $connection, array $excludedIds 
     $statement = $connection->prepare(
         'SELECT t.id AS database_id,t.codigo,t.pregunta,t.imagen,t.visible,a.slug '
         . 'FROM contenido_trivias t INNER JOIN contenido_articulos a ON a.id=t.articulo_id '
-        . 'WHERE t.visible=1 AND a.visible=1' . $excludedSql . ' ORDER BY RAND() LIMIT 1'
+        . 'WHERE t.visible=1 AND a.visible=1' . astronomyContentPublicationSql($connection) . $excludedSql . ' ORDER BY RAND() LIMIT 1'
     );
     $statement->execute($parameters);
     $row = $statement->fetch(PDO::FETCH_ASSOC);
@@ -124,7 +125,7 @@ function astronomyContentDbRandomHomeFact(PDO $connection, array $excludedIds = 
     $statement = $connection->prepare(
         'SELECT s.id AS database_id,s.codigo,s.frase,s.detalle,s.imagen,s.visible,a.slug '
         . 'FROM contenido_sabias_que s INNER JOIN contenido_articulos a ON a.id=s.articulo_id '
-        . 'WHERE s.visible=1 AND a.visible=1' . $excludedSql . ' ORDER BY RAND() LIMIT 1'
+        . 'WHERE s.visible=1 AND a.visible=1' . astronomyContentPublicationSql($connection) . $excludedSql . ' ORDER BY RAND() LIMIT 1'
     );
     $statement->execute($parameters);
     $row = $statement->fetch(PDO::FETCH_ASSOC);

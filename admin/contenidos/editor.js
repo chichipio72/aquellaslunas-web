@@ -43,15 +43,16 @@
     const importButton = importForm.querySelector('[name="package_action"][value="import"]');
     const status = importForm.querySelector('[data-package-copy-status]');
     textarea?.addEventListener('input', () => { if (importButton) importButton.disabled = true; });
-    importForm.querySelector('[data-copy-package-example]')?.addEventListener('click', async () => {
-      const source = document.querySelector('[data-package-example]')?.textContent || '';
+    importForm.querySelectorAll('[data-copy-package-example], [data-copy-package-cielos-example]').forEach(button => button.addEventListener('click', async () => {
+      const selector=button.hasAttribute('data-copy-package-cielos-example')?'[data-package-cielos-example]':'[data-package-example]';
+      const source = document.querySelector(selector)?.textContent || '';
       try {
         await navigator.clipboard.writeText(source);
         status.textContent = 'Ejemplo completo copiado al portapapeles.';
       } catch {
         status.textContent = 'No se pudo acceder al portapapeles. Revisá el permiso del navegador.';
       }
-    });
+    }));
   }
 
   const relationSelector = document.querySelector('[data-relation-selector]');

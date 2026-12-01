@@ -389,6 +389,7 @@ usort($upcoming, static function (array $left, array $right): int {
 <body class="store-admin">
 <?php renderStoreAdminNavigation('astronomy_notifications', 'Notificaciones'); ?>
 <main class="store-admin-main astronomy-notifications-admin" data-live-admin-status data-status-kind="notifications" data-status-url="api/notificaciones.php?subscription_id=<?= (int) ($selectedId ?? 0) ?>" data-subscription-id="<?= (int) ($selectedId ?? 0) ?>" data-device-timezone="<?= astronomyPushAdminHtml($deviceTimezone) ?>" data-csrf-token="<?= astronomyPushAdminHtml(storeAdminCsrfToken()) ?>">
+    <?php renderAstronomyWebPushAdminAvailability(); ?>
     <?php if ($errors !== []): ?><section class="store-admin-alert" role="alert"><strong>No se pudo completar la operación</strong><ul><?php foreach ($errors as $error): ?><li><?= astronomyPushAdminHtml($error) ?></li><?php endforeach; ?></ul></section><?php endif; ?>
     <?php if ($success !== ''): ?><section class="store-admin-success" role="status"><strong><?= astronomyPushAdminHtml($success) ?></strong></section><?php endif; ?>
 

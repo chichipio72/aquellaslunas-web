@@ -610,3 +610,11 @@ por Android. [Contrato completo y recuperación](android-comments.md#interruptor
 GET `/astro/android/v1/timezone`: IANA y estados resolved/ambiguous/unresolved,
 sin caché geográfica ni dependencia de base de datos. Reutiliza los polígonos PHP
 existentes y los límites públicos. [Contrato y pruebas](android-timezone.md).
+
+## Geometrías solares ALSG (implementación local, sin desplegar)
+
+`GET|HEAD /astro/android/v1/solar-eclipses.php` incorpora catálogo, disponibilidad,
+manifiesto y descarga íntegra por identificador estable, más próximo máximo global.
+Comparte los paquetes con el visor experimental web, sin motor ni base de datos.
+Contrato HTTP, ejemplos, límites y procedimiento de despliegue separado de storage:
+[Geometrías solares ALSG 1.0](solar-geometries-api.md).

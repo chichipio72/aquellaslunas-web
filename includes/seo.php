@@ -161,8 +161,21 @@ if (!function_exists('renderSeoHead')) {
             }
         }
 
+        $application = $page['software_application'] ?? null;
+        if (is_array($application)) {
+            unset($application['@context']);
+            $application['@type'] = 'SoftwareApplication';
+            $application['@id'] = $url . '#software-application';
+            if (!isset($structuredData['@graph'])) {
+                unset($structuredData['@context']);
+                $structuredData = ['@context' => 'https://schema.org', '@graph' => [$structuredData]];
+            }
+            $structuredData['@graph'][0]['mainEntity'] = ['@id' => $application['@id']];
+            $structuredData['@graph'][] = $application;
+        }
+
         echo '    <script type="application/ld+json">' . PHP_EOL;
-        echo '        ' . json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . PHP_EOL;
+        echo '        ' . json_encode($structuredData, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . PHP_EOL;
         echo '    </script>' . PHP_EOL;
     }
 }

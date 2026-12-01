@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/current-datetime.php';
+require_once __DIR__ . '/web-push-availability.php';
 
 /** @return array<string,array{label:string,aria:string}> */
 function homeNotificationCategories(): array
@@ -31,6 +32,7 @@ function homeNotificationTypeForEvent(array $event): ?string
 
 function renderHomeNotificationLink(string $notificationType): void
 {
+    if (!astronomyWebPushEnabled()) return;
     $category = homeNotificationCategory($notificationType);
     if ($category === null) return;
     $label = 'Configurar avisos de ' . $category['aria'];

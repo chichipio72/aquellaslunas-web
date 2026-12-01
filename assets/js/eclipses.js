@@ -160,4 +160,19 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   setLoadingState(false);
+  // Returning from 3D reopens the same catalog eclipse, independently of the
+  // source-specific ID used to name its template. Never fetch geometry here.
+  const reopenSolarDetail = () => {
+    const match = location.hash.match(/^#solar-eclipse-(lunar-\d{4}-\d{2}-\d{2}|[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})$/);
+    if (!match || modal?.open) return;
+    for (const template of document.querySelectorAll('template[id^="eclipse-detail-"]')) {
+      if (!template.content.querySelector(`[data-solar-simulation-id="${match[1]}"]`)) continue;
+      const trigger = [...document.querySelectorAll('[data-eclipse-modal-open]')].find(e => e.dataset.templateId === template.id);
+      trigger?.click(); break;
+    }
+  };
+  reopenSolarDetail();
+  window.addEventListener('pageshow', reopenSolarDetail);
+  window.addEventListener('hashchange', reopenSolarDetail);
+
 });

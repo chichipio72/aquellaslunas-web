@@ -5,6 +5,7 @@ require_once __DIR__ . '/current-datetime.php';
 require_once __DIR__ . '/asset-url.php';
 require_once __DIR__ . '/site-configuration.php';
 require_once __DIR__ . '/site-menu.php';
+require_once __DIR__ . '/web-push-availability.php';
 
 function astronomySiteSections(?bool $adminContext = null): array
 {
@@ -21,6 +22,7 @@ function astronomySiteSections(?bool $adminContext = null): array
         $visible = is_array($settings) && is_array($group)
             ? (($adminContext ? $settings['admin_visible'] : $settings['public_visible']) === true)
             : false;
+        if ($sectionId === 'notifications' && !astronomyWebPushEnabled()) $visible = false;
         $sections[$sectionId] = $definition + [
             'order' => (int) ($settings['sort_order'] ?? PHP_INT_MAX),
             'group_id' => $settings['group_id'] ?? null,

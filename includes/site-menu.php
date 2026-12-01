@@ -29,6 +29,7 @@ function astronomySiteSectionCatalog(): array
         'location' => ['id' => 'location', 'icon' => 'pin', 'description' => 'Elegí desde dónde observás para ajustar los datos del sitio.', 'label' => 'Ubicación', 'url' => 'ubicacion.php', 'swipe_enabled' => false],
         'notifications' => ['id' => 'notifications', 'icon' => 'bell', 'description' => 'Configurá los avisos astronómicos de este navegador.', 'label' => 'Configurar notificaciones', 'url' => 'notificaciones.php', 'swipe_enabled' => false],
         'install' => ['id' => 'install', 'icon' => 'download', 'description' => 'Tené Aquellas Lunas a mano en tu dispositivo.', 'label' => 'Instalar Aquellas Lunas', 'url' => null, 'type' => 'install', 'swipe_enabled' => false],
+        'android_app' => ['id' => 'android_app', 'icon' => 'download', 'description' => 'Conocé e instalá la aplicación oficial de Aquellas Lunas.', 'label' => 'App para Android', 'url' => 'app-android.php?source=menu', 'swipe_enabled' => false],
         'capabilities' => ['id' => 'capabilities', 'icon' => 'compass', 'description' => 'Conocé las herramientas y posibilidades del sitio.', 'label' => 'Qué ofrece Aquellas Lunas', 'url' => 'que-podes-hacer.php', 'swipe_enabled' => false],
         'sources_credits' => ['id' => 'sources_credits', 'icon' => 'book', 'description' => 'Consultá las fuentes de datos y los créditos del proyecto.', 'label' => 'Fuentes y créditos', 'url' => 'fuentes-y-creditos.php', 'swipe_enabled' => false],
         'about' => ['id' => 'about', 'icon' => 'info', 'description' => 'La historia y el propósito de Aquellas Lunas.', 'label' => 'Acerca del sitio', 'url' => 'acerca-del-sitio.php', 'swipe_enabled' => false],
@@ -55,7 +56,7 @@ function astronomySiteMenuDefaultAssignments(): array
         'events' => ['today', 'tonight', 'sun_moon', 'events', 'eclipses', 'planner'],
         'explore' => ['photography', 'favorite_moon', 'star_map', 'interactive_moon', 'satellite_stations', 'explorer', 'content', 'gallery', 'visual_tests', 'moon_songs'],
         'configuration' => ['location', 'notifications', 'install', 'administration'],
-        'about' => ['capabilities', 'sources_credits', 'about'],
+        'about' => ['capabilities', 'sources_credits', 'about', 'android_app'],
     ];
     foreach ($groups as $groupId => $sectionIds) {
         foreach ($sectionIds as $index => $sectionId) {
@@ -164,7 +165,12 @@ function astronomySiteMenuUpdate(PDO $connection, array $groupUpdates, array $se
     try {
         $updateGroup = $connection->prepare('UPDATE site_menu_groups SET label=:label,sort_order=:sort_order WHERE id=:id');
         foreach ($groupUpdates as $id => $row) $updateGroup->execute(['id' => $id, 'label' => trim((string) $row['label']), 'sort_order' => (int) $row['sort_order']]);
-        $updateSection = $connection->prepare('UPDATE site_menu_sections SET group_id=:group_id,sort_order=:sort_order,public_visible=:public_visible,admin_visible=:admin_visible WHERE section_id=:section_id');
+        $updateSection = $connection->prepare(
+            'INSERT INTO site_menu_sections (section_id,group_id,sort_order,public_visible,admin_visible) '
+            . 'VALUES (:section_id,:group_id,:sort_order,:public_visible,:admin_visible) '
+            . 'ON DUPLICATE KEY UPDATE group_id=VALUES(group_id),sort_order=VALUES(sort_order),'
+            . 'public_visible=VALUES(public_visible),admin_visible=VALUES(admin_visible)'
+        );
         foreach ($sectionUpdates as $sectionId => $row) $updateSection->execute([
             'section_id' => $sectionId, 'group_id' => (string) $row['group_id'], 'sort_order' => (int) $row['sort_order'],
             'public_visible' => !empty($row['public_visible']) ? 1 : 0, 'admin_visible' => !empty($row['admin_visible']) ? 1 : 0,

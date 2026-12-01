@@ -1,0 +1,77 @@
+.eclipse-experiment { margin: 0; }
+.experiment { width: 100%; margin: 0; display: grid; gap: 0; }
+.experiment .card { margin: 0; min-width: 0; }
+.experiment-heading { padding: 1rem clamp(.8rem, 3vw, 3rem); background: #0b1020; }
+.experiment-heading h1 { margin: .25rem 0; font-size: clamp(1.4rem, 3vw, 2rem); }
+.experiment-heading p { margin: .4rem 0; }
+.eyebrow { color: var(--lunar); font-size: .8rem; letter-spacing: .07em; }
+.experiment-view { min-width: 0; padding: 0; background: #0c1525; }
+.experiment-readout { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .4rem 1rem; padding: .8rem clamp(.8rem, 3vw, 3rem); border-top: 1px solid var(--border); background: #101a2c; }
+#instant { color: var(--lunar); font-size: clamp(1rem, 3.5vw, 1.35rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+#frame-state, .experiment-range { color: var(--muted); font-size: .8rem; }
+#eclipse-map { position: relative; width: 100%; height: clamp(23rem, 66vh, 50rem); overflow: hidden; background: radial-gradient(ellipse at center, #142540 0, #050b17 65%, #020610 100%); cursor: grab; }
+#eclipse-map:active { cursor: grabbing; }
+#eclipse-map canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+.globe-loading { position: absolute; top: 45%; width: 100%; text-align: center; color: var(--muted); pointer-events: none; }
+[data-state="ready"] .globe-loading { display: none; }
+[data-state="error"] .globe-loading { display: none; }
+.globe-city { position: absolute; font-size: 10px; line-height: 16px; padding: 0 4px; border: 1px solid #7187ac80; border-radius: 3px; background: #09101dd9; color: #eff4ff; pointer-events: none; white-space: nowrap; }
+.globe-city::before { content: '·'; color: #ffe68a; padding-right: 3px; }
+.globe-navigation { display: flex; align-items: center; justify-content: center; gap: .5rem; flex-wrap: wrap; padding: .6rem .8rem; background: #0c1525; }
+.globe-navigation span { color: var(--muted); font-size: .8rem; margin-right: .5rem; }
+.globe-navigation .button { min-height: 2.75rem; padding: .45rem .8rem; cursor: pointer; font: inherit; font-size: .8rem; }
+.experiment-controls { padding: .85rem clamp(.8rem, 3vw, 3rem); border-bottom: 1px solid var(--border); background: linear-gradient(#101a2c, #0c1525); }
+.experiment-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.experiment-actions .button { min-height: 2.75rem; font: inherit; font-size: .85rem; cursor: pointer; }
+.experiment-actions label { display: flex; align-items: center; gap: .4rem; font-size: .85rem; }
+.experiment select { color: var(--text); background: var(--surface-inner); border: 1px solid var(--border); border-radius: .5rem; padding: .6rem; font: inherit; }
+.experiment button:hover { border-color: var(--lunar); background: #25334a; }
+.experiment :is(button, input, select, a, summary, #eclipse-map):focus-visible { outline: 3px solid var(--interactive); outline-offset: 3px; }
+.experiment :disabled { opacity: .45; cursor: default; }
+.experiment-timeline { display: grid; gap: .45rem; margin-top: 1rem; color: var(--muted); font-size: .85rem; }
+.experiment input { accent-color: var(--lunar); }
+#timeline { width: 100%; margin: 0; min-height: 2rem; cursor: pointer; }
+.experiment-range { display: flex; justify-content: space-between; gap: .5rem; font-variant-numeric: tabular-nums; }
+.experiment-layers { display: flex; flex-wrap: wrap; gap: .5rem 1rem; margin: .6rem clamp(.8rem, 3vw, 3rem) 0; padding: .3rem 0; border: 0; }
+.experiment-layers legend { color: var(--muted); padding: 0 .3rem; font-size: .8rem; }
+.experiment-layers label { display: inline-flex; align-items: center; gap: .4rem; min-height: 2rem; font-size: .8rem; cursor: pointer; }
+.key { display: inline-block; width: 1.25rem; border-top: 3px solid; }
+.key.central { color: #ffe68a; } .key.totality { color: #ff819d; } .key.partial { color: #7de5ff; border-top-style: dashed; }
+.key.umbra { height: .65rem; background: #120d23; border: 1px solid #fff0bc; }
+.key.penumbra { height: .65rem; background: #7565c8; border: 1px solid #b3a6ff; }
+#load-status, .experiment-view noscript p { margin: .5rem clamp(.8rem, 3vw, 3rem) 1rem; }
+.experiment .experiment-notes { width: min(calc(100% - 1.6rem), 76rem); margin: 1rem auto; }
+.experiment-notes h2 { font-size: 1rem; margin-top: 0; }
+.experiment-notes p { color: var(--muted); font-size: .85rem; line-height: 1.65; }
+@media (max-width: 600px) {
+  #eclipse-map { height: clamp(21rem, 55vh, 30rem); }
+  .globe-navigation { gap: .4rem; }
+  .globe-navigation span { width: 100%; text-align: center; }
+  .experiment .card { padding: .8rem; }
+  .experiment-heading { padding-block: .7rem; }
+  .experiment-heading .card-note { font-size: .75rem; }
+  .experiment-readout { gap: .25rem; padding-block: .5rem; }
+  #instant { font-size: .95rem; }
+  #frame-state { font-size: .7rem; }
+  .experiment-actions .button { padding: .5rem .65rem; flex-grow: 1; }
+  .experiment-actions label { flex-grow: 1; justify-content: flex-end; }
+  .experiment-range { font-size: .65rem; }
+}
+
+#follow-shadow[aria-pressed="true"] { border-color: var(--lunar); background: #293a50; color: var(--lunar); }
+#follow-status { color: var(--muted); font-size: .75rem; }
+
+.geometry-source { display:flex; align-items:center; gap:.5rem; font-size:.8rem; }
+.experiment-metrics { margin: .5rem clamp(.8rem, 3vw, 3rem) 1rem; color:var(--muted); font-size:.8rem; }
+.experiment-metrics summary { cursor:pointer; padding:.5rem 0; }
+.experiment-metrics pre { overflow:auto; white-space:pre-wrap; overflow-wrap:anywhere; }
+
+[data-catalog-mode="true"] .geometry-source { display: none; }
+.experiment-catalog { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; padding:.8rem clamp(.8rem,3vw,3rem); background:#101a2c; }
+.experiment-catalog select { flex:1 1 14rem; min-width:12rem; max-width:25rem; }
+.experiment-catalog .button { font-size:.8rem; }
+
+.key.lunar-totality { color: #ff7baa; }
+.key.lunar-partial { color: #ffc156; }
+.key.lunar-penumbra { color: #5be1bf; }
+.key.lunar-horizon { color: #ffffff; }

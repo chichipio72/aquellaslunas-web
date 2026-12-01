@@ -12,6 +12,12 @@ function astronomySiteConfigCatalog(): array
     }
 
     $catalog = [
+        'notifications.web_push.enabled' => ['group' => 'notifications', 'label' => 'Habilitar notificaciones Web Push', 'default' => false, 'description' => 'Control global de accesos, suscripciones, cálculo y todos los envíos Web Push. No afecta a la PWA, calendarios ni a las notificaciones nativas de Android.'],
+        'notifications.web_push.resumed_at_utc' => ['group' => 'notifications_internal', 'type' => 'text', 'max_length' => 19, 'label' => 'Última reactivación UTC', 'default' => '', 'description' => 'Corte automático que evita recuperar avisos anteriores a la reactivación.'],
+        'app.android.mode' => ['group' => 'android_app', 'type' => 'enum', 'options' => ['launch', 'permanent', 'off'], 'label' => 'Modalidad', 'default' => 'launch', 'description' => 'Promoción de la aplicación oficial para Android.'],
+        'app.android.title' => ['group' => 'android_app', 'type' => 'text', 'max_length' => 100, 'label' => 'Título promocional', 'default' => 'Aquellas Lunas, ahora en Android', 'description' => 'Título del banner y de la presentación de la app.'],
+        'app.android.message' => ['group' => 'android_app', 'type' => 'text', 'max_length' => 300, 'label' => 'Mensaje promocional', 'default' => 'Llevá el cielo con vos. Descargá la aplicación oficial de Aquellas Lunas.', 'description' => 'Mensaje del banner y de la presentación de la app.'],
+        'app.android.play_url' => ['group' => 'android_app', 'type' => 'play_url', 'label' => 'Ficha en Google Play', 'default' => 'https://play.google.com/store/apps/details?id=com.aquellaslunas.app', 'description' => 'URL HTTPS de la aplicación oficial en Google Play.'],
         'content.enabled' => [
             'group' => 'content',
             'label' => 'Contenidos públicos',
@@ -286,6 +292,8 @@ function astronomySiteConfigCatalog(): array
 function astronomySiteConfigGroups(): array
 {
     return [
+        'notifications' => 'Notificaciones Web Push',
+        'android_app' => 'App para Android',
         'content' => 'Contenido',
         'diagnostics' => 'Diagnóstico y trazabilidad',
         'menu' => 'Menú principal',
@@ -397,6 +405,26 @@ function astronomySiteConfigNormalizeValue(string $key, mixed $value): mixed
     $definition = astronomySiteConfigCatalog()[$key];
     $default = $definition['default'] ?? false;
     $type = (string) ($definition['type'] ?? 'boolean');
+    if ($type === 'enum') {
+        return in_array($value, $definition['options'], true) ? $value : $default;
+    }
+    if ($type === 'text') {
+        $normalized = is_string($value) ? trim($value) : '';
+        return $normalized !== '' && preg_match('//u', $normalized) === 1
+            && preg_match('/[\x00-\x1F\x7F]/', $normalized) !== 1
+            && preg_match_all('/./us', $normalized) <= $definition['max_length'] ? $normalized : $default;
+    }
+    if ($type === 'play_url') {
+        $normalized = is_string($value) ? trim($value) : '';
+        $parts = parse_url($normalized);
+        $query = [];
+        parse_str((string) ($parts['query'] ?? ''), $query);
+        return filter_var($normalized, FILTER_VALIDATE_URL) !== false
+            && ($parts['scheme'] ?? '') === 'https' && ($parts['host'] ?? '') === 'play.google.com'
+            && ($parts['path'] ?? '') === '/store/apps/details'
+            && !isset($parts['user']) && !isset($parts['pass']) && !isset($parts['port']) && !isset($parts['fragment'])
+            && ($query['id'] ?? '') === 'com.aquellaslunas.app' ? $normalized : $default;
+    }
     if ($type === 'boolean') {
         return astronomySiteConfigValueToBool($value, $default === true);
     }
@@ -526,6 +554,19 @@ function astronomySiteConfigInitialize(PDO $connection): array
     ];
 }
 
+function astronomySiteConfigPushTransition(PDO $connection, array $updates): array
+{
+    $key = 'notifications.web_push.enabled';
+    if (!array_key_exists($key, $updates)) return $updates;
+    $statement = $connection->prepare('SELECT valor FROM admin_configuracion_sitio WHERE clave = :key');
+    $statement->execute(['key' => $key]);
+    $wasEnabled = astronomySiteConfigValueToBool($statement->fetchColumn(), false);
+    if (!$wasEnabled && astronomySiteConfigNormalizeValue($key, $updates[$key]) === true) {
+        $updates['notifications.web_push.resumed_at_utc'] = gmdate('Y-m-d H:i:s');
+    }
+    return $updates;
+}
+
 function astronomySiteConfigUpdateValues(PDO $connection, array $updates): void
 {
     foreach ($updates as $key => $value) {
@@ -535,6 +576,7 @@ function astronomySiteConfigUpdateValues(PDO $connection, array $updates): void
     $connection->beginTransaction();
     try {
         astronomySiteConfigInitialize($connection);
+        $updates = astronomySiteConfigPushTransition($connection, $updates);
         $statement = $connection->prepare('UPDATE admin_configuracion_sitio SET valor = :valor WHERE clave = :clave');
         foreach ($updates as $key => $value) {
             $statement->execute([':clave' => (string) $key, ':valor' => astronomySiteConfigSerializeValue((string) $key, $value)]);
@@ -559,6 +601,7 @@ function astronomySiteConfigUpdate(PDO $connection, array $updates): void
     $connection->beginTransaction();
     try {
         astronomySiteConfigInitialize($connection);
+        $updates = astronomySiteConfigPushTransition($connection, $updates);
 
         $updateStatement = $connection->prepare(
             'UPDATE admin_configuracion_sitio SET valor = :valor WHERE clave = :clave'
@@ -567,7 +610,7 @@ function astronomySiteConfigUpdate(PDO $connection, array $updates): void
         foreach ($updates as $key => $value) {
             $updateStatement->execute([
                 ':clave' => (string) $key,
-                ':valor' => astronomySiteConfigBoolString($value),
+                ':valor' => astronomySiteConfigSerializeValue((string) $key, $value),
             ]);
         }
 
