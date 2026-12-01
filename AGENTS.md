@@ -1344,3 +1344,14 @@ Los accesos de ambos tipos usan el globo con `context-action`, sin texto visible
 con tooltip y descripción accesible «Simulación 3D», independientemente de su
 visibilidad local. No precargar el renderer o datos al listar eventos. Detalle y
 límites: `docs/eclipse-lunar-visibilidad-3d.md`.
+
+## Asistente astronómico experimental
+
+El contrato común propuesto vive en `docs/asistente-astronomico/`. Sus catálogos
+no acreditan equivalencia numérica Kotlin/PHP ni habilitación de operaciones:
+los adaptadores, perfiles y versiones de compilación deben validarse antes de
+registrarlos. El asistente conserva Android/A/B/C como dueño de las tareas que
+se le deleguen, usa el motor propietario Aquellos Cielos para cálculos del
+hosting y no incorpora FastAPI/mini PC como fallback. La continuación técnica
+reutiliza el plan validado sin repetir OpenAI. Rutas, configuración y
+persistencia allí descritas son propuestas, no servicios implementados.
