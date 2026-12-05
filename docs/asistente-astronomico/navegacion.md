@@ -1,7 +1,7 @@
 # Funcionalidades y acciones Android AL
 
-Parte del [contrato 0.1.0](README.md). Conciliación con la auditoría Android del
-29/11/2026. La ruta interna actual es evidencia de implementación; el `action_id`
+Parte del [contrato 0.2.0](README.md). Conciliación con la auditoría Android del
+29/11 y la revisión del 05/12/2026. La ruta interna actual es evidencia de implementación; el `action_id`
 es **propuesta versionada** (`action_version:1`), no un deep link ya publicado.
 La auditoría no identifica la primera APK compatible con el futuro registro:
 `min_version_code` por acción queda pendiente de una compilación verificada.
@@ -36,7 +36,7 @@ siempre procede del contexto validado; abrir una herramienta no lo persiste.
 | `favorite_moon.open` | `EXPLORE:favorite` | Destino sin contexto existente; `{date,time,offset_seconds?}` requiere entrada al selector: **pendiente**. No exporta ni comparte automáticamente. |
 | `interactive_moon.open` | `EXPLORE:moon` | `{instant,feature_id?}`. `LunarExplorationRequest` reutilizable con rasgo; entrada sólo temporal por confirmar. ID del atlas válido y recursos disponibles. |
 | `stations.open` | `EXPLORE:satellites` | `{station?,start_date?,hours:12|24|48,pass_ref?}`. Reusar entradas de avisos. Foco genérico de paso pendiente de validar identidad/TLE. No igualar reloj orbital y consulta de pasos. |
-| `content.open` | `EXPLORE:content` + lector | `{article_id,slug,catalog_revision}`; existe entrada por slug/token; resolver primero ID→slug vigente es **nuevo adaptador**. Aplicar estados editoriales del contrato. |
+| `content.open` | `EXPLORE:content` + lector | Derivada localmente de `articles[]`: `{article_id,slug,catalog_revision}`. Ya existe `ContentSnapshot.article(id: Long)`; conectar ese lookup con slug/token/lector. No crear otro índice ni duplicar el artículo en acciones remotas. Aplicar estados editoriales y revisión opaca v2 AL. |
 | `content.topic` | `EXPLORE:content` | `{topic_id}` del catálogo AL vigente. Entrada por tema existente; no inferir temas por título ni recomendar IDs exclusivos AC. |
 | `content.search` | `EXPLORE:content` | `{query?}` acotada; listado/búsqueda existen, prellenado desde asistente por confirmar. Sin prellenado soportado, abrir listado sin prometer filtro. |
 | `trivias.open` | `EXPLORE:trivias` | Sin parámetros; abre partida existente de seis preguntas. Una lectura recomendada usa `content.open`, no crea una trivia. |

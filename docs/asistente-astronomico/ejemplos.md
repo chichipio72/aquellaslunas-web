@@ -1,6 +1,6 @@
 # Ejemplos JSON del protocolo 1
 
-Parte del [contrato 0.1.0](README.md). Son **fixtures sintéticas**: horas, fases,
+Parte del [contrato 0.2.0](README.md). Son **fixtures sintéticas**: horas, fases,
 compilación 1000, revisiones, perfiles y artículo 900001 no acreditan cálculos,
 publicaciones ni una APK real. Los tokens son marcadores sin valor. No se pueden
 enviar a un servicio existente. Las rutas propuestas todavía no existen.
@@ -23,7 +23,8 @@ deduce de la APK auditada**, se simula para mostrar una respuesta mixta.
   "schema_version": 1,
   "request_id": "a0718615-4b74-4f37-95d7-056f88c27d01",
   "client": {
-    "product": "aquellas_lunas",
+    "product": "aquellas_lunas_mobile",
+    "app_module": ":app",
     "package": "com.aquellaslunas.app",
     "version_code": 1000,
     "version_name": "fixture",
@@ -35,7 +36,6 @@ deduce de la APK auditada**, se simula para mostrar una respuesta mixta.
   "context": {
     "reference_instant": "2026-12-01T15:00:00Z",
     "clock_mode": "real",
-    "timezone": "America/Argentina/Buenos_Aires",
     "observer": {
       "latitude": -34.6037,
       "longitude": -58.3816,
@@ -44,12 +44,28 @@ deduce de la APK auditada**, se simula para mostrar una respuesta mixta.
     }
   },
   "capabilities": {
-    "operations": [{"id": "moon.phase_at", "version": 1}],
-    "templates": [
-      {"id": "moon_phase", "version": 1},
-      {"id": "daily_crossings", "version": 1}
+    "operations": [
+      {
+        "id": "moon.phase_at",
+        "version": 1
+      }
     ],
-    "actions": [{"id": "sky.day.open", "version": 1}],
+    "templates": [
+      {
+        "id": "moon_phase",
+        "version": 1
+      },
+      {
+        "id": "daily_crossings",
+        "version": 1
+      }
+    ],
+    "actions": [
+      {
+        "id": "sky.day.open",
+        "version": 1
+      }
+    ],
     "data_state": {}
   }
 }
@@ -68,11 +84,13 @@ registrados; el modelo no escribió esa variante como código. La política
   "request_id": "a0718615-4b74-4f37-95d7-056f88c27d01",
   "context_id": "ctx_fixture_01",
   "status": "plan",
-  "availability": {"state": "enabled", "revision": 4},
+  "availability": {
+    "state": "enabled",
+    "revision": 4
+  },
   "context": {
     "reference_instant": "2026-12-01T15:00:00Z",
     "clock_mode": "real",
-    "timezone": "America/Argentina/Buenos_Aires",
     "observer": {
       "latitude": -34.6037,
       "longitude": -58.3816,
@@ -97,20 +115,36 @@ registrados; el modelo no escribió esa variante como código. La política
       "selection_policy": "hosting_when_android_unsupported",
       "compatibility_profile": "daily_upper_limb_v1",
       "status": "complete",
-      "requested_coverage": {"start": "2026-12-01T03:00:00Z", "end": "2026-12-02T03:00:00Z"},
-      "effective_coverage": {"start": "2026-12-01T03:00:00Z", "end": "2026-12-02T03:00:00Z"},
+      "requested_coverage": {
+        "start": "2026-12-01T03:00:00Z",
+        "end": "2026-12-02T03:00:00Z"
+      },
+      "effective_coverage": {
+        "start": "2026-12-01T03:00:00Z",
+        "end": "2026-12-02T03:00:00Z"
+      },
       "provenance": {
         "model": "fixture.daily-model",
         "revision": "fixture.ac.v1",
         "refraction": "standard_upper_limb",
-        "attempted_sources": ["ac_engine"]
+        "attempted_sources": [
+          "ac_engine"
+        ]
       },
       "data": {
         "date": "2026-12-01",
         "day_start_utc": "2026-12-01T03:00:00Z",
         "day_end_utc": "2026-12-02T03:00:00Z",
-        "initial_state": {"moon": "below"},
-        "events": [{"body": "moon", "kind": "rise", "instant_utc": "2026-12-01T22:00:00Z"}]
+        "initial_state": {
+          "moon": "below"
+        },
+        "events": [
+          {
+            "body": "moon",
+            "kind": "rise",
+            "instant_utc": "2026-12-01T22:00:00Z"
+          }
+        ]
       }
     }
   ],
@@ -119,7 +153,9 @@ registrados; el modelo no escribió esa variante como código. La política
       "task_id": "phase1",
       "operation_id": "moon.phase_at",
       "operation_version": 1,
-      "arguments": {"instant": "2026-12-01T15:00:00Z"},
+      "arguments": {
+        "instant": "2026-12-01T15:00:00Z"
+      },
       "selection_policy": "android_preferred",
       "compatibility_profile": "phase_basic_v1",
       "fallback_allowed": true,
@@ -134,13 +170,25 @@ registrados; el modelo no escribió esa variante como código. La política
         "template_id": "moon_phase",
         "template_version": 1,
         "variant": "phase_basic",
-        "bindings": {"phase": {"task_id": "phase1", "field": "data"}}
+        "bindings": {
+          "phase": {
+            "task_id": "phase1",
+            "field": "data",
+            "data_type": "moon_phase_basic_v1"
+          }
+        }
       },
       {
         "template_id": "daily_crossings",
         "template_version": 1,
         "variant": "moon_rise_today",
-        "bindings": {"day": {"task_id": "daily1", "field": "data"}}
+        "bindings": {
+          "day": {
+            "task_id": "daily1",
+            "field": "data",
+            "data_type": "sun_moon_daily_events_v1"
+          }
+        }
       }
     ]
   },
@@ -149,7 +197,9 @@ registrados; el modelo no escribió esa variante como código. La política
       "action_id": "sky.day.open",
       "action_version": 1,
       "context_id": "ctx_fixture_01",
-      "parameters": {"date": "2026-12-01"}
+      "parameters": {
+        "date": "2026-12-01"
+      }
     }
   ],
   "articles": []
@@ -174,26 +224,34 @@ pregunta ni argumentos científicos nuevos.
   "plan_id": "plan_fixture_01",
   "continuation_token": "TOKEN_DE_EJEMPLO_NO_VALIDO",
   "failed_tasks": [
-    {"task_id": "phase1", "reason": "calculation_failed", "attempted_sources": ["android_native"]}
+    {
+      "task_id": "phase1",
+      "reason": "calculation_failed",
+      "attempted_sources": [
+        "android_native"
+      ]
+    }
   ]
 }
 ```
 
-La respuesta repite identidad de contexto/plan y devuelve un reemplazo. En este
-ejemplo PHP conoce todos los resultados: `daily1` estaba guardado y `phase1`
-acaba de completarse en hosting. Puede cerrar `answer`. Si quedaran otras
-tareas locales sin cierre conocido, devolvería `plan` con esos pendientes,
-sin certificar resultados locales que no recibió.
+La continuación es un parche: repite identidad y revisión de contexto/plan y
+devuelve sólo los reemplazos. No cambia la fuente del texto final de un plan
+local/mixto: Android conserva sus éxitos, acciones, artículos y plantillas y
+materializa el texto. No recibe otra lista de instrucciones pendientes ni
+arrays vacíos que borren elementos existentes. El laboratorio privado no
+implementa este endpoint ni acredita la compatibilidad de los perfiles ficticios.
 
 ```json
 {
   "schema_version": 1,
+  "message_type": "task_replacements",
   "request_id": "a0718615-4b74-4f37-95d7-056f88c27d01",
+  "continuation_id": "2515a489-1037-40d1-9442-a2d437ec5d52",
   "context_id": "ctx_fixture_01",
-  "status": "answer",
-  "availability": {"state": "enabled", "revision": 4},
-  "plan": {"plan_id": "plan_fixture_01", "revision": 1},
-  "results": [
+  "plan_id": "plan_fixture_01",
+  "plan_revision": 1,
+  "replacements": [
     {
       "task_id": "phase1",
       "operation_id": "moon.phase_at",
@@ -203,23 +261,28 @@ sin certificar resultados locales que no recibió.
       "selection_policy": "continue_failed_android_once",
       "compatibility_profile": "phase_basic_v1",
       "status": "complete",
-      "requested_coverage": {"instant": "2026-12-01T15:00:00Z"},
-      "effective_coverage": {"instant": "2026-12-01T15:00:00Z"},
+      "requested_coverage": {
+        "instant": "2026-12-01T15:00:00Z"
+      },
+      "effective_coverage": {
+        "instant": "2026-12-01T15:00:00Z"
+      },
       "provenance": {
         "model": "fixture.phase-model",
         "revision": "fixture.ac.v1",
-        "attempted_sources": ["android_native", "ac_engine"]
+        "attempted_sources": [
+          "android_native",
+          "ac_engine"
+        ]
       },
-      "data": {"cycle_degrees": 60, "illumination_fraction": 0.25, "sector": "waxing_crescent", "waxing": true}
+      "data": {
+        "cycle_degrees": 60,
+        "illumination_fraction": 0.25,
+        "sector": "waxing_crescent",
+        "waxing": true
+      }
     }
-  ],
-  "local_tasks": [],
-  "answer": {
-    "text": "La Luna está creciente, con un 25 % iluminado. Hoy sale a las 19:00.",
-    "blocks": []
-  },
-  "actions": [],
-  "articles": []
+  ]
 }
 ```
 
@@ -242,16 +305,27 @@ conocido y no necesitan otra llamada a OpenAI.
   "request_id": "4bb04859-b5bb-43cd-b925-b84eb56c313b",
   "context_id": "ctx_fixture_02",
   "status": "clarification",
-  "availability": {"state": "enabled", "revision": 4},
+  "availability": {
+    "state": "enabled",
+    "revision": 4
+  },
   "clarification": {
     "clarification_id": "clar_fixture_01",
     "token": "TOKEN_DE_ACLARACION_NO_VALIDO",
     "expires_at": "2026-12-01T15:10:00Z",
     "question": "¿Buscás uno visible desde tu ubicación o el próximo en cualquier lugar?",
-    "required_slots": ["visibility_scope"],
+    "required_slots": [
+      "visibility_scope"
+    ],
     "options": [
-      {"id": "local", "label": "Visible desde mi ubicación"},
-      {"id": "global", "label": "En cualquier lugar"}
+      {
+        "id": "local",
+        "label": "Visible desde mi ubicación"
+      },
+      {
+        "id": "global",
+        "label": "En cualquier lugar"
+      }
     ]
   },
   "results": [],
@@ -293,7 +367,10 @@ de la prueba. En producción se copian del snapshot AL validado.
   "request_id": "47f3ca81-b161-4eb6-8c5b-155770ca6af9",
   "context_id": "ctx_fixture_03",
   "status": "answer",
-  "availability": {"state": "enabled", "revision": 4},
+  "availability": {
+    "state": "enabled",
+    "revision": 4
+  },
   "results": [],
   "local_tasks": [],
   "answer": {
@@ -315,7 +392,9 @@ de la prueba. En producción se copian del snapshot AL validado.
 
 ## 6. Cobertura parcial y vacío válido
 
-Fragmentos de `results[]`, no sobres completos. `partial` tiene cobertura
+Fragmentos de `results[]`, no sobres completos. El primer ejemplo solicita
+1999/2000 dentro del dominio, pero sólo tiene la parte del catálogo local
+desde 2000, sin intentar hosting. `partial` tiene cobertura
 efectiva menor; `complete` vacío certifica búsqueda válida sin coincidencias.
 El primer resultado nunca autoriza decir «no hay más eventos».
 
@@ -326,15 +405,35 @@ El primer resultado nunca autoriza decir «no hay más eventos».
     "operation_id": "events.published",
     "operation_version": 1,
     "executor": "android",
-    "source": "hosting_catalog",
+    "source": "android_sqlite",
     "status": "partial",
     "reason_code": "catalog_coverage_incomplete",
-    "selection_policy": "android_abc",
+    "selection_policy": "published_strict_local",
     "compatibility_profile": "published_fixture_v1",
-    "requested_coverage": {"start": "1899-12-31T00:00:00Z", "end": "1900-01-02T00:00:00Z"},
-    "effective_coverage": {"start": "1900-01-01T00:00:00Z", "end": "1900-01-02T00:00:00Z"},
-    "provenance": {"model": "fixture.published", "revision": "fixture.catalog.v1", "attempted_sources": ["android_sqlite", "hosting_catalog"]},
-    "data": {"items": [], "missing_segments": [{"start": "1899-12-31T00:00:00Z", "end": "1900-01-01T00:00:00Z"}]}
+    "requested_coverage": {
+      "start": "1999-12-31T00:00:00Z",
+      "end": "2000-01-02T00:00:00Z"
+    },
+    "effective_coverage": {
+      "start": "2000-01-01T00:00:00Z",
+      "end": "2000-01-02T00:00:00Z"
+    },
+    "provenance": {
+      "model": "fixture.published",
+      "revision": "fixture.catalog.v1",
+      "attempted_sources": [
+        "android_sqlite"
+      ]
+    },
+    "data": {
+      "items": [],
+      "missing_segments": [
+        {
+          "start": "1999-12-31T00:00:00Z",
+          "end": "2000-01-01T00:00:00Z"
+        }
+      ]
+    }
   },
   {
     "task_id": "events2",
@@ -343,12 +442,26 @@ El primer resultado nunca autoriza decir «no hay más eventos».
     "executor": "android",
     "source": "android_sqlite",
     "status": "complete",
-    "selection_policy": "android_abc",
+    "selection_policy": "published_strict_local",
     "compatibility_profile": "published_fixture_v1",
-    "requested_coverage": {"start": "2026-12-01T00:00:00Z", "end": "2026-12-02T00:00:00Z"},
-    "effective_coverage": {"start": "2026-12-01T00:00:00Z", "end": "2026-12-02T00:00:00Z"},
-    "provenance": {"model": "fixture.published", "revision": "fixture.sqlite.v1", "attempted_sources": ["android_sqlite"]},
-    "data": {"items": []}
+    "requested_coverage": {
+      "start": "2026-12-01T00:00:00Z",
+      "end": "2026-12-02T00:00:00Z"
+    },
+    "effective_coverage": {
+      "start": "2026-12-01T00:00:00Z",
+      "end": "2026-12-02T00:00:00Z"
+    },
+    "provenance": {
+      "model": "fixture.published",
+      "revision": "fixture.sqlite.v1",
+      "attempted_sources": [
+        "android_sqlite"
+      ]
+    },
+    "data": {
+      "items": []
+    }
   }
 ]
 ```
@@ -367,7 +480,10 @@ gasto aunque el teléfono conserve una respuesta anterior.
     "enabled": false,
     "revision": 5,
     "budget_epoch": "budget_fixture_01",
-    "compatibility": {"min_version_code": 1000, "registry_revision": "fixture.android.v1"},
+    "compatibility": {
+      "min_version_code": 1000,
+      "registry_revision": "fixture.android.v1"
+    },
     "valid_until": "2026-12-01T15:05:00Z",
     "retry_after_seconds": 300
   }
@@ -384,8 +500,15 @@ curso recuperable usaría 202 y `error.code=request_in_progress`; una incierta,
   "request_id": "405ba93b-b855-46e5-990e-ebf117ff89e5",
   "context_id": null,
   "status": "unavailable",
-  "availability": {"state": "budget_paused", "revision": 5},
-  "error": {"code": "assistant_budget_paused", "message": "El asistente no está disponible por el momento.", "retryable": true}
+  "availability": {
+    "state": "budget_paused",
+    "revision": 5
+  },
+  "error": {
+    "code": "assistant_budget_paused",
+    "message": "El asistente no está disponible por el momento.",
+    "retryable": true
+  }
 }
 ```
 

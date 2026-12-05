@@ -1,0 +1,130 @@
+{
+    "type": "object",
+    "properties": {
+        "kind": {
+            "type": "string",
+            "enum": [
+                "conceptual",
+                "editorial",
+                "app_help",
+                "calculation",
+                "clarification",
+                "out_of_scope"
+            ]
+        },
+        "explanation": {
+            "type": "string"
+        },
+        "article_search_terms": {
+            "type": "array",
+            "items": {
+                "type": "string"
+            }
+        },
+        "article_ids": {
+            "type": "array",
+            "items": {
+                "type": "integer"
+            }
+        },
+        "action_ids": {
+            "type": "array",
+            "items": {
+                "type": "string",
+                "enum": [
+                    "sky.day.open",
+                    "settings.open",
+                    "content.search",
+                    "interactive_moon.open",
+                    "about.features"
+                ]
+            }
+        },
+        "tasks": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "operation_id": {
+                        "type": "string",
+                        "enum": [
+                            "moon.phase_at",
+                            "sun_moon.daily_events"
+                        ]
+                    },
+                    "time_basis": {
+                        "type": "string",
+                        "enum": [
+                            "reference",
+                            "civil_day",
+                            "explicit"
+                        ]
+                    },
+                    "instant": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "date": {
+                        "type": [
+                            "string",
+                            "null"
+                        ]
+                    },
+                    "day_offset": {
+                        "type": "integer"
+                    },
+                    "bodies": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "enum": [
+                                "sun",
+                                "moon"
+                            ]
+                        }
+                    }
+                },
+                "required": [
+                    "operation_id",
+                    "time_basis",
+                    "instant",
+                    "date",
+                    "day_offset",
+                    "bodies"
+                ],
+                "additionalProperties": false
+            }
+        },
+        "clarification": {
+            "type": "object",
+            "properties": {
+                "question": {
+                    "type": "string"
+                },
+                "options": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
+            "required": [
+                "question",
+                "options"
+            ],
+            "additionalProperties": false
+        }
+    },
+    "required": [
+        "kind",
+        "explanation",
+        "article_search_terms",
+        "article_ids",
+        "action_ids",
+        "tasks",
+        "clarification"
+    ],
+    "additionalProperties": false
+}

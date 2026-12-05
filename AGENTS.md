@@ -1353,5 +1353,10 @@ los adaptadores, perfiles y versiones de compilación deben validarse antes de
 registrarlos. El asistente conserva Android/A/B/C como dueño de las tareas que
 se le deleguen, usa el motor propietario Aquellos Cielos para cálculos del
 hosting y no incorpora FastAPI/mini PC como fallback. La continuación técnica
-reutiliza el plan validado sin repetir OpenAI. Rutas, configuración y
-persistencia allí descritas son propuestas, no servicios implementados.
+reutiliza el plan validado sin repetir OpenAI. El prototipo privado vive en
+`local-tools/asistente-astronomico/`: exige APP_ENV local, sesión administrativa
+y CSRF; la generación está deshabilitada por defecto y requiere aprobación
+privada de tarifas. Nunca copiar su clave del hosting para probarlo localmente.
+La evaluación AC de primeros cruces es diagnóstica y no certifica la lista/estado
+diario Android. Las rutas móviles, A/B/C, atestación y continuación pública
+siguen sin implementar. Contrato conciliado y límites: `docs/asistente-astronomico/`.

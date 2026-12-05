@@ -17,7 +17,7 @@ Documentos operativos vigentes:
 - [Administración y Laboratorio](administracion-y-laboratorio.md): autenticación, módulos de `/admin/`, editor/importador y consultas del laboratorio.
 - [Reglas editoriales](reglas-editoriales-astronomia.md): defaults, overrides, tipos de eventos y frontera de la lógica técnica.
 - [Servicios Android](android-services.md): configuración remota, meteorología, avisos, pruebas y despliegue.
-- [Asistente astronómico experimental](asistente-astronomico/README.md): contrato común propuesto con Android, inventario conciliado, navegación, protocolo y validaciones pendientes; sin implementación ni habilitación.
+- [Asistente astronómico experimental](asistente-astronomico/README.md): contrato conciliado con Android, prototipo privado local, modelos/precios, límites económicos y validaciones pendientes; generación deshabilitada.
 - [Comentarios Android](android-comments.md): API autenticada por instalación, administración privada, privacidad y FCM; backend desplegado, credenciales FCM pendientes.
 - [Estado actual](estado-actual.md): capacidades verificadas y pendientes reales.
 - [Pendientes auditados](pendientes-auditados.md): pendientes confirmados, deuda técnica y posibles mejoras explícitas.

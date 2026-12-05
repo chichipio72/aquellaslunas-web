@@ -1,9 +1,11 @@
 # Asistente astronómico experimental — contrato común
 
-Versión documental **0.1.0**, protocolo propuesto **1**, 01/12/2026. Estado:
-especificación para revisión e implementación posterior en web y Android. Ninguna
-ruta, bandera, tabla o capacidad del asistente descrita aquí existe por este
-documento. No selecciona modelo, importes, cuotas económicas ni interfaz.
+Versión documental **0.2.0**, protocolo móvil propuesto **1**, 05/12/2026.
+La [conciliación Android](conciliacion-0.2.md) corrige la versión 0.1 y tiene
+precedencia para políticas, metadatos y continuación. Existe ahora un
+[prototipo privado local](prototipo.md), separado del transporte móvil todavía
+no implementado. No selecciona modelo ni interfaz definitiva. Su presupuesto
+experimental es USD 5 y la generación permanece deshabilitada por defecto.
 
 El paquete portable está formado por este archivo, el [catálogo de operaciones](operaciones.md),
 el [catálogo de navegación](navegacion.md) y los [ejemplos del protocolo](ejemplos.md).
@@ -37,7 +39,8 @@ ubicación, nivel, suscripciones, equipo fotográfico ni preferencias.
 | Inventario web | Inventario de familias incluido en esa auditoría, conciliado aquí con código actual, `docs/funcionalidades-y-motor.md`, `docs/android-events-history.md`, `docs/content-topics.md`, `docs/editorial-products.md` e `includes/aquellos-cielos.php`. Distingue el motor propietario AC de las copias de transición y no certifica igualdad Kotlin/PHP. |
 | Motor compartido | Inspección de `web/engine/src/Api/Kernel.php` de Aquellos Cielos (AC), checkout observado `4051582ad6d08371592baa77ed04c675647635d7`, y sus informes `docs/motor-unificado/estado.md` y `docs/latencia-motor/README.md`. Son antecedentes de servicios existentes, no pruebas nuevas del asistente. |
 | Android | [Informe original aportado](antecedentes/auditoria-android-2026-11-29.txt): **Auditoría técnica para el asistente astronómico de Aquellas Lunas Android**, 29/11/2026, Argentina. Árbol auditado 1.1.1/24, rama `codex/aquellos-cielos-modularizacion`, base `649eb0ff34bd9c54c48f0e7dc5bff26251da369c` que declara 1.0.1/21. Había cambios sin commit: el SHA no identifica todo el árbol ni una publicación. Verificación estática, sin compilación ni contraste numérico. Sus enlaces relativos pertenecen al repositorio Android original. |
-| Referencia Android antigua | El paquete parcial de mapa en `docs/referencia-android/` sólo corrobora patrones históricos. No sustituye la auditoría del 29/11, que incluye Trayectorias y cambios posteriores. |
+| Revisión Android | [revision-android.md](revision-android.md), 05/12/2026: móvil 1.1.2/25 en `3bc355b479b361971012e8706ef59d2751f8874b`, etiqueta `antes-asistente-astronomico`. Ni 24 ni 25 implementan el registro del asistente. Wear puede compartir paquete: la versión mínima no autoriza una compilación. |
+| Referencia Android antigua | El paquete parcial de mapa en `docs/referencia-android/` sólo corrobora patrones históricos. No sustituye la auditoría y revisión Android aportadas. |
 
 Las rutas de código citadas en los anexos son relativas a cada repositorio:
 **ALW** = web AL; **AC** = Aquellos Cielos; **AND** = repositorio Android no
@@ -120,7 +123,9 @@ incluida una confirmación manual en una frontera, se conserva para el asistente
 no escribe cookies web ni altera el contrato de resolución geográfica de las
 páginas. Una discrepancia IANA/dataset se informa, no se corrige en silencio.
 
-Instantes de transporte: RFC 3339 UTC `YYYY-MM-DDTHH:mm:ss[.ffffff]Z`. Fechas
+En el corte piloto los instantes se normalizan a segundos UTC exactos
+`YYYY-MM-DDTHH:mm:ssZ`; nanosegundos y fracciones se rechazan, no se redondean
+ocultamente. El protocolo móvil completo acordará precisión por operación. Fechas
 civiles: `YYYY-MM-DD`, sin offset. Intervalos: `[start,end)`, salvo contactos
 puntuales. Días civiles se delimitan con IANA; nunca sumando 86400 s. Una hora
 inexistente requiere corrección; una repetida exige offset explícito. Un día
@@ -153,7 +158,7 @@ semántica/unidades/campos obligatorios exige versión nueva; añadir metadatos
 opcionales compatibles no. Android puede ignorar metadatos desconocidos, pero
 rechaza operaciones, plantillas, enums de control y acciones desconocidos.
 
-PHP mantiene el manifiesto aprobado por producto, paquete, certificado,
+PHP mantendrá el manifiesto aprobado por producto **móvil**, módulo, paquete, certificado,
 `version_code` y revisión del registro. Incluye operaciones/versiones,
 adaptadores, plantillas, acciones, límites y **perfiles de compatibilidad
 validados**. El cliente sólo declara el subconjunto que puede ejecutar ahora;
@@ -213,10 +218,18 @@ Para cada tarea, PHP aplica en orden:
 identificado. `selection_policy` declara por qué. Una tarea con dueño Android
 puede haber usado el hosting a través de su coordinador A/B/C; no se etiqueta
 como cálculo nativo por haberla solicitado el teléfono.
+Cuando el adaptador no conoce fuente, revisión, trazas o cobertura efectiva,
+usa nulo y una advertencia tipada; una lista vacía de intentos no significa
+«ningún intento». No se inventan segmentos ni event_key perdidos en una proyección.
 
-**Eventos de pantalla:** `events.published` y el componente publicado de
-`events.lunar_cards` delegados a Android reutilizan **EventPlansCoordinator**;
-PHP no crea un A/B/C paralelo. La política documentada es:
+**Catálogo estricto:** `events.published` sólo admite fuentes publicadas
+compatibles SQLite/hosting, sin cálculo nativo. No delega su semántica al
+coordinador de pantalla, aunque éste tenga datos de origen publicado.
+
+**Resultados como pantalla:** el nuevo ID propuesto `events.screen` y el
+componente de selección de `events.lunar_cards` reutilizan
+**EventPlansCoordinator** una vez; pueden terminar con cálculo nativo. PHP no
+crea un A/B/C paralelo. La política documentada es:
 
 | Familia | A | B si A no cubre/completa | C |
 | --- | --- | --- | --- |
@@ -227,8 +240,11 @@ PHP no crea un A/B/C paralelo. La política documentada es:
 
 Una consulta familiar completa, incluidos vecinos ampliados necesarios para
 fases, usa una sola fuente. No se unen trozos SQLite y nativo al cruzar el corte.
-Un `complete` vacío no activa fallback. Parcialidad se conserva. Cancelación
-no dispara otra fuente. Se respetan objetivos y modelos publicados, paginación
+Un `complete` vacío no activa fallback. La parcialidad sólo se expone si el
+adaptador aún dispone de ella: A/B/C puede descartar filas y devolver ERROR/NONE.
+`source:null`, `effective_coverage:null` y trazas no disponibles son estados
+honestos; no reconstruirlos desde una tarjeta. Cancelación no dispara otra fuente.
+Se respetan objetivos y modelos publicados, paginación
 completa, revisiones y los límites cooperativos de A/B/C.
 
 Si PHP es dueño desde el comienzo de una búsqueda **publicada**, reutiliza el
@@ -273,9 +289,9 @@ en v1. Los nombres JSON usan `snake_case` en ambos proyectos.
 | Campo | Tipo y regla |
 | --- | --- |
 | `schema_version`, `request_id` | Entero 1 y UUID v4 generado por cliente. Clave de idempotencia dentro del propietario y recurso. |
-| `client` | `product:"aquellas_lunas"`, paquete, `version_code`, `version_name`, `channel`, `registry_revision`. Declaraciones contrastadas con manifiesto/atestación; no autoridad por sí solas. |
+| `client` | `product:"aquellas_lunas_mobile"`, `app_module:":app"`, paquete, `version_code`, `version_name`, `channel`, `registry_revision`. Declaraciones contrastadas con manifiesto/atestación; no autoridad por sí solas. |
 | `locale`, `question` | `es-AR` inicialmente; texto plano UTF-8 no vacío y acotado. Sin historial ni mensajes de rol. |
-| `context` | `reference_instant`, `timezone`, `observer` opcional y `clock_mode:"real"|"simulated"`. Simulación sólo DEV autorizado y explícita; reloj real del servidor para costo/seguridad. |
+| `context` | `reference_instant`, `observer` opcional (única IANA en `observer.timezone`) y `clock_mode:"real"|"simulated"` para el futuro móvil. El piloto privado usa instante explícito y O obligatorio para configurar pruebas. No duplica timezone a nivel raíz. Reloj real para costo/seguridad. |
 | `capabilities` | Operaciones/versiones efectivamente ofrecidas, plantillas y acciones de esta compilación. Datos resumidos en `data_state`; servidor intersecta con su registro. |
 | `clarification` | Ausente en primera consulta; en réplica contiene token opaco y selección o respuesta breve. No contiene otra copia autoritativa de la pregunta original. |
 
@@ -294,7 +310,7 @@ la presentación; nunca reinterpreta la respuesta anterior con otro lugar.
 
 ### Respuesta y resultado
 
-Sobre común: `schema_version`, `request_id`, `context_id` (nulo antes de crear
+Respuesta inicial de query: `schema_version`, `request_id`, `context_id` (nulo antes de crear
 contexto), `status`, `availability`, `context` cuando exista, `plan` opcional,
 `results`, `local_tasks`, `answer`, `actions`, `articles` y `error` opcional.
 Listas ausentes no se interpretan como búsquedas científicas vacías.
@@ -374,13 +390,11 @@ presentación no equivale a exactitud física. Advertencia solar obligatoria en
 acciones/resultados de observación solar: nunca mirar el Sol directamente ni
 con instrumentos sin filtro solar certificado.
 
-Una aclaración conserva pregunta original, contexto y plan parcial sólo hasta
-su TTL. Opciones tipadas rellenan slots y reanudan sin OpenAI. Texto libre que
-requiera reinterpretación permite **un paso excepcional de interpretación**,
-con nueva reserva e idempotencia, vinculado a la misma consulta raíz. No se
-reenvían otras preguntas ni se usa historial de proveedor. Se registra aparte
-ese segundo costo. Tras una aclaración insuficiente se ofrece reformular;
-no hay bucles de preguntas. TTL propuesto: diez minutos, por confirmar.
+La aclaración móvil futura conserva la pregunta/contexto sólo por su TTL y
+rellena un slot tipado sin OpenAI. La aclaración libre con segunda reserva se
+difiere. El prototipo muestra la pregunta/opciones, pero no mantiene un diálogo:
+una reformulación es otra consulta con ID propio, una llamada máxima y gasto
+independiente. TTL privado de contexto: diez minutos.
 
 Continuación técnica: Android envía `request_id`, `context_id`, `plan_id`,
 token, ID idempotente del envío y lista de `{task_id,reason,attempted_sources}`.
@@ -397,14 +411,17 @@ aprobada. Se guardan hosting/results originales; el teléfono conserva sus
 sólo reemplazos, que se fusionan por `task_id`; no agrega tareas ni llama a
 OpenAI. Cada tarea admite a lo sumo un intento técnico de hosting, más replay
 de su resultado. Una falla de comunicación se recupera por el mismo ID.
-Si todavía quedan tareas locales cuyo cierre PHP desconoce, devuelve `plan`
-con esos mismos pendientes, sin texto final; no los marca fallidos por no
-recibir telemetría. Si conoce que todas terminaron en hosting puede cerrar
-`answer`; un fallo conocido con parte útil da `partial`.
+Para un plan Android/local/mixto la continuación es siempre un parche
+`message_type:task_replacements`, con identidad/revisión del plan y reemplazos;
+sin texto terminal, listas vaciadas ni nuevas instrucciones de ejecución.
+Android conserva éxitos, plantillas, acciones y artículos y deriva el cierre.
+La repetición del POST original recupera el parche. Un índice lógico por
+plan/tarea impide dos intentos con distintos IDs de continuación.
 
-Una tarea A/B/C ya agotada no vuelve a probar el mismo hosting. Se valida la
-lista de fuentes intentadas contra la política registrada; los metadatos de
-cliente nunca habilitan acceso nuevo. Si no hay alternativa compatible se
+Las tareas A/B/C quedan excluidas de continuación técnica en el piloto.
+La lista de fuentes intentadas es observación del cliente, no autoridad.
+Sólo una tarea local pura puede tener reemplazo compatible registrado, por
+error recuperable, sin cancelación ni vencimiento. Si no hay alternativa compatible se
 conserva su estado, aunque AC tenga una operación de nombre parecido.
 Los resultados locales no requieren un roundtrip de éxito; `outcome` permite
 conocer el cierre final sin convertirse en dependencia para mostrarlo.
@@ -428,11 +445,14 @@ al modelo haber leído ese artículo. Priorizar una referencia pertinente;
 máximo técnico propuesto de dos, sin llenar cupos con artículos secundarios.
 
 Referencia: `{article_id,slug,catalog_revision,title,canonical_url}` con ID
-editorial estable; no título o URL creados por OpenAI. Android necesita un
-resolvedor nuevo por ID que traduzca a slug vigente; hoy busca por slug. Una
+editorial estable; no título o URL creados por OpenAI. Android **ya tiene**
+`ContentSnapshot.article(id: Long)` y lookup por slug. Falta conectar el lookup
+existente ID→slug vigente→token/lector, no crear otro índice. La acción nativa
+se deriva de `articles[]`, sin duplicar la referencia en `actions[]`. Una
 única revalidación acotada/deduplicada del snapshot v2 puede reparar una copia
 antigua. Si falla, conservar la respuesta y ofrecer Contenidos. La ausencia en
-una copia local no prueba retirada. No hay ledger de retiradas ni redirects de
+una copia local no prueba retirada. La revisión v2 AL es opaca: se compara
+por igualdad, no por orden ni con otra representación/producto. No hay ledger de retiradas ni redirects de
 slugs antiguos: sólo se informa retirada confirmada si la autoridad editorial
 la distingue. Offline una copia antigua puede conservar un artículo retirado;
 no se promete revocación inmediata.
@@ -647,7 +667,7 @@ Matriz mínima de aceptación de la implementación futura:
   disponibles, cabeceras y proxy por HTTPS. Pruebas PHP en Docker y `php -n`
   sólo para módulos que deban funcionar con PHP base; DB de prueba aislada.
 
-**Comprobado en esta etapa:** inspección estática de fuentes citadas y revisión
+**Comprobado en la etapa 0.1 (01/12):** inspección estática de fuentes citadas y revisión
 documental. Se parsearon los diez bloques JSON y se verificaron sus IDs de
 consulta/plan/tareas, fusión, aclaración, coberturas y disponibilidad, las
 referencias de operaciones/acciones, los enlaces locales y el cierre de bloques
@@ -658,3 +678,8 @@ Son comprobaciones documentales, no pruebas de un endpoint. No se ejecutaron
 motores para comparar Android/AC, compilaciones
 Android, nuevas consultas SQL, servicios ni pruebas de producción. No se
 implementó el asistente, desplegó, migró ni llamó a OpenAI de forma facturable.
+
+La etapa 0.2 del 05/12 sí implementa el laboratorio privado local; sus
+verificaciones de código, Docker, HTTP/Chromium, catálogo y conexión no
+generativa OpenAI se detallan en [prototipo.md](prototipo.md). No habilita el
+servicio móvil ni valida numéricamente equivalencias entre motores.
