@@ -7,7 +7,14 @@ require_once __DIR__ . '/accounting.php';
 /** Single-host private prototype. Exact nano-USD with preserved legacy micro-USD receipts; locks never span network calls. */
 final class AssistantLedger
 {
-    public function __construct(private readonly string $directory) {if(PHP_INT_SIZE<8)throw new RuntimeException('accounting_requires_64_bit_integers');}
+    public function __construct(private readonly string $directory,
+        private readonly int $budgetMicro = ASSISTANT_BUDGET_MICRO_USD, private readonly int $priorNano = 0)
+    {
+        if (PHP_INT_SIZE < 8) throw new RuntimeException('accounting_requires_64_bit_integers');
+        if ($budgetMicro < 0 || $budgetMicro > ASSISTANT_BUDGET_MICRO_USD || $priorNano < 0 || $priorNano > ASSISTANT_BUDGET_MICRO_USD * 1000) {
+            throw new InvalidArgumentException('invalid_experimental_budget');
+        }
+    }
 
     public function transaction(Closure $change): array
     {
@@ -68,18 +75,19 @@ final class AssistantLedger
         if (!preg_match('/\A[0-9a-f]{32}\z/', $id) || !preg_match('/\A[0-9a-f]{64}\z/', $hash) || $reservation < 1 || ($exactReservationNano!==null&&($exactReservationNano<1||$exactReservationNano>$reservation*1000))) {
             throw new InvalidArgumentException('invalid_request_identity');
         }
-        if ($reservation>ASSISTANT_BUDGET_MICRO_USD) throw new RuntimeException('experimental_budget_exhausted');
-        return $this->transaction(static function (&$state) use ($id, $hash, $model, $reservation,$exactReservationNano): array {
+        $budgetNano = $this->budgetMicro * 1000;
+        $priorNano = $this->priorNano;
+        return $this->transaction(static function (&$state) use ($id, $hash, $model, $reservation,$exactReservationNano,$budgetNano,$priorNano): array {
             if (isset($state['requests'][$id])) {
                 if (!hash_equals($state['requests'][$id]['hash'], $hash)) throw new InvalidArgumentException('idempotency_conflict');
                 return ['dispatch' => false, 'receipt' => $state['requests'][$id]];
             }
-            $committed = 0; $active = false;
+            $committed = $priorNano; $active = false;
             foreach ($state['requests'] as $r) {
                 $committed += self::committed($r);
                 if (in_array($r['state'],['dispatching','uncertain'],true)) $active=true;
             }
-            if ($committed + ($exactReservationNano??$reservation*1000) > ASSISTANT_BUDGET_MICRO_USD*1000) throw new RuntimeException('experimental_budget_exhausted');
+            if ($committed + ($exactReservationNano??$reservation*1000) > $budgetNano) throw new RuntimeException('experimental_budget_exhausted');
             if ($active) throw new RuntimeException('request_already_in_progress');
             $state['requests'][$id] = ['hash' => $hash, 'model' => $model, 'state' => 'dispatching',
                 'reserved_micro_usd' => $reservation,'reserved_nano_usd'=>$exactReservationNano??$reservation*1000, 'created_at' => gmdate('c')];
@@ -112,8 +120,10 @@ final class AssistantLedger
 
     public function summary(): array
     {
-        return $this->transaction(static function (&$state): array {
-            $cost=$reserved=$nano=$committed=$uncertain=$inflight=0;
+        return $this->transaction(function (&$state): array {
+            $cost=intdiv($this->priorNano+999,1000);
+            $nano=$committed=$this->priorNano;
+            $reserved=$uncertain=$inflight=0;
             foreach ($state['requests'] as $r) {
                 $commit=self::committed($r);$committed+=$commit;
                 $exact=$r['cost_nano_usd']??$r['exact_cost_nano_usd']??(($r['cost_micro_usd']??0)*1000);
@@ -122,9 +132,9 @@ final class AssistantLedger
                 if ($r['state']==='uncertain') $uncertain++;
                 if ($r['state']==='dispatching') $inflight++;
             }
-            return ['budget_micro_usd'=>ASSISTANT_BUDGET_MICRO_USD,'estimated_cost_micro_usd'=>$cost,
+            return ['budget_micro_usd'=>$this->budgetMicro,'estimated_cost_micro_usd'=>$cost,
                 'estimated_cost_nano_usd'=>$nano,'committed_nano_usd'=>$committed,'uncertain_calls'=>$uncertain,'inflight_calls'=>$inflight,
-                'reserved_or_uncertain_micro_usd'=>$reserved,'remaining_micro_usd'=>max(0,intdiv(ASSISTANT_BUDGET_MICRO_USD*1000-$committed,1000)),
+                'reserved_or_uncertain_micro_usd'=>$reserved,'remaining_micro_usd'=>max(0,intdiv($this->budgetMicro*1000-$committed,1000)),
                 'calls'=>count($state['requests'])];
         });
     }

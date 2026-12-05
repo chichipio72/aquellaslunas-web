@@ -31,6 +31,7 @@ function assistantAndroidCatalogSnapshot(): array
     static $snapshot;
     if ($snapshot!==null) return $snapshot;
     $path=dirname(__DIR__,2).'/docs/asistente-astronomico/catalogo-funcional-android.json';
+    if (!is_file($path)) $path=dirname(__DIR__,2).'/content-data/assistant-android-catalog.json';
     if (!is_file($path)||!is_readable($path)||filesize($path)>1048576) throw new RuntimeException('android_catalog_unavailable');
     $raw=file_get_contents($path);
     try {$d=assistantValidateAndroidCatalog(json_decode($raw,true,32,JSON_THROW_ON_ERROR));}
