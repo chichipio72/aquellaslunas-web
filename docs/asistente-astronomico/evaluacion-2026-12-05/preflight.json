@@ -1,0 +1,15 @@
+{
+  "checked_at": "2026-12-05T19:46:41+00:00",
+  "http_status": 200,
+  "tls_verify_result": 0,
+  "available_models": [
+    "gpt-6-luna",
+    "gpt-6.1-terra"
+  ],
+  "general_enabled": false,
+  "general_generation_enabled": false,
+  "project_spend_limit_verified": false,
+  "php_version": "8.5.13",
+  "php_max_execution_time": "30",
+  "ok": true
+}

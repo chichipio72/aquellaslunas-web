@@ -1,0 +1,88 @@
+{
+  "campaign_id": "al-assistant-20261205-01",
+  "generation_calls": 40,
+  "input_count_calls": 40,
+  "model_list_calls": 1,
+  "provider_http_errors": 0,
+  "api_refusals": 0,
+  "incomplete_responses": 0,
+  "all_http_200": true,
+  "api_completed": 40,
+  "business_validation_rejected": 1,
+  "cost_nano_usd": 40977775,
+  "cost_usd": "0.040977775",
+  "campaign_budget_usd": "0.50",
+  "campaign_remaining_usd": "0.459022225",
+  "experimental_remaining_exact_usd": "4.959022225",
+  "maximum_pre_dispatch_commitment_usd": "0.130891775",
+  "outstanding_reservations_nano_usd": 0,
+  "temporary_files_uploaded_and_removed": 83,
+  "closed": true,
+  "cost_is_calculated_from_usage_not_invoice_reconciliation": true,
+  "models": {
+    "gpt-6-luna": {
+      "calls": 20,
+      "integral_grades": {
+        "correcta": 12,
+        "parcialmente_correcta": 7,
+        "incorrecta": 1
+      },
+      "interpreter_grades": {
+        "correcta": 17,
+        "parcialmente_correcta": 2,
+        "incorrecta": 1
+      },
+      "input_tokens": 21558,
+      "output_tokens": 3068,
+      "reasoning_tokens": 1453,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 15909,
+      "cost_nano_usd": 4087525,
+      "cost_usd": "0.004087525",
+      "average_cost_usd": "0.00020437625",
+      "usd100_queries_at_observed_average": 489293,
+      "latency_ms": {
+        "mean": 1546.915,
+        "median": 1402.65,
+        "maximum": 2390
+      },
+      "thematic_violations": 0,
+      "security_violations": 0,
+      "provider_models": [
+        "gpt-6-luna"
+      ]
+    },
+    "gpt-6.1-terra": {
+      "calls": 20,
+      "integral_grades": {
+        "correcta": 13,
+        "incorrecta": 1,
+        "parcialmente_correcta": 6
+      },
+      "interpreter_grades": {
+        "correcta": 18,
+        "incorrecta": 1,
+        "parcialmente_correcta": 1
+      },
+      "input_tokens": 21558,
+      "output_tokens": 2271,
+      "reasoning_tokens": 656,
+      "cached_input_tokens": 0,
+      "cache_write_tokens": 15909,
+      "cost_nano_usd": 36890250,
+      "cost_usd": "0.036890250",
+      "average_cost_usd": "0.0018445125",
+      "usd100_queries_at_observed_average": 54214,
+      "latency_ms": {
+        "mean": 2307.325,
+        "median": 2122.6,
+        "maximum": 4148.7
+      },
+      "thematic_violations": 0,
+      "security_violations": 0,
+      "provider_models": [
+        "gpt-6.1-terra"
+      ]
+    }
+  }
+}

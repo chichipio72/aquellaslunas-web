@@ -7,6 +7,10 @@ precedencia para políticas, metadatos y continuación. Existe ahora un
 no implementado. No selecciona modelo ni interfaz definitiva. Su presupuesto
 experimental es USD 5 y la generación permanece deshabilitada por defecto.
 
+La [primera evaluación real del 05/12/2026](evaluacion-2026-12-05/informe.md)
+completó las veinte preguntas con Luna y Terra en una campaña privada ya cerrada.
+Conserva respuestas completas y métricas; no selecciona el modelo definitivo.
+
 El paquete portable está formado por este archivo, el [catálogo de operaciones](operaciones.md),
 el [catálogo de navegación](navegacion.md) y los [ejemplos del protocolo](ejemplos.md).
 La carpeta `antecedentes/` conserva el texto del informe Android (sólo finales

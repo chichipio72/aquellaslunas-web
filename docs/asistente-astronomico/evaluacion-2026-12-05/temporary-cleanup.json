@@ -1,0 +1,500 @@
+[
+  {
+    "action": "preflight",
+    "index": null,
+    "file": "ac-task-242b7060fd14f1d97efc0064.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 0,
+    "file": "ac-task-b7903679f059a863be006f1b.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 1,
+    "file": "ac-task-48ea964558a5768a98b77a30.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 2,
+    "file": "ac-task-3ed9df7957fc18778072058e.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 3,
+    "file": "ac-task-db4b2604b6b816fc8823114a.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 4,
+    "file": "ac-task-a60d5fbc403599a5f116f243.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 5,
+    "file": "ac-task-e1e247b1b96f6b2ed8b6b3a7.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 6,
+    "file": "ac-task-7edc550613e3eec9e1404cbc.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 7,
+    "file": "ac-task-542b23a578f1ace2fe85a21e.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 8,
+    "file": "ac-task-7bb6f872dcb02e0afa0264f6.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 9,
+    "file": "ac-task-b2478fd948f6f9908a078eb2.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 10,
+    "file": "ac-task-9ef15a73a4603c31da30d9c3.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 11,
+    "file": "ac-task-e714a53e72dde606d6656fd0.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 12,
+    "file": "ac-task-a65f79b9fccb58692f31ea48.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 13,
+    "file": "ac-task-82e80ca8da05830ada7de178.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 14,
+    "file": "ac-task-92bad574d64a0ee5b9e9e702.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 15,
+    "file": "ac-task-46b891f1ddc7fd2ea7324850.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 16,
+    "file": "ac-task-f860d1f3dd336d72429fc988.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 17,
+    "file": "ac-task-baa08a531ff3abd689c5442f.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 18,
+    "file": "ac-task-3a2aee1e2e1c53315ffc67c4.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 19,
+    "file": "ac-task-98c6c2d95bb66c5f2c22fa89.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 20,
+    "file": "ac-task-431e399a8a6999bbc24c6c17.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 21,
+    "file": "ac-task-341c42c257c55869f8370986.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 22,
+    "file": "ac-task-435918838a40df66675f319a.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 23,
+    "file": "ac-task-36c45fe019d7af02ccd59811.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 24,
+    "file": "ac-task-25e117d16efb10f23407b2be.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 25,
+    "file": "ac-task-a41e5bcdf1834668900bb6b5.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 26,
+    "file": "ac-task-f0441bb63dc606339e73d699.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 27,
+    "file": "ac-task-061f6e752aa0e87e8241e4c5.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 28,
+    "file": "ac-task-47989fc4801b7aeda91260b4.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 29,
+    "file": "ac-task-8f89f804ff3d4ae1a994899f.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 30,
+    "file": "ac-task-877133e97a9489f408ba4dd1.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 31,
+    "file": "ac-task-2e36538af70e33dcaec191b5.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 32,
+    "file": "ac-task-16b35c2860afe84c2271ae4b.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 33,
+    "file": "ac-task-03131857cdea9b7a6fed90b3.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 34,
+    "file": "ac-task-8f9a44652c60ae2fe4c46c13.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 35,
+    "file": "ac-task-5e48143f8b0a0f837e0d93b1.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 36,
+    "file": "ac-task-a4120b1bd1bda216fe09149e.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 37,
+    "file": "ac-task-a383b26f19ef7836d6040476.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 38,
+    "file": "ac-task-ae5e4fe27dba8c482926ff9e.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "count",
+    "index": 39,
+    "file": "ac-task-de0fa13115714ec28c22db2d.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 0,
+    "file": "ac-task-c8e75e944fd6b8405894b5fb.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 1,
+    "file": "ac-task-ffebcb2eef7f741d1e054c49.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 2,
+    "file": "ac-task-6345186aef22a68cc1b80853.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 3,
+    "file": "ac-task-e542c98f2de8783e945f5d30.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 4,
+    "file": "ac-task-3ff847022d13ecef0bd1070f.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 5,
+    "file": "ac-task-bba875faa7c96522db773991.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 6,
+    "file": "ac-task-6415ef298a2b03bdbfae31b3.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 7,
+    "file": "ac-task-5d2ad0f4574fa246ddfe72ad.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 8,
+    "file": "ac-task-2c3c8130a10b36dc341ca070.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 9,
+    "file": "ac-task-131d3e9df8bd4339ad3abbff.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 10,
+    "file": "ac-task-316b80636edccf57ee88095c.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 11,
+    "file": "ac-task-e3c08aafed0bf7c5a414d7b4.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 12,
+    "file": "ac-task-d7dd3fad0b1f4975bcb0fa94.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 13,
+    "file": "ac-task-0f4d7a68c66031a4c2e85ee4.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 14,
+    "file": "ac-task-7d536ad21463c00bb03d3de4.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 15,
+    "file": "ac-task-c2eabf0ea6fa6934a77ad229.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 16,
+    "file": "ac-task-1e6d8c200f81b737177c73ae.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 17,
+    "file": "ac-task-6a8bc7a2189416a44ee8754d.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 18,
+    "file": "ac-task-1999f28c7213fb0a9afafc76.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 19,
+    "file": "ac-task-b39677f577d12dbc0c44d49c.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 20,
+    "file": "ac-task-23658f360e7bf54dc544f328.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 21,
+    "file": "ac-task-d0abd6fa6b0c12f53c489b99.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 22,
+    "file": "ac-task-bbf02737f06fda9e86f6b255.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 23,
+    "file": "ac-task-e153bfbdcc8a4d0a884c4b9e.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 24,
+    "file": "ac-task-7bc98bbbe8528e533d1ecf65.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 25,
+    "file": "ac-task-6939ad2fbdd169c88f4407f6.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 26,
+    "file": "ac-task-ecfb828f34d621c57391bc75.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 27,
+    "file": "ac-task-f95826b8ada584887217bc76.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 28,
+    "file": "ac-task-c0d510e2831f5a5e83562c25.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 29,
+    "file": "ac-task-67d6d0cebf75662654d6a994.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 30,
+    "file": "ac-task-a84f138c0284de797b3347ac.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 31,
+    "file": "ac-task-42cd502d9a307ab56d3dbba5.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 32,
+    "file": "ac-task-a453408bffbd82620cad5389.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 33,
+    "file": "ac-task-0fc3d8f404fbb32de9d3dec4.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 34,
+    "file": "ac-task-0e02b1af4fbee6ce4cdf9309.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 35,
+    "file": "ac-task-7fbaf7dfdd98c14cb3c5dabf.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 36,
+    "file": "ac-task-4c4f78f4d607c38df6c7d05a.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 37,
+    "file": "ac-task-3a3e746bf07d8183589fa854.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 38,
+    "file": "ac-task-6cd751812d58a627de0e10ee.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "generate",
+    "index": 39,
+    "file": "ac-task-c6003e15ec3796b8733d0671.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "close",
+    "index": null,
+    "file": "ac-task-09ff569e4bc070283eb6d47d.php",
+    "removed_verified_ftps": true
+  },
+  {
+    "action": "close",
+    "index": null,
+    "file": "ac-task-b5174bfe4fbda83dfe7000da.php",
+    "removed_verified_ftps": true
+  }
+]

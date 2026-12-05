@@ -1,0 +1,36 @@
+{
+  "revision": "f49c8defd3745ef6c2f60159083363b3914fcc283dfc602a2ac3d20d7e122aac",
+  "articles": [
+    {
+      "id": 36,
+      "title": "¿Qué diferencia hay entre el mes sinódico, sideral, anomalístico y dracónico?",
+      "body_text_sha256": "98e4f3a66d8641dc19d5f8d92d2ce94c38b42e662bd8ea0947dd9847efb71ba4",
+      "relevance_excerpt": "arente de la Luna, y también interviene en fenómenos como las superlunas y en las diferencias entre eclipses solares totales y anulares.\nEl mes dracónico: de nodo a nodo\nLa órbita de la Luna está inclinada respecto del plano de la órbita terrestre alrededor del Sol.\nLos dos puntos donde ambos planos se cruzan se llaman nodos.\nEl mes dracónico es el tiempo que tarda la Luna en regresar al mismo nodo y dura aproximadamente 27,21 días.\nEste ciclo resulta especialmente importante para los eclipses, porque estos solo pueden ocurrir cuando la Luna está cerca de uno de sus nodos durante una Luna nueva o una Luna llena.\nCuatro relojes para una misma Luna\nLos cuatro meses describen el movimiento de la misma Luna, pero responden a preguntas diferentes.\nEl mes sinódico sigue las fases. El sideral mide la vuelta respecto de las estrellas. El anomalístico sigue el ciclo de las distancias. El dracónic"
+    },
+    {
+      "id": 1,
+      "title": "¿Qué ocurre durante un eclipse lunar?",
+      "body_text_sha256": "659104c717fa9d25973de169516f9ccd2f1d770c02fe9438b67d89999e81c10b",
+      "relevance_excerpt": "Un eclipse lunar se produce cuando la Luna atraviesa la sombra de la Tierra. A diferencia de un eclipse solar, puede observarse al mismo tiempo desde una gran parte del lado nocturno del planeta.\nCómo se produce\nDurante la Luna llena, la Tierra se encuentra aproximadamente entre el Sol y la Luna.\nSi los tres cuerpos quedan suficientemente alineados, la sombra terrestre alcanza la superficie lunar y comienza el eclipse.\nUmbra y penumbra\nLa sombra de la Tierra no es uniforme.\nLa penumbra es la región exterior y menos oscura. Cuando la Luna la atraviesa, su brillo disminuye de manera sutil y el cambio puede ser difícil de notar.\nLa umbra es la región central y más oscura. Cuando una parte de la Luna entra en ella comienza un eclipse parcial. Si la Luna queda completamente dentro de la umbra, el eclipse es total.\n¿Por qué la Luna se ve rojiza?\nDurante la totalidad, la Luna no suele desaparec"
+    },
+    {
+      "id": 2,
+      "title": "¿Por qué la Luna tiene fases?",
+      "body_text_sha256": "d2566da42275f9c008f52a8e2025f99b3162cd21f22ea852dfe755c33b4e5288",
+      "relevance_excerpt": "respecto del Sol, vemos casi todo su hemisferio iluminado.\nEntre esas posiciones aparecen todas las fases intermedias.\nLa Luna no cambia de forma ni deja de recibir luz solar. Lo que cambia es nuestra perspectiva de su superficie iluminada.\n¿Cómo se producen las fases lunares?\nImaginemos que observamos el sistema Tierra-Luna desde el espacio, con el Sol iluminando ambos cuerpos desde una dirección fija.\nMientras la Luna recorre su órbita alrededor de la Tierra, el Sol ilumina siempre la mitad orientada hacia él. Pero, desde nuestro planeta, vemos esa mitad iluminada desde diferentes ángulos.\nEl siguiente simulador permite observar ambas perspectivas al mismo tiempo: la posición de la Luna alrededor de la Tierra y el aspecto que presenta para un observador terrestre.\n\nMové la Luna a lo largo de su órbita o reproducí la animación para recorrer el ciclo completo.\nPrestá atención a dos cosas"
+    },
+    {
+      "id": 41,
+      "title": "¿Qué es un ciclo de Saros?",
+      "body_text_sha256": "422108ab4173796b83a161d5593f9a8fdbf2c4c1fecfe27e949e4e723e2f3da3",
+      "relevance_excerpt": "parte de ciclos que pueden predecirse con gran precisión.\nUno de los más importantes es el ciclo de Saros: un período de aproximadamente 18 años, 11 días y 8 horas después del cual vuelve a producirse un eclipse con una geometría muy parecida a la de otro anterior.\n¿Por qué se repite un eclipse?\nPara que ocurra un eclipse no alcanza con que haya Luna nueva o Luna llena.\nLa Luna también debe encontrarse cerca de uno de los nodos de su órbita, los puntos donde su trayectoria cruza el plano de la órbita terrestre alrededor del Sol.\nAdemás, la distancia entre la Tierra y la Luna influye en el tamaño aparente de nuestro satélite y en las características del eclipse.\nDespués de un Saros, estos distintos ciclos lunares vuelven a coincidir casi al mismo tiempo.\nTres ciclos que casi encajan\nEl Saros existe porque tres períodos lunares diferentes resultan casi exactamente equivalentes después de m"
+    },
+    {
+      "id": 52,
+      "title": "¿Vemos siempre la misma cara de la Luna?",
+      "body_text_sha256": "80fc9c5bf9eb2be3d79695ceddec4a598d5670d3e4edf09add269f00c2886f79",
+      "relevance_excerpt": "r un poco más de un borde y, en otros momentos, un poco más del borde opuesto.\nEste efecto se llama libración lunar y permite que, con el tiempo, lleguemos a observar desde la Tierra aproximadamente el 59 % de la superficie de la Luna.\n\nLa Luna parece balancearse\nLa libración no significa que la Luna oscile físicamente de un lado a otro.\nLo que cambia principalmente es nuestra perspectiva. La combinación de varios movimientos hace que podamos mirar ligeramente alrededor de los bordes del hemisferio que normalmente está orientado hacia la Tierra.\nEl efecto es pequeño de un día para otro, pero resulta evidente si comparamos fotografías tomadas en distintos momentos del mes.\nLibración en longitud\nLa órbita de la Luna es elíptica, por lo que nuestro satélite no se desplaza siempre a la misma velocidad alrededor de la Tierra.\nCerca del perigeo se mueve más rápido y cerca del apogeo, más lenta"
+    }
+  ],
+  "note": "Same catalog revision as frozen manifest. Public article excerpts and hashes only; no full duplicate editorial snapshot."
+}

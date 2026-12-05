@@ -212,8 +212,14 @@ Verificación realizada:
   temporal eliminado. No hubo generación ni campaña facturable. No se desplegó
   el prototipo, modificó Android, motores, tablas, cron o servicios existentes.
 
-Quedan por autorizar las primeras generaciones, contrastar modelos con el corpus,
-aprobar tarifas y razonamiento, medir reserva/tokens/costos reales, validar
-refusals en vivo, concurrencia productiva y paridad científica Android/AC.
-También quedan pendientes protocolo móvil completo, crédito/recargas,
-atestación/seguridad APK, políticas de privacidad y la UI Android definitiva.
+La validación anterior describe el estado del commit `b8bfc47`, antes de generar.
+La [primera campaña autorizada del 05/12/2026](evaluacion-2026-12-05/informe.md)
+completó después veinte casos por modelo, con tarifas verificadas y control
+privado de USD 0,50. No se cambió la implementación ni se habilitó la generación
+general. La campaña señaló una corrección pendiente de contabilidad de caché.
+
+Quedan pendientes la selección del modelo, posibles ajustes de instrucciones y
+catálogos, refusals de seguridad en vivo (las negativas temáticas observadas
+fueron JSON válidos), concurrencia productiva, paridad científica Android/AC,
+protocolo móvil completo, crédito/recargas, atestación/seguridad APK, políticas
+de privacidad y la UI Android definitiva.

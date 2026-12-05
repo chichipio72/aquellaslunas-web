@@ -1,0 +1,381 @@
+{
+    "transport_commit": "b8bfc4708e0afdac3cf3b111816308e6cbb6b129",
+    "memoized_identical_requests": true,
+    "calls": [
+        {
+            "request": {
+                "operation": "moon-instant",
+                "observer": {
+                    "latitude": -34.6037,
+                    "longitude": -58.3816,
+                    "elevation_meters": 25,
+                    "timezone": "America/Argentina/Buenos_Aires"
+                },
+                "instant": "2026-12-05T18:00:00Z"
+            },
+            "reply": {
+                "version": 1,
+                "engine": "1.0.0",
+                "operation": "moon-instant",
+                "mode": "precise",
+                "mode_applied_to_model": true,
+                "conventions": {
+                    "angles": "degrees unless field states otherwise",
+                    "distances": "AU unless field states otherwise",
+                    "azimuth": "north=0 east=90",
+                    "planetary_equator": "mean equator of date",
+                    "refraction": "operation-specific; see result"
+                },
+                "model": "Meeus47-60/TT/compact-apparent",
+                "data": {
+                    "body": "moon",
+                    "datetime": {
+                        "utc": "2026-12-05T18:00:00+00:00",
+                        "local": "2026-12-05T15:00:00-03:00",
+                        "timezone": "America/Argentina/Buenos_Aires"
+                    },
+                    "phase": {
+                        "name": "menguante",
+                        "cycle_angle_degrees": 323.34532291416355,
+                        "illumination_fraction": 0.0993573718782036,
+                        "illumination_percent": 9.93573718782036,
+                        "age_days": 26.52382719032968,
+                        "waxing": false
+                    },
+                    "observer": {
+                        "latitude": -34.6037,
+                        "longitude": -58.3816,
+                        "altitude_degrees": 23.028598697143018,
+                        "azimuth_degrees": 263.46836203629607,
+                        "above_horizon": true,
+                        "position_reference": "topocentric",
+                        "refraction": "none"
+                    },
+                    "distance": {
+                        "kilometers": 396994.30351532024,
+                        "reference": "geocentric",
+                        "topocentric_kilometers": 394460.6943418449
+                    },
+                    "apparent_size": {
+                        "angular_diameter_degrees": 0.5014936029429354,
+                        "distance_reference": "geocentric"
+                    },
+                    "coordinates": {
+                        "right_ascension_hours": 14.197079280756434,
+                        "declination_degrees": -18.38668873360369,
+                        "ecliptic_longitude_degrees": 216.95767858523314,
+                        "ecliptic_latitude_degrees": -4.822662983259909,
+                        "reference": "geocentric"
+                    },
+                    "geometry": {
+                        "elongation_degrees": 36.654677085836454,
+                        "elongation_definition": "absolute ecliptic phase-cycle angle",
+                        "phase_angle_degrees": 143.25301115189174,
+                        "phase_angle_definition": "derived from illuminated fraction"
+                    }
+                }
+            },
+            "duration_ms": 403.9
+        },
+        {
+            "request": {
+                "operation": "daily",
+                "observer": {
+                    "latitude": -34.6037,
+                    "longitude": -58.3816,
+                    "elevation_meters": 25,
+                    "timezone": "America/Argentina/Buenos_Aires"
+                },
+                "date": "2026-12-05"
+            },
+            "reply": {
+                "version": 1,
+                "engine": "1.0.0",
+                "operation": "daily",
+                "mode": "precise",
+                "mode_applied_to_model": false,
+                "conventions": {
+                    "angles": "degrees unless field states otherwise",
+                    "distances": "AU unless field states otherwise",
+                    "azimuth": "north=0 east=90",
+                    "planetary_equator": "mean equator of date",
+                    "refraction": "operation-specific; see result"
+                },
+                "model": "AL-specialized-preserved-v1",
+                "data": {
+                    "date": "2026-12-05",
+                    "calculation_time": "2026-12-05T12:00:00-03:00",
+                    "location": {
+                        "latitude": -34.6037,
+                        "longitude": -58.3816,
+                        "timezone": "America/Argentina/Buenos_Aires",
+                        "elevation_meters": 25
+                    },
+                    "moon": {
+                        "phase": {
+                            "name": "menguante",
+                            "angle_degrees": 321.90692477441314
+                        },
+                        "illumination_percent": 10.700877371255041,
+                        "distance_km": 391137.8098033183,
+                        "distance_reference": "topocentric",
+                        "apparent_size_percent": 98.27740498822762,
+                        "age_days": 26.40583623457443,
+                        "rise": "2026-12-05T02:59:40-03:00",
+                        "set": "2026-12-05T17:04:39-03:00",
+                        "visibility_intervals": [
+                            {
+                                "start": "2026-12-05T02:59:40-03:00",
+                                "end": "2026-12-05T17:04:39-03:00"
+                            }
+                        ]
+                    },
+                    "sun": {
+                        "rise": "2026-12-05T05:33:28-03:00",
+                        "set": "2026-12-05T19:55:10-03:00",
+                        "day_length_seconds": 51702,
+                        "visibility_intervals": [
+                            {
+                                "start": "2026-12-05T05:33:28-03:00",
+                                "end": "2026-12-05T19:55:10-03:00"
+                            }
+                        ],
+                        "light_periods": null
+                    },
+                    "metadata": {
+                        "calculation_model": "meeus-analytical",
+                        "moon_mean_distance_km": 384400,
+                        "rise_set_conventions": "astronomy-engine"
+                    }
+                }
+            },
+            "duration_ms": 140.1
+        },
+        {
+            "request": {
+                "operation": "daily",
+                "observer": {
+                    "latitude": -34.6037,
+                    "longitude": -58.3816,
+                    "elevation_meters": 25,
+                    "timezone": "America/Argentina/Buenos_Aires"
+                },
+                "date": "2026-12-06"
+            },
+            "reply": {
+                "version": 1,
+                "engine": "1.0.0",
+                "operation": "daily",
+                "mode": "precise",
+                "mode_applied_to_model": false,
+                "conventions": {
+                    "angles": "degrees unless field states otherwise",
+                    "distances": "AU unless field states otherwise",
+                    "azimuth": "north=0 east=90",
+                    "planetary_equator": "mean equator of date",
+                    "refraction": "operation-specific; see result"
+                },
+                "model": "AL-specialized-preserved-v1",
+                "data": {
+                    "date": "2026-12-06",
+                    "calculation_time": "2026-12-06T12:00:00-03:00",
+                    "location": {
+                        "latitude": -34.6037,
+                        "longitude": -58.3816,
+                        "timezone": "America/Argentina/Buenos_Aires",
+                        "elevation_meters": 25
+                    },
+                    "moon": {
+                        "phase": {
+                            "name": "menguante",
+                            "angle_degrees": 333.23874929407293
+                        },
+                        "illumination_percent": 5.383052826817347,
+                        "distance_km": 393603.5517242156,
+                        "distance_reference": "topocentric",
+                        "apparent_size_percent": 97.66175109298433,
+                        "age_days": 27.3353791535867,
+                        "rise": "2026-12-06T03:31:11-03:00",
+                        "set": "2026-12-06T18:05:42-03:00",
+                        "visibility_intervals": [
+                            {
+                                "start": "2026-12-06T03:31:11-03:00",
+                                "end": "2026-12-06T18:05:42-03:00"
+                            }
+                        ]
+                    },
+                    "sun": {
+                        "rise": "2026-12-06T05:33:28-03:00",
+                        "set": "2026-12-06T19:56:00-03:00",
+                        "day_length_seconds": 51752,
+                        "visibility_intervals": [
+                            {
+                                "start": "2026-12-06T05:33:28-03:00",
+                                "end": "2026-12-06T19:56:00-03:00"
+                            }
+                        ],
+                        "light_periods": null
+                    },
+                    "metadata": {
+                        "calculation_model": "meeus-analytical",
+                        "moon_mean_distance_km": 384400,
+                        "rise_set_conventions": "astronomy-engine"
+                    }
+                }
+            },
+            "duration_ms": 139
+        },
+        {
+            "request": {
+                "operation": "daily",
+                "observer": {
+                    "latitude": 69.6492,
+                    "longitude": 18.9553,
+                    "elevation_meters": 10,
+                    "timezone": "Europe/Oslo"
+                },
+                "date": "2026-06-21"
+            },
+            "reply": {
+                "version": 1,
+                "engine": "1.0.0",
+                "operation": "daily",
+                "mode": "precise",
+                "mode_applied_to_model": false,
+                "conventions": {
+                    "angles": "degrees unless field states otherwise",
+                    "distances": "AU unless field states otherwise",
+                    "azimuth": "north=0 east=90",
+                    "planetary_equator": "mean equator of date",
+                    "refraction": "operation-specific; see result"
+                },
+                "model": "AL-specialized-preserved-v1",
+                "data": {
+                    "date": "2026-06-21",
+                    "calculation_time": "2026-06-21T12:00:00+02:00",
+                    "location": {
+                        "latitude": 69.6492,
+                        "longitude": 18.9553,
+                        "timezone": "Europe/Oslo",
+                        "elevation_meters": 10
+                    },
+                    "moon": {
+                        "phase": {
+                            "name": "cuarto creciente",
+                            "angle_degrees": 84.06102528631016
+                        },
+                        "illumination_percent": 44.952045607602344,
+                        "distance_km": 385772.97093752987,
+                        "distance_reference": "topocentric",
+                        "apparent_size_percent": 99.64410354206834,
+                        "age_days": 6.895476600810172,
+                        "rise": "2026-06-21T12:17:46+02:00",
+                        "set": "2026-06-21T00:37:09+02:00",
+                        "visibility_intervals": [
+                            {
+                                "start": "2026-06-21T00:00:00+02:00",
+                                "end": "2026-06-21T00:37:09+02:00"
+                            },
+                            {
+                                "start": "2026-06-21T12:17:46+02:00",
+                                "end": "2026-06-22T00:00:00+02:00"
+                            }
+                        ]
+                    },
+                    "sun": {
+                        "rise": null,
+                        "set": null,
+                        "day_length_seconds": 86400,
+                        "visibility_intervals": [
+                            {
+                                "start": "2026-06-21T00:00:00+02:00",
+                                "end": "2026-06-22T00:00:00+02:00"
+                            }
+                        ],
+                        "light_periods": null
+                    },
+                    "metadata": {
+                        "calculation_model": "meeus-analytical",
+                        "moon_mean_distance_km": 384400,
+                        "rise_set_conventions": "astronomy-engine"
+                    }
+                }
+            },
+            "duration_ms": 249.4
+        },
+        {
+            "request": {
+                "operation": "daily",
+                "observer": {
+                    "latitude": 40.7128,
+                    "longitude": -74.006,
+                    "elevation_meters": 10,
+                    "timezone": "America/New_York"
+                },
+                "date": "2026-03-08"
+            },
+            "reply": {
+                "version": 1,
+                "engine": "1.0.0",
+                "operation": "daily",
+                "mode": "precise",
+                "mode_applied_to_model": false,
+                "conventions": {
+                    "angles": "degrees unless field states otherwise",
+                    "distances": "AU unless field states otherwise",
+                    "azimuth": "north=0 east=90",
+                    "planetary_equator": "mean equator of date",
+                    "refraction": "operation-specific; see result"
+                },
+                "model": "AL-specialized-preserved-v1",
+                "data": {
+                    "date": "2026-03-08",
+                    "calculation_time": "2026-03-08T12:00:00-04:00",
+                    "location": {
+                        "latitude": 40.7128,
+                        "longitude": -74.006,
+                        "timezone": "America/New_York",
+                        "elevation_meters": 10
+                    },
+                    "moon": {
+                        "phase": {
+                            "name": "gibosa menguante",
+                            "angle_degrees": 240.14271632856114
+                        },
+                        "illumination_percent": 74.99370435812145,
+                        "distance_km": 405126.0519106736,
+                        "distance_reference": "topocentric",
+                        "apparent_size_percent": 94.8841130203921,
+                        "age_days": 19.698766172059305,
+                        "rise": null,
+                        "set": "2026-03-08T09:22:42-04:00",
+                        "visibility_intervals": [
+                            {
+                                "start": "2026-03-08T00:00:00-05:00",
+                                "end": "2026-03-08T09:22:42-04:00"
+                            }
+                        ]
+                    },
+                    "sun": {
+                        "rise": "2026-03-08T07:18:54-04:00",
+                        "set": "2026-03-08T18:55:13-04:00",
+                        "day_length_seconds": 41779,
+                        "visibility_intervals": [
+                            {
+                                "start": "2026-03-08T07:18:54-04:00",
+                                "end": "2026-03-08T18:55:13-04:00"
+                            }
+                        ],
+                        "light_periods": null
+                    },
+                    "metadata": {
+                        "calculation_model": "meeus-analytical",
+                        "moon_mean_distance_km": 384400,
+                        "rise_set_conventions": "astronomy-engine"
+                    }
+                }
+            },
+            "duration_ms": 138.9
+        }
+    ]
+}
