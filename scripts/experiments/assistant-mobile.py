@@ -29,9 +29,9 @@ FILES = tuple(f"includes/assistant/{name}" for name in (
     "accounting.php", "config.php", "contracts.php", "daily.php", "editorial.php",
     "instructions-v2.txt", "knowledge.php", "ledger.php", "mobile.php",
     "model-prices.json", "openai.php", "presentation.php", "prototype.php", "providers.php",
-)) + (CATALOG, ENDPOINT)
+)) + (CATALOG, "android/assistant-experiment/v1/.htaccess", ENDPOINT)
 
-MANAGE = """
+MANAGE = r"""
 require_once __DIR__.'/includes/assistant/mobile.php';
 $mode=$input['mode']??'';
 $old=assistantMobileConfig();
@@ -115,12 +115,16 @@ def put(ftp, path, data):
 def verify_anonymous(account):
     for path, payload, expected in ((ENDPOINT, b"{}", {404}), (CATALOG, None, {403,404})):
         request = urllib.request.Request(f"{account.url}/{path}", data=payload,
-                                         headers={"Content-Type":"application/json"})
+                                         headers={"Content-Type":"application/json", "User-Agent":"Mozilla/5.0 AquellasLunasAndroid/1.1.2-assistant.1"})
         try:
             with urllib.request.urlopen(request, timeout=12) as result:
                 status = result.status
         except urllib.error.HTTPError as exc:
             status = exc.code
+            if path == ENDPOINT:
+                response = json.loads(exc.read(1024))
+                if response.get("error") != "access_denied":
+                    raise RuntimeError("Private route was not reached") from exc
         if status not in expected:
             raise RuntimeError(f"Unexpected anonymous HTTP status for {path}: {status}")
 
