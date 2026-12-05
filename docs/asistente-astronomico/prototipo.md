@@ -1,225 +1,140 @@
-# Prototipo privado — 05/12/2026
+# Prototipo privado — estado posterior a las correcciones 0.3
 
-Implementación de laboratorio en la rama `experiment/asistente-astronomico`.
-No es un endpoint Android, no está desplegado ni se publica en menú/sitemap.
-Acceso local: `http://127.0.0.1:18080/astro/local-tools/asistente-astronomico/`.
-Requiere sesión administrativa existente. Sin sesión redirige al login; fuera
-de APP_ENV=local responde 404 antes de cargar credenciales, contenido o motores.
-Cada POST exige CSRF. Respuestas privadas no-store, sin caché intermedia.
+Rama `experiment/asistente-astronomico`. Acceso local:
+`http://127.0.0.1:18080/astro/local-tools/asistente-astronomico/`.
+Exige APP_ENV local, sesión administrativa y CSRF; fuera de local responde 404.
+No está desplegado, no hay endpoint Android ni acceso público. La generación
+permanece deshabilitada por defecto. No se modifica su interfaz visual.
 
-## Qué se puede revisar ahora
+La primera campaña está archivada en
+[evaluacion-2026-12-05/](evaluacion-2026-12-05/informe.md), sin alterar respuestas
+o notas. Las [correcciones 0.3](cambios-0.3.md) y su
+[reproducción determinista](correcciones-0.3/README.md) describen el estado actual.
 
-- Cargar una de las veinte [preguntas representativas](preguntas-prototipo.json),
-  editar la pregunta y configurar instante/observador de prueba. El estado
-  inicial reutiliza ubicación/reloj centralizados; las ediciones no los guardan.
-- Seleccionar un modelo del listado real, preparar la solicitud completa sin
-  credenciales y revisar prompt/schema. **Preparar no envía nada a OpenAI**.
-- Cargar JSON de intención sintético/manual para comprobar validación, plan,
-  artículos, acciones y plantillas. No se presenta como respuesta de un modelo.
-- Inspeccionar el plan previsto para Android y solicitar aparte su evaluación
-  en hosting. Sin fallback Python, algoritmos nuevos o alteraciones del motor.
-- Revisar tokens, costo estimado y duración cuando se autorice generación;
-  distinguir refusal, incomplete, JSON inválido, intención rechazada, error
-  HTTP/transporte e incertidumbre contable. No hay campañas automáticas.
+## Modelo y configuración
 
-Responses está preparado con `text.format=json_schema`, `strict:true`,
-`store:false`, sin streaming, herramientas, web search, previous_response_id ni
-historial. Una llamada máxima de generación por envío, sin reintento, repair
-loop o segunda redacción. El texto de cálculos proviene de formateadores PHP
-deterministas; el modelo no puede suministrar ese texto en el tipo calculation.
-Las preguntas conceptuales y de uso permiten texto breve con referencias
-validadas. Aclaraciones se muestran sin ejecución; una reformulación sería
-otra consulta independiente. Rechazo de astrología/fuera de ámbito es parte
-del prompt y del contrato; su eficacia lingüística aún no se midió con modelos.
+**GPT-6 Luna (`gpt-6-luna`) es el predeterminado provisional**, configurable con
+`model` en la configuración privada. No se sigue comparando modelos.
+`openai_api_key` se mantiene exclusivamente en el hosting, en la configuración
+privada existente. No se copia localmente, registra, muestra ni agrega a Git.
 
-`includes/assistant/` contiene configuración privada, transporte OpenAI,
-contratos/normalización, ledger, proveedores y coordinación. La UI sólo es
-`local-tools/asistente-astronomico/index.php`, con estilos que extienden los
-administrativos actuales. No se modificaron Docker, servicios públicos,
-Android, motor AC, copias numéricas de transición ni tablas.
+Generar requiere `enabled:true`, `generation_enabled:true`, tarifa privada de
+las cinco categorías, revisión, caducidad y aprobación de Responses estructuradas.
+Los valores faltantes deshabilitan; ni el formulario ni una ficha pueden aprobar
+precios, cambiar flags o crear herramientas. No se cambió esa configuración.
+Esta instalación local no dispone de la clave del hosting.
 
-## Clave y conectividad
+La referencia de tarifas de Luna se encuentra en
+`includes/assistant/model-prices.json`; no constituye aprobación para gastar.
+El diagnóstico histórico de modelos sólo confirma la visibilidad de aquella
+fecha. No verifica saldo ni límite estricto de OpenAI. No se hizo un diagnóstico
+nuevo ni se transfirió otro ejecutor al hosting en esta corrección.
 
-La configuración se carga con el mecanismo PHP existente desde
-`/home/aquellaslunascom/config/asistente-astronomico.php`. Sólo el servidor usa
-`openai_api_key`. Un override de ruta por variable de proceso
-`ASSISTANT_PRIVATE_CONFIG_FILE` debe apuntar fuera del árbol web; no se acepta
-por HTTP. No se copió la clave al equipo local, `.env`, sesión, logs o Git.
+## Flujo y contrato
 
-Como la clave permanece sólo en hosting y la UI es local, esta instalación no
-puede generar con esa clave. El cliente está preparado, pero la primera prueba
-facturable requerirá acordar una ejecución privada junto a la configuración,
-sin copiar la clave ni cambiar APP_ENV del sitio productivo. El permiso puntual
-para el diagnóstico no autoriza desplegar o habilitar ese puente.
+Se pueden preparar pedidos sin enviar, cargar JSON sintético, inspeccionar planes
+y evaluar tareas de forma separada. La pregunta se limita a 2000 caracteres;
+el contexto inicial reutiliza ubicación/reloj del sitio y las ediciones sólo
+afectan la prueba. No se persiste un nuevo lugar ni se cambian preferencias.
 
-El 05/12 se ejecutó el diagnóstico puntual autorizado por el usuario con la
-herramienta remota existente y un PHP temporal autenticado. La clave se leyó
-directamente en hosting y sólo viajó como Authorization a OpenAI. Se eliminó
-el temporal en finally y se comprobó su ausencia mediante FTPS. Resultado:
-HTTP 200, verificación TLS 0, 871,4 ms, **100 modelos** visibles y **cero**
-solicitudes de generación. [Informe completo saneado](openai-models-2026-12-05.json).
-El permiso excepcional fue para este diagnóstico, no para desplegar la UI.
+Responses usa `json_schema`, `strict:true`, `store:false`, tier default,
+sin herramientas, historial, streaming, retries o segunda redacción. Máximo
+una generación por envío. El schema actual es **intención privada v2**; se
+mantiene lectura explícita de las interpretaciones v1 grabadas. El contexto
+astronómico v1 no cambia. Nuevo texto del modelo aún no probado en vivo.
 
-El diagnóstico reutilizable está en `scripts/diagnose-assistant-openai.php`:
-CLI por defecto; uso web únicamente bajo el wrapper temporal autenticado de
-la herramienta y la constante interna de diagnóstico. Nunca publicarlo como
-endpoint. No imprime errores crudos, headers, clave o cuerpo completo remoto.
+Las instrucciones están en `includes/assistant/instructions-v2.txt`. Reciben
+restricciones de operaciones y fichas de la app seleccionadas desde el
+[JSON oficial Android](catalogo-funcional-android.json), nunca las 75 completas.
+El backend lee ese archivo directamente, sin catálogo paralelo; recupera hasta
+cuatro fichas con disponibilidad y restricciones. Los IDs que puede devolver
+el modelo se limitan a ellas. Se excluyen fuentes/rutas de código del contexto.
+Ver [incorporación de futuras revisiones](incorporacion-catalogo-android.md).
 
-List models confirma visibilidad, **no** compatibilidad Responses/Structured
-Outputs por modelo, capacidad efectiva de generar, tarifas particulares,
-crédito disponible ni un límite estricto configurado en el proyecto. La clave
-restringida no permite inspeccionar la administración de facturación; el límite
-de cuenta continúa sin verificar.
+Hay exactamente **dos operaciones**: fase instantánea y cruces diarios de
+Sol/Luna. Los candidatos del catálogo funcional no se habilitan como herramientas.
+La compilación 25 no tiene registro del asistente; las fichas informativas y
+los cinco proxies web del laboratorio no autorizan navegación nativa.
 
-## Modelos y precios para revisión
-
-Visibles en el diagnóstico, sin modelo seleccionado definitivamente:
-
-| Modelo candidato | Entrada USD/1M tokens | Salida USD/1M tokens | Estado |
-| --- | ---: | ---: | --- |
-| `gpt-6-luna` | 0,10 | 0,50 | Precio de referencia; generación no probada |
-| `gpt-6.1-terra` | 1,00 | 5,00 | Precio de referencia; generación no probada |
-| `gpt-6.2-sol` | 2,00 | 10,00 | Precio de referencia; generación no probada |
-| `gpt-6.2-astra` | 8,00 | 40,00 | Precio de referencia; generación no probada |
-
-Tarifas Standard de contexto corto consultadas el 05/12 en la
-[página oficial](https://developers.openai.com/api/docs/pricing),
-[Luna](https://developers.openai.com/api/docs/models/gpt-6-luna) y
-[Terra](https://developers.openai.com/api/docs/models/gpt-6.1-terra).
-Instantánea machine-readable en `includes/assistant/model-prices.json`.
-El listado completo incluye modelos de imagen/audio/transcripción/embeddings
-y aliases anteriores; no todos sirven para esta tarea. Los demás se muestran
-con precio/capacidad por revisar, sin autorización de gasto.
-
-No se aplican descuentos de caché, Batch/Flex o supuestos de razonamiento en
-la estimación. Se solicita tier default, sin herramientas. Tarifas/región,
-cache writes o condiciones particulares requieren revisión antes de aprobar
-precios: la estimación local no sustituye la facturación del proveedor.
-
-## Cortes de gasto y reservas
-
-La configuración actual que sólo contiene clave equivale a **disabled**.
-Generar requiere ambas banderas privadas `enabled:true` y
-`generation_enabled:true`, más una tarifa explícitamente aprobada para el
-modelo, con revisión, caducidad y
-`responses_structured_output_reviewed:true`. Nada del formulario puede activar
-esas banderas o aprobar precios. No se modificó esa configuración privada.
-
-Límites del corte:
-
-- Presupuesto local fijo USD 5 = 5.000.000 micro-USD, guardado en ledger privado.
-- 2000 caracteres de pregunta, solicitud serializada máximo 16 KiB, dos tareas
-  independientes, una de fase y otra diaria, seis términos, dos artículos y
-  tres acciones de registro cerrado.
-- `max_output_tokens=2048`, que incluye razonamiento cuando corresponda.
-  Reserva de entrada conservadora de 32768 tokens frente al payload acotado;
-  no se hizo tokenización ni una consulta de conteo al proveedor. Contrastar
-  esa cota y el costo real en la primera prueba autorizada.
-- Una sola llamada Responses, concurrencia de generación uno. No retries
-  automáticos, ni al fallar el transporte ni para reparar un JSON.
-- cURL OpenAI 4 s de conexión/18 s totales y cuerpo máximo 1 MiB, TLS validado,
-  sin redirects ni URL remota configurable desde pregunta/HTTP.
-- Evaluación AC en otro POST: hasta dos llamadas de 8 s. No suma una búsqueda
-  larga al mismo ciclo de generación de 18 s ni hereda timeouts de 90/180 s.
-
-Ledger del prototipo: `storage/assistant-prototype/ledger.json`, excluido de
-Git/despliegue y bloqueado para HTTP por reglas existentes. Directorio 0700,
-archivos 0600, lock de filesystem y reemplazo atómico. No se eligió otra base
-productiva ni creó una tabla para este laboratorio. Para el piloto público
-multiworker se mantiene el diseño InnoDB del contrato, todavía pendiente.
-No borrar el ledger para «restablecer» gasto: la suma comprometida se conserva.
-En local se provisionó exclusivamente ese directorio para www-data mediante
-`docker exec web-astro install -d -o www-data -g www-data -m 0700 /var/www/html/storage/assistant-prototype`.
-Si falta permiso, la UI informa la indisponibilidad y el servidor no genera.
-El ledger se administra con el mismo usuario PHP: usar `docker exec -u www-data`
-en cualquier comprobación CLI de ese estado compartido local. Sus lecturas y
-replays sin cambios no reescriben el archivo. Los tests unitarios usan otro
-directorio temporal aislado, nunca ese ledger.
-
-Se reserva antes de despachar y se suelta el lock antes de HTTP. Uso válido
-cierra con costo estimado entero redondeado hacia arriba; rechazo/incomplete
-también consumen lo reportado. Si faltan tokens o hay timeout/crash, la reserva
-queda incierta y no se libera por reloj. El mismo ID/hash no vuelve a generar;
-otro contenido con ese ID se rechaza. Replay devuelve recibo, no otra llamada
-ni un resultado perdido que ya no se conserva. El formulario crea nuevo ID
-por envío deliberado; reenviar el POST original conserva el ID.
-
-No es una garantía de un tope físico exacto en el proveedor: el precio debe
-ser correcto, la reserva debe cubrir la entrada real y otros consumidores de
-esa clave no están en este ledger. No se verificó ningún hard limit OpenAI.
-Un request incierto o ejecución que exceda la reserva requiere conciliación;
-no hay interfaz para liberar reservas arbitrariamente.
-
-## Hosting, plan Android y contenido
+`requested_fields` controla los datos presentados, incluida selección distinta
+por cuerpo. Fechas fuera de cobertura, días omitidos y errores se explican por
+código, sin nueva generación. Datos calculados orientan a Hoy; eclipses no
+calculables orientan a Eclipses. Los pasos de notificaciones y ubicación se
+obtienen de las fichas del propietario, sin activar ni guardar nada.
 
 El plan es hipotético: `prototype_only:true`, registro Android no verificado,
-executor previsto Android, `fallback_allowed:false`. Se usa la misma intención
-normalizada para la evaluación del hosting, identificada aparte como diagnóstico.
-No se hace pasar esa prueba por cálculo local ni por continuación aprobada.
+executor previsto Android, `fallback_allowed:false`. El diagnóstico hosting usa
+AC con origen fijo y hasta dos llamadas de 8 s, sin FastAPI/mini PC. No certifica
+paridad numérica ni implementa la continuación pública del contrato móvil.
 
-Fase: AC `moon-instant`, valida fracción y nombre, usa instante congelado y
-formatea porcentaje/fecha/hora sin pedir otra redacción. No utiliza edad media
-o elongación eclíptica plegada para completar otra magnitud.
+Fase: se conserva el instante, modelo y fracción del propietario; se formatea
+sólo fase/iluminación solicitadas. Para fecha sin hora, la propuesta representativa
+sigue pendiente y no se elige mediodía silenciosamente.
 
-Horarios: AC `daily`, datos de primeras salidas/puestas por cuerpo y fecha;
-salida etiquetada como **partial**, perfil diagnóstico propio y advertencia.
-No acredita lista completa, estado de limbo superior, refracción Android por
-densidad ni paridad numérica. Un nulo se presenta como «sin primera salida/puesta
-informada en este resumen», no medianoche, «no hay cruce» o noche polar.
-No se usa `daily-events` genérico como si fuera ese contrato completo.
+Cruces: `daily` ya ofrece intervalos. Se validan y aprovechan los lunares para
+múltiples eventos y ausencia confirmada dentro del perfil conocido; los solares
+permiten explicar continuidad pero no aportan lista completa. El diagnóstico
+continúa **partial**, sin equivalencia Android. Un nulo sin evidencia se expresa
+como desconocido. Las diferencias de duración del día se obtienen con IANA.
 
-El contenido usa snapshot consistente v2 AL del exportador existente, que
-falla ante lectura inválida en vez de aparentar catálogo vacío. Reutiliza la
-búsqueda por términos limitada y puede hacer una búsqueda determinista posterior
-con términos propuestos por la interpretación. Los IDs del modelo deben estar
-entre los candidatos; títulos/slug/canonical se reconstruyen desde el snapshot,
-sin enlaces del modelo. Las referencias no se duplican en acciones. El
-prototipo no prueba la navegación nativa, el lookup Android ni una retirada.
+## Artículos
 
-## Privacidad, verificación y trabajo pendiente
+Se reutiliza el snapshot v2 publicado para AL; un error de lectura no simula
+catálogo vacío. La búsqueda pondera título, tema asignado, resumen y palabras
+clave, con distinción directa/complementaria. No llena cupos con lecturas débiles.
+La búsqueda posterior se ancla a la pregunta original, no a instrucciones de un
+ataque. IDs explícitos se resuelven por ID publicado. No hay embeddings ni otra
+llamada de IA.
 
-Sesión de laboratorio: contexto e intención temporales, diez minutos, borrado
-al consultar tras vencimiento o mediante botón. No se persisten preguntas en
-el ledger ni se conectan Analytics, Comentarios o IDs de dispositivo. No se
-habilitó el registro editorial permanente del futuro asistente. Preguntas y
-texto generado podrían contener datos personales: usar casos controlados.
-`store:false` no es una promesa de retención cero por OpenAI.
+Referencias reconstruidas por ID, slug y canonical propios; se registra selección
+`model` o `backend_post_search`. Las referencias descartadas quedan en diagnóstico.
+No se prueba con esto una retirada ni el lector/navegación nativos.
 
-Verificación realizada:
+## Presupuesto y conservación histórica
 
-- `tests/assistant-prototype.php`: **63 comprobaciones** correctas en Docker
-  PHP normal y otras 63 con `php -n`. OpenAI y ciencia simulados, ledger temporal:
-  esquema, UTC/IANA/DST/día omitido, referencias, separación de instrucciones,
-  flags, una llamada, replay/conflicto, refusal/incomplete/JSON inválido,
-  uso faltante, reservas inciertas, concurrencia, corrupción y ausencia de PII
-  o credenciales en ledger. El schema documental coincide con el enviado.
-- `tests/assistant-prototype-http.py`: guardas locales/admin/CSRF, 404 producción,
-  no-store, preparación sin envío, escape y bloqueo de banderas falsificadas.
-  Sesión sintética eliminada, exportador editorial sólo de lectura.
-- `tests/assistant-prototype-browser.py`: Chromium en contenedor temporal ya
-  disponible, cuatro anchos 1440/768/390/320 sin overflow ni errores JS;
-  preparación, JSON manual, enlace registrado, escape XSS y botón de generación
-  bloqueado. Se corrigió el desbordamiento del texto de fuente en móvil.
-  Evidencia visual local en `/tmp/assistant-prototype-browser/`, fuera de Git.
-- Lint PHP de los módulos, UI, diagnóstico y prueba. JSON y referencias locales
-  del paquete revisados. No se ejecutaron suites históricas que escriben WEB_DB.
-- Lectura real local del snapshot AL v2: 30 artículos válidos. Evaluación real
-  contra AC: fase `complete`, modelo `Meeus47-60/TT/compact-apparent`; resumen
-  diario `partial`, modelo `AL-specialized-preserved-v1`, en 654,2 ms para las
-  dos operaciones de esa muestra. Son pruebas de integración, **no** contraste
-  científico Android/AC ni garantía de latencia.
-- Diagnóstico OpenAI desde hosting: HTTP 200/TLS validado, 100 modelos, archivo
-  temporal eliminado. No hubo generación ni campaña facturable. No se desplegó
-  el prototipo, modificó Android, motores, tablas, cron o servicios existentes.
+Presupuesto experimental USD 5. El ledger existente conserva su formato v1,
+40 recibos e importes históricos. Nuevos recibos usan nano-USD exactos y conservan
+el redondeo preventivo a micro-USD. PHP requiere enteros de 64 bits; las tarifas
+no representables se rechazan en vez de redondearse a la baja.
 
-La validación anterior describe el estado del commit `b8bfc47`, antes de generar.
-La [primera campaña autorizada del 05/12/2026](evaluacion-2026-12-05/informe.md)
-completó después veinte casos por modelo, con tarifas verificadas y control
-privado de USD 0,50. No se cambió la implementación ni se habilitó la generación
-general. La campaña señaló una corrección pendiente de contabilidad de caché.
+La contabilidad separa entrada ordinaria, lectura de caché, escritura 30 min,
+escritura 12 h y salida. Razonamiento ya está incluido en salida. Límites actuales:
+petición máxima **32 KiB**, entrada reservada conservadora **65536 tokens**,
+salida **2048 tokens**, dos tareas, dos artículos y tres referencias de función.
+Las fichas adicionales no habilitan operaciones. La reserva usa la tarifa de
+entrada máxima aprobada y toda la salida máxima; para las referencias de Luna
+actuales equivale a USD 0,017408 por pedido.
 
-Quedan pendientes la selección del modelo, posibles ajustes de instrucciones y
-catálogos, refusals de seguridad en vivo (las negativas temáticas observadas
-fueron JSON válidos), concurrencia productiva, paridad científica Android/AC,
-protocolo móvil completo, crédito/recargas, atestación/seguridad APK, políticas
-de privacidad y la UI Android definitiva.
+Se reserva con lock antes de HTTP, se libera el lock durante la red y se cierra
+con uso validado. Refusal/incomplete también consumen los tokens reportados.
+Uso faltante, categorías incoherentes, TTL desconocido, timeout/crash o exceso
+de límites mantienen la reserva y bloquean nuevos gastos hasta conciliación.
+Repetir ID/hash no genera ni suma costos; un hash distinto con ese ID se rechaza.
+No hay liberación automática por tiempo ni interfaz para resetear presupuesto.
+
+El archivo permanece en `storage/assistant-prototype/ledger.json`, 0700/0600,
+fuera de Git/despliegue y de HTTP. Reemplazo atómico con flush/sync; lectura y
+replay sin cambios no reescriben recibos. Usar `docker exec -u www-data` para
+leer ese estado local; los tests trabajan en temporales propios y no lo migran.
+No se introduce base nueva, cola ni infraestructura. InnoDB del piloto futuro
+sigue pendiente. No se presume límite estricto de la cuenta OpenAI.
+
+## Privacidad y límites de validación
+
+La sesión conserva contexto, intención y procedencia de referencias por diez
+minutos; no guarda la pregunta nueva en el ledger ni agrega Analytics. No envía
+coordenadas precisas al modelo; el contexto sólo declara que hay observador
+confirmado y su zona. Las respuestas se muestran escapadas como texto, sin HTML
+ni URLs ejecutables del modelo. `store:false` no equivale a retención cero.
+
+Las regresiones, la reproducción de las veinte salidas de Luna y las pruebas
+selectivas del catálogo oficial no hacen llamadas a OpenAI. El ledger real y
+los 95 archivos de la campaña se verifican por huellas. Los pasos de ayuda,
+selección de cantidades, plantillas y contabilidad se validan determinísticamente.
+La comprensión de las nuevas instrucciones, elección de fichas por el modelo,
+consumo/latencia del contexto selectivo y schema en Responses necesitan una
+futura generación autorizada. No se inicia esa etapa ahora.
+
+Siguen pendientes fase representativa definitiva, paridad científica Android/AC,
+DTO móvil completo, registro de acciones, atestación, crédito/recargas,
+privacidad productiva e interfaz Android. No se modifica Android ni los motores.

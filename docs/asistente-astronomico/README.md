@@ -1,15 +1,22 @@
 # Asistente astronómico experimental — contrato común
 
-Versión documental **0.2.0**, protocolo móvil propuesto **1**, 05/12/2026.
-La [conciliación Android](conciliacion-0.2.md) corrige la versión 0.1 y tiene
-precedencia para políticas, metadatos y continuación. Existe ahora un
+Versión documental **0.3.0**, protocolo móvil propuesto **1**, 05/12/2026.
+La [conciliación Android 0.2](conciliacion-0.2.md) conserva las políticas de eventos,
+metadatos y continuación. Las [correcciones 0.3](cambios-0.3.md) prevalecen para
+conocimiento, selección de datos, disponibilidad y contabilidad. Existe ahora un
 [prototipo privado local](prototipo.md), separado del transporte móvil todavía
-no implementado. No selecciona modelo ni interfaz definitiva. Su presupuesto
-experimental es USD 5 y la generación permanece deshabilitada por defecto.
+no implementado. GPT-6 Luna es el modelo provisional configurable; no fija
+interfaz definitiva. Su presupuesto experimental es USD 5 y la generación permanece deshabilitada por defecto.
 
 La [primera evaluación real del 05/12/2026](evaluacion-2026-12-05/informe.md)
 completó las veinte preguntas con Luna y Terra en una campaña privada ya cerrada.
-Conserva respuestas completas y métricas; no selecciona el modelo definitivo.
+Conserva respuestas completas y métricas. Después de esa campaña el usuario adoptó
+provisionalmente Luna; las correcciones actuales se validan sin generaciones nuevas.
+
+El [catálogo funcional oficial Android](catalogo-funcional-android.md), de 75 fichas,
+se consume directamente desde su JSON. Android conserva su propiedad: no se edita
+ni mantiene una versión paralela en web. Ver [incorporación y revisiones](incorporacion-catalogo-android.md)
+y [cambios para trasladar a Android](cambios-android-0.3.md).
 
 El paquete portable está formado por este archivo, el [catálogo de operaciones](operaciones.md),
 el [catálogo de navegación](navegacion.md) y los [ejemplos del protocolo](ejemplos.md).
@@ -338,7 +345,8 @@ Un resultado conserva esos IDs y `executor`, `source`, `status`,
 de marco/refracción y `attempted_sources` sin URLs privadas ni excepciones.
 `data` obedece al catálogo, no a claves inventadas por el modelo. Las coberturas
 son `{instant}` para evaluación puntual, `{start,end}` para rango o fecha civil
-con su intervalo UTC resuelto, nunca sólo «año 2050». Un estado no completo
+con su intervalo UTC resuelto, nunca sólo «año 2050». La selección `requested_fields`, los estados por cantidad y referencias de función
+se incorporan según [0.3](cambios-0.3.md); no habilitan acciones nativas. Un estado no completo
 añade `reason_code`; bordes/huecos y advertencias se conservan por campo o
 segmento según el DTO de la operación, sin convertir ausencias en ceros.
 
@@ -448,7 +456,7 @@ una búsqueda determinista posterior puede añadir una referencia sin atribuir
 al modelo haber leído ese artículo. Priorizar una referencia pertinente;
 máximo técnico propuesto de dos, sin llenar cupos con artículos secundarios.
 
-Referencia: `{article_id,slug,catalog_revision,title,canonical_url}` con ID
+Referencia: `{article_id,slug,catalog_revision,title,canonical_url,selection_source,relevance}` con ID
 editorial estable; no título o URL creados por OpenAI. Android **ya tiene**
 `ContentSnapshot.article(id: Long)` y lookup por slug. Falta conectar el lookup
 existente ID→slug vigente→token/lector, no crear otro índice. La acción nativa
@@ -485,7 +493,9 @@ un teléfono sin conexión; esa copia nunca autoriza gasto en el servidor.
 Control contable local con transacción InnoDB: comprobar saldo preventivo,
 reservar costo máximo por solicitud y marcar `dispatching` antes de salir a
 OpenAI. La reserva considera entrada máxima, salida acotada y tarifa
-configurada/versionada del modelo que se elija después. No mantener el lock
+configurada/versionada del modelo provisional configurable. Se separan entrada
+ordinaria, lectura y escrituras de caché y salida; razonamiento no se suma dos veces.
+El prototipo conserva los recibos y utiliza la reserva máxima según 0.3. No mantener el lock
 SQL durante HTTP. Concurrencia incluye reservas pendientes. Al cerrar, conciliar
 uso real, liberar excedente y registrar moneda/tarifa. Un estado incierto
 retiene la reserva hasta reconciliarse; nunca libera por un simple timeout.

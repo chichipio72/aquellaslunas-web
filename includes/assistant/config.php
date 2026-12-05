@@ -3,11 +3,12 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . '/api-config.php';
 
+const ASSISTANT_DEFAULT_MODEL = 'gpt-6-luna';
 const ASSISTANT_PRIVATE_CONFIG = '/home/aquellaslunascom/config/asistente-astronomico.php';
 const ASSISTANT_BUDGET_MICRO_USD = 5000000;
 const ASSISTANT_MAX_OUTPUT_TOKENS = 2048;
-const ASSISTANT_RESERVED_INPUT_TOKENS = 32768;
-const ASSISTANT_MAX_REQUEST_BYTES = 16384;
+const ASSISTANT_RESERVED_INPUT_TOKENS = 65536;
+const ASSISTANT_MAX_REQUEST_BYTES = 32768;
 
 /** Private configuration only; never accept a path, credential or enabling flag from HTTP. */
 function assistantPrivateConfig(?string $path = null): array
@@ -24,6 +25,7 @@ function assistantPrivateConfig(?string $path = null): array
         throw new RuntimeException('assistant_private_config_invalid');
     }
     return [
+        'model' => assistantConfiguredModel($private['model'] ?? ASSISTANT_DEFAULT_MODEL),
         'enabled' => ($private['enabled'] ?? false) === true,
         'generation_enabled' => ($private['generation_enabled'] ?? false) === true,
         'openai_api_key' => is_string($private['openai_api_key'] ?? null) ? trim($private['openai_api_key']) : '',
@@ -56,4 +58,10 @@ function assistantText(mixed $value, int $characters, bool $empty = false): stri
         throw new InvalidArgumentException('Texto inválido o demasiado extenso.');
     }
     return trim($value);
+}
+
+function assistantConfiguredModel(mixed $model): string
+{
+    if (!is_string($model)||!preg_match('/\A[a-zA-Z0-9._:-]{1,160}\z/',$model)) throw new InvalidArgumentException('invalid_configured_model');
+    return $model;
 }

@@ -1,14 +1,19 @@
 {
   "checked_at": "2026-12-05",
-  "source": "https://developers.openai.com/api/docs/pricing",
+  "source": "https://developers.openai.com/api/docs/models/gpt-6-luna",
+  "cache_accounting_source": "https://developers.openai.com/api/docs/guides/prompt-caching",
   "tier": "standard",
   "currency": "USD",
-  "account_availability_verified": true,
-  "responses_generation_tested": false,
+  "provisional_default_model": "gpt-6-luna",
+  "reference_only_not_generation_approval": true,
   "models": {
-    "gpt-6-luna": {"input_micro_usd_per_million": 100000, "output_micro_usd_per_million": 500000, "source": "https://developers.openai.com/api/docs/models/gpt-6-luna"},
-    "gpt-6.1-terra": {"input_micro_usd_per_million": 1000000, "output_micro_usd_per_million": 5000000, "source": "https://developers.openai.com/api/docs/models/gpt-6.1-terra"},
-    "gpt-6.2-sol": {"input_micro_usd_per_million": 2000000, "output_micro_usd_per_million": 10000000, "source": "https://developers.openai.com/api/docs/pricing"},
-    "gpt-6.2-astra": {"input_micro_usd_per_million": 8000000, "output_micro_usd_per_million": 40000000, "source": "https://developers.openai.com/api/docs/pricing"}
+    "gpt-6-luna": {
+      "input_micro_usd_per_million": 100000,
+      "cached_input_micro_usd_per_million": 10000,
+      "cache_write_30m_micro_usd_per_million": 125000,
+      "cache_write_12h_micro_usd_per_million": 250000,
+      "output_micro_usd_per_million": 500000,
+      "source": "https://developers.openai.com/api/docs/models/gpt-6-luna"
+    }
   }
 }

@@ -28,12 +28,12 @@ $configError = false;
 try { $config = assistantPrivateConfig(); }
 catch (Throwable) {
     $configError = true;
-    $config = ['enabled' => false, 'generation_enabled' => false, 'openai_api_key' => '', 'approved_prices' => []];
+    $config = ['model'=>ASSISTANT_DEFAULT_MODEL,'enabled' => false, 'generation_enabled' => false, 'openai_api_key' => '', 'approved_prices' => []];
 }
 $ledger = new AssistantLedger($root . '/storage/assistant-prototype');
 $location = astronomyLocationContext();
 $now = get_current_datetime($location['timezone'])->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z');
-$values = ['question' => '', 'model' => '', 'reference_instant' => $now, 'latitude' => $location['latitude'],
+$values = ['question' => '', 'model' => $config['model'], 'reference_instant' => $now, 'latitude' => $location['latitude'],
     'longitude' => $location['longitude'], 'elevation_meters' => $location['elevation_meters'], 'timezone' => $location['timezone'], 'case_id' => 'phase_now'];
 $error = $configError ? 'No se pudo cargar la configuración privada; generación bloqueada.' : null;
 $output = null; $catalog = null; $catalogError = false;
@@ -58,7 +58,7 @@ try {
             // Release session lock while computing; saved input is immutable and server-side.
             session_write_close();
             $output = ['evaluated_context' => $saved['context'],
-                'references' => assistantReferences($saved['intent'], $catalog),
+                'references' => assistantReferences($saved['intent'], $catalog,$saved['article_selection']??[]),
                 'hosting_evaluation' => assistantEvaluateHosting($saved['intent'], $saved['context'])];
         } elseif (in_array($action, ['prepare', 'synthetic', 'generate'], true)) {
             foreach (['latitude','longitude','elevation_meters'] as $key) if (!is_numeric($values[$key])) throw new InvalidArgumentException('invalid_observer');
@@ -66,45 +66,39 @@ try {
                 'latitude' => (float)$values['latitude'], 'longitude' => (float)$values['longitude'], 'elevation_meters' => (float)$values['elevation_meters'], 'timezone' => $values['timezone']]]);
             $question = assistantText($values['question'], 2000);
             $candidates = assistantArticleCandidates($catalog, $question);
-            $request = assistantBuildRequest($question, $context, $values['model'] ?: 'preview-model', $candidates);
+            $request = assistantBuildRequest($question, $context, $values['model'] ?: $config['model'], $candidates);
             $output = ['mode' => $action, 'request_without_credentials' => $request, 'context' => $context,
                 'editorial_status' => $catalogError ? 'unavailable' : 'validated_al_snapshot', 'candidate_ids' => array_column($candidates, 'id')];
-            $intent = null;
+            $intent = null;$raw=null;
             if ($action === 'generate') {
                 if ($catalogError) throw new RuntimeException('editorial_snapshot_unavailable');
                 $id = assistantText($_POST['request_id'] ?? null, 32);
                 $output['generation'] = assistantGenerate($config, new AssistantOpenAI($config['openai_api_key']), $ledger,
                     $id, $question, $context, $values['model'], $candidates);
-                $intent = $output['generation']['interpretation'] ?? null;
+                $raw=$output['generation']['raw_interpretation']??null;
+                if ($raw===null) $output['final_text']=$output['generation']['user_message']??assistantErrorText('interpretation_rejected');
             } elseif ($action === 'synthetic') {
                 $raw = json_decode(assistantText($_POST['interpretation_json'] ?? '', 4000), true, 16, JSON_THROW_ON_ERROR);
                 if (!is_array($raw)) throw new InvalidArgumentException('invalid_intent');
-                $intent = assistantValidateIntent($raw, $context, array_column($candidates, 'id'));
+
                 $output['synthetic_notice'] = 'Interpretación cargada manualmente. No fue generada por un modelo; no mide su calidad.';
             }
-            if ($intent !== null) {
-                if (!$intent['article_ids'] && $intent['article_search_terms'] && !$catalogError && !in_array($intent['kind'], ['out_of_scope', 'clarification'], true)) {
-                    $more = assistantArticleCandidates($catalog, '', $intent['article_search_terms']);
-                    if ($more) $intent['article_ids'] = [$more[0]['id']];
-                    $output['editorial_post_search'] = true;
-                }
-                $output['interpretation'] = $intent; $output['plan'] = assistantPlan($intent);
-                $output['references'] = assistantReferences($intent, $catalog);
-                $output['final_text'] = match ($intent['kind']) {
-                    'out_of_scope' => 'Puedo ayudarte con astronomía y con el uso de Aquellas Lunas.',
-                    'clarification' => $intent['clarification']['question'],
-                    'calculation' => null,
-                    default => $intent['explanation'],
-                };
-                $_SESSION['assistant_lab'] = ['expires_at' => time() + 600, 'context' => $context, 'intent' => $intent];
+            if (is_array($raw)) {
+                $composed=assistantCompose($raw,$question,$context,$catalog);
+                $output=array_merge($output,$composed);
+                if ($composed['reason_code']==='interpretation_rejected') http_response_code(422);
+                if ($composed['interpretation']!==null) $_SESSION['assistant_lab']=['expires_at'=>time()+600,
+                    'context'=>$context,'intent'=>$composed['interpretation'],'article_selection'=>$composed['article_selection']];
+                else unset($_SESSION['assistant_lab']);
             }
+
         } else throw new InvalidArgumentException('unknown_action');
     }
 } catch (Throwable $e) {
     // A controlled message only: no provider body, stack, paths or configuration values.
     $known = ['generation_disabled','price_or_model_not_approved','experimental_budget_exhausted','idempotency_conflict',
         'request_already_in_progress','context_expired','model_not_visible','editorial_snapshot_unavailable','civil_day_skipped'];
-    $error = in_array($e->getMessage(), $known, true) ? $e->getMessage() : 'La operación fue rechazada o no pudo completarse. Revisá los tipos, límites y el diagnóstico.';
+    $error=assistantErrorText($e->getMessage());
     http_response_code($e instanceof InvalidArgumentException || $e instanceof JsonException ? 422 : 503);
 }
 $ledgerReady = true;
@@ -117,6 +111,7 @@ catch (Throwable) {
 $sample = ['kind' => 'calculation', 'explanation' => '', 'article_search_terms' => [], 'article_ids' => [], 'action_ids' => [],
     'tasks' => [['operation_id' => 'moon.phase_at', 'time_basis' => 'reference', 'instant' => null, 'date' => null, 'day_offset' => 0, 'bodies' => []]],
     'clarification' => ['question' => '', 'options' => []]];
+$sample=assistantUpgradeIntentV1($sample);
 $sampleJson = is_string($_POST['interpretation_json'] ?? null) ? $_POST['interpretation_json'] : $json($sample);
 $live = $config['enabled'] && $config['generation_enabled'] && $config['openai_api_key'] !== '' && $ledgerReady;
 ?>
@@ -151,7 +146,7 @@ $live = $config['enabled'] && $config['generation_enabled'] && $config['openai_a
 <div class="android-admin__actions"><button class="button compact-secondary-button" name="action" value="hosting"<?= isset($_SESSION['assistant_lab'])?'':' disabled' ?>>Evaluar operaciones guardadas en hosting</button>
 <button class="button compact-secondary-button" name="action" value="clear">Borrar contexto temporal</button></div>
 </form></section>
-<section class="card"><h2>Presupuesto experimental</h2><p>USD 5 de techo local. No se verificó un límite estricto en la cuenta OpenAI. Importes estimados sin descuentos por caché; las reservas inciertas permanecen comprometidas.</p>
+<section class="card"><h2>Presupuesto experimental</h2><p>USD 5 de techo local. No se verificó un límite estricto en la cuenta OpenAI. La contabilidad separa entrada, lectura y escritura de caché y salida; las reservas inciertas permanecen comprometidas.</p>
 <pre><?= $html($json($summary)) ?></pre><h3>Precios de referencia · USD por millón de tokens · Standard</h3><div class="assistant-table"><table><thead><tr><th>Modelo</th><th>Entrada</th><th>Salida</th></tr></thead><tbody>
 <?php foreach($prices['models'] as $model=>$price): ?><tr><td><?= $html($model) ?></td><td><?= number_format($price['input_micro_usd_per_million']/1000000,2) ?></td><td><?= number_format($price['output_micro_usd_per_million']/1000000,2) ?></td></tr><?php endforeach; ?></tbody></table></div>
 <p>Fuente y revisión: <?= $html($prices['source'] . ' · ' . $prices['checked_at']) ?>. Ninguna tarifa quedó aprobada para generar.</p></section>

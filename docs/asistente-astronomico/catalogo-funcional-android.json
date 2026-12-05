@@ -1,0 +1,4129 @@
+{
+  "schema_version": 1,
+  "catalog_revision": "2026-12-05.1",
+  "locale": "es-AR",
+  "product": "aquellas_lunas",
+  "audited_build": {
+    "package": "com.aquellaslunas.app",
+    "version_name": "1.1.2",
+    "version_code": 25,
+    "wear_version_name": "0.26-watchface-push",
+    "wear_version_code": 26,
+    "source_commit": "7c577528474be5c36df4970d89f0c3839bde3049",
+    "app_baseline_commit": "3bc355b479b361971012e8706ef59d2751f8874b",
+    "method": "static_source_review"
+  },
+  "common_contract": {
+    "version": "0.1.0",
+    "proposed_protocol_version": 1,
+    "action_status": "proposed",
+    "operation_status": "candidate_not_enabled"
+  },
+  "interpretation": {
+    "purpose": "Contenido informativo para recuperar funcionalidades individuales. No es un registro ejecutable.",
+    "availability": "minimum_level null indica que no hay mínimo por nivel. basic, photography y complete son mínimos acumulativos predeterminados. default_hidden es el valor de fábrica. policy_keys identifica claves que intervienen en la comprobación, no autoriza apertura. screen.trajectories es local; comments.enabled se evalúa por separado. El teléfono confirma el acceso real, datos, permisos y capacidades.",
+    "navigation": "existing describe el flujo verificado por código. common_action_ids sólo referencia el borrador de acciones comunes; no puede usarse para ejecutar rutas o efectos. pending describe validaciones o adaptaciones.",
+    "assistant": "operation_candidates sólo relaciona fichas con el inventario técnico común. Se requieren registro, perfil y autorización en una futura compilación. Abrir, editar, enviar, programar, descargar, instalar, compartir o conceder permisos son acciones del flujo nativo.",
+    "retrieval": "Indexar por id; buscar en name, aliases y example_questions y, si hace falta, en access_path, controls e information. Recuperar sólo fichas pertinentes y sus requisitos. Distinguir las superficies con el mismo nombre por sección y access_path."
+  },
+  "sections": {
+    "inicio": "Inicio",
+    "eventos": "Eventos",
+    "explorar": "Explorar",
+    "ajustes": "Ajustes y primer inicio",
+    "sobre": "Sobre y Wear OS",
+    "widgets": "Widgets de Android"
+  },
+  "verification_limits": [
+    "No se comprobó en un dispositivo la política remota activa en el momento de la consulta. Los niveles y los controles publicados aquí describen el APK auditado y la regla de actualización que aplica el teléfono.",
+    "El alcance de cobertura de un lugar, fecha, tiempo meteorológico, edición editorial, estación o eclipse depende de los datos reales del dispositivo. No se hicieron consultas de producción ni se certificó paridad astronómica con la web.",
+    "En Wear están pendientes la distribución real del candidato y la comprobación en relojes físicos de entrega, activación, opciones del editor y compatibilidad por modelo. Última recepción no demuestra que la carátula esté activa ni que sus datos sean vigentes.",
+    "Los textos del sistema para agregar widgets, notificaciones, permisos y selector de carátulas cambian según launcher, Android, idioma y equipo. Las etiquetas citadas del catálogo pertenecen a Aquellas Lunas; la posición de esos mandos del sistema queda por confirmar según el dispositivo.",
+    "La columna de adaptación identifica parámetros y focos aún no conectados para el asistente. No hay registro del asistente en la compilación auditada. Las acciones y operaciones del contrato común siguen siendo candidatas."
+  ],
+  "sources": {
+    "home": {
+      "label": "Inicio",
+      "paths": [
+        "app/src/main/java/com/aquellaslunas/app/home/HomeScreen.kt",
+        "app/src/main/java/com/aquellaslunas/app/home/LunarSummaryCard.kt",
+        "docs/inicio-android.md"
+      ]
+    },
+    "navigation": {
+      "label": "Navegación",
+      "paths": [
+        "app/src/main/java/com/aquellaslunas/app/LunasApp.kt",
+        "app/src/main/java/com/aquellaslunas/app/navigation/SectionIndex.kt",
+        "app/src/main/java/com/aquellaslunas/app/usage/UsagePolicy.kt",
+        "docs/navegacion-android.md"
+      ]
+    },
+    "day": {
+      "label": "El cielo hoy",
+      "paths": [
+        "app/src/main/java/com/aquellaslunas/app/sky/SkyScreen.kt",
+        "app/src/main/java/com/aquellaslunas/app/sky/TodayComponents.kt",
+        "docs/cielo-hoy-android.md"
+      ]
+    },
+    "night": {
+      "label": "El cielo esta noche",
+      "paths": [
+        "app/src/main/java/com/aquellaslunas/app/sky/NightScreen.kt",
+        "app/src/main/java/com/aquellaslunas/app/sky/NightEditorial.kt",
+        "docs/cielo-noche-android.md"
+      ]
+    },
+    "calendar": {
+      "label": "Calendario",
+      "paths": [
+        "app/src/main/java/com/aquellaslunas/app/calendar/CalendarScreen.kt",
+        "docs/calendario-android.md"
+      ]
+    },
+    "events": {
+      "label": "Eventos lunares",
+      "paths": [
+        "events-ui/src/main/java/com/aquellaslunas/app/events/EventListComponents.kt",
+        "events-ui/src/main/java/com/aquellaslunas/app/events/LunarEventsData.kt",
+        "events-ui/src/main/java/com/aquellaslunas/app/calendar/export/AndroidCalendar.kt",
+        "docs/contrato-tarjetas-acontecimientos.md",
+        "docs/eventos-planes-abc.md"
+      ]
+    },
+    "eclipse": {
+      "label": "Eclipses",
+      "paths": [
+        "feature-eclipses/src/main/java/com/aquellaslunas/app/eclipses/EclipseContent.kt",
+        "feature-eclipses/src/main/java/com/aquellaslunas/app/eclipses/EclipseDiskView.kt",
+        "feature-eclipses/src/main/java/com/aquellaslunas/app/eclipses/EclipseMaps.kt",
+        "docs/eclipses-android.md"
+      ]
+    },
+    "simulation": {
+      "label": "Simulación 3D",
+      "paths": [
+        "app/src/main/java/com/aquellaslunas/app/eclipses/EclipseSimulationCardAction.kt",
+        "app/src/main/assets/solar-view/index.html",
+        "docs/simulaciones-solares-dinamicas-android.md",
+        "docs/simulaciones-lunares-visibilidad-android.md"
+      ]
+    },
+    "map": {
+      "label": "Mapa del cielo",
+      "paths": [
+        "feature-starmap/src/main/java/com/aquellaslunas/app/starmap/StarMapContent.kt",
+        "feature-starmap/src/main/java/com/aquellaslunas/app/starmap/SkyMapOptionsPanel.kt",
+        "app/src/main/java/com/aquellaslunas/app/usage/UsagePolicy.kt",
+        "docs/mapa-cielo-android.md",
+        "docs/niveles-uso.md",
+        "docs/cometas-mapa-cielo.md"
+      ]
+    },
+    "trajectories": {
+      "label": "Trayectorias",
+      "paths": [
+        "photo-planning/src/main/java/com/aquellaslunas/planner3d/TrajectoryScreen.kt",
+        "photo-planning/src/main/java/com/aquellaslunas/planner3d/TrajectoriesController.kt",
+        "docs/trayectorias-sol-luna.md"
+      ]
+    },
+    "planner": {
+      "label": "Planificador",
+      "paths": [
+        "photo-planning/src/main/java/com/aquellaslunas/app/planner/PlannerScreen.kt",
+        "docs/planificador-android.md"
+      ]
+    },
+    "photo": {
+      "label": "Fotografía",
+      "paths": [
+        "photo-planning/src/main/java/com/aquellaslunas/app/photography/PhotographyScreen.kt",
+        "docs/fotografia-planificador-android.md"
+      ]
+    },
+    "favorite": {
+      "label": "Fecha favorita",
+      "paths": [
+        "app/src/main/java/com/aquellaslunas/app/favorite/FavoriteMoonScreen.kt",
+        "docs/luna-fecha-favorita-android.md"
+      ]
+    },
+    "moon": {
+      "label": "Luna interactiva",
+      "paths": [
+        "feature-moon-interactive/src/main/java/com/aquellaslunas/app/moon/interactive/InteractiveMoonScreen.kt",
+        "feature-moon-interactive/src/main/java/com/aquellaslunas/app/moon/interactive/LunarExplorationControls.kt",
+        "docs/luna-interactiva-android.md"
+      ]
+    },
+    "stations": {
+      "label": "Estaciones",
+      "paths": [
+        "app/src/main/java/com/aquellaslunas/app/satellites/SatelliteScreen.kt",
+        "app/src/main/java/com/aquellaslunas/app/satellites/globe/OrbitalPanel.kt",
+        "app/src/main/java/com/aquellaslunas/app/satellites/LunarTransitComponents.kt",
+        "docs/iss-tiangong-android.md"
+      ]
+    },
+    "editorial": {
+      "label": "Contenidos y Trivias",
+      "paths": [
+        "app/src/main/java/com/aquellaslunas/app/content/ContentScreen.kt",
+        "app/src/main/java/com/aquellaslunas/app/content/ContentSnapshot.kt",
+        "app/src/main/java/com/aquellaslunas/app/content/EditorialPlayScreen.kt",
+        "app/src/main/java/com/aquellaslunas/app/design/EditorialContentCard.kt",
+        "docs/contenido-listado-android.md",
+        "docs/content-topics-android.md",
+        "docs/trivias-android.md"
+      ]
+    },
+    "settings": {
+      "label": "Ajustes y ubicación",
+      "paths": [
+        "app/src/main/java/com/aquellaslunas/app/observer/ObserverScreen.kt",
+        "docs/settings-places.md",
+        "docs/optimizacion-zonas-horarias.md"
+      ]
+    },
+    "setup": {
+      "label": "Configuración y nivel",
+      "paths": [
+        "app/src/main/java/com/aquellaslunas/app/usage/UsageSettings.kt",
+        "app/src/main/java/com/aquellaslunas/app/usage/UsagePolicy.kt",
+        "docs/niveles-uso.md"
+      ]
+    },
+    "privacy": {
+      "label": "Privacidad",
+      "paths": [
+        "app/src/main/java/com/aquellaslunas/app/observer/ObserverScreen.kt",
+        "app/src/main/java/com/aquellaslunas/app/privacy/AnalyticsNotice.kt",
+        "docs/privacidad-estadisticas-android.md"
+      ]
+    },
+    "updates": {
+      "label": "Datos y actualizaciones",
+      "paths": [
+        "app/src/main/java/com/aquellaslunas/app/observer/DataUpdatesSection.kt",
+        "docs/settings-places.md"
+      ]
+    },
+    "weather": {
+      "label": "Meteorología",
+      "paths": [
+        "app/src/main/java/com/aquellaslunas/app/weather/WeatherComponents.kt",
+        "docs/meteorologia-android.md"
+      ]
+    },
+    "notifications": {
+      "label": "Notificaciones",
+      "paths": [
+        "app/src/main/java/com/aquellaslunas/app/notifications/NotificationSettingsSection.kt",
+        "app/src/main/java/com/aquellaslunas/app/notifications/NotificationPlan.kt",
+        "app/src/main/java/com/aquellaslunas/app/notifications/NotificationNavigation.kt",
+        "app/src/main/AndroidManifest.xml",
+        "docs/local-notifications.md"
+      ]
+    },
+    "comments": {
+      "label": "Comentarios",
+      "paths": [
+        "app/src/main/java/com/aquellaslunas/app/comments/CommentsScreen.kt",
+        "app/src/main/java/com/aquellaslunas/app/remote/PublicContracts.kt",
+        "docs/comentarios-android.md"
+      ]
+    },
+    "about": {
+      "label": "Sobre",
+      "paths": [
+        "app/src/main/java/com/aquellaslunas/app/about/AboutScreen.kt",
+        "app/src/main/assets/about/acerca-del-sitio.json",
+        "docs/sobre-android.md"
+      ]
+    },
+    "wear": {
+      "label": "Wear OS",
+      "paths": [
+        "app/src/main/java/com/aquellaslunas/app/wearpoc/WatchFaceScreen.kt",
+        "app/src/main/java/com/aquellaslunas/app/wearpoc/FacePreview.kt",
+        "app/src/main/java/com/aquellaslunas/app/wearpoc/WatchFaceGuide.kt",
+        "wear-data-poc/src/main/AndroidManifest.xml",
+        "wear-data-poc/src/main/java/com/aquellaslunas/wear/poc/WatchFaceActivity.kt",
+        "docs/wear-os-gestion-reloj.md",
+        "docs/wear-os-watch-face-push.md",
+        "docs/wear-os-guia-caratula.md"
+      ]
+    },
+    "widgetMoon": {
+      "label": "Widget Luna actual",
+      "paths": [
+        "app/src/main/AndroidManifest.xml",
+        "app/src/main/java/com/aquellaslunas/app/widget/MoonWidget.kt",
+        "docs/widget-luna-android.md"
+      ]
+    },
+    "widgetMonth": {
+      "label": "Widget mensual",
+      "paths": [
+        "app/src/main/AndroidManifest.xml",
+        "app/src/main/java/com/aquellaslunas/app/widget/MonthlyMoonViews.kt",
+        "app/src/main/java/com/aquellaslunas/app/widget/MonthlyMoonPicker.kt",
+        "docs/widget-calendario-lunar-android.md"
+      ]
+    },
+    "widgetCal": {
+      "label": "Widget Calendario solar y lunar",
+      "paths": [
+        "app/src/main/AndroidManifest.xml",
+        "app/src/main/java/com/aquellaslunas/app/widget/SolarLunarWidgetViews.kt",
+        "docs/widget-calendario-solar-lunar-android.md"
+      ]
+    },
+    "widgetDay": {
+      "label": "Widget Día/noche",
+      "paths": [
+        "app/src/main/AndroidManifest.xml",
+        "app/src/main/java/com/aquellaslunas/app/widget/DayNightWidgetViews.kt",
+        "docs/widget-dia-noche-android.md"
+      ]
+    },
+    "notices": {
+      "label": "Avisos públicos",
+      "paths": [
+        "app/src/main/java/com/aquellaslunas/app/home/HomeScreen.kt",
+        "app/src/main/java/com/aquellaslunas/app/remote/PublicContracts.kt",
+        "docs/servicios-publicos-android.md"
+      ]
+    }
+  },
+  "features": [
+    {
+      "id": "home.open",
+      "section": "inicio",
+      "name": "Inicio",
+      "name_kind": "fixed",
+      "purpose": "Portada para consultar el cielo del lugar guardado.",
+      "information": "Resume el cielo actual, la noche, próximas fases y acontecimientos. Puede mostrar avisos y contenido educativo.",
+      "access_path": "Inicio",
+      "steps": [
+        "Tocá Inicio en la barra de navegación.",
+        "Consultá la hora y el lugar del encabezado. Tocá el lugar para abrir Ajustes si querés cambiarlo.",
+        "Usá Actualizar datos locales cuando esté disponible para recalcular el resumen."
+      ],
+      "controls": [
+        "Actualizar datos locales"
+      ],
+      "example_questions": [
+        "¿Dónde veo un resumen de mi cielo?",
+        "¿Cómo vuelvo a la pantalla inicial?"
+      ],
+      "aliases": [
+        "portada",
+        "pantalla inicial",
+        "resumen de hoy"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.home"
+        ],
+        "requirements": "Ubicación confirmada para el cielo. Los cálculos básicos son locales; avisos, clima y algunos catálogos tienen datos propios.",
+        "limitations": "Usa la hora actual y la ubicación activa. Los bloques pueden depender de la política remota o de datos disponibles."
+      },
+      "navigation": {
+        "existing": "HOME: sin parámetros. Los enlaces internos conservan Inicio como origen.",
+        "pending": "Mapear destino raíz; usar Hoy o Noche para una fecha anterior.",
+        "common_action_ids": [
+          "home.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "home"
+      ]
+    },
+    {
+      "id": "home.notices",
+      "section": "inicio",
+      "name": "Título variable del aviso",
+      "name_kind": "variable_notice",
+      "purpose": "Leer avisos públicos relevantes cuando el sitio los publica.",
+      "information": "Texto y, cuando está incluido y validado, enlace para ampliar.",
+      "access_path": "Inicio › aviso al comienzo del contenido cuando existe uno vigente",
+      "steps": [
+        "Leé el aviso. Si ofrece enlace, tocá su texto para abrir el destino indicado."
+      ],
+      "controls": [],
+      "example_questions": [
+        "¿Por qué aparece un mensaje arriba en Inicio?",
+        "¿Dónde veo un aviso del sitio?"
+      ],
+      "aliases": [
+        "anuncio",
+        "comunicado",
+        "mensaje de inicio"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "home.notices"
+        ],
+        "requirements": "Configuración remota y última publicación válida. Abrir el enlace puede requerir conexión.",
+        "limitations": "El título es editorial y cambia según el aviso, no hay un rótulo fijo Avisos de Inicio. Sólo se muestran avisos aplicables y vigentes."
+      },
+      "navigation": {
+        "existing": "El título es editorial y cambia según el aviso. Sólo se muestran avisos aplicables y vigentes.",
+        "pending": "Abrir Inicio si corresponde. No emitir avisos ni inventar uno vigente.",
+        "common_action_ids": [
+          "home.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "notices"
+      ]
+    },
+    {
+      "id": "home.today",
+      "section": "inicio",
+      "name": "EL CIELO HOY",
+      "name_kind": "fixed",
+      "purpose": "Leer la situación de la Luna de un vistazo.",
+      "information": "Fase, iluminación, posición en palabras, próxima visibilidad, salidas y puestas y acontecimientos destacados cuando corresponden.",
+      "access_path": "Inicio › EL CIELO HOY",
+      "steps": [
+        "Mirá PRÓXIMA VISIBILIDAD y PRÓXIMA SALIDA Y PUESTA.",
+        "Tocá la campana junto a la salida si aparece para abrir Notificaciones. Usá el enlace a El cielo hoy para ampliar."
+      ],
+      "controls": [
+        "PRÓXIMA VISIBILIDAD",
+        "PRÓXIMA SALIDA Y PUESTA",
+        "Salida",
+        "Puesta",
+        "ACONTECIMIENTOS DESTACADOS"
+      ],
+      "example_questions": [
+        "¿A qué hora sale la Luna?",
+        "¿Dónde dice si la Luna está arriba del horizonte?"
+      ],
+      "aliases": [
+        "Luna de hoy",
+        "orto",
+        "ocaso",
+        "iluminación"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "home.today"
+        ],
+        "control_defaults": {
+          "home.lunar-details": "hidden"
+        },
+        "requirements": "Lugar guardado; cálculo local. Algunos destacados dependen del catálogo.",
+        "limitations": "Los próximos cruces buscan hoy y mañana. Puede faltar un cruce o un cálculo. Más información depende de home.lunar-details, oculto de fábrica."
+      },
+      "navigation": {
+        "existing": "EVENTS:day desde la tarjeta si está permitido; campana abre Ajustes con Notificaciones expandida.",
+        "pending": "Usar Hoy por fecha sólo si se conserva el lugar y la fecha de la respuesta.",
+        "common_action_ids": [
+          "sky.day.open",
+          "settings.notifications"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "moon.phase_at",
+          "moon.naked_eye_visibility",
+          "sun_moon.daily_events"
+        ]
+      },
+      "evidence": [
+        "home"
+      ]
+    },
+    {
+      "id": "home.tonight",
+      "section": "inicio",
+      "name": "El cielo esta noche",
+      "name_kind": "fixed",
+      "purpose": "Encontrar un resumen de lo que conviene mirar de noche.",
+      "information": "Inicio y fin de la noche, objetos destacados, encuentros y nubosidad si hay pronóstico.",
+      "access_path": "Inicio › El cielo esta noche",
+      "steps": [
+        "Leé el resumen y sus horarios.",
+        "Abrí el enlace a la pantalla de noche para explorar más detalles."
+      ],
+      "controls": [
+        "Lo mejor para mirar esta noche"
+      ],
+      "example_questions": [
+        "¿Qué puedo mirar esta noche?",
+        "¿Dónde veo si estará nublado?"
+      ],
+      "aliases": [
+        "cielo nocturno",
+        "recomendaciones",
+        "pronóstico"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "home.tonight"
+        ],
+        "requirements": "Lugar guardado; pronóstico con conectividad o copia útil.",
+        "limitations": "La noche en curso puede empezar la tarde anterior. Un destacado no garantiza visibilidad real."
+      },
+      "navigation": {
+        "existing": "EVENTS:night desde Inicio sin fecha explícita.",
+        "pending": "Distinguir entrada normal de una fecha de noche resuelta.",
+        "common_action_ids": [
+          "sky.night.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "sky.night",
+          "weather.lunar_night_clouds"
+        ]
+      },
+      "evidence": [
+        "home"
+      ]
+    },
+    {
+      "id": "home.craters",
+      "section": "inicio",
+      "name": "Cráteres para mirar esta noche",
+      "name_kind": "fixed",
+      "purpose": "Elegir una formación lunar con luz rasante favorable.",
+      "information": "Cráter destacado, tamaño, hora orientativa y alternativas cuando existen.",
+      "access_path": "Inicio › Cráteres para mirar esta noche",
+      "steps": [
+        "Leé la recomendación y tocá el acceso al cráter para abrir Luna interactiva centrada en él."
+      ],
+      "controls": [
+        "Explorar la Luna →"
+      ],
+      "example_questions": [
+        "¿Qué cráter me conviene mirar hoy?",
+        "¿Cómo veo el cráter recomendado en el globo?"
+      ],
+      "aliases": [
+        "terminador",
+        "relieve lunar",
+        "cráter recomendado"
+      ],
+      "availability": {
+        "minimum_level": "complete",
+        "default_hidden": false,
+        "policy_keys": [
+          "home.craters"
+        ],
+        "requirements": "Lugar guardado, recomendación disponible y visor lunar accesible.",
+        "limitations": "La iluminación prevista no refleja nubes, relieve local ni disponibilidad del equipo."
+      },
+      "navigation": {
+        "existing": "EXPLORE:moon con instante, ID del rasgo y token local.",
+        "pending": "Validar ID del atlas, fecha y disponibilidad del visor.",
+        "common_action_ids": [
+          "interactive_moon.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "moon.atlas_and_recommendations"
+        ]
+      },
+      "evidence": [
+        "home"
+      ]
+    },
+    {
+      "id": "home.phases",
+      "section": "inicio",
+      "name": "Próximas fases",
+      "name_kind": "fixed",
+      "purpose": "Encontrar las siguientes fases principales.",
+      "information": "Nombre, fecha y hora local de cada fase; lectura temática cuando está disponible.",
+      "access_path": "Inicio › Próximas fases",
+      "steps": [
+        "Leé la lista y tocá el icono Calendario solar y lunar para explorar fechas.",
+        "Usá el libro cuando aparezca para abrir lecturas sobre el fenómeno."
+      ],
+      "controls": [
+        "Calendario solar y lunar",
+        "Leer sobre este fenómeno"
+      ],
+      "example_questions": [
+        "¿Dónde veo cuándo es la próxima Luna llena?",
+        "¿Cómo encuentro las fases siguientes?"
+      ],
+      "aliases": [
+        "lunas nuevas",
+        "cuartos",
+        "calendario de fases"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "home.phases"
+        ],
+        "requirements": "Lugar para la hora local; catálogo o cálculo de respaldo según cobertura.",
+        "limitations": "Es una selección de próximas fases. La fase que se muestra ahora es un dato diferente."
+      },
+      "navigation": {
+        "existing": "EVENTS:calendar; enlace editorial por tema cuando hay artículos.",
+        "pending": "Validar contenido y destino; no reutilizar hora de otro lugar.",
+        "common_action_ids": [
+          "calendar.open",
+          "content.topic"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "moon.principal_phases"
+        ]
+      },
+      "evidence": [
+        "home"
+      ]
+    },
+    {
+      "id": "home.upcoming",
+      "section": "inicio",
+      "name": "Lo próximo",
+      "name_kind": "fixed",
+      "purpose": "Descubrir acontecimientos destacados cercanos.",
+      "information": "Tarjetas con horario, observabilidad y acciones elegibles según evento.",
+      "access_path": "Inicio › Lo próximo",
+      "steps": [
+        "Tocá Información en una tarjeta para ampliar sin salir de Inicio.",
+        "Usá Ir a Eventos lunares para ver el listado. Las acciones de cada tarjeta dependen del evento y del nivel."
+      ],
+      "controls": [
+        "Información",
+        "Ir a Eventos lunares",
+        "Leer sobre este fenómeno"
+      ],
+      "example_questions": [
+        "¿Dónde veo los próximos eventos del cielo?",
+        "¿Cómo amplío un acontecimiento en Inicio?"
+      ],
+      "aliases": [
+        "agenda astronómica",
+        "lo que viene",
+        "próximos fenómenos"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "home.upcoming"
+        ],
+        "requirements": "Lugar guardado y catálogo o cálculo según familia.",
+        "limitations": "Resumen con criterios de selección y visibilidad. Una tarjeta ausente no prueba que no exista el fenómeno."
+      },
+      "navigation": {
+        "existing": "EVENTS:lunar por fecha y 30 días; fichas de eclipses por fecha o por UUID y máximo global en la acción de tarjeta.",
+        "pending": "Validar referencias, período y elegibilidad antes de ofrecer una acción.",
+        "common_action_ids": [
+          "lunar_events.open",
+          "eclipses.open",
+          "content.topic"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "events.lunar_cards"
+        ]
+      },
+      "evidence": [
+        "home"
+      ]
+    },
+    {
+      "id": "home.facts",
+      "section": "inicio",
+      "name": "¿SABÍAS QUE…?",
+      "name_kind": "fixed",
+      "purpose": "Leer una curiosidad breve sobre el cielo.",
+      "information": "Texto editorial y, si existen, imagen y enlace a una lectura relacionada.",
+      "access_path": "Inicio › tarjeta de curiosidad",
+      "steps": [
+        "Leé la curiosidad. Tocá el control para ver otra o el libro si hay una lectura relacionada."
+      ],
+      "controls": [
+        "Otra curiosidad"
+      ],
+      "example_questions": [
+        "¿Dónde leo un dato curioso?",
+        "¿Cómo veo otro dato sobre el cielo?"
+      ],
+      "aliases": [
+        "datos curiosos",
+        "curiosidades",
+        "sabías que"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "home.facts"
+        ],
+        "requirements": "Copia editorial descargada; la imagen puede requerir conexión.",
+        "limitations": "Las curiosidades se eligen del catálogo y pueden repetirse al completar el ciclo."
+      },
+      "navigation": {
+        "existing": "EXPLORE:content con slug y token si la curiosidad tiene lectura.",
+        "pending": "Resolver el artículo vigente por ID antes de abrirlo.",
+        "common_action_ids": [
+          "content.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "editorial"
+      ]
+    },
+    {
+      "id": "home.trivia",
+      "section": "inicio",
+      "name": "TRIVIA",
+      "name_kind": "fixed",
+      "purpose": "Responder una pregunta del cielo desde Inicio.",
+      "information": "Opciones, acierto o error y explicación después de responder.",
+      "access_path": "Inicio › tarjeta de trivia",
+      "steps": [
+        "Elegí una opción. Leé la corrección y pedí otra pregunta cuando esté disponible."
+      ],
+      "controls": [
+        "Otra pregunta"
+      ],
+      "example_questions": [
+        "¿Puedo responder una sola trivia?",
+        "¿Dónde veo la explicación de mi respuesta?"
+      ],
+      "aliases": [
+        "pregunta del día",
+        "quiz",
+        "juego de astronomía"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "home.trivia"
+        ],
+        "requirements": "Copia editorial local.",
+        "limitations": "Comparte el historial con Trivias. La explicación se revela después de responder."
+      },
+      "navigation": {
+        "existing": "EXPLORE:content con slug si hay lectura asociada.",
+        "pending": "Para una partida usar su destino; no responder por la persona.",
+        "common_action_ids": [
+          "trivias.open",
+          "content.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "editorial"
+      ]
+    },
+    {
+      "id": "events.index",
+      "section": "eventos",
+      "name": "Eventos",
+      "name_kind": "fixed",
+      "purpose": "Encontrar las herramientas de fechas y acontecimientos.",
+      "information": "Accesos a Hoy, noche, calendario, eventos lunares y eclipses.",
+      "access_path": "Barra de navegación › Eventos",
+      "steps": [
+        "En Índices, tocá una tarjeta. En Pestañas, elegí la pestaña de la herramienta."
+      ],
+      "controls": [
+        "El cielo hoy",
+        "El cielo esta noche",
+        "Calendario solar y lunar",
+        "Eventos lunares",
+        "Eclipses"
+      ],
+      "example_questions": [
+        "¿Dónde están los eclipses?",
+        "¿Cuál es la sección para consultar fechas?"
+      ],
+      "aliases": [
+        "agenda",
+        "efemérides",
+        "pestaña Eventos"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Sin permiso para abrir la sección; cada herramienta decide qué datos necesita.",
+        "limitations": "El menú respeta el nivel y la política. En Pestañas los rótulos pueden ser abreviados."
+      },
+      "navigation": {
+        "existing": "EVENTS:index en modo Índices; selección de sección en Pestañas.",
+        "pending": "Respetar la modalidad guardada y filtrar destinos.",
+        "common_action_ids": [
+          "events.index"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "sky.day.open",
+      "section": "eventos",
+      "name": "El cielo hoy",
+      "name_kind": "fixed",
+      "purpose": "Explorar la Luna, el Sol y sus horarios para un día civil.",
+      "information": "Resumen lunar, horas de luz, salidas y puestas, acontecimientos, detalles como crepúsculos y pronóstico cuando hay datos.",
+      "access_path": "Eventos › El cielo hoy",
+      "steps": [
+        "Consultá los horarios en la tarjeta y expandí sus detalles disponibles.",
+        "Desde Fotografía podés elegir otra fecha cuando el control aparezca. El calendario también abre un día elegido. Desde Completo podés recorrer el día en el gráfico si está habilitado."
+      ],
+      "controls": [
+        "El cielo hoy",
+        "Hoy"
+      ],
+      "example_questions": [
+        "¿A qué hora amanece?",
+        "¿Dónde veo cuánto dura el día?"
+      ],
+      "aliases": [
+        "hoy",
+        "amanecer",
+        "atardecer",
+        "crepúsculo",
+        "hora dorada"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.day"
+        ],
+        "control_defaults": {
+          "day.date": "photography",
+          "day.moon": "photography",
+          "day.path": "complete",
+          "day.light": "basic",
+          "day.events": "basic",
+          "day.weather": "basic"
+        },
+        "requirements": "Lugar guardado; geometría local. Pronóstico requiere red o copia útil.",
+        "limitations": "day.date y day.moon desde Fotografía; day.path desde Completo. Cruces pueden faltar por día polar; un día omitido es otro estado."
+      },
+      "navigation": {
+        "existing": "EVENTS:day con fecha desde Calendario. Entrada normal desde Inicio sin fecha explícita.",
+        "pending": "Fecha civil existente. Abrir en instante exacto o con otro observador requiere adaptar la entrada.",
+        "common_action_ids": [
+          "sky.day.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "sun_moon.daily_events",
+          "moon.phase_at",
+          "horizon.crossing_details",
+          "sun.transit_and_bands"
+        ]
+      },
+      "evidence": [
+        "day"
+      ]
+    },
+    {
+      "id": "day.date",
+      "section": "eventos",
+      "name": "Hoy",
+      "name_kind": "fixed",
+      "purpose": "Volver a la fecha actual o elegir otra fecha en El cielo hoy.",
+      "information": "Cambia los horarios y resúmenes a la fecha seleccionada según el lugar.",
+      "access_path": "Eventos › El cielo hoy › fila de fecha, si aparece",
+      "steps": [
+        "Tocá la fecha para cambiarla y Hoy para recuperar la fecha actual. También podés elegir un día desde Calendario solar y lunar."
+      ],
+      "controls": [
+        "Hoy"
+      ],
+      "example_questions": [
+        "¿Cómo veo el cielo de mañana?",
+        "¿Cómo vuelvo al día de hoy?"
+      ],
+      "aliases": [
+        "selector de fecha",
+        "día siguiente",
+        "cambiar día"
+      ],
+      "availability": {
+        "minimum_level": "photography",
+        "default_hidden": false,
+        "policy_keys": [
+          "day.date"
+        ],
+        "requirements": "Ubicación confirmada; relojes locales del lugar.",
+        "limitations": "El control propio depende de day.date. La entrada desde Calendario abre un día seleccionado mediante un flujo aparte."
+      },
+      "navigation": {
+        "existing": "EVENTS:day con fecha desde Calendario. Selector intradiario de recorrido sólo si está habilitado.",
+        "pending": "El adaptador puede usar la fecha civil admitida y debe verificar políticas y lugar.",
+        "common_action_ids": [
+          "sky.day.open",
+          "calendar.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "sun_moon.daily_events"
+        ]
+      },
+      "evidence": [
+        "day"
+      ]
+    },
+    {
+      "id": "day.light",
+      "section": "eventos",
+      "name": "Luz del día",
+      "name_kind": "fixed",
+      "purpose": "Entender horarios y duración de la luz para el lugar y fecha.",
+      "information": "Salida, puesta, duración del día, mediodía solar y detalles de crepúsculos o bandas de luz.",
+      "access_path": "Eventos › El cielo hoy › Luz del día",
+      "steps": [
+        "Leé el resumen y la diferencia respecto de ayer. Elegí Para fotografía para Hora azul y Hora dorada, o Crepúsculos para los otros intervalos."
+      ],
+      "controls": [
+        "Luz del día",
+        "Duración del día",
+        "Mediodía solar",
+        "Para fotografía",
+        "Crepúsculos",
+        "Hora azul",
+        "Hora dorada"
+      ],
+      "example_questions": [
+        "¿Dónde veo la hora dorada?",
+        "¿Cuánto dura el día y cuánto cambia respecto de ayer?"
+      ],
+      "aliases": [
+        "luz solar",
+        "mediodía",
+        "hora azul",
+        "horas de sol"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "day.light"
+        ],
+        "requirements": "Lugar guardado; cálculo local.",
+        "limitations": "Horarios del horizonte calculado; el relieve, los edificios y las nubes pueden cambiar lo que ves. Los detalles pueden quedar sin datos en días especiales."
+      },
+      "navigation": {
+        "existing": "EVENTS:day por fecha. Bloque sin foco externo.",
+        "pending": "Abrir por fecha, sin expandir el bloque desde una acción remota.",
+        "common_action_ids": [
+          "sky.day.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "sun_moon.daily_events",
+          "sun.transit_and_bands"
+        ]
+      },
+      "evidence": [
+        "day"
+      ]
+    },
+    {
+      "id": "day.path",
+      "section": "eventos",
+      "name": "Recorrido del Sol y la Luna",
+      "name_kind": "fixed",
+      "purpose": "Seguir la altura de ambos astros a lo largo del día.",
+      "information": "Curvas, posición en el instante y comparaciones del recorrido ofrecidas por la pantalla.",
+      "access_path": "Eventos › El cielo hoy › Recorrido del Sol y la Luna",
+      "steps": [
+        "Elegí Luna o Sol. Tocá un punto del gráfico o usá −15 min y +15 min. Leé la hora, altura y dirección y compará las referencias que figuran en la leyenda."
+      ],
+      "controls": [
+        "Recorrido del Sol y la Luna",
+        "Luna",
+        "Sol",
+        "−15 min",
+        "+15 min"
+      ],
+      "example_questions": [
+        "¿Cómo veo la altura del Sol a una hora?",
+        "¿Dónde comparo el camino con otro día?"
+      ],
+      "aliases": [
+        "curva de altura",
+        "gráfico del Sol",
+        "recorrido diario",
+        "solsticio"
+      ],
+      "availability": {
+        "minimum_level": "complete",
+        "default_hidden": false,
+        "policy_keys": [
+          "day.path"
+        ],
+        "requirements": "Lugar guardado y cálculo local.",
+        "limitations": "La altura del gráfico sigue el modelo de la pantalla. El recorrido no es el globo 3D de Explorar."
+      },
+      "navigation": {
+        "existing": "EVENTS:day por fecha; selección intradiaria local.",
+        "pending": "El instante exacto requiere entrada adicional en Hoy; Trayectorias tiene otra entrada prevista.",
+        "common_action_ids": [
+          "sky.day.open",
+          "trajectories.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "sun_moon.altitude_profiles"
+        ]
+      },
+      "evidence": [
+        "day"
+      ]
+    },
+    {
+      "id": "day.events",
+      "section": "eventos",
+      "name": "Qué sucede hoy",
+      "name_kind": "fixed",
+      "purpose": "Consultar acontecimientos de la fecha que se está viendo.",
+      "information": "Tarjetas con horarios, circunstancias y acciones cuando hay fenómenos según filtros de observación.",
+      "access_path": "Eventos › El cielo hoy › Qué sucede hoy",
+      "steps": [
+        "Leé las tarjetas y usá Ver Eventos lunares → para ampliar la consulta. Si aparece Consultar visibilidad en Eclipses →, usalo para ir a Eclipses."
+      ],
+      "controls": [
+        "Ver Eventos lunares →",
+        "Consultar visibilidad en Eclipses →"
+      ],
+      "example_questions": [
+        "¿Qué fenómeno hay hoy?",
+        "¿Cómo paso del aviso de eclipse a su visibilidad?"
+      ],
+      "aliases": [
+        "eventos del día",
+        "agenda de hoy",
+        "acontecimientos"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "day.events"
+        ],
+        "requirements": "Lugar guardado y fuentes de eventos con cobertura para esa fecha.",
+        "limitations": "Distingue fecha sin acontecimientos de datos no disponibles. La selección admite la preferencia Simple vista o Con instrumentos."
+      },
+      "navigation": {
+        "existing": "EVENTS:lunar desde la fecha consultada; EVENTS:eclipses desde la fecha cuando corresponde.",
+        "pending": "Conservar la fecha civil y no adivinar un UUID a partir del título.",
+        "common_action_ids": [
+          "sky.day.open",
+          "lunar_events.open",
+          "eclipses.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "events.lunar_cards"
+        ]
+      },
+      "evidence": [
+        "day"
+      ]
+    },
+    {
+      "id": "day.weather",
+      "section": "eventos",
+      "name": "Condiciones para observar",
+      "name_kind": "fixed",
+      "purpose": "Consultar nubosidad y otras condiciones previstas para observar.",
+      "information": "Resumen de nubes y, donde aparece el detalle, pronóstico horario, probabilidad de precipitación y otras condiciones.",
+      "access_path": "Inicio, El cielo hoy o El cielo esta noche › bloque de pronóstico",
+      "steps": [
+        "Leé el resumen y tocá Información del pronóstico. En el gráfico horario tocá una hora para consultar sus valores. Usá Datos y actualizaciones si querés pedir una revisión."
+      ],
+      "controls": [
+        "Información del pronóstico",
+        "Sobre el pronóstico",
+        "Pronóstico horario",
+        "Más condiciones y criterios"
+      ],
+      "example_questions": [
+        "¿Qué significa el porcentaje de nubes?",
+        "¿Por qué no hay pronóstico para una fecha lejana?"
+      ],
+      "aliases": [
+        "meteorología",
+        "nubes",
+        "lluvia",
+        "cielo despejado",
+        "pronóstico"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "day.weather",
+          "night.weather"
+        ],
+        "requirements": "Lugar guardado y pronóstico reciente descargado; conexión para actualizar.",
+        "limitations": "Es una estimación, separada del cálculo astronómico. Puede tener huecos o quedar desactualizado; la media nocturna usa sólo muestras disponibles. El bloque depende de la política del destino."
+      },
+      "navigation": {
+        "existing": "Bloque local de Hoy/Noche/Inicio. SETTINGS: con token de actualizaciones.",
+        "pending": "Sin foco directo de hora o bloque verificado. Abrir destino padre o actualizaciones.",
+        "common_action_ids": [
+          "sky.day.open",
+          "sky.night.open",
+          "settings.updates"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "weather.lunar_night_clouds"
+        ]
+      },
+      "evidence": [
+        "weather"
+      ]
+    },
+    {
+      "id": "sky.night.open",
+      "section": "eventos",
+      "name": "El cielo esta noche",
+      "name_kind": "fixed",
+      "purpose": "Explorar una noche y sus oportunidades de observación.",
+      "information": "Anochecer, amanecer, destacados y encuentros. Según nivel y política, cráteres u objetos adicionales y detalles de oscuridad y presencia lunar.",
+      "access_path": "Eventos › El cielo esta noche. Pestaña Esta noche.",
+      "steps": [
+        "Leé Lo mejor para ver esta noche y ampliá las fichas disponibles.",
+        "Elegí la fecha si tenés el control. Abrí un cráter recomendado en Luna interactiva cuando aparezca."
+      ],
+      "controls": [
+        "Lo mejor para ver esta noche",
+        "Cráteres lunares"
+      ],
+      "example_questions": [
+        "¿Cuándo queda el cielo oscuro sin Luna?",
+        "¿Por qué veo pocos planetas en esta pantalla?"
+      ],
+      "aliases": [
+        "esta noche",
+        "noche astronómica",
+        "ventana sin Luna",
+        "madrugada"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.night"
+        ],
+        "control_defaults": {
+          "night.date": "photography",
+          "night.boundaries": "basic",
+          "night.highlights": "basic",
+          "night.encounters": "basic",
+          "night.weather": "basic",
+          "night.craters": "complete",
+          "night.planets": "complete",
+          "night.stars": "complete",
+          "night.details": "hidden"
+        },
+        "requirements": "Lugar guardado. Geometría local; catálogo y pronóstico complementan.",
+        "limitations": "night.date desde Fotografía. night.craters, night.planets y night.stars desde Completo; night.details oculto de fábrica. Simple vista o Con instrumentos también afecta selección. Una noche puede pertenecer al día anterior."
+      },
+      "navigation": {
+        "existing": "EVENTS:night desde Inicio. Las recomendaciones de cráter abren EXPLORE:moon con instante e ID del rasgo.",
+        "pending": "Enlazar etiqueta de noche explícita y verificar entradas para foco de objeto o ventana.",
+        "common_action_ids": [
+          "sky.night.open",
+          "interactive_moon.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "sky.night",
+          "objects.observability",
+          "moon.atlas_and_recommendations",
+          "weather.lunar_night_clouds"
+        ]
+      },
+      "evidence": [
+        "night"
+      ]
+    },
+    {
+      "id": "night.date",
+      "section": "eventos",
+      "name": "Esta noche",
+      "name_kind": "fixed",
+      "purpose": "Explorar otra noche y volver a la actual o próxima.",
+      "information": "Cambia la noche consultada conservando el lugar de observación.",
+      "access_path": "Eventos › El cielo esta noche › fila de fecha",
+      "steps": [
+        "Tocá la fecha o usá Noche anterior y Noche siguiente. Tocá Esta noche para volver a la noche en curso o próxima."
+      ],
+      "controls": [
+        "Esta noche",
+        "Noche anterior",
+        "Noche siguiente"
+      ],
+      "example_questions": [
+        "¿Cómo elijo la noche de mañana?",
+        "¿Por qué la madrugada aparece con la fecha anterior?"
+      ],
+      "aliases": [
+        "fecha nocturna",
+        "noche anterior",
+        "mañana a la noche"
+      ],
+      "availability": {
+        "minimum_level": "photography",
+        "default_hidden": false,
+        "policy_keys": [
+          "night.date"
+        ],
+        "requirements": "Lugar guardado y zona del lugar; cálculo del intervalo local.",
+        "limitations": "La etiqueta de noche corresponde a su inicio. El control puede no aparecer por nivel o política; una fecha omitida no se sustituye silenciosamente."
+      },
+      "navigation": {
+        "existing": "Selector y botones del propio destino EVENTS:night.",
+        "pending": "La etiqueta de noche debe aplicarse al abrir; no convertirla en fecha de madrugada.",
+        "common_action_ids": [
+          "sky.night.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "sky.night"
+        ]
+      },
+      "evidence": [
+        "night"
+      ]
+    },
+    {
+      "id": "night.highlights",
+      "section": "eventos",
+      "name": "Lo mejor para ver esta noche",
+      "name_kind": "fixed",
+      "purpose": "Encontrar objetos destacados sin revisar todo el cielo.",
+      "information": "Sugerencias de objetos, horario, dirección o ventana según sus fichas de observación.",
+      "access_path": "Eventos › El cielo esta noche › Lo mejor para ver esta noche",
+      "steps": [
+        "Consultá las sugerencias y ampliá una ficha cuando aparezca. La configuración Visibilidad permite incluir objetos para instrumentos en las listas que la aplican."
+      ],
+      "controls": [
+        "Lo mejor para ver esta noche"
+      ],
+      "example_questions": [
+        "¿Dónde miro para ver un objeto destacado?",
+        "¿Qué pasa si no aparece ningún elegido?"
+      ],
+      "aliases": [
+        "recomendado para hoy",
+        "objetos destacados",
+        "qué observar",
+        "dirección"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "night.highlights"
+        ],
+        "requirements": "Lugar guardado, efemérides y catálogo según objeto.",
+        "limitations": "La selección depende de condiciones calculadas y de la política; no incluye una comprobación de obstáculos o cielo despejado. Listas adicionales de estrellas/planetas son Completo por defecto."
+      },
+      "navigation": {
+        "existing": "Bloque local de EVENTS:night; destino general conserva su fecha de noche.",
+        "pending": "Foco de objeto o tramo requiere adaptación; una recomendación no es una garantía.",
+        "common_action_ids": [
+          "sky.night.open",
+          "settings.visibility"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "objects.observability"
+        ]
+      },
+      "evidence": [
+        "night"
+      ]
+    },
+    {
+      "id": "night.craters",
+      "section": "eventos",
+      "name": "Cráteres lunares",
+      "name_kind": "fixed",
+      "purpose": "Elegir un cráter interesante para esa noche.",
+      "information": "Formación recomendada y opciones alternativas en condiciones de iluminación favorables.",
+      "access_path": "Eventos › El cielo esta noche › Cráteres lunares",
+      "steps": [
+        "Leé la recomendación y tocá el acceso al visor para centrar la formación."
+      ],
+      "controls": [
+        "Cráteres lunares"
+      ],
+      "example_questions": [
+        "¿Cómo encuentro los cráteres recomendados para otra noche?",
+        "¿Se abre el cráter en el globo lunar?"
+      ],
+      "aliases": [
+        "cráter de la noche",
+        "relieve lunar",
+        "terminador"
+      ],
+      "availability": {
+        "minimum_level": "complete",
+        "default_hidden": false,
+        "policy_keys": [
+          "night.craters"
+        ],
+        "requirements": "Lugar confirmado, recomendación disponible y acceso efectivo a Luna interactiva.",
+        "limitations": "Puede faltar recomendación. La luz prevista describe la geometría lunar y no el estado del cielo desde tu lugar."
+      },
+      "navigation": {
+        "existing": "EXPLORE:moon con rasgo, instante y token de apertura.",
+        "pending": "Reusar entrada de rasgo y verificar acceso antes de ofrecerla.",
+        "common_action_ids": [
+          "interactive_moon.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "moon.atlas_and_recommendations"
+        ]
+      },
+      "evidence": [
+        "night"
+      ]
+    },
+    {
+      "id": "night.details",
+      "section": "eventos",
+      "name": "Detalles astronómicos",
+      "name_kind": "fixed",
+      "purpose": "Profundizar en los intervalos calculados de la noche cuando la política muestra la tarjeta.",
+      "information": "Oscuridad astronómica, tramos con Luna bajo el horizonte, crepúsculos y recorrido nocturno.",
+      "access_path": "Eventos › El cielo esta noche › Detalles astronómicos, sólo si aparece",
+      "steps": [
+        "Abrí Detalles astronómicos y consultá Oscuridad con Luna bajo el horizonte o los cruces de Luna durante la noche."
+      ],
+      "controls": [
+        "Detalles astronómicos",
+        "Oscuridad astronómica",
+        "Oscuridad con Luna bajo el horizonte",
+        "Luna durante la noche"
+      ],
+      "example_questions": [
+        "¿Cómo veo el intervalo sin Luna?",
+        "¿Por qué no encuentro Detalles astronómicos?"
+      ],
+      "aliases": [
+        "noche oscura",
+        "oscuridad astronómica",
+        "sin Luna",
+        "crepúsculo náutico"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": true,
+        "policy_keys": [
+          "night.details"
+        ],
+        "requirements": "Lugar guardado; geometría local.",
+        "limitations": "Oculto en los valores incluidos de los tres niveles. La mera presencia del cálculo no implica que la tarjeta se pueda abrir. Una noche polar puede no tener el intervalo buscado."
+      },
+      "navigation": {
+        "existing": "Bloque interno de EVENTS:night, sin foco externo.",
+        "pending": "Abrir la pantalla general; sólo citar el control si la política actual lo permite.",
+        "common_action_ids": [
+          "sky.night.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "sky.night"
+        ]
+      },
+      "evidence": [
+        "night"
+      ]
+    },
+    {
+      "id": "calendar.open",
+      "section": "eventos",
+      "name": "Calendario solar y lunar",
+      "name_kind": "fixed",
+      "purpose": "Comparar la luz y las horas con Luna de los próximos días.",
+      "information": "Treinta fechas, figura lunar, franjas de día, crepúsculo y noche, y barras de Luna sobre el horizonte.",
+      "access_path": "Eventos › Calendario solar y lunar. Pestaña Calendario. También desde Próximas fases.",
+      "steps": [
+        "Elegí el comienzo de la ventana o usá Hoy.",
+        "Tocá una fila para ver Día seleccionado. Usá Ver día → para abrir El cielo hoy. El icono de información explica el gráfico."
+      ],
+      "controls": [
+        "Hoy",
+        "Cómo leer el gráfico",
+        "Día seleccionado",
+        "Ver día →"
+      ],
+      "example_questions": [
+        "¿Cómo interpreto las barras del calendario?",
+        "¿Dónde veo las salidas de Luna de varias fechas?"
+      ],
+      "aliases": [
+        "calendario de luz",
+        "almanaque",
+        "gráfico lunar"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.calendar"
+        ],
+        "requirements": "Lugar guardado y cálculo local.",
+        "limitations": "Ventana de 30 días civiles. Los cambios de hora pueden omitir o repetir una franja. El gráfico indica horizonte, no nubes."
+      },
+      "navigation": {
+        "existing": "EVENTS:calendar por fecha desde Inicio; salida a Hoy con fecha seleccionada.",
+        "pending": "Comprobar selección distinta de la fecha inicial antes de admitir selected_date.",
+        "common_action_ids": [
+          "calendar.open",
+          "sky.day.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "sky.daylight_calendar"
+        ]
+      },
+      "evidence": [
+        "calendar"
+      ]
+    },
+    {
+      "id": "lunar_events.open",
+      "section": "eventos",
+      "name": "Eventos lunares",
+      "name_kind": "fixed",
+      "purpose": "Buscar fases y fenómenos lunares en un período.",
+      "information": "Fases, encuentros, eclipses, perigeos/apogeos, nodos, libraciones y oportunidades de observación como luz cenicienta.",
+      "access_path": "Eventos › Eventos lunares. También desde Lo próximo, widget mensual y avisos elegibles.",
+      "steps": [
+        "Elegí inicio y cantidad de días, de 1 a 366.",
+        "Tocá categorías para combinar filtros. Mantené pulsada una categoría para ver sólo esa. Mostrar todos recupera todas.",
+        "Abrí Información o las acciones de la tarjeta que te interesa."
+      ],
+      "controls": [
+        "Hoy",
+        "Mostrar todos",
+        "Información sobre los eventos",
+        "Fases lunares",
+        "Perigeo y apogeo",
+        "Nodos lunares",
+        "Conjunciones",
+        "Luz cenicienta",
+        "Luna al amanecer/atardecer",
+        "Libraciones",
+        "Eclipses"
+      ],
+      "example_questions": [
+        "¿Cómo veo las fases lunares o los eclipses?",
+        "¿Por qué no veo un perigeo en la lista?"
+      ],
+      "aliases": [
+        "fases",
+        "conjunciones",
+        "acercamientos",
+        "superluna",
+        "luz cenicienta",
+        "apogeo"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.lunar"
+        ],
+        "requirements": "Lugar guardado. Datos instalados y cálculo para familias admitidas; parte del histórico puede necesitar red.",
+        "limitations": "Todos los filtros están en los tres niveles. Básico inicia con encuentros, fases y eclipses; Fotografía suma luz cenicienta y cercanías al Sol; Completo incluye todo por defecto. Guardar nivel restablece el conjunto. La falta de cobertura puede producir aviso o resultado parcial."
+      },
+      "navigation": {
+        "existing": "EVENTS:lunar con fecha y período; widget aporta fecha, foco opcional de ID/instante y token.",
+        "pending": "Aplicar rango, familias y foco sin entrar en el flujo normal de menú. Validar identidad publicada o calculada.",
+        "common_action_ids": [
+          "lunar_events.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "events.published",
+          "events.lunar_cards"
+        ]
+      },
+      "evidence": [
+        "events"
+      ]
+    },
+    {
+      "id": "lunar_events.open.calendar",
+      "section": "eventos",
+      "name": "Agregar al calendario",
+      "name_kind": "fixed",
+      "purpose": "Preparar un evento para guardarlo en la agenda del teléfono.",
+      "information": "Propuesta con título, horario y lugar según la ficha y el acontecimiento.",
+      "access_path": "Desde una tarjeta astronómica que ofrece Agregar al calendario",
+      "steps": [
+        "Tocá Agregar al calendario y revisá la propuesta en la aplicación de calendario del teléfono.",
+        "Confirmá allí si querés guardarla."
+      ],
+      "controls": [
+        "Agregar al calendario"
+      ],
+      "example_questions": [
+        "¿Cómo guardo un acontecimiento en mi agenda?",
+        "¿Es lo mismo que activar la campana?"
+      ],
+      "aliases": [
+        "exportar evento",
+        "calendario de Android",
+        "agenda del teléfono"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.lunar"
+        ],
+        "requirements": "App externa que acepte la propuesta. No requiere permiso de calendario directo de Aquellas Lunas.",
+        "limitations": "Sólo tarjetas elegibles. Guardar depende de la app de calendario y de tu confirmación. No activa una suscripción astronómica."
+      },
+      "navigation": {
+        "existing": "Abre el editor de la agenda externa mediante un gesto local.",
+        "pending": "Sólo explicar o guiar a la ficha. La exportación se confirma en el teléfono.",
+        "common_action_ids": [
+          "lunar_events.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "events"
+      ]
+    },
+    {
+      "id": "eclipses.open",
+      "section": "eventos",
+      "name": "Eclipses",
+      "name_kind": "fixed",
+      "purpose": "Consultar cuándo ocurren y si se ven desde un lugar.",
+      "information": "Fechas, tipos, contactos, máximo, intervalo visible y magnitud u ocultación según corresponda. Incluye exploradores y mapas disponibles.",
+      "access_path": "Eventos › Eclipses. También desde tarjetas de eclipse.",
+      "steps": [
+        "Elegí el intervalo y los filtros de tipo y visibilidad. El intervalo admite hasta cinco años.",
+        "Abrí Información para ver contactos y qué parte queda sobre el horizonte. Usá los controles gráficos de la ficha si aparecen."
+      ],
+      "controls": [
+        "Información",
+        "Detalles y criterios",
+        "Disco solar oculto"
+      ],
+      "example_questions": [
+        "¿Cuándo hay un eclipse visible desde mi ciudad?",
+        "¿Por qué el máximo figura bajo el horizonte?"
+      ],
+      "aliases": [
+        "eclipse lunar",
+        "eclipse solar",
+        "total",
+        "anular",
+        "parcial",
+        "contactos"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.eclipses"
+        ],
+        "requirements": "Lugar guardado para circunstancias locales. Catálogo incluido 1900–2050 con alternativa histórica cuando es compatible.",
+        "limitations": "Máximo global y visible localmente pueden diferir. El horizonte calculado no incluye nubes ni obstáculos. Para observar el Sol usá protección solar certificada."
+      },
+      "navigation": {
+        "existing": "EVENTS:eclipses desde tarjeta con UUID y máximo global; enfoca y restablece filtros.",
+        "pending": "Verificar el UUID y el rango. Derivar sólo parámetros que la ruta pueda aplicar.",
+        "common_action_ids": [
+          "eclipses.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "eclipse.local_circumstances"
+        ]
+      },
+      "evidence": [
+        "eclipse"
+      ]
+    },
+    {
+      "id": "eclipses.open.geometry",
+      "section": "eventos",
+      "name": "Geometría del eclipse",
+      "name_kind": "fixed",
+      "purpose": "Examinar cómo cambian discos o sombras a lo largo del eclipse.",
+      "information": "Diagrama local de discos solares o de Luna y sombra, con instante y puntos importantes; mapas globales en sus tarjetas.",
+      "access_path": "Eventos › Eclipses › tarjeta › control de geometría o mapa cuando aparece",
+      "steps": [
+        "Abrí Geometría del eclipse y recorré los instantes con sus controles. Si hay mapa, abrilo y ampliá o desplazá la imagen.",
+        "Volvé a la ficha para ver la visibilidad de tu lugar."
+      ],
+      "controls": [
+        "Geometría del eclipse"
+      ],
+      "example_questions": [
+        "¿Cómo veo cuánto se cubre el disco en una hora?",
+        "¿Qué diferencia hay entre el mapa global y mi visibilidad?"
+      ],
+      "aliases": [
+        "diagrama",
+        "discos",
+        "sombra lunar",
+        "mapa NASA",
+        "explorador de eclipse"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.eclipses"
+        ],
+        "requirements": "Catálogo, lugar guardado y recursos de representación disponibles.",
+        "limitations": "Una imagen de mapa global no da el horario local. Geometría y mapa dependen del evento; la Simulación 3D es un visor independiente."
+      },
+      "navigation": {
+        "existing": "Subvistas desde la ficha; la entrada contextual verificada abre la tarjeta por UUID y máximo global.",
+        "pending": "Abrir la ficha y dejar que la persona abra la representación.",
+        "common_action_ids": [
+          "eclipses.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "eclipse.local_circumstances"
+        ]
+      },
+      "evidence": [
+        "eclipse"
+      ]
+    },
+    {
+      "id": "eclipses.simulation",
+      "section": "eventos",
+      "name": "Simulación 3D",
+      "name_kind": "fixed",
+      "purpose": "Explorar cómo cambia la visibilidad geográfica del eclipse.",
+      "information": "Globo y secuencia del eclipse solar o lunar. Los solares de 1900–2050 tienen datos locales para 340 eventos.",
+      "access_path": "Tarjeta de eclipse compatible › globo Simulación 3D",
+      "steps": [
+        "Tocá el globo aunque la tarjeta esté cerrada.",
+        "En el visor, mové la barra Hora UTC o usá Reproducir y Máximo según el simulador. Arrastrá y pellizcá para explorar el globo. Volvé con Atrás."
+      ],
+      "controls": [
+        "Simulación 3D",
+        "Reproducir",
+        "Máximo",
+        "Hora UTC",
+        "Capas y referencias"
+      ],
+      "example_questions": [
+        "¿Cómo veo la trayectoria del eclipse en el globo?",
+        "¿Puedo simular uno que no se ve desde mi casa?"
+      ],
+      "aliases": [
+        "globo",
+        "animación",
+        "huella de la sombra",
+        "mapa 3D"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.eclipses"
+        ],
+        "requirements": "Datos incluidos y capacidades gráficas del equipo; no descarga la escena.",
+        "limitations": "Globo disponible por compatibilidad del eclipse, independientemente de su visibilidad local. El mapa geográfico no reemplaza los horarios de la ficha. En observación solar real usá protección certificada."
+      },
+      "navigation": {
+        "existing": "Acción interna desde tarjeta por UUID reconocido. Ruta y visor dependen de solar/lunar.",
+        "pending": "Reutilizar la misma comprobación de compatibilidad y ofrecer la ficha si falla el visor.",
+        "common_action_ids": [
+          "eclipses.simulation"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "simulation"
+      ]
+    },
+    {
+      "id": "explore.index",
+      "section": "explorar",
+      "name": "Explorar",
+      "name_kind": "fixed",
+      "purpose": "Encontrar herramientas de observación, planificación y aprendizaje.",
+      "information": "Accesos a mapa, trayectorias, planificación, Luna, estaciones y lecturas según acceso.",
+      "access_path": "Barra de navegación › Explorar",
+      "steps": [
+        "Tocá la tarjeta en Índices o la pestaña en Pestañas.",
+        "Para ver una herramienta disponible en otro nivel, revisá Ajustes › Nivel de uso."
+      ],
+      "controls": [
+        "Explorar"
+      ],
+      "example_questions": [
+        "¿Dónde está el Mapa del cielo?",
+        "¿Dónde encuentro las herramientas de fotografía?"
+      ],
+      "aliases": [
+        "herramientas",
+        "exploración",
+        "índice"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Sin permiso para abrir el menú. Requisitos por destino.",
+        "limitations": "La lista efectiva depende del nivel, política y recursos del dispositivo."
+      },
+      "navigation": {
+        "existing": "EXPLORE:index en Índices; selección de sección en Pestañas.",
+        "pending": "Abrir la modalidad guardada y no prometer destinos que el teléfono filtre.",
+        "common_action_ids": [
+          "explore.index"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "navigation"
+      ]
+    },
+    {
+      "id": "sky_map.open",
+      "section": "explorar",
+      "name": "Mapa del cielo",
+      "name_kind": "fixed",
+      "purpose": "Orientarse y reconocer el cielo para un lugar y momento.",
+      "information": "Estrellas, constelaciones, Sol, Luna, planetas y, según controles y datos, otros objetos y detalles.",
+      "access_path": "Explorar › Mapa del cielo. Algunas tarjetas ofrecen apertura contextual.",
+      "steps": [
+        "Arrastrá para recorrer el cielo y pellizcá para cambiar el zoom.",
+        "Elegí la proyección y modificá manualmente fecha/hora o tocá Ahora.",
+        "En Opciones del mapa consultá Referencias, Localizar o Visualización. Tocá un objeto para ver su ficha."
+      ],
+      "controls": [
+        "Opciones del mapa",
+        "Referencias",
+        "Localizar",
+        "Visualización",
+        "Ahora"
+      ],
+      "example_questions": [
+        "¿Cómo encuentro el sur o la Cruz del Sur?",
+        "¿Cómo cambio la hora del mapa?"
+      ],
+      "aliases": [
+        "planisferio",
+        "carta estelar",
+        "mapa estelar",
+        "buscar un astro",
+        "cielo circular"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.sky-map"
+        ],
+        "requirements": "Lugar guardado y recursos del visor. Estrellas/posiciones básicas funcionan sin red.",
+        "limitations": "En entradas normales propone vista direccional y una hora local de crepúsculo cuando corresponde; al entrar desde un evento conserva el instante. Las capas avanzadas están condicionadas por nivel."
+      },
+      "navigation": {
+        "existing": "EXPLORE:sky-map con instante y encuadre de evento cuando existe. El destino guarda su sesión al recrearse.",
+        "pending": "Mapear target_id al índice real y validar capa, lugar e instante antes de enfocar.",
+        "common_action_ids": [
+          "sky_map.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "objects.position",
+          "objects.constellation"
+        ]
+      },
+      "evidence": [
+        "map"
+      ]
+    },
+    {
+      "id": "sky_map.open.references",
+      "section": "explorar",
+      "name": "Referencias",
+      "name_kind": "fixed",
+      "purpose": "Mostrar guías para leer el mapa.",
+      "information": "Figuras y nombres de constelaciones; Completo puede tener además otras referencias.",
+      "access_path": "Explorar › Mapa del cielo › Opciones del mapa › Referencias",
+      "steps": [
+        "Activá o desactivá las referencias desde el panel. Las figuras y nombres se controlan por separado."
+      ],
+      "controls": [
+        "Referencias"
+      ],
+      "example_questions": [
+        "¿Cómo activo las líneas de las constelaciones?",
+        "¿Dónde están las referencias avanzadas?"
+      ],
+      "aliases": [
+        "líneas",
+        "grilla",
+        "constelaciones",
+        "etiquetas"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.sky-map"
+        ],
+        "control_defaults": {
+          "map.advanced-layers": "complete"
+        },
+        "requirements": "Recursos locales del mapa.",
+        "limitations": "Figuras y nombres están disponibles desde Básico. Las demás referencias de map.advanced-layers requieren Completo por defecto y pueden ocultarse por política."
+      },
+      "navigation": {
+        "existing": "Panel local del mapa. No tiene entrada externa por capa.",
+        "pending": "Abrir el mapa; no prometer abrir el panel en una opción concreta.",
+        "common_action_ids": [
+          "sky_map.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "map"
+      ]
+    },
+    {
+      "id": "sky_map.open.locate",
+      "section": "explorar",
+      "name": "Localizar",
+      "name_kind": "fixed",
+      "purpose": "Encontrar un objeto y centrar la vista.",
+      "information": "Resultados del catálogo disponible y ficha del objetivo, con estado respecto del horizonte cuando corresponde.",
+      "access_path": "Explorar › Mapa del cielo › Opciones del mapa › Localizar",
+      "steps": [
+        "Buscá el astro y tocá Localizar en el resultado. Podés leer su ficha aunque el objeto resulte tenue o quede bajo el horizonte.",
+        "Si tus opciones lo permiten, cambiá magnitud límite o suelo en Visualización para ver más objetos."
+      ],
+      "controls": [
+        "Localizar",
+        "Visualización",
+        "Realista",
+        "Negro"
+      ],
+      "example_questions": [
+        "¿Cómo busco Saturno en el mapa?",
+        "¿Por qué encuentro una estrella pero no la veo dibujada?"
+      ],
+      "aliases": [
+        "buscar estrella",
+        "centrar astro",
+        "magnitud límite",
+        "mostrar debajo del horizonte"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.sky-map"
+        ],
+        "control_defaults": {
+          "map.magnitude": "complete",
+          "map.ground": "complete",
+          "map.milky-way-controls": "complete",
+          "map.stations": "complete",
+          "map.comets": "complete"
+        },
+        "requirements": "Catálogo instalado; estaciones y cometas requieren sus propios datos y acceso.",
+        "limitations": "Básico y Fotografía usan magnitud límite 4, suelo visible y Vía Láctea al 70 % en Realista. Editar esos valores depende de map.magnitude, map.ground y map.milky-way-controls, Completo por defecto."
+      },
+      "navigation": {
+        "existing": "Localizar usa un ID del catálogo dentro del visor. No hay entrada general de búsqueda externa.",
+        "pending": "Un mapeo de objetivos necesita ID de mapa y validación de recursos/capas.",
+        "common_action_ids": [
+          "sky_map.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "objects.position"
+        ]
+      },
+      "evidence": [
+        "map"
+      ]
+    },
+    {
+      "id": "sky_map.open.visualization",
+      "section": "explorar",
+      "name": "Visualización",
+      "name_kind": "fixed",
+      "purpose": "Ajustar la apariencia del mapa y, cuando corresponde, qué se dibuja.",
+      "information": "Fondos y controles de magnitud, suelo o Vía Láctea según las capacidades habilitadas.",
+      "access_path": "Explorar › Mapa del cielo › Opciones del mapa › Visualización",
+      "steps": [
+        "Elegí Realista o Negro. Si se muestran controles avanzados, ajustá magnitud límite, suelo o Vía Láctea por separado."
+      ],
+      "controls": [
+        "Visualización",
+        "Realista",
+        "Negro"
+      ],
+      "example_questions": [
+        "¿Cómo pongo fondo negro?",
+        "¿Cómo muestro estrellas más débiles?"
+      ],
+      "aliases": [
+        "fondo del mapa",
+        "brillo",
+        "estrellas tenues",
+        "Vía Láctea",
+        "suelo"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.sky-map"
+        ],
+        "control_defaults": {
+          "map.magnitude": "complete",
+          "map.ground": "complete",
+          "map.milky-way-controls": "complete"
+        },
+        "requirements": "Recursos locales del mapa.",
+        "limitations": "Si los controles avanzados no están permitidos, sus valores efectivos se limitan sin borrar las preferencias guardadas. Magnitud, suelo y Vía Láctea requieren Completo por defecto."
+      },
+      "navigation": {
+        "existing": "Panel local sin entrada externa específica.",
+        "pending": "Abrir el destino padre; los ajustes los hace la persona.",
+        "common_action_ids": [
+          "sky_map.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "map"
+      ]
+    },
+    {
+      "id": "map.playback",
+      "section": "explorar",
+      "name": "Tiempo",
+      "name_kind": "fixed",
+      "purpose": "Ver cómo cambia el cielo al pasar el tiempo.",
+      "information": "Animación y velocidad del reloj del mapa.",
+      "access_path": "Explorar › Mapa del cielo › Opciones del mapa › Tiempo",
+      "steps": [
+        "Abrí Tiempo y elegí reproducción y velocidad cuando se ofrezcan. Detené la reproducción o volvé a Ahora para regresar a la hora real."
+      ],
+      "controls": [
+        "Tiempo",
+        "Ahora"
+      ],
+      "example_questions": [
+        "¿Cómo acelero el tiempo en el mapa?",
+        "¿Puedo mover la hora a mano con Básico?"
+      ],
+      "aliases": [
+        "reproducir",
+        "animar cielo",
+        "acelerar",
+        "velocidad"
+      ],
+      "availability": {
+        "minimum_level": "complete",
+        "default_hidden": false,
+        "policy_keys": [
+          "map.playback"
+        ],
+        "requirements": "Lugar y recursos del mapa; cálculo local.",
+        "limitations": "Sin esa capacidad se mantiene edición manual y Ahora. La reproducción pertenece al mapa."
+      },
+      "navigation": {
+        "existing": "Panel local y reloj contextual del mapa.",
+        "pending": "Puede abrirse el instante; los mandos se usan en la pantalla.",
+        "common_action_ids": [
+          "sky_map.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "map"
+      ]
+    },
+    {
+      "id": "map.planet-trails",
+      "section": "explorar",
+      "name": "Trayectorias",
+      "name_kind": "fixed",
+      "purpose": "Dibujar el desplazamiento aparente de planetas en el mapa estelar.",
+      "information": "Trazos del planeta seleccionado para el período del panel.",
+      "access_path": "Explorar › Mapa del cielo › Opciones del mapa › Trayectorias",
+      "steps": [
+        "Abrí Trayectorias y elegí el planeta y la ventana en los controles disponibles."
+      ],
+      "controls": [
+        "Trayectorias"
+      ],
+      "example_questions": [
+        "¿Cómo dibujo el recorrido de un planeta entre las estrellas?",
+        "¿Dónde se activan las trazas planetarias?"
+      ],
+      "aliases": [
+        "rastro planetario",
+        "trayectoria planetaria",
+        "órbita aparente"
+      ],
+      "availability": {
+        "minimum_level": "complete",
+        "default_hidden": false,
+        "policy_keys": [
+          "map.planet-trails"
+        ],
+        "requirements": "Lugar guardado, efemérides planetarias locales.",
+        "limitations": "El recorrido es del mapa estelar y tiene su propia ventana. La pantalla independiente Trayectorias del Sol y la Luna muestra recorridos diarios de esos dos astros."
+      },
+      "navigation": {
+        "existing": "Panel local del mapa, sin entrada externa de planeta y período.",
+        "pending": "Pendiente registro de foco y período si se incorpora.",
+        "common_action_ids": [
+          "sky_map.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "map"
+      ]
+    },
+    {
+      "id": "map.stations",
+      "section": "explorar",
+      "name": "ISS y Tiangong",
+      "name_kind": "fixed",
+      "purpose": "Encontrar estaciones espaciales en la vista del cielo.",
+      "information": "Posición en el mapa, búsqueda y ficha básica cuando hay datos orbitales vigentes.",
+      "access_path": "Explorar › Mapa del cielo › Opciones del mapa › Referencias o Localizar",
+      "steps": [
+        "Habilitá la referencia de estaciones cuando esté disponible y buscá ISS o Tiangong.",
+        "Para horarios de pasos, abrí la herramienta ISS y Tiangong de Explorar."
+      ],
+      "controls": [
+        "Referencias",
+        "Localizar"
+      ],
+      "example_questions": [
+        "¿Cómo encuentro la ISS en el mapa?",
+        "¿Por qué no aparece Tiangong en la búsqueda?"
+      ],
+      "aliases": [
+        "EEI",
+        "estación china",
+        "estación en el mapa"
+      ],
+      "availability": {
+        "minimum_level": "complete",
+        "default_hidden": false,
+        "policy_keys": [
+          "map.stations"
+        ],
+        "requirements": "Datos orbitales recientes; se usan datos guardados si son válidos. Actualizar necesita internet.",
+        "limitations": "La posición del mapa corresponde al instante seleccionado y al lugar activo. Sin datos suficientes no se dibuja."
+      },
+      "navigation": {
+        "existing": "Selección local por estación; la acción de mapa desde eventos admite contexto específico, no búsqueda genérica.",
+        "pending": "Validar permiso de capa y datos antes de anunciar foco.",
+        "common_action_ids": [
+          "sky_map.open",
+          "stations.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "station.state"
+        ]
+      },
+      "evidence": [
+        "map"
+      ]
+    },
+    {
+      "id": "map.comets",
+      "section": "explorar",
+      "name": "Cometas",
+      "name_kind": "fixed",
+      "purpose": "Localizar cometas del catálogo actualizado en el cielo.",
+      "information": "Posición aparente, datos disponibles del objeto y magnitud estimada cuando se conoce.",
+      "access_path": "Explorar › Mapa del cielo › Opciones del mapa › Referencias o Localizar",
+      "steps": [
+        "Habilitá Cometas cuando aparezca y buscá por nombre. Usá Localizar para centrar el resultado."
+      ],
+      "controls": [
+        "Cometas",
+        "Referencias",
+        "Localizar"
+      ],
+      "example_questions": [
+        "¿Dónde busco un cometa?",
+        "¿Por qué no aparece un cometa en otra fecha?"
+      ],
+      "aliases": [
+        "cometa",
+        "magnitud de un cometa",
+        "posición de cometa"
+      ],
+      "availability": {
+        "minimum_level": "complete",
+        "default_hidden": false,
+        "policy_keys": [
+          "map.comets"
+        ],
+        "requirements": "Catálogo descargado vigente y muestras suficientes para el instante. Actualizar requiere conexión.",
+        "limitations": "No hay posición fuera de la cobertura útil ni garantía de que sea visible a ojo. Fecha y política pueden ocultarlo."
+      },
+      "navigation": {
+        "existing": "Selección local del catálogo de cometas del mapa.",
+        "pending": "Validar el ID de catálogo, revisión y cobertura antes de incorporar foco.",
+        "common_action_ids": [
+          "sky_map.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "comet.position_and_magnitude"
+        ]
+      },
+      "evidence": [
+        "map"
+      ]
+    },
+    {
+      "id": "trajectories.open",
+      "section": "explorar",
+      "name": "Trayectorias del Sol y la Luna",
+      "name_kind": "fixed",
+      "purpose": "Seguir recorridos diarios del Sol y la Luna sobre un mapa 3D.",
+      "information": "Arcos, posiciones y horarios respecto al horizonte del punto de trabajo.",
+      "access_path": "Explorar › Trayectorias del Sol y la Luna",
+      "steps": [
+        "Elegí la fecha con calendario o flechas y mové el deslizador de hora. Usá Ahora para volver al instante real.",
+        "En Opciones podés cambiar ubicación de trabajo, astro visible, foco y modo. Mové la cámara sin cambiar la fecha."
+      ],
+      "controls": [
+        "Opciones",
+        "Ahora",
+        "Sol",
+        "Luna",
+        "Simple",
+        "Didáctico"
+      ],
+      "example_questions": [
+        "¿Por dónde pasa la Luna sobre mi horizonte?",
+        "¿Cómo veo el recorrido del Sol desde otro lugar?"
+      ],
+      "aliases": [
+        "arco solar",
+        "recorrido lunar",
+        "trayectorias 3D",
+        "mapa tridimensional"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.trajectories"
+        ],
+        "requirements": "Lugar inicial confirmado y capacidades gráficas; cartografía puede necesitar datos de red. Cálculo local.",
+        "limitations": "Calendario 1900–2050. Mover el punto conserva instante y zona de referencia de la visita. El punto de trabajo no cambia el lugar activo."
+      },
+      "navigation": {
+        "existing": "EXPLORE:trajectories abre la pantalla. La entrada tipada acepta observador, UTC, referencia, foco y token, pero el host AL abre sin pasarla.",
+        "pending": "Conectar la entrada ya prevista al host y aplicar foco/instante una sola vez.",
+        "common_action_ids": [
+          "trajectories.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "planning.trajectories"
+        ]
+      },
+      "evidence": [
+        "trajectories"
+      ]
+    },
+    {
+      "id": "planner.open",
+      "section": "explorar",
+      "name": "Planificador",
+      "name_kind": "fixed",
+      "purpose": "Planear desde qué punto y en qué dirección observar Sol o Luna.",
+      "information": "Azimuts dibujados en mapa, posición en el instante, salidas, puestas y próximas fases.",
+      "access_path": "Explorar › Planificador. También desde acontecimientos elegibles.",
+      "steps": [
+        "Tocá el lugar de trabajo para elegir un punto. Ajustá fecha y hora, usá Ahora o seleccioná un acontecimiento del selector.",
+        "Interpretá las líneas del mapa como direcciones desde el punto. Consultá las fichas de Sol y Luna."
+      ],
+      "controls": [
+        "Ahora",
+        "Sol",
+        "Luna"
+      ],
+      "example_questions": [
+        "¿Desde dónde vería salir la Luna?",
+        "¿Cómo elijo otro lugar sin cambiar mi ubicación habitual?"
+      ],
+      "aliases": [
+        "planificador solar",
+        "dirección",
+        "azimut",
+        "rayos del mapa"
+      ],
+      "availability": {
+        "minimum_level": "photography",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.planner"
+        ],
+        "requirements": "Lugar de trabajo válido y zona confirmada. El cálculo es local; las teselas y búsqueda de lugares pueden requerir internet.",
+        "limitations": "Los rayos no predicen obstáculos ni relieve. Cambiar el lugar de trabajo no altera el lugar activo."
+      },
+      "navigation": {
+        "existing": "EXPLORE:planner con contexto de evento, instante y observador admitido por el host.",
+        "pending": "La entrada genérica de instante y lugar requiere adaptador y validación de zona.",
+        "common_action_ids": [
+          "planner.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "planning.directions"
+        ]
+      },
+      "evidence": [
+        "planner"
+      ]
+    },
+    {
+      "id": "photography.open",
+      "section": "explorar",
+      "name": "Fotografía",
+      "name_kind": "fixed",
+      "purpose": "Preparar el encuadre de una escena celeste.",
+      "information": "Esquema de Luna y otros objetivos, campo de visión, horizonte y orientación de cámara para el equipo elegido.",
+      "access_path": "Explorar › Fotografía. También desde la cámara de una tarjeta elegible.",
+      "steps": [
+        "Elegí fecha/hora u otro instante ofrecido. Seleccioná objetivos y ajustá sensor y distancia focal.",
+        "Usá el esquema para revisar encuadre, giro y orientación; un gesto de arrastre ajusta el centro cuando está permitido."
+      ],
+      "controls": [
+        "Esquema",
+        "Ahora"
+      ],
+      "example_questions": [
+        "¿Entra la Luna y ese planeta en mi encuadre?",
+        "¿Cómo pruebo otra distancia focal?"
+      ],
+      "aliases": [
+        "encuadre",
+        "cámara",
+        "lente",
+        "objetivo fotográfico",
+        "campo de visión"
+      ],
+      "availability": {
+        "minimum_level": "photography",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.photography"
+        ],
+        "requirements": "Lugar guardado o contexto admitido. Catálogo y cálculos de escena locales.",
+        "limitations": "Es un esquema; un objeto puede estar bajo el horizonte o fuera del campo válido. Una entrada de tarjeta no cambia tus preferencias de equipo."
+      },
+      "navigation": {
+        "existing": "EXPLORE:photography con entrada de escena o evento validado, instante, observador y objetivos.",
+        "pending": "Comprobar el conjunto de objetivos y el lugar admitido, sin cambiar sensor o focal.",
+        "common_action_ids": [
+          "photography.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "photo.composition"
+        ]
+      },
+      "evidence": [
+        "photo"
+      ]
+    },
+    {
+      "id": "favorite_moon.open",
+      "section": "explorar",
+      "name": "La Luna de tu fecha favorita",
+      "name_kind": "fixed",
+      "purpose": "Recrear la Luna de una fecha especial y preparar una imagen.",
+      "information": "Aspecto desde el lugar, fase, porcentaje iluminado y opciones de formato.",
+      "access_path": "Explorar › La Luna de tu fecha favorita.",
+      "steps": [
+        "Elegí fecha y hora y consultá Así se veía.",
+        "Elegí formato para celular o PC y si querés incluir texto. Tocá Descargar para elegir dónde guardar el PNG o Compartir para abrir el selector de Android."
+      ],
+      "controls": [
+        "Así se veía",
+        "Descargar",
+        "Compartir"
+      ],
+      "example_questions": [
+        "¿Cómo era la Luna cuando nací?",
+        "¿Cómo descargo la imagen de esa Luna?"
+      ],
+      "aliases": [
+        "luna de cumpleaños",
+        "luna de nacimiento",
+        "luna de una fecha",
+        "imagen lunar"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.favorite"
+        ],
+        "requirements": "Lugar confirmado; imagen calculada localmente. Compartir depende de apps disponibles.",
+        "limitations": "Zona del lugar; una hora que se repite puede requerir elección y una hora omitida debe corregirse. Descargar y compartir son gestos explícitos."
+      },
+      "navigation": {
+        "existing": "EXPLORE:favorite, destino general. La edición de fecha/hora ocurre en la pantalla.",
+        "pending": "Pendiente precargar fecha, hora y offset admitido por el selector. No exportar desde la acción.",
+        "common_action_ids": [
+          "favorite_moon.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "moon.favorite_date"
+        ]
+      },
+      "evidence": [
+        "favorite"
+      ]
+    },
+    {
+      "id": "interactive_moon.open",
+      "section": "explorar",
+      "name": "Luna interactiva",
+      "name_kind": "fixed",
+      "purpose": "Explorar la Luna como globo y consultar su atlas.",
+      "information": "Fase y orientación para el lugar y fecha, relieve, cráteres, regiones y sitios de misiones.",
+      "access_path": "Explorar › Luna interactiva. También desde una recomendación de cráter.",
+      "steps": [
+        "Arrastrá y pellizcá para girar y ampliar. Tocá Desde la Tierra para recuperar la vista terrestre.",
+        "Elegí fecha y hora o tocá Ahora. En Controles elegí iluminación, densidad y categorías. Usá el buscador o tocá un rasgo para ver su ficha."
+      ],
+      "controls": [
+        "Desde la Tierra",
+        "Ahora",
+        "Controles",
+        "Realista",
+        "Toda iluminada",
+        "Pocas etiquetas",
+        "Normal",
+        "Muchas etiquetas"
+      ],
+      "example_questions": [
+        "¿Cómo busco el lugar del alunizaje?",
+        "¿Cómo vuelvo a ver la Luna como desde la Tierra?"
+      ],
+      "aliases": [
+        "atlas lunar",
+        "cara oculta",
+        "Mar de la Tranquilidad",
+        "cráteres",
+        "Apolo"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.moon"
+        ],
+        "requirements": "Recursos locales del atlas, observador para apariencia terrestre y capacidad gráfica del visor.",
+        "limitations": "Toda iluminada facilita la exploración sin representar la luz solar del momento. La cara visible depende de la cámara. El host puede ocultar la entrada si el visor no está disponible."
+      },
+      "navigation": {
+        "existing": "EXPLORE:moon por recomendación con instante, ID de rasgo y token. La navegación inmersiva pertenece al visor.",
+        "pending": "Validar rasgo y recursos. Confirmar entrada sólo temporal sin rasgo antes de ofrecerla.",
+        "common_action_ids": [
+          "interactive_moon.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "moon.appearance",
+          "moon.atlas_and_recommendations"
+        ]
+      },
+      "evidence": [
+        "moon"
+      ]
+    },
+    {
+      "id": "stations.open",
+      "section": "explorar",
+      "name": "ISS y Tiangong",
+      "name_kind": "fixed",
+      "purpose": "Consultar pasos y oportunidades de observar las estaciones.",
+      "information": "Próximos pasos por estación, salida/máximo/puesta, dirección, altura, datos orbitales y ventanas de observación óptica.",
+      "access_path": "Explorar › ISS y Tiangong",
+      "steps": [
+        "Elegí fecha de inicio y una ventana de 12, 24 o 48 h. Revisá Próximos pasos y expandí un resultado para ver el paso completo.",
+        "Diferenciá estar sobre el horizonte de una oportunidad óptica favorable."
+      ],
+      "controls": [
+        "ISS",
+        "Tiangong",
+        "Ambas",
+        "Próximos pasos",
+        "Hoy",
+        "12 h",
+        "24 h",
+        "48 h",
+        "Todos los pasos",
+        "Potencialmente visibles",
+        "Paso geométrico completo"
+      ],
+      "example_questions": [
+        "¿Cuándo pasa la Estación Espacial Internacional?",
+        "¿En qué dirección tengo que mirar?"
+      ],
+      "aliases": [
+        "ISS",
+        "EEI",
+        "Tiangong",
+        "estación china",
+        "paso visible"
+      ],
+      "availability": {
+        "minimum_level": "complete",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.satellites"
+        ],
+        "requirements": "Lugar guardado y datos orbitales de CelesTrak; conexión para actualizar. Paso y luz se calculan localmente con los datos disponibles.",
+        "limitations": "Con datos antiguos puede haber cobertura parcial o ninguna. La predicción puede cambiar tras maniobras. Geométrica hasta ±72 h y óptica hasta ±24 h de la época orbital."
+      },
+      "navigation": {
+        "existing": "EXPLORE:satellites. Avisos de tránsito pueden aportar estación y fecha; el reloj orbital es independiente.",
+        "pending": "Reusar fecha/estación admitidas; comprobar horas y foco de paso con TLE vigente.",
+        "common_action_ids": [
+          "stations.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "station.passes_and_optical",
+          "station.state"
+        ]
+      },
+      "evidence": [
+        "stations"
+      ]
+    },
+    {
+      "id": "stations.open.orbit",
+      "section": "explorar",
+      "name": "Controles",
+      "name_kind": "fixed",
+      "purpose": "Explorar la Tierra y el recorrido de las estaciones en un globo.",
+      "information": "Posición, traza y apariencia de la Tierra a la hora del visor.",
+      "access_path": "Explorar › ISS y Tiangong › globo al comienzo de la pantalla",
+      "steps": [
+        "Girá y ampliá la Tierra. Pausá o reanudá el reloj del visor y usá Ahora · simulación para volver a la hora real.",
+        "Abrí Controles para cambiar perspectiva, velocidad o iluminación, mostrar trayectorias o restablecer la vista."
+      ],
+      "controls": [
+        "Pausar",
+        "Reanudar",
+        "Ahora · simulación",
+        "Controles",
+        "Desde la Luna",
+        "Libre",
+        "Luz real",
+        "Toda iluminada",
+        "Trayectorias",
+        "Restablecer vista"
+      ],
+      "example_questions": [
+        "¿Dónde está la ISS ahora sobre la Tierra?",
+        "¿Mover el globo cambia mis próximos pasos?"
+      ],
+      "aliases": [
+        "órbita 3D",
+        "globo de la ISS",
+        "posición sobre la Tierra"
+      ],
+      "availability": {
+        "minimum_level": "complete",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.satellites"
+        ],
+        "requirements": "Datos orbitales válidos y soporte gráfico. Los recursos del globo son locales.",
+        "limitations": "El reloj del globo es independiente de la búsqueda de pasos. No extrapola posiciones cuando no hay datos orbitales útiles."
+      },
+      "navigation": {
+        "existing": "Subvista local de estaciones; sin ruta contextual propia del asistente.",
+        "pending": "Abrir el destino padre. Verificar un foco orbital sólo si luego se incorpora.",
+        "common_action_ids": [
+          "stations.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "station.state"
+        ]
+      },
+      "evidence": [
+        "stations"
+      ]
+    },
+    {
+      "id": "stations.open.transits",
+      "section": "explorar",
+      "name": "Tránsitos lunares",
+      "name_kind": "fixed",
+      "purpose": "Consultar si una estación cruza el disco lunar desde el lugar elegido.",
+      "information": "Cruce o acercamiento, máximo, duración y contactos disponibles, con escena cuando corresponde.",
+      "access_path": "Explorar › ISS y Tiangong › Tránsitos lunares",
+      "steps": [
+        "Usá la fecha y ventana del listado. Abrí una ficha para consultar Geometría lunar y los contactos, si se calcularon.",
+        "La campana aparece sólo en tránsitos elegibles para abrir Notificaciones."
+      ],
+      "controls": [
+        "Tránsitos lunares",
+        "Geometría lunar",
+        "Contactos del centro de la estación"
+      ],
+      "example_questions": [
+        "¿Puede pasar la ISS delante de la Luna?",
+        "¿Es lo mismo un acercamiento que un tránsito?"
+      ],
+      "aliases": [
+        "cruce delante de la Luna",
+        "silueta de la ISS",
+        "tránsito ISS"
+      ],
+      "availability": {
+        "minimum_level": "complete",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.satellites"
+        ],
+        "requirements": "Lugar preciso y datos orbitales muy recientes; podría necesitar una actualización con internet.",
+        "limitations": "Pantalla limitada a ±6 h de la época orbital. Una aproximación no confirma un cruce. Los avisos de tránsitos solares/lunares usan una política propia."
+      },
+      "navigation": {
+        "existing": "Tarjetas locales dentro de EXPLORE:satellites. Avisos pueden seleccionar estación y fecha de tránsito.",
+        "pending": "Validar identidad orbital y contexto si se ofrece foco exacto.",
+        "common_action_ids": [
+          "stations.open",
+          "settings.notifications"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": [
+          "station.lunar_transits"
+        ]
+      },
+      "evidence": [
+        "stations"
+      ]
+    },
+    {
+      "id": "content.search",
+      "section": "explorar",
+      "name": "Contenidos",
+      "name_kind": "fixed",
+      "purpose": "Encontrar lecturas de astronomía sin salir de la app.",
+      "information": "Listado de artículos, temas, buscador y estados de lectura.",
+      "access_path": "Explorar › Contenidos",
+      "steps": [
+        "Escribí en Buscar contenidos y tocá un resultado. Usá Borrar para limpiar la consulta.",
+        "Si venís desde un tema, podés quitar sólo el filtro temático. Si falta la copia, abrí Datos y actualizaciones."
+      ],
+      "controls": [
+        "Buscar contenidos",
+        "Borrar",
+        "Quitar filtro temático",
+        "Datos y actualizaciones"
+      ],
+      "example_questions": [
+        "¿Dónde leo sobre las fases?",
+        "¿Cómo quito el filtro de Contenidos?"
+      ],
+      "aliases": [
+        "artículos",
+        "biblioteca",
+        "lecturas",
+        "buscar temas"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.content"
+        ],
+        "requirements": "Copia editorial descargada; se puede usar offline. La actualización requiere conexión.",
+        "limitations": "El buscador local consulta su copia instalada; puede diferir del sitio. Borrar texto conserva un filtro temático activo."
+      },
+      "navigation": {
+        "existing": "EXPLORE:content, listado. No hay apertura confirmada con texto de búsqueda prellenado.",
+        "pending": "Abrir listado; validar prellenado antes de anunciarlo.",
+        "common_action_ids": [
+          "content.search",
+          "settings.updates"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "editorial"
+      ]
+    },
+    {
+      "id": "content.open",
+      "section": "explorar",
+      "name": "Título del artículo",
+      "name_kind": "article_title",
+      "purpose": "Leer un artículo y seguir lecturas relacionadas.",
+      "information": "Cuerpo editorial, imágenes, referencias y artículos relacionados cuando están publicados.",
+      "access_path": "Explorar › Contenidos › título del artículo, o enlace desde Inicio/Trivias.",
+      "steps": [
+        "Tocá el artículo y desplazate por la lectura.",
+        "Podés abrir una lectura relacionada y usar Atrás para regresar a la lista, con su posición y filtros."
+      ],
+      "controls": [
+        "Artículo no disponible",
+        "Datos y actualizaciones"
+      ],
+      "example_questions": [
+        "¿Puedo leer un artículo sin internet?",
+        "¿Por qué no abre una lectura que vi antes?"
+      ],
+      "aliases": [
+        "leer artículo",
+        "lecturas relacionadas",
+        "artículo descargado"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.content"
+        ],
+        "requirements": "Cuerpo en la copia local; algunas imágenes y elementos integrados necesitan internet.",
+        "limitations": "Una copia antigua no acredita una retirada. Si falta un artículo, actualizar el catálogo cuando haya conexión puede recuperarlo."
+      },
+      "navigation": {
+        "existing": "EXPLORE:content por slug y token. El snapshot local ya admite lookup por ID.",
+        "pending": "Resolver ID a slug vigente; revalidar copia una sola vez cuando proceda.",
+        "common_action_ids": [
+          "content.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "editorial"
+      ]
+    },
+    {
+      "id": "content.topic",
+      "section": "explorar",
+      "name": "Leer sobre este fenómeno",
+      "name_kind": "fixed",
+      "purpose": "Encontrar lecturas sobre un acontecimiento desde su ficha.",
+      "information": "Listado temático de artículos relacionados con la familia del evento.",
+      "access_path": "Tarjeta astronómica › icono de libro Leer sobre este fenómeno",
+      "steps": [
+        "Tocá el libro si aparece, elegí un artículo y usá Atrás para regresar.",
+        "Quitá el filtro temático si querés explorar todo Contenidos."
+      ],
+      "controls": [
+        "Leer sobre este fenómeno",
+        "Quitar filtro temático"
+      ],
+      "example_questions": [
+        "¿Qué significa libración? ¿Dónde lo leo?",
+        "¿Qué hace el icono de libro?"
+      ],
+      "aliases": [
+        "lectura temática",
+        "aprender sobre un evento",
+        "libro"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.content"
+        ],
+        "requirements": "Copia editorial v2 con tema y artículos disponibles; se respeta acceso a Contenidos.",
+        "limitations": "El libro depende de que el tema tenga lecturas locales y de la elegibilidad de la tarjeta."
+      },
+      "navigation": {
+        "existing": "EXPLORE:content por ID de tema y token aplicado una vez.",
+        "pending": "Verificar tema y producto AL contra el snapshot; no inferir ID de un título.",
+        "common_action_ids": [
+          "content.topic"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "editorial"
+      ]
+    },
+    {
+      "id": "trivias.open",
+      "section": "explorar",
+      "name": "Trivias",
+      "name_kind": "fixed",
+      "purpose": "Jugar una partida de seis preguntas sobre el cielo.",
+      "information": "Pregunta con opciones, corrección explicada, resultado y estadísticas de respuestas por pregunta.",
+      "access_path": "Explorar › Trivias",
+      "steps": [
+        "Elegí una opción y leé la respuesta. Tocá Siguiente pregunta o Ver resultado.",
+        "Al terminar, Otra partida inicia una nueva. Si salís, podés continuar la partida guardada."
+      ],
+      "controls": [
+        "Siguiente pregunta",
+        "Ver resultado",
+        "Otra partida"
+      ],
+      "example_questions": [
+        "¿Cómo empiezo otra trivia?",
+        "¿Se guarda mi partida si cierro la app?"
+      ],
+      "aliases": [
+        "quiz",
+        "juego",
+        "preguntas de astronomía",
+        "puntaje"
+      ],
+      "availability": {
+        "minimum_level": "basic",
+        "default_hidden": false,
+        "policy_keys": [
+          "screen.trivias"
+        ],
+        "requirements": "Copia editorial local con suficientes preguntas. No necesita red para corregir ni jugar con la copia.",
+        "limitations": "Cada partida tiene seis preguntas. En el historial cuenta la última respuesta por ID, incluso si se respondió desde Inicio."
+      },
+      "navigation": {
+        "existing": "EXPLORE:trivias sin parámetros. Puede abrir un artículo relacionado por slug.",
+        "pending": "Abrir el juego existente; no alterar partida ni enviar respuestas.",
+        "common_action_ids": [
+          "trivias.open",
+          "content.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "editorial"
+      ]
+    },
+    {
+      "id": "settings.open",
+      "section": "ajustes",
+      "name": "Ajustes",
+      "name_kind": "fixed",
+      "purpose": "Encontrar las preferencias y el mantenimiento de la aplicación.",
+      "information": "Controles para nivel, avisos, lugar, actualizaciones, apariencia, visibilidad, privacidad y comentarios si están habilitados.",
+      "access_path": "Barra de navegación › Ajustes, o tocar el lugar del encabezado",
+      "steps": [
+        "Tocá el encabezado de la opción que querés desplegar. Volvé con Atrás si llegaste desde otra herramienta."
+      ],
+      "controls": [
+        "Nivel de uso",
+        "Notificaciones",
+        "Ubicación",
+        "Datos y actualizaciones",
+        "Apariencia",
+        "Visibilidad",
+        "Privacidad"
+      ],
+      "example_questions": [
+        "¿Dónde cambio la configuración?",
+        "¿Qué opciones tiene Ajustes?"
+      ],
+      "aliases": [
+        "preferencias",
+        "configuración",
+        "opciones de la app"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Los ajustes generales son locales; cada sección informa su permiso o necesidad de red.",
+        "limitations": "La apertura de Ajustes no cambia tus preferencias por sí sola. Comentarios depende de la configuración remota."
+      },
+      "navigation": {
+        "existing": "SETTINGS: raíz. Datos y actualizaciones y Notificaciones admiten sus entradas existentes.",
+        "pending": "Abrir raíz o un panel ya soportado según el caso.",
+        "common_action_ids": [
+          "settings.open",
+          "settings.updates",
+          "settings.notifications"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "settings"
+      ]
+    },
+    {
+      "id": "settings.open.setup",
+      "section": "ajustes",
+      "name": "Comenzar",
+      "name_kind": "control",
+      "purpose": "Completar la configuración pendiente antes del uso normal.",
+      "information": "Ubicación, nivel y aviso de estadísticas, según lo que falte confirmar.",
+      "access_path": "Primer inicio, o al actualizar si falta una confirmación",
+      "steps": [
+        "Usá Detectar mi ubicación o Elegir otra ubicación si el lugar está pendiente.",
+        "Elegí un nivel, revisá el aviso de estadísticas si aparece y confirmá con Comenzar o la opción que corresponda."
+      ],
+      "controls": [
+        "Detectar mi ubicación",
+        "Elegir otra ubicación",
+        "Elegir zona horaria",
+        "Comenzar"
+      ],
+      "example_questions": [
+        "¿Cómo empiezo a usar la app?",
+        "¿Por qué me pide confirmar el nivel tras actualizar?"
+      ],
+      "aliases": [
+        "primer inicio",
+        "configuración inicial",
+        "alta",
+        "permiso inicial"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Ubicación automática requiere permiso. La zona se puede seleccionar manualmente. La elección de estadísticas no bloquea herramientas por sí misma.",
+        "limitations": "Sólo se muestran pasos pendientes. El Básico predeterminado no equivale a nivel confirmado. No se inventa una ubicación."
+      },
+      "navigation": {
+        "existing": "Flujo local previo a la navegación. Una solicitud pendiente de widget o aviso se procesa luego de confirmar.",
+        "pending": "Explicar el flujo; no ofrecer una acción que confirme decisiones.",
+        "common_action_ids": []
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "setup"
+      ]
+    },
+    {
+      "id": "settings.usage",
+      "section": "ajustes",
+      "name": "Nivel de uso",
+      "name_kind": "fixed",
+      "purpose": "Elegir cuántas herramientas y detalles se muestran.",
+      "information": "Tres niveles, explicación y borrador de elección.",
+      "access_path": "Ajustes › Nivel de uso",
+      "steps": [
+        "Elegí Básico, Fotografía o Completo y tocá Guardar. Volvé a la sección que querías consultar."
+      ],
+      "controls": [
+        "Básico",
+        "Fotografía",
+        "Completo",
+        "Guardar"
+      ],
+      "example_questions": [
+        "¿Por qué no veo Fotografía o ISS y Tiangong?",
+        "¿Cómo cambio a Completo?"
+      ],
+      "aliases": [
+        "modo básico",
+        "modo avanzado",
+        "nivel de fotografía",
+        "desbloquear herramientas"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Local, sin registro ni permiso. La lista efectiva usa la última política remota válida o los valores incluidos.",
+        "limitations": "Guardar aplica inmediatamente y restablece los filtros lunares predeterminados. La política remota se aplica al volver a entrar a una pantalla. Las categorías lunares siguen disponibles."
+      },
+      "navigation": {
+        "existing": "SETTINGS: raíz; acordeón local.",
+        "pending": "Foco de Nivel de uso pendiente; abrir Ajustes y explicar dónde elegirlo.",
+        "common_action_ids": [
+          "settings.usage",
+          "settings.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "setup"
+      ]
+    },
+    {
+      "id": "settings.location",
+      "section": "ajustes",
+      "name": "Ubicación",
+      "name_kind": "fixed",
+      "purpose": "Cambiar desde dónde se calculan los horarios y visibilidad.",
+      "information": "Lugar activo, coordenadas, zona horaria y última medición cuando existe.",
+      "access_path": "Ajustes › Ubicación, o tocar el lugar del encabezado y desplegar Ubicación",
+      "steps": [
+        "Elegí Ubicación automática para medir o Ubicación manual y mapa para seleccionar un lugar guardado o ingresar otro.",
+        "Comprobá En uso y la zona mostrada."
+      ],
+      "controls": [
+        "Ubicación automática",
+        "Ubicación manual y mapa",
+        "En uso"
+      ],
+      "example_questions": [
+        "¿Cómo cambio de ciudad?",
+        "¿Por qué los horarios tienen otra zona horaria?"
+      ],
+      "aliases": [
+        "ciudad",
+        "observador",
+        "zona horaria",
+        "lugar activo"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "El lugar confirmado se conserva sin conexión; las ayudas de mapas, búsqueda o detección de zona pueden necesitarla.",
+        "limitations": "La zona acompaña al lugar. La zona del teléfono se ofrece sólo como elección explícita en adquisición automática."
+      },
+      "navigation": {
+        "existing": "SETTINGS: raíz; el acordeón se abre manualmente.",
+        "pending": "El foco directo Ubicación está pendiente. Usar Ajustes raíz como orientación.",
+        "common_action_ids": [
+          "settings.location",
+          "settings.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "settings"
+      ]
+    },
+    {
+      "id": "settings.location.automatic",
+      "section": "ajustes",
+      "name": "Ubicación automática",
+      "name_kind": "fixed",
+      "purpose": "Medir el lugar con el dispositivo y guardarlo.",
+      "information": "Coordenadas, altura, precisión disponible, zona y última medición guardada.",
+      "access_path": "Ajustes › Ubicación › Ubicación automática",
+      "steps": [
+        "Tocá Obtener ubicación y concedé el permiso de ubicación si lo querés usar.",
+        "Confirmá la zona o elegila manualmente si hace falta. Tocá Guardar ubicación automática.",
+        "Podés ajustar nombre, altura o zona en Opciones avanzadas de ubicación automática."
+      ],
+      "controls": [
+        "Obtener ubicación",
+        "Cancelar búsqueda",
+        "Elegir zona horaria",
+        "Guardar ubicación automática",
+        "Opciones avanzadas de ubicación automática",
+        "Activar ubicación en Android",
+        "Permisos de la aplicación"
+      ],
+      "example_questions": [
+        "¿Cómo uso el GPS?",
+        "¿Qué hago si encuentra coordenadas pero no la zona?"
+      ],
+      "aliases": [
+        "GPS",
+        "detectar mi lugar",
+        "geolocalización",
+        "permiso de ubicación"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Ubicación de Android de primer plano y servicio de ubicación activo. La detección de zona nueva normalmente requiere red.",
+        "limitations": "Si la red o la medición fallan, elegí zona o pasá a ubicación manual. Se puede usar la medición guardada después sin red."
+      },
+      "navigation": {
+        "existing": "Controles locales y accesos de Android a ubicación y permisos.",
+        "pending": "Abrir Ajustes; pedir permiso u obtener coordenadas requiere acción de la persona.",
+        "common_action_ids": [
+          "settings.location"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "settings"
+      ]
+    },
+    {
+      "id": "settings.location.manual",
+      "section": "ajustes",
+      "name": "Ubicación manual y mapa",
+      "name_kind": "fixed",
+      "purpose": "Guardar puntos de observación y alternar entre ellos.",
+      "information": "Lista de lugares y formulario con mapa, coordenadas, nombre, altura y zona.",
+      "access_path": "Ajustes › Ubicación › Ubicación manual y mapa",
+      "steps": [
+        "Tocá Agregar lugar o Editar. Usá Seleccionar en mapa o ingresá latitud y longitud.",
+        "Confirmá la zona y tocá Guardar ubicación. Tocá el nombre de un lugar guardado para usarlo.",
+        "Si querés quitar un lugar, tocá Eliminar y confirmá."
+      ],
+      "controls": [
+        "Agregar lugar",
+        "Editar",
+        "Eliminar",
+        "Seleccionar en mapa",
+        "Elegir zona horaria",
+        "Guardar ubicación"
+      ],
+      "example_questions": [
+        "¿Cómo guardo dos lugares?",
+        "¿Puedo ingresar las coordenadas sin GPS?"
+      ],
+      "aliases": [
+        "lugares guardados",
+        "coordenadas",
+        "mapa de ubicación",
+        "latitud",
+        "longitud"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Sin permiso de GPS para ingresar coordenadas. Mapa, búsqueda y resolución automática de zona pueden requerir red; elegir la zona manualmente funciona offline.",
+        "limitations": "Cuando cambiás las coordenadas, confirmá la zona de ese punto. El lugar activo afecta cálculos y avisos. Los puntos de trabajo de algunas herramientas son independientes."
+      },
+      "navigation": {
+        "existing": "Formulario y selector de mapa internos; sin entrada de identidad de lugar desde otra función del asistente.",
+        "pending": "Abrir Ajustes y explicar controles. Una respuesta no agrega, activa ni elimina lugares.",
+        "common_action_ids": [
+          "settings.location"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "settings"
+      ]
+    },
+    {
+      "id": "settings.appearance",
+      "section": "ajustes",
+      "name": "Apariencia",
+      "name_kind": "fixed",
+      "purpose": "Cambiar tema y forma de navegar entre herramientas.",
+      "information": "Tema del sistema, claro u oscuro; organización de Eventos y Explorar.",
+      "access_path": "Ajustes › Apariencia",
+      "steps": [
+        "Elegí Sistema, Claro u Oscuro. En Navegación de secciones elegí Índices o Pestañas."
+      ],
+      "controls": [
+        "Sistema",
+        "Claro",
+        "Oscuro",
+        "Navegación de secciones",
+        "Índices",
+        "Pestañas"
+      ],
+      "example_questions": [
+        "¿Cómo activo el modo oscuro?",
+        "¿Cómo vuelvo a las pestañas?"
+      ],
+      "aliases": [
+        "tema nocturno",
+        "apariencia",
+        "menú por tarjetas",
+        "tabs"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Preferencias locales, sin permiso.",
+        "limitations": "Los visores científicos conservan sus fondos propios. Algunos widgets respetan el tema al actualizar, otros tienen fondo fijo."
+      },
+      "navigation": {
+        "existing": "SETTINGS: raíz; acordeón local.",
+        "pending": "Foco en Apariencia pendiente. Cambiar tema o modalidad es un gesto local.",
+        "common_action_ids": [
+          "settings.appearance",
+          "settings.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "settings"
+      ]
+    },
+    {
+      "id": "settings.visibility",
+      "section": "ajustes",
+      "name": "Visibilidad",
+      "name_kind": "fixed",
+      "purpose": "Elegir si las sugerencias incluyen objetos para instrumentos.",
+      "information": "Opciones de observación a ojo o con instrumentos; influye en ciertas listas de objetos y recomendaciones.",
+      "access_path": "Ajustes › Visibilidad",
+      "steps": [
+        "Elegí Simple vista si observás a ojo, o Con instrumentos para incluir objetos pensados para binoculares o telescopio."
+      ],
+      "controls": [
+        "Simple vista",
+        "Con instrumentos"
+      ],
+      "example_questions": [
+        "¿Cómo incluyo objetos para telescopio?",
+        "¿Por qué no me muestra Urano o Neptuno en una selección?"
+      ],
+      "aliases": [
+        "a ojo desnudo",
+        "binoculares",
+        "telescopio",
+        "objetos débiles"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Preferencia local, sin permiso.",
+        "limitations": "Es independiente de Nivel de uso. Urano y Neptuno pueden aparecer cuando la pantalla y sus filtros los admiten. No garantiza observación."
+      },
+      "navigation": {
+        "existing": "SETTINGS: raíz; acordeón local.",
+        "pending": "Foco pendiente. No cambiar la preferencia desde una consulta.",
+        "common_action_ids": [
+          "settings.visibility",
+          "settings.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "settings"
+      ]
+    },
+    {
+      "id": "settings.privacy",
+      "section": "ajustes",
+      "name": "Privacidad",
+      "name_kind": "fixed",
+      "purpose": "Elegir si compartís estadísticas y diagnósticos.",
+      "information": "Dos interruptores independientes y enlace a la política.",
+      "access_path": "Ajustes › Privacidad",
+      "steps": [
+        "Abrí Privacidad y revisá Estadísticas de uso y Diagnósticos y rendimiento. Cambiá únicamente las opciones que querés compartir."
+      ],
+      "controls": [
+        "Estadísticas de uso",
+        "Diagnósticos y rendimiento"
+      ],
+      "example_questions": [
+        "¿Cómo dejo de compartir estadísticas?",
+        "¿Los diagnósticos se activan junto con las estadísticas?"
+      ],
+      "aliases": [
+        "telemetría",
+        "datos de uso",
+        "informes de fallos",
+        "privacidad"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Preferencias locales. El envío, cuando está habilitado, depende de conectividad y de la configuración de la compilación.",
+        "limitations": "El aviso inicial puede presentar opciones distintas. Cambiar un interruptor no modifica el otro ni el acceso por nivel."
+      },
+      "navigation": {
+        "existing": "SETTINGS: raíz; acordeón local con enlace de política.",
+        "pending": "Foco pendiente; la decisión y apertura externa siguen bajo control de la persona.",
+        "common_action_ids": [
+          "settings.privacy",
+          "settings.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "privacy"
+      ]
+    },
+    {
+      "id": "settings.updates",
+      "section": "ajustes",
+      "name": "Datos y actualizaciones",
+      "name_kind": "fixed",
+      "purpose": "Ver el estado de datos externos y pedir una actualización.",
+      "information": "Última actualización o estado de Meteorología, Contenidos e ISS y Tiangong.",
+      "access_path": "Ajustes › Datos y actualizaciones. También desde estados editoriales sin copia.",
+      "steps": [
+        "Tocá el icono de actualizar junto a la fuente que querés renovar. Revisá la última actualización y cualquier espera indicada."
+      ],
+      "controls": [
+        "Actualizar Meteorología",
+        "Actualizar Contenidos",
+        "Actualizar ISS y Tiangong"
+      ],
+      "example_questions": [
+        "¿Cómo actualizo los artículos?",
+        "¿Dónde renuevo los datos de la ISS?"
+      ],
+      "aliases": [
+        "descargar datos",
+        "sincronizar",
+        "actualizar TLE",
+        "actualizar pronóstico"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Internet para descargar. Meteorología necesita un lugar; las otras fuentes tienen disponibilidad propia.",
+        "limitations": "Las fuentes son independientes, con cadencias y límites propios. Si falla una actualización puede conservarse la última copia válida."
+      },
+      "navigation": {
+        "existing": "SETTINGS: con token que expande Datos y actualizaciones.",
+        "pending": "Reusar apertura del acordeón. Un enlace del asistente no inicia descargas.",
+        "common_action_ids": [
+          "settings.updates"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "updates"
+      ]
+    },
+    {
+      "id": "settings.notifications",
+      "section": "ajustes",
+      "name": "Notificaciones",
+      "name_kind": "fixed",
+      "purpose": "Activar o desactivar recordatorios por fenómeno.",
+      "information": "Ocho categorías de avisos y estado de permisos, canales y alarmas del sistema.",
+      "access_path": "Ajustes › Notificaciones, o campana de una ficha elegible",
+      "steps": [
+        "Activá el interruptor de la categoría que te interesa. Por ejemplo, para un aviso de salida elegí Salidas de la Luna.",
+        "Si Android las bloquea, usá Solicitar permiso de notificaciones o Configurar notificaciones en Android. Revisá Permitir alarmas exactas si se ofrece."
+      ],
+      "controls": [
+        "Salidas de la Luna",
+        "Salidas de superluna llena",
+        "Conjunciones observables",
+        "Eclipses observables",
+        "ISS frente al Sol",
+        "ISS frente a la Luna",
+        "Tiangong frente al Sol",
+        "Tiangong frente a la Luna",
+        "Solicitar permiso de notificaciones",
+        "Configurar notificaciones en Android",
+        "Permitir alarmas exactas"
+      ],
+      "example_questions": [
+        "¿Cómo activo una notificación de salida lunar?",
+        "¿Por qué no sonó mi aviso?"
+      ],
+      "aliases": [
+        "avisos",
+        "recordatorios",
+        "campana",
+        "suscripciones",
+        "alertas"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Lugar guardado y datos del fenómeno. Android puede exigir permiso de notificaciones, canal activo y acceso a alarmas exactas según versión. Tránsitos requieren datos orbitales recientes.",
+        "limitations": "Salida lunar y de superluna 15 min antes, conjunción al atardecer anterior a la mejor ventana, eclipse 24 h antes del inicio visible local y tránsito 6 h antes si hay datos. Android puede retrasar o bloquear. La campana abre el panel sin activar. No hay avisos para pasos ordinarios de estaciones."
+      },
+      "navigation": {
+        "existing": "SETTINGS: con token de Notificaciones; tocar un aviso puede llevar a Eventos lunares, Eclipses o Estaciones según su contexto.",
+        "pending": "Reusar el token de apertura. Activación, sonido, permisos y programación quedan en el dispositivo.",
+        "common_action_ids": [
+          "settings.notifications"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "notifications"
+      ]
+    },
+    {
+      "id": "comments.open",
+      "section": "ajustes",
+      "name": "Comentarios y sugerencias",
+      "name_kind": "fixed",
+      "purpose": "Enviar comentarios y consultar respuestas en la app.",
+      "information": "Conversación de esta instalación, mensajes pendientes y respuestas sin leer.",
+      "access_path": "Ajustes › Comentarios y sugerencias, si aparece",
+      "steps": [
+        "Abrí la conversación, escribí y tocá Enviar. Podés usar un apodo opcional.",
+        "Si marcás Adjuntar información técnica, revisá y confirmá qué se adjunta. Entrá de nuevo para leer respuestas o reintentar un pendiente."
+      ],
+      "controls": [
+        "Enviar",
+        "Adjuntar información técnica",
+        "Adjuntar datos",
+        "Reintentar envío",
+        "Reintentar actualización"
+      ],
+      "example_questions": [
+        "¿Cómo reporto un error?",
+        "¿Dónde veo si me respondieron?"
+      ],
+      "aliases": [
+        "soporte",
+        "feedback",
+        "sugerencia",
+        "mensajes",
+        "contacto"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [
+          "comments.enabled"
+        ],
+        "requirements": "Conexión para sincronizar y enviar; historial local si existe. Avisos de respuesta dependen del permiso y del servicio de entrega.",
+        "limitations": "Controlado por comments.enabled y disponibilidad del servicio. Puede haber un mensaje pendiente sin entregar. La identidad corresponde a esta instalación."
+      },
+      "navigation": {
+        "existing": "SETTINGS:comments, también desde aviso de respuesta con su entrada local.",
+        "pending": "Revalidar habilitación al pulsar. No crear conversación, adjuntar ni enviar por el usuario.",
+        "common_action_ids": [
+          "comments.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "comments"
+      ]
+    },
+    {
+      "id": "about.open",
+      "section": "sobre",
+      "name": "Sobre",
+      "name_kind": "fixed",
+      "purpose": "Conocer la aplicación, su versión y páginas informativas.",
+      "information": "Portada, versión, explicaciones, fuentes, condiciones y acceso al reloj cuando corresponde.",
+      "access_path": "Barra de navegación › Sobre",
+      "steps": [
+        "Tocá la tarjeta de la lectura que buscás. El número de versión se muestra en la portada. Usá Atrás para volver a ella."
+      ],
+      "controls": [
+        "Qué ofrece Aquellas Lunas",
+        "Acerca del sitio",
+        "Fuentes y créditos",
+        "Términos y condiciones (más o menos)"
+      ],
+      "example_questions": [
+        "¿Dónde veo la versión?",
+        "¿Dónde hay ayuda para conocer las herramientas?"
+      ],
+      "aliases": [
+        "acerca de",
+        "versión instalada",
+        "manual",
+        "ayuda"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Textos incluidos. Enlaces externos pueden necesitar navegador y conexión.",
+        "limitations": "Carátula para reloj aparece sólo con evidencia compatible de Wear OS. Las páginas de Sobre no son la lista efectiva de accesos del dispositivo."
+      },
+      "navigation": {
+        "existing": "ABOUT: raíz con páginas internas por selección.",
+        "pending": "Usar Sobre como destino padre y registrar subpáginas sólo si se añade entrada.",
+        "common_action_ids": [
+          "about.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "about"
+      ]
+    },
+    {
+      "id": "about.features",
+      "section": "sobre",
+      "name": "Qué ofrece Aquellas Lunas",
+      "name_kind": "fixed",
+      "purpose": "Leer una introducción a las herramientas disponibles.",
+      "information": "Descripción editorial de formas de observar, explorar y entender el cielo.",
+      "access_path": "Sobre › Qué ofrece Aquellas Lunas",
+      "steps": [
+        "Tocá la tarjeta y recorré los apartados; para usar una herramienta, volvé a Eventos o Explorar."
+      ],
+      "controls": [
+        "Qué ofrece Aquellas Lunas"
+      ],
+      "example_questions": [
+        "¿Dónde hay una guía general de la app?",
+        "¿Qué puedo hacer con Aquellas Lunas?"
+      ],
+      "aliases": [
+        "guía de funciones",
+        "empezar a explorar",
+        "manual"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Lectura incluida y disponible offline.",
+        "limitations": "Es una página informativa; la lista de destinos efectiva depende del nivel y del dispositivo."
+      },
+      "navigation": {
+        "existing": "Selección interna de página en Sobre.",
+        "pending": "Mapear la clave nativa de la página; mientras tanto abrir Sobre.",
+        "common_action_ids": [
+          "about.features",
+          "about.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "about"
+      ]
+    },
+    {
+      "id": "about.site",
+      "section": "sobre",
+      "name": "Acerca del sitio",
+      "name_kind": "fixed",
+      "purpose": "Conocer el proyecto Aquellas Lunas y sus canales públicos.",
+      "information": "Historia y comunidad del proyecto, enlaces editoriales cuando están presentes.",
+      "access_path": "Sobre › Acerca del sitio",
+      "steps": [
+        "Tocá la tarjeta y leé el documento. Abrí un enlace sólo si querés salir al destino indicado."
+      ],
+      "controls": [
+        "Acerca del sitio"
+      ],
+      "example_questions": [
+        "¿Quién hizo Aquellas Lunas?",
+        "¿Dónde encuentro la comunidad del proyecto?"
+      ],
+      "aliases": [
+        "comunidad",
+        "historia",
+        "sitio web",
+        "autor"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Lectura local; enlace externo puede requerir red.",
+        "limitations": "La app y el sitio tienen disponibilidades que pueden diferir."
+      },
+      "navigation": {
+        "existing": "Selección interna de página en Sobre.",
+        "pending": "Pendiente adaptar selección directa por clave propia.",
+        "common_action_ids": [
+          "about.site",
+          "about.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "about"
+      ]
+    },
+    {
+      "id": "about.credits",
+      "section": "sobre",
+      "name": "Fuentes y créditos",
+      "name_kind": "fixed",
+      "purpose": "Consultar el origen de datos, recursos y herramientas.",
+      "information": "Atribuciones y enlaces a las fuentes científicas y técnicas incluidas.",
+      "access_path": "Sobre › Fuentes y créditos",
+      "steps": [
+        "Abrí la tarjeta. Leé la fuente correspondiente y, si te interesa, tocá el enlace autorizado."
+      ],
+      "controls": [
+        "Fuentes y créditos"
+      ],
+      "example_questions": [
+        "¿De dónde salen los datos astronómicos?",
+        "¿Dónde veo los créditos de las imágenes?"
+      ],
+      "aliases": [
+        "fuentes",
+        "autoría",
+        "atribución",
+        "licencias"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Lectura local; enlaces externos pueden requerir red.",
+        "limitations": "Los créditos describen los recursos del proyecto; no muestran el proveedor efectivo de cada consulta."
+      },
+      "navigation": {
+        "existing": "Selección interna de página en Sobre.",
+        "pending": "Pendiente conectar la clave de página en navegación contextual.",
+        "common_action_ids": [
+          "about.credits",
+          "about.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "about"
+      ]
+    },
+    {
+      "id": "about.terms",
+      "section": "sobre",
+      "name": "Términos y condiciones (más o menos)",
+      "name_kind": "fixed",
+      "purpose": "Consultar el texto informativo sobre el uso de la app.",
+      "information": "Condiciones y aclaraciones editoriales distribuidas con la aplicación.",
+      "access_path": "Sobre › Términos y condiciones (más o menos)",
+      "steps": [
+        "Tocá el título y leé la página. Usá Atrás para regresar a Sobre."
+      ],
+      "controls": [
+        "Términos y condiciones (más o menos)"
+      ],
+      "example_questions": [
+        "¿Dónde leo las condiciones de uso?",
+        "¿Dónde está el texto de Sobre?"
+      ],
+      "aliases": [
+        "términos",
+        "condiciones de uso",
+        "aviso legal"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Documento incluido, sin permiso.",
+        "limitations": "Es un documento de lectura. Las preferencias de privacidad se administran en Ajustes."
+      },
+      "navigation": {
+        "existing": "Selección interna de página en Sobre.",
+        "pending": "Pendiente entrada directa de la subpágina.",
+        "common_action_ids": [
+          "about.terms",
+          "about.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "about"
+      ]
+    },
+    {
+      "id": "about.watch_faces",
+      "section": "sobre",
+      "name": "Carátula para reloj",
+      "name_kind": "fixed",
+      "purpose": "Consultar un reloj Wear OS y sus opciones de carátula.",
+      "information": "Reloj elegido, versión de la app del reloj, carátula instalada/activa y última recepción de datos.",
+      "access_path": "Sobre › Carátula para reloj, cuando aparece",
+      "steps": [
+        "Seleccioná el reloj si hay varios y tocá Consultar reloj. Si se ofrece Instalar o actualizar aplicación del reloj, completá ese flujo en el reloj o Play.",
+        "Para una carátula, usá Instalar, Actualizar o Seleccionar y revisá la confirmación."
+      ],
+      "controls": [
+        "Consultar reloj",
+        "Aplicación del reloj",
+        "Instalar o actualizar aplicación del reloj",
+        "Carátula",
+        "Instalar",
+        "Actualizar",
+        "Seleccionar",
+        "Última recepción"
+      ],
+      "example_questions": [
+        "¿Por qué no me aparece Carátula para reloj?",
+        "¿Cómo sé si el reloj recibió datos del teléfono?"
+      ],
+      "aliases": [
+        "Wear OS",
+        "watch face",
+        "esfera",
+        "reloj inteligente",
+        "sincronización"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Nodo Wear OS conocido o conectado; operaciones requieren conexión con el reloj, soporte confirmado y puente instalado. Instalación de la app del reloj puede requerir Play.",
+        "limitations": "Wear OS 6 o superior para instalar la carátula por esta vía. Un reloj Bluetooth sencillo no basta. Un reloj conocido desconectado puede mostrar datos anteriores sin permitir cambios."
+      },
+      "navigation": {
+        "existing": "Subpágina de Sobre condicionada por presencia. Selección de nodo y operaciones son locales.",
+        "pending": "Pendiente adaptar apertura directa con elegibilidad. No seleccionar reloj ni instalar desde el asistente.",
+        "common_action_ids": [
+          "about.watch_faces",
+          "about.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "wear"
+      ]
+    },
+    {
+      "id": "about.watch_faces.lunar",
+      "section": "sobre",
+      "name": "Carátula lunar",
+      "name_kind": "fixed",
+      "purpose": "Mostrar la Luna en un reloj compatible.",
+      "information": "Imagen lunar, iluminación y datos disponibles de fase/horarios que llegan del teléfono según el diseño.",
+      "access_path": "Sobre › Carátula para reloj › Carátula lunar",
+      "steps": [
+        "Elegí Instalar o Seleccionar y confirmá si se ofrece. Para usarla, tocá Activar carátula o Continuar en el reloj cuando aparezca.",
+        "Si ya se usó o no se concedió el permiso, mantené pulsada la carátula en el reloj y elegí Aquellas Lunas."
+      ],
+      "controls": [
+        "Carátula lunar",
+        "Activar carátula",
+        "Continuar en el reloj"
+      ],
+      "example_questions": [
+        "¿Cómo pongo la Luna en mi reloj?",
+        "¿Por qué está instalada pero no activa?"
+      ],
+      "aliases": [
+        "esfera lunar",
+        "watchface lunar",
+        "Luna en Wear"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Reloj compatible, puente actualizado, conexión y datos lunares del teléfono. Activación remota requiere permiso del reloj.",
+        "limitations": "Instalar un diseño puede reemplazar el diseño propio en el mismo espacio. Los datos pueden quedar pendientes o vencer sin nueva sincronización."
+      },
+      "navigation": {
+        "existing": "Sobre › Carátula para reloj o app Aquellas Lunas en Wear. Activación es gesto local.",
+        "pending": "Ofrecer acceso a gestión si es elegible; no instalar ni activar por la persona.",
+        "common_action_ids": [
+          "about.watch_faces"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "wear"
+      ]
+    },
+    {
+      "id": "about.watch_faces.daynight",
+      "section": "sobre",
+      "name": "Carátula día/noche",
+      "name_kind": "fixed",
+      "purpose": "Ver la hora y el ciclo de luz y Luna en Wear OS.",
+      "information": "Anillo de luz/oscuridad y datos astronómicos disponibles para el lugar del teléfono, con modo ambiente del diseño.",
+      "access_path": "Sobre › Carátula para reloj › Carátula día/noche",
+      "steps": [
+        "Elegí el diseño y seguí Instalar, Actualizar o Seleccionar. Confirmá el reemplazo si se indica.",
+        "Activá con el flujo ofrecido o elegí Aquellas Lunas desde el selector de carátulas del reloj."
+      ],
+      "controls": [
+        "Carátula día/noche",
+        "Instalar",
+        "Actualizar",
+        "Seleccionar"
+      ],
+      "example_questions": [
+        "¿Cómo pongo el anillo de día y noche en mi reloj?",
+        "¿Por qué me pide actualizar la app del reloj?"
+      ],
+      "aliases": [
+        "esfera solar",
+        "reloj día noche",
+        "carátula con anillo"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Reloj con soporte y versión del puente que incluya el diseño, conexión y datos sincronizados.",
+        "limitations": "La actualización automática al renovar el puente sólo se aplica al mismo diseño propio instalado si hay revisión compatible superior. No garantiza activación, descarga de Play ni datos nuevos."
+      },
+      "navigation": {
+        "existing": "Subselección de gestión Wear en Sobre, sin acción remota propia.",
+        "pending": "Guiar hacia la fila del diseño. Instalación y selección requieren confirmación local.",
+        "common_action_ids": [
+          "about.watch_faces"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "wear"
+      ]
+    },
+    {
+      "id": "about.watch_faces.guide",
+      "section": "sobre",
+      "name": "Guía de la carátula",
+      "name_kind": "fixed",
+      "purpose": "Leer la guía visual de los diseños desde el teléfono.",
+      "information": "Infografía incluida a pantalla completa con ayuda de lectura.",
+      "access_path": "Sobre › Carátula para reloj › Guía de la carátula",
+      "steps": [
+        "Tocá Guía de la carátula. Pellizcá y arrastrá, o usá Ampliar, Alejar y Ajustar. Tocá Volver para regresar."
+      ],
+      "controls": [
+        "Guía de la carátula",
+        "Ampliar",
+        "Alejar",
+        "Ajustar",
+        "Volver"
+      ],
+      "example_questions": [
+        "¿Cómo se interpreta la carátula?",
+        "¿Dónde está la guía rápida del reloj?"
+      ],
+      "aliases": [
+        "manual de Wear",
+        "infografía",
+        "guía rápida de la carátula"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Imagen local; entrada condicionada por la disponibilidad del panel Wear y el estado que muestra los diseños.",
+        "limitations": "La guía sólo explica los diseños; abrirla no cambia el reloj."
+      },
+      "navigation": {
+        "existing": "Subvista local del panel Wear en Sobre.",
+        "pending": "Abrir gestión elegible, sin prometer apertura directa de la guía.",
+        "common_action_ids": [
+          "about.watch_faces"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "wear"
+      ]
+    },
+    {
+      "id": "about.watch_faces.companion",
+      "section": "sobre",
+      "name": "Datos lunares",
+      "name_kind": "fixed",
+      "purpose": "Ver en el reloj si recibió datos y gestionar el estado local de la carátula.",
+      "information": "Iluminación, próxima fase, última recepción y estado de instalación o activación.",
+      "access_path": "Launcher del reloj Wear OS › Aquellas Lunas",
+      "steps": [
+        "Abrí Aquellas Lunas en el reloj. Revisá Datos lunares y usá Actualizar estado para releer el estado. Si se muestra Activar carátula, seguí el flujo del reloj."
+      ],
+      "controls": [
+        "Datos lunares",
+        "Actualizar estado",
+        "Instalar carátula",
+        "Actualizar carátula",
+        "Activar carátula",
+        "Cerrar"
+      ],
+      "example_questions": [
+        "¿Dónde compruebo en el reloj cuándo recibió datos?",
+        "¿Actualizar estado vuelve a calcular el cielo?"
+      ],
+      "aliases": [
+        "app del reloj",
+        "datos recibidos",
+        "estado de sincronización",
+        "complicaciones"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "App del reloj instalada. Los datos vigentes requieren recepción desde el teléfono. Las carátulas pueden usar proveedores de datos instalados en el reloj.",
+        "limitations": "Actualizar estado consulta el estado local. La última recepción no prueba que la carátula esté activa ni que siga vigente. Las posibilidades de elegir proveedores dependen de la carátula del reloj."
+      },
+      "navigation": {
+        "existing": "Actividad del reloj desde su launcher. Sobre muestra información del reloj elegido en el teléfono.",
+        "pending": "Explicar el flujo en ambos dispositivos; no enviar comandos al reloj.",
+        "common_action_ids": [
+          "about.watch_faces"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "wear"
+      ]
+    },
+    {
+      "id": "about.watch_faces.complications",
+      "section": "sobre",
+      "name": "Aquellas Lunas · Luna",
+      "name_kind": "fixed",
+      "purpose": "Usar datos de Aquellas Lunas como elementos de una carátula compatible en Wear OS.",
+      "information": "El reloj puede ofrecer elementos como Luna, Orientación, Salida del Sol, Puesta del Sol, Salida de la Luna, Puesta de la Luna, Próxima fase, Evento lunar y Día y noche. La lista depende del espacio y tipo que acepte la carátula.",
+      "access_path": "Editor de una carátula compatible en Wear OS › selector de elementos disponibles",
+      "steps": [
+        "Si la carátula permite editar un espacio compatible, buscá los datos cuyo nombre comienza por Aquellas Lunas. Elegí el elemento ofrecido y verificá que haya datos recibidos del teléfono."
+      ],
+      "controls": [
+        "Aquellas Lunas · Luna",
+        "Aquellas Lunas · Orientación",
+        "Aquellas Lunas · Próxima fase",
+        "Aquellas Lunas · Día y noche"
+      ],
+      "example_questions": [
+        "¿Puedo poner sólo la Luna en una esfera compatible?",
+        "¿Por qué no aparece un dato en ese espacio?"
+      ],
+      "aliases": [
+        "complicación",
+        "elemento de carátula",
+        "recuadro de datos"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Componente Wear instalado, datos sincronizados y carátula que acepte el tipo de elemento.",
+        "limitations": "Los nombres están declarados por el puente; el selector y sus compatibilidades dependen del reloj. No se acredita compatibilidad con todas las esferas ni edición en todos los modelos."
+      },
+      "navigation": {
+        "existing": "Selector del sistema del reloj. No hay ruta propia desde el móvil para elegir el espacio.",
+        "pending": "Explicar condición y consultar la gestión; no prometer que un espacio concreto es compatible.",
+        "common_action_ids": [
+          "about.watch_faces"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "wear"
+      ]
+    },
+    {
+      "id": "help.widgets.moon",
+      "section": "widgets",
+      "name": "Luna actual",
+      "name_kind": "fixed",
+      "purpose": "Mirar la Luna desde la pantalla de inicio del teléfono.",
+      "information": "Imagen lunar, fase e iluminación actualizadas de forma periódica.",
+      "access_path": "Pantalla de inicio de Android › Widgets › Aquellas Lunas › Luna actual",
+      "steps": [
+        "Abrí el selector de widgets del launcher y agregá Luna actual. Tocá el widget para abrir la app."
+      ],
+      "controls": [
+        "Luna actual"
+      ],
+      "example_questions": [
+        "¿Cómo pongo la Luna en el escritorio del celular?",
+        "¿Se actualiza en tiempo real?"
+      ],
+      "aliases": [
+        "widget lunar",
+        "escritorio",
+        "pantalla de inicio",
+        "mini Luna"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Lugar guardado y launcher compatible con widgets. El cálculo usa datos locales.",
+        "limitations": "El fondo es oscuro. Entre actualizaciones se conserva la imagen calculada; periodo y tamaño dependen del sistema y no es un fondo de pantalla."
+      },
+      "navigation": {
+        "existing": "Abre la actividad principal de la app. El agregado se hace en el launcher.",
+        "pending": "Explicar cómo añadirlo; la ayuda no instala ni fija widgets.",
+        "common_action_ids": [
+          "help.widgets.moon"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "widgetMoon"
+      ]
+    },
+    {
+      "id": "help.widgets.monthly_moon",
+      "section": "widgets",
+      "name": "Calendario lunar mensual",
+      "name_kind": "fixed",
+      "purpose": "Consultar las fases y eventos de un mes desde el launcher.",
+      "information": "Miniaturas diarias y marcas de acontecimientos según datos y elegibilidad local.",
+      "access_path": "Pantalla de inicio de Android › Widgets › Aquellas Lunas › Calendario lunar mensual",
+      "steps": [
+        "Agregá el widget. Usá las flechas para cambiar mes o tocá el encabezado para seleccionar mes y año.",
+        "Tocá un día o un evento para abrir Eventos lunares en esa fecha."
+      ],
+      "controls": [
+        "Calendario lunar mensual"
+      ],
+      "example_questions": [
+        "¿Cómo cambio el mes del widget?",
+        "¿Por qué tocar un día me lleva a Eventos lunares?"
+      ],
+      "aliases": [
+        "almanaque mensual",
+        "widget del mes",
+        "miniaturas lunares"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Lugar guardado, launcher compatible y datos de fases/acontecimientos. Algunas consultas históricas pueden requerir conexión.",
+        "limitations": "Las flechas sustituyen el gesto lateral; Android maneja el tamaño real. Los símbolos dependen de la cobertura y visibilidad aplicable."
+      },
+      "navigation": {
+        "existing": "EVENTS:lunar con fecha; puede aportar ID de evento, instante y token.",
+        "pending": "Guiar al launcher o reusar el destino nativo de Eventos lunares; no ejecutar el gesto por el usuario.",
+        "common_action_ids": [
+          "help.widgets.monthly_moon",
+          "lunar_events.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "widgetMonth"
+      ]
+    },
+    {
+      "id": "help.widgets.solar_lunar",
+      "section": "widgets",
+      "name": "Calendario solar y lunar",
+      "name_kind": "fixed",
+      "purpose": "Ver de un vistazo 30 días de luz y presencia lunar en el launcher.",
+      "information": "Lista desplazable de fechas, miniaturas de Luna, luz/noche y barras de visibilidad lunar.",
+      "access_path": "Pantalla de inicio de Android › Widgets › Aquellas Lunas › Calendario solar y lunar",
+      "steps": [
+        "Agregá el widget y desplazate verticalmente para ver más filas. Compará las barras y los horarios de salida o puesta."
+      ],
+      "controls": [
+        "Calendario solar y lunar",
+        "Fecha / Luna"
+      ],
+      "example_questions": [
+        "¿Cómo veo los próximos 30 días sin abrir la app?",
+        "¿Por qué tocar una fila no abre El cielo hoy?"
+      ],
+      "aliases": [
+        "widget de 30 días",
+        "calendario con barras",
+        "horarios de luz"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Lugar confirmado y launcher que soporte el widget; cálculo local.",
+        "limitations": "La ventana empieza en hoy para el lugar guardado. No tiene selector de fecha ni apertura por fila en el launcher. El Calendario de la app sí permite Ver día."
+      },
+      "navigation": {
+        "existing": "Sin destino contextual desde las filas del widget.",
+        "pending": "Explicar la diferencia de interacción o dirigir al Calendario de la app.",
+        "common_action_ids": [
+          "help.widgets.solar_lunar",
+          "calendar.open"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "widgetCal"
+      ]
+    },
+    {
+      "id": "help.widgets.day_night",
+      "section": "widgets",
+      "name": "Día/noche y Luna",
+      "name_kind": "fixed",
+      "purpose": "Consultar el ciclo diario y la Luna en un reloj visual del launcher.",
+      "information": "Anillo de día/noche, progreso horario, Luna y cruces de referencia según el diseño.",
+      "access_path": "Pantalla de inicio de Android › Widgets › Aquellas Lunas › Día/noche y Luna",
+      "steps": [
+        "Agregá el widget y, si el launcher lo permite, ajustá el espacio para leer el anillo. Tocá para abrir la app."
+      ],
+      "controls": [
+        "Día/noche y Luna"
+      ],
+      "example_questions": [
+        "¿Cómo pongo el reloj solar y lunar en mi pantalla?",
+        "¿Por qué el indicador no cambia cada minuto?"
+      ],
+      "aliases": [
+        "anillo solar",
+        "reloj día noche",
+        "widget circular",
+        "reloj lunar"
+      ],
+      "availability": {
+        "minimum_level": null,
+        "default_hidden": false,
+        "policy_keys": [],
+        "requirements": "Lugar guardado y launcher con widgets; cálculo local.",
+        "limitations": "Se actualiza periódicamente y su tamaño depende del launcher. Es independiente de la carátula del reloj Wear OS."
+      },
+      "navigation": {
+        "existing": "Abre la actividad principal de la app.",
+        "pending": "Ayuda para el launcher, sin instalación automática.",
+        "common_action_ids": [
+          "help.widgets.day_night"
+        ]
+      },
+      "assistant": {
+        "operation_candidates": []
+      },
+      "evidence": [
+        "widgetDay"
+      ]
+    }
+  ]
+}

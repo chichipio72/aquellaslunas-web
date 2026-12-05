@@ -1347,6 +1347,13 @@ límites: `docs/eclipse-lunar-visibilidad-3d.md`.
 
 ## Asistente astronómico experimental
 
+El catálogo funcional Android se consume directamente desde
+`docs/asistente-astronomico/catalogo-funcional-android.json`; Android es su
+propietario. No editar sus fichas desde web ni mantener otra versión de ayuda.
+Recuperar sólo fichas pertinentes con sus niveles y restricciones. Sus acciones
+y operaciones candidatas no habilitan navegación ni herramientas. Incorporación
+y revisiones: `docs/asistente-astronomico/incorporacion-catalogo-android.md`.
+
 El contrato común propuesto vive en `docs/asistente-astronomico/`. Sus catálogos
 no acreditan equivalencia numérica Kotlin/PHP ni habilitación de operaciones:
 los adaptadores, perfiles y versiones de compilación deben validarse antes de

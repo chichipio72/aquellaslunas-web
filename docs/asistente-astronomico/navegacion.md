@@ -1,6 +1,9 @@
 # Funcionalidades y acciones Android AL
 
-Parte del [contrato 0.2.0](README.md). Conciliación con la auditoría Android del
+La [revisión 0.3](cambios-0.3.md) y el [catálogo funcional propiedad de Android](catalogo-funcional-android.md)
+complementan este anexo; no habilitan registros ni operaciones nuevas.
+
+Parte del [contrato 0.3.0](README.md). Conciliación con la auditoría Android del
 29/11 y la revisión del 05/12/2026. La ruta interna actual es evidencia de implementación; el `action_id`
 es **propuesta versionada** (`action_version:1`), no un deep link ya publicado.
 La auditoría no identifica la primera APK compatible con el futuro registro:

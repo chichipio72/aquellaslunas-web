@@ -20,6 +20,7 @@ def request(session=None,data=None):
     try: response=opener.open(r,timeout=20)
     except urllib.error.HTTPError as error: response=error
     return response.status,response.headers,html.unescape(response.read().decode())
+initial_budget=json.loads(php('require "/var/www/html/includes/assistant/prototype.php";echo assistantJson((new AssistantLedger("/var/www/html/storage/assistant-prototype"))->summary());'))
 session=php('require "/var/www/html/includes/store-admin-auth.php";startStoreAdminSession();$_SESSION[STORE_ADMIN_SESSION_KEY]=true;storeAdminCsrfToken();echo session_id();session_write_close();').strip()
 try:
     assert request()[0]==303
@@ -27,7 +28,7 @@ try:
     status,headers,body=request(session)
     assert status==200 and 'no-store' in headers['Cache-Control'] and 'frame-ancestors' in headers['Content-Security-Policy']
     assert re.search(r'value="generate"\s+disabled',body)
-    assert '"calls": 0' in body and 'ledger_unavailable' not in body
+    assert '"calls": '+str(initial_budget['calls']) in body and 'ledger_unavailable' not in body
     csrf=re.search(r'name="csrf_token" value="([a-f0-9]+)"',body)[1]
     values={'csrf_token':csrf,'question':'¿Qué fase tiene la Luna?','reference_instant':'2026-12-05T18:00:00Z',
             'latitude':'-34.6','longitude':'-58.4','elevation_meters':'20','timezone':'America/Argentina/Buenos_Aires','model':'gpt-6-luna'}
@@ -42,9 +43,10 @@ try:
     raw=opener.open(urllib.request.Request(URL,data=urllib.parse.urlencode(values|{'action':'synthetic','interpretation_json':json.dumps(intent)}).encode(),headers={'Cookie':'aquellas_lunas_admin='+session}),timeout=20).read().decode()
     assert '&lt;script&gt;' in raw and '<script>window.__injected' not in raw
     status,_,body=request(session,values|{'action':'generate','request_id':'a'*32,'enabled':'1','generation_enabled':'1'})
-    assert status==503 and 'generation_disabled' in body
+    assert status==503 and 'La generación del asistente está deshabilitada.' in body
     intent['action_ids']=['admin.delete'];assert request(session,values|{'action':'synthetic','interpretation_json':json.dumps(intent)})[0]==422
     assert php('register_shutdown_function(static function(){echo http_response_code();});putenv("APP_ENV=production");require "/var/www/html/local-tools/asistente-astronomico/index.php";')=='404'
-    print('PASS: private HTTP/auth/CSRF/production/no-store/schema-preview/XSS/generation-gate checks and usable zero-call ledger; no paid calls, editorial read-only.')
+    assert json.loads(php('require "/var/www/html/includes/assistant/prototype.php";echo assistantJson((new AssistantLedger("/var/www/html/storage/assistant-prototype"))->summary());'))==initial_budget
+    print('PASS: private HTTP/auth/CSRF/production/no-store/schema-preview/XSS/generation-gate checks and preserved historical ledger; no paid calls, editorial read-only.')
 finally:
     php('session_name("aquellas_lunas_admin");session_id('+json.dumps(session)+');session_start();$_SESSION=[];session_destroy();')

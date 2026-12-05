@@ -1,6 +1,9 @@
 # Catálogo unificado de operaciones
 
-Parte del [contrato 0.2.0](README.md). IDs propuestos con `operation_version:1`.
+La [revisión 0.3](cambios-0.3.md) y el [catálogo funcional propiedad de Android](catalogo-funcional-android.md)
+complementan este anexo; no habilitan registros ni operaciones nuevas.
+
+Parte del [contrato 0.3.0](README.md). IDs propuestos con `operation_version:1`.
 El inventario registra capacidades existentes; **no las habilita**. Las claves
 de la auditoría Android se conservan para poder trasladar esta conciliación.
 Cada fila es una operación semántica o una superficie identificada explícitamente

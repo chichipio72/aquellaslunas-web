@@ -1,6 +1,9 @@
 # Ejemplos JSON del protocolo 1
 
-Parte del [contrato 0.2.0](README.md). Son **fixtures sintéticas**: horas, fases,
+La [revisión 0.3](cambios-0.3.md) y el [catálogo funcional propiedad de Android](catalogo-funcional-android.md)
+complementan este anexo; no habilitan registros ni operaciones nuevas.
+
+Parte del [contrato 0.3.0](README.md). Son **fixtures sintéticas**: horas, fases,
 compilación 1000, revisiones, perfiles y artículo 900001 no acreditan cálculos,
 publicaciones ni una APK real. Los tokens son marcadores sin valor. No se pueden
 enviar a un servicio existente. Las rutas propuestas todavía no existen.
@@ -10,6 +13,11 @@ vinculado por `context_id`; no es necesario duplicarlos dentro de `arguments`.
 Un argumento explícito incompatible con ese contexto se rechaza. Las tareas
 sólo pueden leer resultados de dependencias declaradas, con campos registrados.
 Ninguna cadena es una expresión evaluable.
+
+Estos ejemplos ilustran el transporte móvil propuesto, todavía sin implementar.
+No son el JSON del intérprete privado v2. Para selección de cantidades y motivos
+actuales ver [0.3](cambios-0.3.md) y el [schema v2](schemas/prototype-intent-v2.json);
+su integración en los DTO móviles está pendiente.
 
 ## 1. Solicitud independiente
 
