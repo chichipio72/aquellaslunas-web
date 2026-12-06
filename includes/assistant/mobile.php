@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/prototype.php';
+require_once __DIR__ . '/occurrences.php';
 
 const ASSISTANT_MOBILE_REGISTRY = 'android-debug.1';
 const ASSISTANT_MOBILE_VERSION_CODE = 27;
@@ -72,7 +73,31 @@ function assistantMobileRequest(array $input): array
         'context'=>assistantContext($input['context']), 'client'=>$client];
 }
 
-function assistantMobileResponse(array $request, array $catalog, array $generated, array $summary): array
+function assistantMobileRun(array $request,array $mobile,array $prompt,?AssistantOpenAI $provider=null,
+    ?AssistantLedger $ledger=null,?array $catalog=null): array
+{
+    $budget=$mobile['budget_micro_usd']??ASSISTANT_BUDGET_MICRO_USD;
+    if (($mobile['enabled']??false)!==true || ($mobile['generation_enabled']??false)!==true
+        || !is_int($mobile['access_expires_at']??null) || time()>=$mobile['access_expires_at'] || !is_int($budget)) {
+        throw new RuntimeException('generation_disabled');
+    }
+    $ledger ??= new AssistantLedger(ASSISTANT_MOBILE_LEDGER,$budget,ASSISTANT_MOBILE_PRIOR_NANO_USD);
+    $config=assistantPrivateConfig();
+    $model=assistantConfiguredModel($mobile['model']??$config['model']);
+    $prices=$mobile['approved_prices']??$config['approved_prices'];
+    if (($provider===null && $config['openai_api_key']==='') || !is_array($prices)) throw new RuntimeException('generation_disabled');
+    $provider ??= new AssistantOpenAI($config['openai_api_key']);
+    if ($catalog===null) {
+        try { $catalog=assistantEditorialSnapshot(); }
+        catch (Throwable) { $catalog=['articles'=>[],'topics'=>[],'revision'=>'unavailable']; }
+    }
+    $generated=assistantGenerate(['enabled'=>true,'generation_enabled'=>true,'approved_prices'=>$prices],
+        $provider,$ledger,$request['request_id'],$request['question'],$request['context'],$model,
+        assistantArticleCandidates($catalog,$request['question']),$request['client'],$request['history'],$request['body_hash']??null,$prompt);
+    return assistantMobileResponse($request,$catalog,$generated,$ledger->summary());
+}
+
+function assistantMobileResponse(array $request, array $catalog, array $generated, array $summary, ?Closure $owner=null): array
 {
     ['question'=>$question,'context'=>$context,'client'=>$client] = $request;
     $id = $request['request_id'];
@@ -91,17 +116,22 @@ function assistantMobileResponse(array $request, array $catalog, array $generate
         'provider_ms'=>isset($generated['duration_ms']) ? (int) round($generated['duration_ms']) : null,
         'retrieved_feature_ids'=>$retrieved, 'requested_operations'=>array_values(array_unique($requested)),
         'editorial_available'=>$catalog['revision'] !== 'unavailable'];
+    $diagnostics['prompt_version']=$receipt['prompt_version']??null;
     $base = ['schema_version'=>1, 'request_id'=>$id, 'diagnostics'=>$diagnostics];
     if ($generated['status'] === 'replayed_receipt') {
         return $base + ['error'=>'replayed_receipt', 'status'=>'error'];
     }
 
     if ($raw === null) return $base + ['error'=>$generated['status'], 'status'=>'error'];
-    try { $composed = assistantCompose($raw, $question, $context, $catalog, androidClient: $client); }
+    try { $composed = assistantCompose($raw, $question, $context, $catalog, androidClient: $client, occurrences:true); }
     catch (Throwable) { return $base + ['error'=>'presentation_failed', 'status'=>'error']; }
-    $tasks = [];
+    $tasks = []; $occurrence=null;
     foreach ($composed['plan']['local_tasks'] ?? [] as $task) {
         $arguments = $task['arguments'];
+        if (in_array($arguments['time_basis'],ASSISTANT_OCCURRENCE_BASES,true)) {
+            $occurrence=assistantOccurrence($arguments,$context,$owner);
+            continue;
+        }
         $tasks[] = ['task_id'=>$task['task_id'], 'operation_id'=>$task['operation_id'],
             'operation_version'=>$task['operation_version'], 'fallback_allowed'=>false, 'time_basis'=>$arguments['time_basis'],
             'requested_fields'=>$arguments['requested_fields'], 'instant'=>$arguments['instant'], 'date'=>$arguments['date']];
@@ -114,11 +144,12 @@ function assistantMobileResponse(array $request, array $catalog, array $generate
         if ($featureId === 'settings.location') $ids[] = 'settings.open';
         elseif (in_array($featureId, assistantMobileActions(), true)) $ids[] = $featureId;
     }
-    if ($tasks) $ids[] = 'sky.day.open';
+    if ($tasks || isset($occurrence['date'])) $ids[] = 'sky.day.open';
     $actions = [];
     foreach (array_slice(array_values(array_intersect(array_unique($ids), $client['actions'], assistantMobileActions())), 0, 4) as $action) {
         $parameters = [];
         if ($action === 'sky.day.open') {
+            if (isset($occurrence['date'])) $parameters['date']=$occurrence['date'];
             foreach ($tasks as $task) if ($task['date'] !== null) { $parameters['date'] = $task['date']; break; }
         }
         $actions[] = ['action_id'=>$action, 'action_version'=>1, 'parameters'=>(object) $parameters];
@@ -126,7 +157,7 @@ function assistantMobileResponse(array $request, array $catalog, array $generate
     $articles = array_map(static fn(array $article): array => array_intersect_key($article, array_flip([
         'article_id', 'title', 'catalog_revision', 'selection_source',
     ])), $composed['references']['articles']);
-    $text = $composed['final_text'];
+    $text = $occurrence['text']??$composed['final_text'];
     if (!$tasks && (!is_string($text) || trim($text) === '')) $text = 'Reformulá la consulta con el dato que querés conocer.';
     return $base + ['status'=>$tasks ? 'plan' : $composed['status'], 'text'=>$text, 'tasks'=>$tasks, 'actions'=>$actions,
         'articles'=>$articles, 'options'=>$composed['interpretation']['clarification']['options'] ?? []];

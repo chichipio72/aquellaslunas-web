@@ -70,14 +70,14 @@ final class AssistantLedger
         return $known;
     }
 
-    public function reserve(string $id, string $hash, string $model, int $reservation,?int $exactReservationNano=null): array
+    public function reserve(string $id, string $hash, string $model, int $reservation,?int $exactReservationNano=null,?int $promptVersion=null): array
     {
         if (!preg_match('/\A[0-9a-f]{32}\z/', $id) || !preg_match('/\A[0-9a-f]{64}\z/', $hash) || $reservation < 1 || ($exactReservationNano!==null&&($exactReservationNano<1||$exactReservationNano>$reservation*1000))) {
             throw new InvalidArgumentException('invalid_request_identity');
         }
         $budgetNano = $this->budgetMicro * 1000;
         $priorNano = $this->priorNano;
-        return $this->transaction(static function (&$state) use ($id, $hash, $model, $reservation,$exactReservationNano,$budgetNano,$priorNano): array {
+        return $this->transaction(static function (&$state) use ($id, $hash, $model, $reservation,$exactReservationNano,$budgetNano,$priorNano,$promptVersion): array {
             if (isset($state['requests'][$id])) {
                 if (!hash_equals($state['requests'][$id]['hash'], $hash)) throw new InvalidArgumentException('idempotency_conflict');
                 return ['dispatch' => false, 'receipt' => $state['requests'][$id]];
@@ -91,6 +91,7 @@ final class AssistantLedger
             if ($active) throw new RuntimeException('request_already_in_progress');
             $state['requests'][$id] = ['hash' => $hash, 'model' => $model, 'state' => 'dispatching',
                 'reserved_micro_usd' => $reservation,'reserved_nano_usd'=>$exactReservationNano??$reservation*1000, 'created_at' => gmdate('c')];
+            if ($promptVersion!==null) $state['requests'][$id]['prompt_version']=$promptVersion;
             return ['dispatch' => true, 'receipt' => $state['requests'][$id]];
         });
     }

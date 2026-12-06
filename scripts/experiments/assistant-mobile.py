@@ -25,11 +25,20 @@ from hosting_transport import Account
 ROOT = Path(__file__).resolve().parents[2]
 ENDPOINT = "android/assistant-experiment/v1/query.php"
 CATALOG = "content-data/assistant-android-catalog.json"
+ADMIN = "admin/asistente-astronomico/index.php"
+PILOT_BASE = "83d4deb"
 FILES = tuple(f"includes/assistant/{name}" for name in (
     "accounting.php", "config.php", "contracts.php", "daily.php", "editorial.php",
     "instructions-v2.txt", "knowledge.php", "ledger.php", "mobile.php",
     "model-prices.json", "openai.php", "presentation.php", "prototype.php", "providers.php",
+    "prompts.php", "occurrences.php",
 )) + (CATALOG, "android/assistant-experiment/v1/.htaccess", ENDPOINT)
+UPGRADE_FILES = (
+    "includes/assistant/prompts.php", "includes/assistant/occurrences.php",
+    "includes/assistant/contracts.php", "includes/assistant/daily.php", "includes/assistant/ledger.php",
+    "includes/assistant/presentation.php", "includes/assistant/prototype.php", "includes/assistant/providers.php",
+    "includes/assistant/mobile.php", ENDPOINT, ADMIN, "includes/store-admin-navigation.php", "admin/index.php",
+)
 
 MANAGE = r"""
 require_once __DIR__.'/includes/assistant/mobile.php';
@@ -44,7 +53,22 @@ if ($mode==='status') {
         'web_generation_enabled'=>$primary['generation_enabled'],'ledger'=>$ledger->summary()]);
     return;
 }
-if ($mode==='disable') {
+$resume=null;
+if ($mode==='pause_upgrade') {
+    $next=$old;
+    $resume=['enabled'=>($old['enabled']??false)===true,'generation_enabled'=>($old['generation_enabled']??false)===true];
+    $next['enabled']=false;
+    $next['generation_enabled']=false;
+    $resume['guard']=hash('sha256',assistantJson($next));
+} elseif ($mode==='resume_upgrade') {
+    if (!is_string($input['guard']??null) || !hash_equals(hash('sha256',assistantJson($old)),$input['guard'])
+        || !is_bool($input['enabled']??null) || !is_bool($input['generation_enabled']??null)) {
+        throw new RuntimeException('Mobile configuration changed during upgrade');
+    }
+    $next=$old;
+    $next['enabled']=$input['enabled'];
+    $next['generation_enabled']=$input['generation_enabled'];
+} elseif ($mode==='disable') {
     $next=$old;
     $next['enabled']=false;
     $next['generation_enabled']=false;
@@ -83,7 +107,7 @@ try {
         throw new RuntimeException('Config unavailable');
     }
 } finally { if (is_file($tmp)) unlink($tmp); }
-echo assistantJson(['enabled'=>$next['enabled'],'expires_at'=>$next['access_expires_at']??null]);
+echo assistantJson($resume??['enabled'=>$next['enabled'],'expires_at'=>$next['access_expires_at']??null]);
 """
 
 def source(revision, path):
@@ -128,26 +152,53 @@ def verify_anonymous(account):
         if status not in expected:
             raise RuntimeError(f"Unexpected anonymous HTTP status for {path}: {status}")
 
-def deploy(account, revision):
+def verify_admin_anonymous(account):
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            return None
+    try:
+        urllib.request.build_opener(NoRedirect).open(f"{account.url}/{ADMIN}", timeout=12)
+    except urllib.error.HTTPError as exc:
+        if exc.code in (302, 303) and re.search(r"(?:^|/)login\.php(?:[?#]|$)", exc.headers.get("Location", "")):
+            return
+        raise RuntimeError("Unexpected anonymous administration response") from exc
+    raise RuntimeError("Administration did not require login")
+
+def deploy(account, revision, *, upgrade=False):
     if not re.fullmatch(r"[a-f0-9]{7,40}", revision):
         raise ValueError("Expected a Git commit")
-    contents = {path: source(revision, path) for path in FILES}
+    paths = UPGRADE_FILES if upgrade else FILES + tuple(path for path in UPGRADE_FILES if path.startswith("admin/") or path == "includes/store-admin-navigation.php")
+    contents = {path: source(revision, path) for path in paths}
     ftp = account.connect()
     restored = []
+    resume = None
     try:
         htaccess = (get(ftp, ".htaccess") or b"").decode()
         if any(f"RewriteRule ^{name}(?:/|$) - [F,L,NC]" not in htaccess for name in ("includes", "content-data")):
             raise RuntimeError("Hosting protection is missing")
-        for folder in ("includes/assistant", "android/assistant-experiment", "android/assistant-experiment/v1"):
+        for folder in ("includes/assistant", "android/assistant-experiment", "android/assistant-experiment/v1", "admin/asistente-astronomico"):
             try:
                 ftp.mkd(folder)
             except ftplib.error_perm:
                 original = ftp.pwd()
                 ftp.cwd(folder)
                 ftp.cwd(original)
-        before = {path: get(ftp, path) for path in FILES}
-        if before[ENDPOINT] is not None and account.execute_php(MANAGE, {"mode":"status"})["enabled"]:
-            raise RuntimeError("Disable experimental access before updating")
+        before = {path: get(ftp, path) for path in paths}
+        if upgrade:
+            for path, after in contents.items():
+                check = subprocess.run(["git", "show", f"{PILOT_BASE}:{path}"], cwd=ROOT, capture_output=True)
+                baseline = check.stdout if check.returncode == 0 else None
+                if before[path] != baseline and before[path] != after:
+                    raise RuntimeError(f"Protected remote change in {path}; merge before uploading")
+        status = account.execute_php(MANAGE, {"mode":"status"}) if before[ENDPOINT] is not None else {}
+        if status.get("enabled") or status.get("generation_enabled"):
+            if not upgrade:
+                raise RuntimeError("Disable experimental access before updating")
+            if status["ledger"]["inflight_calls"]:
+                raise RuntimeError("A pilot request is still running")
+            resume = account.execute_php(MANAGE, {"mode":"pause_upgrade"})
+            if account.execute_php(MANAGE, {"mode":"status"})["ledger"]["inflight_calls"]:
+                raise RuntimeError("A pilot request started before the pause")
         backups = ROOT / "storage" / "assistant-mobile-deployments"
         backups.mkdir(mode=0o700, parents=True, exist_ok=True)
         backup = Path(tempfile.mkdtemp(prefix="backup-", dir=backups))
@@ -163,6 +214,10 @@ def deploy(account, revision):
         if any(get(ftp, path) != data for path, data in contents.items()):
             raise RuntimeError("Transfer verification failed")
         verify_anonymous(account)
+        verify_admin_anonymous(account)
+        if resume is not None:
+            account.execute_php(MANAGE, {"mode":"resume_upgrade", **resume})
+            resume = None
         print(json.dumps({"deployed_revision": revision, "files":len(contents), "anonymous":404}))
     except Exception:
         for path in reversed(restored):
@@ -170,6 +225,8 @@ def deploy(account, revision):
                 ftp.delete(path)
             else:
                 put(ftp, path, before[path])
+        if resume is not None:
+            account.execute_php(MANAGE, {"mode":"resume_upgrade", **resume})
         raise
     finally:
         ftp.quit()
@@ -179,6 +236,7 @@ def main():
     commands = parser.add_subparsers(dest="command", required=True)
     deployment = commands.add_parser("deploy")
     deployment.add_argument("revision")
+    commands.add_parser("upgrade").add_argument("revision")
     commands.add_parser("status")
     commands.add_parser("disable")
     enable = commands.add_parser("enable")
@@ -189,8 +247,8 @@ def main():
     enable.add_argument("--approve-reviewed-luna-prices", action="store_true")
     args = parser.parse_args()
     account = Account("al")
-    if args.command == "deploy":
-        deploy(account, args.revision)
+    if args.command in ("deploy","upgrade"):
+        deploy(account, args.revision, upgrade=args.command=="upgrade")
         return
     data = {"mode":args.command}
     if args.command == "enable":

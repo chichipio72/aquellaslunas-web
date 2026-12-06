@@ -18,9 +18,11 @@ function assistantErrorText(string $reason,?string $date=null,?string $zone=null
         'invalid_utc_instant'=>'No pude reconocer la fecha y la hora indicadas. Revisá esos datos.',
         'phase_day_policy_pending'=>'La fase varía durante el día. Para consultar un instante preciso necesitás indicar la hora.',
         'operation_unavailable'=>'Todavía no puedo calcular ese resultado en el asistente.',
+        'temporal_intent_conflict'=>'¿Querés el próximo cruce desde ahora, el último que pasó o el horario de una fecha determinada?',
         'generation_disabled'=>'La generación del asistente está deshabilitada.',
         'experimental_budget_exhausted'=>'Por ahora no hay presupuesto disponible para otra consulta.',
         'request_already_in_progress','uncertain_request_pending'=>'Hay una consulta pendiente de confirmar. Esperá antes de enviar otra.',
+        'replayed_receipt'=>'Esta prueba ya está registrada. El recibo se conserva.',
         'model_refused'=>'No pude responder esa consulta. Podés reformularla dentro de astronomía o el uso de la app.',
         'model_incomplete','invalid_structured_output','interpretation_rejected'=>'No pude interpretar la consulta con suficiente precisión. Probá reformularla.',
         'cancelled'=>'La consulta fue cancelada.',
@@ -34,11 +36,11 @@ function assistantFeatureGuidance(array $ids,bool $again=false): string
     $paths=array_column($refs,'location');
     return ($again?'Podés volver a consultar estos datos en ':'Podés consultarlo en ').implode(' o ',$paths).'.';
 }
-function assistantCompose(array $raw,string $question,array $context,array $catalog,bool $evaluate=false,?Closure $owner=null,array $androidClient=[]): array
+function assistantCompose(array $raw,string $question,array $context,array $catalog,bool $evaluate=false,?Closure $owner=null,array $androidClient=[],bool $occurrences=false): array
 {
     $out=['status'=>'answer','raw_interpretation'=>$raw,'interpretation'=>null,'references'=>['articles'=>[],'actions'=>[],'features'=>[]],
         'article_selection'=>[],'final_text'=>null,'reason_code'=>null,'plan'=>null];
-    try {$intent=assistantValidateIntent($raw,$context,array_column(assistantArticleCandidates($catalog,$question),'id'),array_column(assistantRetrieveFeatures($question,$androidClient),'id'));}
+    try {$intent=assistantValidateIntent($raw,$context,array_column(assistantArticleCandidates($catalog,$question),'id'),array_column(assistantRetrieveFeatures($question,$androidClient),'id'),$occurrences);}
     catch (Throwable $e) {
         $code=in_array($e->getMessage(),['civil_day_skipped','instant_outside_domain','invalid_civil_date','invalid_utc_instant'],true)?$e->getMessage():'interpretation_rejected';
         $date=$raw['tasks'][0]['date']??null;
@@ -51,6 +53,23 @@ function assistantCompose(array $raw,string $question,array $context,array $cata
     }
     // These checks explain data boundaries; they do not classify arbitrary questions or execute new operations.
     $q=assistantSearchNormalize(assistantQuestionSubject($question));
+    // Reject clear contradictions in temporal plans. Only the interpreter assigns the mode.
+    if ($occurrences && $intent['kind']==='calculation'
+        && !preg_match('/\b(hoy|manana|ayer)\b/u',$q)) {
+        $temporalMode=match(true) {
+            (bool)preg_match('/\bcuanto (tiempo )?falta\b/u',$q)=>'time_until',
+            (bool)preg_match('/\b(por ultima vez|ultima (salida|puesta))\b/u',$q)=>'previous',
+            (bool)preg_match('/\b(proxima|siguiente) (salida|puesta)\b/u',$q)=>'next',
+            default=>null,
+        };
+        $crossing=array_values(array_filter($intent['tasks'],static fn($task)=>$task['operation_id']==='sun_moon.daily_events'));
+        if ($temporalMode!==null && $crossing && $crossing[0]['time_basis']!==$temporalMode) {
+            $out['status']='clarification';
+            $out['reason_code']='temporal_intent_conflict';
+            $out['final_text']=assistantErrorText('temporal_intent_conflict');
+            return $out;
+        }
+    }
     if (in_array($intent['kind'],['calculation','clarification'],true) && preg_match('/\b(fase|fases|iluminacion|salida|sale|puesta|pone)\b/u',$q)
         && preg_match_all('/\b(\d{4})\b/u',$q,$years)) {
         foreach ($years[1] as $year) if ((int)$year<1900||(int)$year>2100) {

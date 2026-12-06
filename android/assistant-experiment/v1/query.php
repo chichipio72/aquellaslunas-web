@@ -34,23 +34,8 @@ try {
     if (!is_array($input)) $respond(400, 'invalid_request');
     $request = assistantMobileRequest($input);
     $id = $request['request_id'];
-    $budget = $mobile['budget_micro_usd'] ?? ASSISTANT_BUDGET_MICRO_USD;
-    if (!is_int($budget)) $respond(503, 'generation_disabled');
-    $ledger = new AssistantLedger(ASSISTANT_MOBILE_LEDGER, $budget, ASSISTANT_MOBILE_PRIOR_NANO_USD);
-    $config = assistantPrivateConfig();
-    $model = assistantConfiguredModel($mobile['model'] ?? $config['model']);
-    $prices = $mobile['approved_prices'] ?? $config['approved_prices'];
-    if ($config['openai_api_key'] === '' || !is_array($prices) || ($mobile['generation_enabled'] ?? false) !== true) {
-        $respond(503, 'generation_disabled');
-    }
-    // The flags of the web laboratory and any public feature are independent of this authorized route.
-    $generation = ['enabled'=>true, 'generation_enabled'=>true, 'model'=>$model, 'approved_prices'=>$prices];
-    try { $catalog = assistantEditorialSnapshot(); }
-    catch (Throwable) { $catalog = ['articles'=>[], 'topics'=>[], 'revision'=>'unavailable']; }
-    $generated = assistantGenerate($generation, new AssistantOpenAI($config['openai_api_key']), $ledger, $id,
-        $request['question'], $request['context'], $model, assistantArticleCandidates($catalog, $request['question']),
-        $request['client'], $request['history'], hash('sha256', $bytes));
-    echo assistantJson(assistantMobileResponse($request, $catalog, $generated, $ledger->summary()));
+    $request['body_hash']=hash('sha256',$bytes);
+    echo assistantJson(assistantMobileRun($request,$mobile,assistantMobilePrompts()->version()));
 } catch (InvalidArgumentException | JsonException $exception) {
     $code = $exception->getMessage();
     $respond($code === 'idempotency_conflict' ? 409 : 422, in_array($code,

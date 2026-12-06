@@ -2,11 +2,12 @@
 declare(strict_types=1);
 require_once __DIR__.'/contracts.php';
 /** Validate and translate already-calculated intervals. No altitude sampling, searches or ephemerides. */
-function assistantDailyData(array $d,array $task,array $context,string $model,?string $engine): array
+function assistantDailyData(array $d,array $task,array $context,string $model,?string $engine,bool $precise=false): array
 {
     if (($d['date']??null)!==$task['date']) throw new RuntimeException('invalid_daily_date');
     [$start,$end]=assistantCivilDate($task['date'],$context['observer']['timezone']);
-    $iso=static fn(DateTimeImmutable $at)=>$at->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z');
+    $iso=static fn(DateTimeImmutable $at)=>$at->setTimezone(new DateTimeZone('UTC'))->format(
+        $precise && $at->format('u')!=='000000'?'Y-m-d\TH:i:s.u\Z':'Y-m-d\TH:i:s\Z');
     $parse=static function(mixed $s) use ($start,$end):DateTimeImmutable {
         if (!is_string($s)||!preg_match('/\A\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?(?:Z|[+-]\d\d:\d\d)\z/',$s)) throw new RuntimeException('invalid_crossing');
         $at=new DateTimeImmutable($s);if ($at<$start||$at>$end) throw new RuntimeException('crossing_outside_day');return $at;
@@ -50,7 +51,8 @@ function assistantDailyData(array $d,array $task,array $context,string $model,?s
             }
             foreach (['rise','set'] as $kind) {
                 // The first crossing agrees with the intervals; a clipped boundary is not an event.
-                $all=array_values(array_unique(array_merge($cross[$kind],$derived[$kind])));sort($all,SORT_STRING);
+                $all=array_values(array_unique(array_merge($cross[$kind],$derived[$kind])));
+                usort($all,static fn($a,$b)=>(new DateTimeImmutable($a))<=>(new DateTimeImmutable($b)));
                 if (($b[$kind]===null&&$all)||($b[$kind]!==null&&$all[0]!==$iso($parse($b[$kind])))) throw new RuntimeException('daily_interval_mismatch');
                 $cross[$kind]=$all;
             }

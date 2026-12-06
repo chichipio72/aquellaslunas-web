@@ -31,6 +31,13 @@ como no despachable. No se exponen todas las operaciones internas de AC.
 
 ## Sol, Luna y horizonte
 
+La [interpretación temporal privada v3](prompt-y-tiempo-piloto.md) distingue fecha
+civil, estado instantáneo, próximo o último acontecimiento y tiempo restante.
+El registro móvil actual mantiene las tareas diarias e instantáneas. Los
+cruces relativos se resuelven en hosting mientras Android carezca de una
+capacidad negociada para ellos. El modo identifica la relación con el reloj,
+y el ejecutor valida cobertura y selecciona el instante.
+
 | ID | Parámetros y resultado mínimo normalizado | Android auditado | Hosting existente y conciliación |
 | --- | --- | --- | --- |
 | `sun_moon.position` | `body=sun|moon`, t, O, `refraction=none|standard`. `geocentric`/`topocentric` con AR/Dec, `distance_km`, `angular_diameter_degrees`, alturas geométrica/observada, azimut y referencia de tamaño lunar. | `AstronomyEngine.position`, JVM, dominio base. | AC `position`/`planet` y servicios especializados Meeus. AR genérica AC en grados y distancia AU requieren adaptación. **P/I:** no equiparar diámetro/tamaño geocéntrico con topocéntrico. Validar refracción y marcos de cada salida. |

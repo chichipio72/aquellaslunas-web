@@ -15,11 +15,11 @@ function assistantEditorialSnapshot(): array
 }
 
 /** Direct distributed AC client: bounded, fixed origin, no transition/Python fallback. */
-function assistantOwnerRequest(array $request): array
+function assistantOwnerRequest(array $request,int $timeout=8): array
 {
     require_once dirname(__DIR__) . '/aquellos-cielos.php';
     $config = aquellosCielosEngineConfig();
-    $client = new \AquellosCielos\Client\AstronomyClient('https://aquelloscielos.com.ar', 8, $config['resolve_ip'] ?? null);
+    $client = new \AquellosCielos\Client\AstronomyClient('https://aquelloscielos.com.ar', $timeout, $config['resolve_ip'] ?? null);
     return $client->calculate($request);
 }
 

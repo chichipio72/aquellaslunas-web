@@ -38,6 +38,11 @@ requireStoreAdminAuthentication();
                 <span>Administrá configuración remota, revisiones y avisos temporales para la aplicación.</span>
                 <strong>Gestionar Android</strong>
             </a>
+            <a class="card store-admin-dashboard__card" href="asistente-astronomico/">
+                <span class="store-admin-dashboard__card-label">Asistente astronómico</span>
+                <span>Editá y probá las instrucciones del piloto privado.</span>
+                <strong>Gestionar instrucciones</strong>
+            </a>
             <a class="card store-admin-dashboard__card" href="contenidos/">
                 <span class="store-admin-dashboard__card-label">Contenidos</span>
                 <span>Administrá artículos, trivias y bloques “Sabías que…” directamente en MySQL.</span>

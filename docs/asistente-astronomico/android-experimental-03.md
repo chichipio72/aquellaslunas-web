@@ -1,5 +1,8 @@
 # Integración Android privada · 0.3
 
+La actualización de [instrucciones y referencias temporales](prompt-y-tiempo-piloto.md)
+mantiene este sobre móvil y agrega interpretación temporal v3 en el servidor.
+
 La variante móvil de prueba usa el backend de `77f66e3`, la intención privada v2,
 el catálogo Android 2026-12-05.1 y el ledger existente. La ruta es
 `POST /astro/android/assistant-experiment/v1/query.php` por HTTPS. Queda cerrada
