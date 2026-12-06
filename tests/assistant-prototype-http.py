@@ -59,6 +59,10 @@ try:
     version=re.search(r'name="version" value="([0-9]+)"',body)[1]
     status,_,body=request(session,{'action':'preview','csrf_token':csrf,'version':version,'preview_id':'b'*32,'question':'¿Cuándo sale la Luna?'})
     assert status==503 and 'La generación del asistente está deshabilitada.' in body
+    for endpoint in ('query.php','continue.php'):
+        URL=os.environ.get('BASE_URL','http://127.0.0.1:18080/astro')+'/android/assistant-experiment/v1/'+endpoint
+        status,headers,body=request()
+        assert status==404 and json.loads(body)['error']=='access_denied' and 'no-store' in headers['Cache-Control']
     print('PASS: private HTTP/auth/CSRF/production/no-store/schema-preview/XSS/generation-gate checks, admin preview gate and preserved historical ledger; no paid calls, editorial read-only.')
 finally:
     php('session_name("aquellas_lunas_admin");session_id('+json.dumps(session)+');session_start();$_SESSION=[];session_destroy();')

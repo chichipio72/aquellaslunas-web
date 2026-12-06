@@ -1,5 +1,9 @@
 # Incorporación del catálogo funcional propiedad de Android
 
+La incorporación 2026-12-06.1 y el contrato de capacidades preparado para `.3`
+se documentan en [negociación local y continuación](negociacion-local-android-debug-3.md).
+Se conserva el procedimiento y la propiedad Android descritos aquí.
+
 La fuente consumida directamente por PHP es
 `docs/asistente-astronomico/catalogo-funcional-android.json`; el Markdown homónimo
 es la referencia humana transferida por Android. **No editar ninguno desde web**,

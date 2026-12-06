@@ -24,16 +24,19 @@ from hosting_transport import Account
 
 ROOT = Path(__file__).resolve().parents[2]
 ENDPOINT = "android/assistant-experiment/v1/query.php"
+CONTINUE_ENDPOINT = "android/assistant-experiment/v1/continue.php"
 CATALOG = "content-data/assistant-android-catalog.json"
 ADMIN = "admin/asistente-astronomico/index.php"
-PILOT_BASE = "3005323"
+PILOT_BASE = "f677fca"
 FILES = tuple(f"includes/assistant/{name}" for name in (
     "accounting.php", "config.php", "contracts.php", "daily.php", "editorial.php",
     "instructions-v2.txt", "knowledge.php", "ledger.php", "mobile.php",
     "model-prices.json", "openai.php", "presentation.php", "prototype.php", "providers.php",
     "prompts.php", "occurrences.php", "moon-observation.php", "instructions-moon-observation.txt",
-)) + (CATALOG, "android/assistant-experiment/v1/.htaccess", ENDPOINT)
+    "capabilities.php", "continuations.php",
+)) + (CATALOG, "android/assistant-experiment/v1/.htaccess", ENDPOINT, CONTINUE_ENDPOINT)
 UPGRADE_FILES = (
+    "includes/assistant/capabilities.php", "includes/assistant/continuations.php", CONTINUE_ENDPOINT,
     "includes/assistant/moon-observation.php", "includes/assistant/instructions-moon-observation.txt",
     "includes/assistant/prompts.php", "includes/assistant/occurrences.php",
     "includes/assistant/contracts.php", "includes/assistant/daily.php", "includes/assistant/ledger.php",
@@ -49,10 +52,13 @@ $old=assistantMobileConfig();
 $primary=assistantPrivateConfig();
 if ($mode==='status') {
     $ledger=new AssistantLedger(ASSISTANT_MOBILE_LEDGER,$old['budget_micro_usd']??ASSISTANT_BUDGET_MICRO_USD,ASSISTANT_MOBILE_PRIOR_NANO_USD);
+    $continuations=function_exists('assistantMobileContinuations')?assistantMobileContinuations():null;
+    if ($continuations!==null) $continuations->purgeExpired();
     echo assistantJson(['enabled'=>($old['enabled']??false)===true,'generation_enabled'=>($old['generation_enabled']??false)===true,
         'model'=>$old['model']??$primary['model'],'expires_at'=>$old['access_expires_at']??null,
         'provider_key_present'=>$primary['openai_api_key']!=='','web_experiment_enabled'=>$primary['enabled'],
-        'web_generation_enabled'=>$primary['generation_enabled'],'ledger'=>$ledger->summary()]);
+        'web_generation_enabled'=>$primary['generation_enabled'],'ledger'=>$ledger->summary(),
+        'continuations_inflight'=>$continuations?->inflight()??0]);
     return;
 }
 $resume=null;
@@ -141,7 +147,7 @@ def put(ftp, path, data):
         raise
 
 def verify_anonymous(account):
-    for path, payload, expected in ((ENDPOINT, b"{}", {404}), (CATALOG, None, {403,404})):
+    for path, payload, expected in ((ENDPOINT, b"{}", {404}), (CONTINUE_ENDPOINT, b"{}", {404}), (CATALOG, None, {403,404})):
         request = urllib.request.Request(f"{account.url}/{path}", data=payload,
                                          headers={"Content-Type":"application/json", "User-Agent":"Mozilla/5.0 AquellasLunasAndroid/1.1.2-assistant.1"})
         try:
@@ -149,7 +155,7 @@ def verify_anonymous(account):
                 status = result.status
         except urllib.error.HTTPError as exc:
             status = exc.code
-            if path == ENDPOINT:
+            if path in (ENDPOINT, CONTINUE_ENDPOINT):
                 response = json.loads(exc.read(1024))
                 if response.get("error") != "access_denied":
                     raise RuntimeError("Private route was not reached") from exc
@@ -199,10 +205,11 @@ def deploy(account, revision, *, upgrade=False):
         if status.get("enabled") or status.get("generation_enabled"):
             if not upgrade:
                 raise RuntimeError("Disable experimental access before updating")
-            if status["ledger"]["inflight_calls"]:
+            if status["ledger"]["inflight_calls"] or status.get("continuations_inflight", 0):
                 raise RuntimeError("A pilot request is still running")
             resume = account.execute_php(MANAGE, {"mode":"pause_upgrade"})
-            if account.execute_php(MANAGE, {"mode":"status"})["ledger"]["inflight_calls"]:
+            paused_status = account.execute_php(MANAGE, {"mode":"status"})
+            if paused_status["ledger"]["inflight_calls"] or paused_status.get("continuations_inflight", 0):
                 raise RuntimeError("A pilot request started before the pause")
         backups = ROOT / "storage" / "assistant-mobile-deployments"
         backups.mkdir(mode=0o700, parents=True, exist_ok=True)

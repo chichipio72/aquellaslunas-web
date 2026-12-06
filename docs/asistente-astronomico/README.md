@@ -1,5 +1,9 @@
 # Asistente astronómico experimental — contrato común
 
+Extensión privada vigente: [negociación local `.3` y continuación](negociacion-local-android-debug-3.md).
+Los clientes `.1` y `.2` conservan sus capacidades anteriores; anunciar una
+compilación más reciente con `.2` no habilita los cálculos lunares nuevos.
+
 Versión documental **0.3.0**, protocolo móvil propuesto **1**, 05/12/2026.
 La [conciliación Android 0.2](conciliacion-0.2.md) conserva las políticas de eventos,
 metadatos y continuación. Las [correcciones 0.3](cambios-0.3.md) prevalecen para

@@ -4,6 +4,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/prototype.php';
 require_once __DIR__ . '/occurrences.php';
 require_once __DIR__ . '/moon-observation.php';
+require_once __DIR__ . '/capabilities.php';
+require_once __DIR__ . '/continuations.php';
 
 const ASSISTANT_MOBILE_REGISTRY = 'android-debug.1';
 const ASSISTANT_MOBILE_REFERENCE_REGISTRY = 'android-debug.2';
@@ -26,7 +28,7 @@ function assistantMobileNavigationRegistry(): array
 
 function assistantMobileActions(string $registry=ASSISTANT_MOBILE_REGISTRY): array
 {
-    if ($registry===ASSISTANT_MOBILE_REFERENCE_REGISTRY) return array_keys(assistantMobileNavigationRegistry());
+    if (in_array($registry,[ASSISTANT_MOBILE_REFERENCE_REGISTRY,ASSISTANT_MOBILE_LUNAR_REGISTRY],true)) return array_keys(assistantMobileNavigationRegistry());
     return ['settings.open', 'settings.notifications', 'sky.day.open', 'eclipses.open', 'content.search', 'interactive_moon.open'];
 }
 
@@ -60,7 +62,7 @@ function assistantMobileRequest(array $input): array
     assistantKeys($client, ['product', 'package', 'version_code', 'registry_revision', 'level', 'visibility', 'policy_revision', 'actions']);
     if ($client['product'] !== 'aquellas_lunas' || $client['package'] !== 'com.aquellaslunas.app.debug'
         || $client['version_code'] !== ASSISTANT_MOBILE_VERSION_CODE
-        || !in_array($client['registry_revision'],[ASSISTANT_MOBILE_REGISTRY,ASSISTANT_MOBILE_REFERENCE_REGISTRY],true)) {
+        || !is_string($client['registry_revision']) || !isset(assistantMobileBuilds()[$client['registry_revision']])) {
         throw new InvalidArgumentException('client_unsupported');
     }
     $allowedActions=assistantMobileActions($client['registry_revision']);
@@ -123,12 +125,20 @@ function assistantMobileFeatureReferences(array $features,?string $dayDate,array
 }
 
 function assistantMobileRun(array $request,array $mobile,array $prompt,?AssistantOpenAI $provider=null,
-    ?AssistantLedger $ledger=null,?array $catalog=null,bool $hostingAll=false): array
+    ?AssistantLedger $ledger=null,?array $catalog=null,bool $hostingAll=false,?AssistantContinuationStore $continuations=null,?Closure $owner=null): array
 {
     $budget=$mobile['budget_micro_usd']??ASSISTANT_BUDGET_MICRO_USD;
     if (($mobile['enabled']??false)!==true || ($mobile['generation_enabled']??false)!==true
         || !is_int($mobile['access_expires_at']??null) || time()>=$mobile['access_expires_at'] || !is_int($budget)) {
         throw new RuntimeException('generation_disabled');
+    }
+    $binding=null;
+    if (!$hostingAll&&$request['client']['registry_revision']===ASSISTANT_MOBILE_LUNAR_REGISTRY) {
+        $continuations??=assistantMobileContinuations();$binding=assistantContinuationBinding($mobile);
+        $continuations->prepare();
+        $request['body_hash']??=hash('sha256',assistantJson($request));
+        $replay=$continuations->replay($request['request_id'],$request['body_hash'],$binding);
+        if ($replay!==null) return $replay;
     }
     $ledger ??= new AssistantLedger(ASSISTANT_MOBILE_LEDGER,$budget,ASSISTANT_MOBILE_PRIOR_NANO_USD);
     $config=assistantPrivateConfig();
@@ -143,7 +153,12 @@ function assistantMobileRun(array $request,array $mobile,array $prompt,?Assistan
     $generated=assistantGenerate(['enabled'=>true,'generation_enabled'=>true,'approved_prices'=>$prices],
         $provider,$ledger,$request['request_id'],$request['question'],$request['context'],$model,
         assistantArticleCandidates($catalog,$request['question']),$request['client'],$request['history'],$request['body_hash']??null,$prompt);
-    return assistantMobileResponse($request,$catalog,$generated,$ledger->summary(),hostingAll:$hostingAll);
+    $response=assistantMobileResponse($request,$catalog,$generated,$ledger->summary(),$owner,$hostingAll);
+    if ($binding!==null&&$response['status']==='plan') {
+        $arguments=array_column($response['diagnostics']['selected_tasks'],'arguments','task_id');
+        $response=$continuations->remember($request,$response,$arguments,$binding,$mobile['access_expires_at']);
+    }
+    return $response;
 }
 
 function assistantMobileResponse(array $request, array $catalog, array $generated, array $summary, ?Closure $owner=null,bool $hostingAll=false): array
@@ -152,7 +167,7 @@ function assistantMobileResponse(array $request, array $catalog, array $generate
     $id = $request['request_id'];
     $retrieved = array_column(assistantRetrieveFeatures($question), 'id');
     $registry=$client['registry_revision']??ASSISTANT_MOBILE_REGISTRY;
-    $withReferences=$registry===ASSISTANT_MOBILE_REFERENCE_REGISTRY;
+    $withReferences=in_array($registry,[ASSISTANT_MOBILE_REFERENCE_REGISTRY,ASSISTANT_MOBILE_LUNAR_REGISTRY],true);
     $receipt = $generated['receipt'];
     $raw = $generated['raw_interpretation'] ?? null;
     $requested = [];
@@ -169,6 +184,7 @@ function assistantMobileResponse(array $request, array $catalog, array $generate
         'editorial_available'=>$catalog['revision'] !== 'unavailable'];
     $diagnostics['prompt_version']=$receipt['prompt_version']??null;
     $diagnostics['backend_revision']=ASSISTANT_MOON_BEHAVIOR_REVISION;
+    $diagnostics['capabilities_revision']=ASSISTANT_CAPABILITIES_REVISION;
     $diagnostics['reference_instant']=$context['reference_instant'];
     $diagnostics['timezone']=$context['observer']['timezone'];
     $diagnostics['intent_schema_version']=$raw['schema_version']??null;
@@ -187,6 +203,13 @@ function assistantMobileResponse(array $request, array $catalog, array $generate
     $today=assistantInstant($context['reference_instant'])->setTimezone(new DateTimeZone($context['observer']['timezone']))->format('Y-m-d');
     foreach ($composed['plan']['local_tasks'] ?? [] as $task) {
         $arguments = $task['arguments'];
+        $localVersion=assistantMobileLocalVersion($client,$arguments,$hostingAll);
+        if ($registry===ASSISTANT_MOBILE_LUNAR_REGISTRY&&$localVersion!==null) {
+            $tasks[]=['task_id'=>$task['task_id'],'operation_id'=>$task['operation_id'],'operation_version'=>$localVersion,
+                'fallback_allowed'=>false,'time_basis'=>$arguments['time_basis'],'requested_fields'=>$arguments['requested_fields'],
+                'instant'=>$arguments['instant'],'date'=>$arguments['date']];
+            continue;
+        }
         if ($task['operation_id']==='moon.observation') {
             $occurrence=assistantMoonObservation($arguments,$context,$hostingOwner);
             $hostingResults[]=$occurrence;$hostingTexts[]=$occurrence['text'];
@@ -235,8 +258,10 @@ function assistantMobileResponse(array $request, array $catalog, array $generate
     $articles = array_map(static fn(array $article): array => array_intersect_key($article, array_flip([
         'article_id', 'title', 'catalog_revision', 'selection_source',
     ])), $composed['references']['articles']);
+    $localVersions=array_column($tasks,'operation_version','task_id');
     $base['diagnostics']['selected_tasks']=array_map(static fn($task)=>[
-        'operation_id'=>$task['operation_id'],'operation_version'=>$task['operation_version'],'arguments'=>$task['arguments']],$composed['plan']['local_tasks']??[]);
+        'task_id'=>$task['task_id'],'operation_id'=>$task['operation_id'],'operation_version'=>$localVersions[$task['task_id']]??$task['operation_version'],
+        'executor'=>isset($localVersions[$task['task_id']])?'android':'hosting','arguments'=>$task['arguments']],$composed['plan']['local_tasks']??[]);
     $base['diagnostics']['hosting_results']=$hostingResults;
     $text = $hostingTexts?implode("\n",$hostingTexts):$composed['final_text'];
     if (!$tasks && (!is_string($text) || trim($text) === '')) $text = 'Reformulá la consulta con el dato que querés conocer.';

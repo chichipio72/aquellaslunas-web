@@ -1,5 +1,10 @@
 # Referencias móviles y niveles de uso
 
+La [extensión `.3`](negociacion-local-android-debug-3.md) conserva estas referencias
+y habilita operaciones locales sólo al anunciar ese registro explícito. El
+catálogo propietario transferido vigente es 2026-12-06.1; los párrafos sobre
+2026-12-05.2 describen la incorporación anterior.
+
 ## Contrato
 
 La pregunta y las operaciones astronómicas son independientes del nivel. El cliente confirma el nivel en Android. El catálogo del hosting administra reglas de pantallas y controles, y Android aplica la revisión que pudo validar. El asistente web no mantiene una política paralela ni usa `minimum_level` o `default_hidden` del catálogo para diagnosticar acceso. Tampoco lo deduce de una acción que el cliente haya omitido.

@@ -1347,6 +1347,13 @@ límites: `docs/eclipse-lunar-visibilidad-3d.md`.
 
 ## Asistente astronómico experimental
 
+Las capacidades lunares locales nuevas requieren `android-debug.3` explícito;
+`.1` y `.2` mantienen sus contratos aunque compartan código de versión 27.
+Una continuación privada recupera el plan/contexto guardados y sólo reemplaza
+tareas fallidas autorizadas, sin OpenAI ni repetir éxitos locales. No inferir
+capacidad por nombre de APK, nivel o catálogo informativo. Contrato exacto:
+`docs/asistente-astronomico/negociacion-local-android-debug-3.md`.
+
 Las consultas lunares sin fecha no equivalen a un día civil. La intención se
 interpreta con el reloj UTC y zona del observador; el código selecciona los
 cruces y reutiliza los servicios de horizonte/contraste del propietario. Mantener

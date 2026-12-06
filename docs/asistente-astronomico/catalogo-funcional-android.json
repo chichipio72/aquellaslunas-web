@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_revision": "2026-12-05.2",
+  "catalog_revision": "2026-12-06.1",
   "locale": "es-AR",
   "product": "aquellas_lunas",
   "audited_build": {
@@ -39,7 +39,7 @@
     "El alcance de cobertura de un lugar, fecha, tiempo meteorológico, edición editorial, estación o eclipse depende de los datos reales del dispositivo. No se hicieron consultas de producción ni se certificó paridad astronómica con la web.",
     "En Wear están pendientes la distribución real del candidato y la comprobación en relojes físicos de entrega, activación, opciones del editor y compatibilidad por modelo. Última recepción no demuestra que la carátula esté activa ni que sus datos sean vigentes.",
     "Los textos del sistema para agregar widgets, notificaciones, permisos y selector de carátulas cambian según launcher, Android, idioma y equipo. Las etiquetas citadas del catálogo pertenecen a Aquellas Lunas; la posición de esos mandos del sistema queda por confirmar según el dispositivo.",
-    "El registro ampliado es nativo de Debug y su disponibilidad en respuestas reales depende de que se acuerde y despliegue una revisión nueva del backend. Las operaciones del contrato común siguen siendo candidatas."
+    "Debug usa android-debug.2 para referencias estructuradas. Android verifica la política efectiva y los requisitos de navegación; los mínimos de fábrica del catálogo son informativos. Las nuevas operaciones lunares locales requieren que el backend negocie una revisión posterior."
   ],
   "sources": {
     "home": {
@@ -4583,9 +4583,10 @@
     "compatible_android": {
       "package": "com.aquellaslunas.app.debug",
       "version_code": 27,
-      "version_name": "1.1.2-assistant.2"
+      "version_name": "1.1.2-assistant.3"
     },
     "legacy_request_registry": "android-debug.1",
+    "request_registry": "android-debug.2",
     "legacy_request_actions": [
       "settings.open",
       "settings.notifications",

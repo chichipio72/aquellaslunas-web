@@ -15,6 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || (!isset($_SERVER['HTTPS']) || strto
 
 require_once dirname(__DIR__, 3) . '/includes/assistant/mobile.php';
 header('X-Assistant-Behavior: '.ASSISTANT_MOON_BEHAVIOR_REVISION);
+header('X-Assistant-Capabilities: '.ASSISTANT_CAPABILITIES_REVISION);
 
 $id = null;
 $respond = static function (int $status, string $error) use (&$id): never {
@@ -43,6 +44,9 @@ try {
         ['idempotency_conflict', 'client_unsupported', 'invalid_observer', 'invalid_timezone', 'instant_outside_domain'], true) ? $code : 'invalid_request');
 } catch (Throwable $exception) {
     $code = $exception->getMessage();
+    if (in_array($code,['continuation_expired','continuation_not_found'],true)) {
+        $respond($code==='continuation_expired'?410:404,$code==='continuation_expired'?$code:'access_denied');
+    }
     if ($code === 'request_already_in_progress') header('Retry-After: 4');
     $respond($code === 'request_already_in_progress' ? 429 : 503, in_array($code,
         ['experimental_budget_exhausted', 'request_already_in_progress', 'price_or_model_not_approved', 'generation_disabled'], true) ? $code : 'temporarily_unavailable');

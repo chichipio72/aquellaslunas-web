@@ -7,14 +7,16 @@ const ASSISTANT_MOON_BEHAVIOR_REVISION='moon-observation.1';
 /** One frozen observer; reuse exact responses during this execution only, with a shared deadline. */
 function assistantObservationOwner(?Closure $owner,int $deadline): Closure
 {
-    $cache=[];
-    return static function(array $request) use ($owner,$deadline,&$cache):array {
+    $cache=[];$failures=[];
+    return static function(array $request) use ($owner,$deadline,&$cache,&$failures):array {
         if (!in_array($request['operation']??null,['daily','visibility-evaluate','visibility-reading','moon-instant'],true)) throw new RuntimeException('invalid_owner_operation');
         $key=assistantJson($request);
         if (isset($cache[$key])) return $cache[$key];
+        if (isset($failures[$key])) throw $failures[$key];
         $remaining=intdiv($deadline-hrtime(true),1_000_000_000);
         if ($remaining<1) throw new RuntimeException('search_time_limit');
-        $reply=$owner!==null?$owner($request):assistantOwnerRequest($request,min($remaining,6));
+        try {$reply=$owner!==null?$owner($request):assistantOwnerRequest($request,min($remaining,6));}
+        catch (Throwable $error) {$failures[$key]=$error;throw $error;}
         if (hrtime(true)>$deadline) throw new RuntimeException('search_time_limit');
         if (($reply['version']??null)!==1||($reply['operation']??null)!==$request['operation']||!is_array($reply['data']??null)
             ||($request['operation']!=='moon-instant'&&(($reply['model']??null)!=='AL-specialized-preserved-v1'||($reply['engine']??null)!=='1.0.0'))) throw new RuntimeException('invalid_owner_result');

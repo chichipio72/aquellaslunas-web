@@ -1,6 +1,6 @@
 # Catálogo funcional de Aquellas Lunas Android
 
-Revisión **2026-12-05.2**, esquema **1**, 75 funcionalidades y superficies. La auditoría funcional de base corresponde a Android **1.1.2 / 25**, paquete `com.aquellaslunas.app`, y Wear **0.26-watchface-push / 26**. Código auditado en `7c577528474be5c36df4970d89f0c3839bde3049`, con línea base funcional `3bc355b479b361971012e8706ef59d2751f8874b`. La navegación ampliada corresponde a la compilación Debug detallada debajo.
+Revisión **2026-12-06.1**, esquema **1**, 75 funcionalidades y superficies. La auditoría funcional de base corresponde a Android **1.1.2 / 25**, paquete `com.aquellaslunas.app`, y Wear **0.26-watchface-push / 26**. Código auditado en `7c577528474be5c36df4970d89f0c3839bde3049`, con línea base funcional `3bc355b479b361971012e8706ef59d2751f8874b`. La navegación ampliada corresponde a la compilación Debug detallada debajo.
 
 Se contrastaron el árbol de producción, los textos de interfaz, los recursos empaquetados, el manifiesto y los contratos vigentes. Las rutas y acciones se describen desde el uso normal. Los títulos variables y los mandos que dependen del equipo se indican en su ficha. La evidencia es estática y se apoya en validaciones previas documentadas cuando existen. [Reglas Android](../../AGENTS.md) · [README de Android](../../README.md) · [Catálogo JSON](catalogo-funcional-android.json).
 
@@ -10,7 +10,9 @@ La navegación existente y las adaptaciones pendientes de la auditoría describe
 
 ## Acciones nativas de navegación
 
-Registro 1 en Debug móvil **1.1.2-assistant.2 / 27**. La clasificación junto a cada ficha indica si había navegación directa reutilizable, si necesitó una adaptación, si admite un contexto o si describe un control o superficie sin destino propio. En la tabla, `?` indica un campo opcional.
+Acciones de versión 1 en Debug móvil **1.1.2-assistant.3 / 27**, con registro de solicitudes `android-debug.2`. La clasificación junto a cada ficha indica si había navegación directa reutilizable, si necesitó una adaptación, si admite un contexto o si describe un control o superficie sin destino propio. En la tabla, `?` indica un campo opcional.
+
+Las referencias estructuradas se evalúan en Android con la política efectiva y los requisitos de cada destino. Cuando el nivel es el único impedimento, la interfaz indica el mínimo aplicable y ofrece `settings.usage` v1. Los mínimos de fábrica de las fichas son informativos. [Integración de niveles y observación lunar](integracion-niveles-observacion-lunar-android.md).
 
 | Acción | Parámetros | Restricciones |
 | --- | --- | --- |
