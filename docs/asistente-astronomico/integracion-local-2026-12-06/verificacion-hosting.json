@@ -1,0 +1,814 @@
+{
+  "verified_at": "2026-12-06T16:44:22+00:00",
+  "capabilities_revision": "android-lunar.1",
+  "catalog_revision": "2026-12-06.1",
+  "mobile": {
+    "enabled": true,
+    "generation_enabled": true,
+    "model": "gpt-6-luna",
+    "budget_micro_usd": 5000000,
+    "access_expires_at": 1797116918
+  },
+  "mobile_config_sha256": "c47d6d4f79ac9e61bcc1fd40c5d0d1e81c914b9e0a8ac37b389bae31381ebadb",
+  "ledger_before_sha256": "7ed1dc46f4237d9b1715801bd9a4477f31961d2129e40ec754142154b01402c1",
+  "ledger_after_sha256": "7ed1dc46f4237d9b1715801bd9a4477f31961d2129e40ec754142154b01402c1",
+  "ledger": {
+    "budget_micro_usd": 5000000,
+    "estimated_cost_micro_usd": 49035,
+    "estimated_cost_nano_usd": 49026335,
+    "committed_nano_usd": 49034775,
+    "uncertain_calls": 0,
+    "inflight_calls": 0,
+    "reserved_or_uncertain_micro_usd": 0,
+    "remaining_micro_usd": 4950965,
+    "calls": 18
+  },
+  "prompt": {
+    "active": 1,
+    "versions": 1,
+    "sha256": "00e23173d23987cf47bd80622ebd9d9c839dd89495ec8e029d081bc3ab376b68"
+  },
+  "general": {
+    "enabled": false,
+    "generation_enabled": false
+  },
+  "cases": [
+    {
+      "registry": "android-debug.1",
+      "interpretation_simulated": true,
+      "hosting_adapter_calls": 3,
+      "response": {
+        "schema_version": 1,
+        "request_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "diagnostics": {
+          "model": null,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_nano_usd": null,
+          "total_nano_usd": 49026335,
+          "budget_micro_usd": 5000000,
+          "remaining_micro_usd": 4950965,
+          "provider_ms": null,
+          "retrieved_feature_ids": [
+            "sky.day.open"
+          ],
+          "requested_operations": [
+            "moon.observation"
+          ],
+          "editorial_available": true,
+          "prompt_version": 1,
+          "backend_revision": "moon-observation.1",
+          "capabilities_revision": "android-lunar.1",
+          "reference_instant": "2026-12-06T12:00:00Z",
+          "timezone": "America/Argentina/Buenos_Aires",
+          "intent_schema_version": 4,
+          "effective_instructions_sha256": null,
+          "selected_tasks": [
+            {
+              "task_id": "task1",
+              "operation_id": "moon.observation",
+              "operation_version": 1,
+              "executor": "hosting",
+              "arguments": {
+                "operation_id": "moon.observation",
+                "time_basis": "current_and_next",
+                "date": null,
+                "instant": null,
+                "day_offset": 0,
+                "bodies": [
+                  "moon"
+                ],
+                "requested_fields": [
+                  "horizon",
+                  "last_rise",
+                  "next_set",
+                  "next_rise",
+                  "visibility",
+                  "next_opportunity"
+                ]
+              }
+            }
+          ],
+          "hosting_results": [
+            {
+              "status": "complete",
+              "date": "2026-12-07",
+              "text": "La Luna ya salió hoy a las 03:31 y sigue sobre el horizonte. La próxima puesta de la Luna es hoy a las 18:05. La próxima salida de la Luna es mañana a las 04:07. Las condiciones astronómicas son favorables para verla a simple vista ahora. Esto no contempla nubes ni obstáculos locales. En Aquellas Lunas, estos datos corresponden a Eventos › El cielo hoy.",
+              "operation_id": "moon.observation",
+              "operation_version": 1,
+              "time_basis": "current_and_next",
+              "reference_instant": "2026-12-06T12:00:00Z",
+              "data": {
+                "horizon": "above",
+                "visibility": {
+                  "status": "complete",
+                  "instant": "2026-12-06T12:00:00Z",
+                  "category": "VISIBLE",
+                  "moon_altitude_degrees": 63.798324052380885,
+                  "model_fingerprint": "7c937b31d7e5517a5f124012df79d1bc7547059e234d8100288f32e673bbad20"
+                },
+                "opportunity": {
+                  "status": "visible_now",
+                  "start": "2026-12-06T12:00:00Z"
+                },
+                "horizon_coverage": {
+                  "start": "2026-12-06T03:00:00Z",
+                  "end": "2026-12-07T03:00:00Z"
+                },
+                "next_rise": {
+                  "status": "complete",
+                  "date": "2026-12-07",
+                  "instant": "2026-12-07T07:07:08Z",
+                  "text": "La próxima salida de la Luna es mañana a las 04:07.",
+                  "coverage": [
+                    {
+                      "start": "2026-12-06T03:00:00Z",
+                      "end": "2026-12-07T03:00:00Z"
+                    },
+                    {
+                      "start": "2026-12-07T03:00:00Z",
+                      "end": "2026-12-08T03:00:00Z"
+                    }
+                  ],
+                  "provider": "hosting",
+                  "source": "ac_engine",
+                  "model": "AL-specialized-preserved-v1",
+                  "engine": "1.0.0",
+                  "equivalence_validated": false
+                },
+                "last_rise": {
+                  "status": "complete",
+                  "instant": "2026-12-06T06:31:11Z",
+                  "date": "2026-12-06",
+                  "source": "ac_engine",
+                  "model": "AL-specialized-preserved-v1",
+                  "engine": "1.0.0"
+                },
+                "next_set": {
+                  "status": "complete",
+                  "date": "2026-12-06",
+                  "instant": "2026-12-06T21:05:42Z",
+                  "text": "La próxima puesta de la Luna es hoy a las 18:05.",
+                  "coverage": [
+                    {
+                      "start": "2026-12-06T03:00:00Z",
+                      "end": "2026-12-07T03:00:00Z"
+                    }
+                  ],
+                  "provider": "hosting",
+                  "source": "ac_engine",
+                  "model": "AL-specialized-preserved-v1",
+                  "engine": "1.0.0",
+                  "equivalence_validated": false
+                }
+              },
+              "failures": [],
+              "provider": "hosting",
+              "source": "ac_engine",
+              "model": "AL-specialized-preserved-v1",
+              "engine": "1.0.0",
+              "equivalence_validated": false,
+              "profile": "ac_moon_observation_v1",
+              "weather_available": false
+            }
+          ]
+        },
+        "status": "answer",
+        "text": "La Luna ya salió hoy a las 03:31 y sigue sobre el horizonte. La próxima puesta de la Luna es hoy a las 18:05. La próxima salida de la Luna es mañana a las 04:07. Las condiciones astronómicas son favorables para verla a simple vista ahora. Esto no contempla nubes ni obstáculos locales. En Aquellas Lunas, estos datos corresponden a Eventos › El cielo hoy.",
+        "tasks": [],
+        "actions": [
+          {
+            "action_id": "sky.day.open",
+            "action_version": 1,
+            "parameters": {
+              "date": "2026-12-07"
+            }
+          }
+        ],
+        "articles": [],
+        "options": []
+      }
+    },
+    {
+      "registry": "android-debug.2",
+      "interpretation_simulated": true,
+      "hosting_adapter_calls": 3,
+      "response": {
+        "schema_version": 1,
+        "request_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "diagnostics": {
+          "model": null,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_nano_usd": null,
+          "total_nano_usd": 49026335,
+          "budget_micro_usd": 5000000,
+          "remaining_micro_usd": 4950965,
+          "provider_ms": null,
+          "retrieved_feature_ids": [
+            "sky.day.open"
+          ],
+          "requested_operations": [
+            "moon.observation"
+          ],
+          "editorial_available": true,
+          "prompt_version": 1,
+          "backend_revision": "moon-observation.1",
+          "capabilities_revision": "android-lunar.1",
+          "reference_instant": "2026-12-06T12:00:00Z",
+          "timezone": "America/Argentina/Buenos_Aires",
+          "intent_schema_version": 4,
+          "effective_instructions_sha256": null,
+          "selected_tasks": [
+            {
+              "task_id": "task1",
+              "operation_id": "moon.observation",
+              "operation_version": 1,
+              "executor": "hosting",
+              "arguments": {
+                "operation_id": "moon.observation",
+                "time_basis": "current_and_next",
+                "date": null,
+                "instant": null,
+                "day_offset": 0,
+                "bodies": [
+                  "moon"
+                ],
+                "requested_fields": [
+                  "horizon",
+                  "last_rise",
+                  "next_set",
+                  "next_rise",
+                  "visibility",
+                  "next_opportunity"
+                ]
+              }
+            }
+          ],
+          "hosting_results": [
+            {
+              "status": "complete",
+              "date": "2026-12-07",
+              "text": "La Luna ya salió hoy a las 03:31 y sigue sobre el horizonte. La próxima puesta de la Luna es hoy a las 18:05. La próxima salida de la Luna es mañana a las 04:07. Las condiciones astronómicas son favorables para verla a simple vista ahora. Esto no contempla nubes ni obstáculos locales. En Aquellas Lunas, estos datos corresponden a Eventos › El cielo hoy.",
+              "operation_id": "moon.observation",
+              "operation_version": 1,
+              "time_basis": "current_and_next",
+              "reference_instant": "2026-12-06T12:00:00Z",
+              "data": {
+                "horizon": "above",
+                "visibility": {
+                  "status": "complete",
+                  "instant": "2026-12-06T12:00:00Z",
+                  "category": "VISIBLE",
+                  "moon_altitude_degrees": 63.798324052380885,
+                  "model_fingerprint": "7c937b31d7e5517a5f124012df79d1bc7547059e234d8100288f32e673bbad20"
+                },
+                "opportunity": {
+                  "status": "visible_now",
+                  "start": "2026-12-06T12:00:00Z"
+                },
+                "horizon_coverage": {
+                  "start": "2026-12-06T03:00:00Z",
+                  "end": "2026-12-07T03:00:00Z"
+                },
+                "next_rise": {
+                  "status": "complete",
+                  "date": "2026-12-07",
+                  "instant": "2026-12-07T07:07:08Z",
+                  "text": "La próxima salida de la Luna es mañana a las 04:07.",
+                  "coverage": [
+                    {
+                      "start": "2026-12-06T03:00:00Z",
+                      "end": "2026-12-07T03:00:00Z"
+                    },
+                    {
+                      "start": "2026-12-07T03:00:00Z",
+                      "end": "2026-12-08T03:00:00Z"
+                    }
+                  ],
+                  "provider": "hosting",
+                  "source": "ac_engine",
+                  "model": "AL-specialized-preserved-v1",
+                  "engine": "1.0.0",
+                  "equivalence_validated": false
+                },
+                "last_rise": {
+                  "status": "complete",
+                  "instant": "2026-12-06T06:31:11Z",
+                  "date": "2026-12-06",
+                  "source": "ac_engine",
+                  "model": "AL-specialized-preserved-v1",
+                  "engine": "1.0.0"
+                },
+                "next_set": {
+                  "status": "complete",
+                  "date": "2026-12-06",
+                  "instant": "2026-12-06T21:05:42Z",
+                  "text": "La próxima puesta de la Luna es hoy a las 18:05.",
+                  "coverage": [
+                    {
+                      "start": "2026-12-06T03:00:00Z",
+                      "end": "2026-12-07T03:00:00Z"
+                    }
+                  ],
+                  "provider": "hosting",
+                  "source": "ac_engine",
+                  "model": "AL-specialized-preserved-v1",
+                  "engine": "1.0.0",
+                  "equivalence_validated": false
+                }
+              },
+              "failures": [],
+              "provider": "hosting",
+              "source": "ac_engine",
+              "model": "AL-specialized-preserved-v1",
+              "engine": "1.0.0",
+              "equivalence_validated": false,
+              "profile": "ac_moon_observation_v1",
+              "weather_available": false
+            }
+          ]
+        },
+        "feature_refs": [
+          {
+            "feature_id": "sky.day.open",
+            "label": "El cielo hoy",
+            "candidates": [
+              {
+                "action_id": "sky.day.open",
+                "action_version": 1,
+                "parameters": {
+                  "date": "2026-12-07"
+                }
+              }
+            ]
+          }
+        ],
+        "status": "answer",
+        "text": "La Luna ya salió hoy a las 03:31 y sigue sobre el horizonte. La próxima puesta de la Luna es hoy a las 18:05. La próxima salida de la Luna es mañana a las 04:07. Las condiciones astronómicas son favorables para verla a simple vista ahora. Esto no contempla nubes ni obstáculos locales. En Aquellas Lunas, estos datos corresponden a Eventos › El cielo hoy.",
+        "tasks": [],
+        "actions": [],
+        "articles": [],
+        "options": []
+      }
+    },
+    {
+      "registry": "android-debug.3",
+      "interpretation_simulated": true,
+      "hosting_adapter_calls": 0,
+      "response": {
+        "schema_version": 1,
+        "request_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "diagnostics": {
+          "model": null,
+          "input_tokens": null,
+          "output_tokens": null,
+          "cost_nano_usd": null,
+          "total_nano_usd": 49026335,
+          "budget_micro_usd": 5000000,
+          "remaining_micro_usd": 4950965,
+          "provider_ms": null,
+          "retrieved_feature_ids": [
+            "sky.day.open"
+          ],
+          "requested_operations": [
+            "moon.observation"
+          ],
+          "editorial_available": true,
+          "prompt_version": 1,
+          "backend_revision": "moon-observation.1",
+          "capabilities_revision": "android-lunar.1",
+          "reference_instant": "2026-12-06T12:00:00Z",
+          "timezone": "America/Argentina/Buenos_Aires",
+          "intent_schema_version": 4,
+          "effective_instructions_sha256": null,
+          "selected_tasks": [
+            {
+              "task_id": "task1",
+              "operation_id": "moon.observation",
+              "operation_version": 1,
+              "executor": "android",
+              "arguments": {
+                "operation_id": "moon.observation",
+                "time_basis": "current_and_next",
+                "date": null,
+                "instant": null,
+                "day_offset": 0,
+                "bodies": [
+                  "moon"
+                ],
+                "requested_fields": [
+                  "horizon",
+                  "last_rise",
+                  "next_set",
+                  "next_rise",
+                  "visibility",
+                  "next_opportunity"
+                ]
+              }
+            }
+          ],
+          "hosting_results": []
+        },
+        "feature_refs": [
+          {
+            "feature_id": "sky.day.open",
+            "label": "El cielo hoy",
+            "candidates": [
+              {
+                "action_id": "sky.day.open",
+                "action_version": 1,
+                "parameters": {}
+              }
+            ]
+          }
+        ],
+        "status": "plan",
+        "text": null,
+        "tasks": [
+          {
+            "task_id": "task1",
+            "operation_id": "moon.observation",
+            "operation_version": 1,
+            "fallback_allowed": false,
+            "time_basis": "current_and_next",
+            "requested_fields": [
+              "horizon",
+              "last_rise",
+              "next_set",
+              "next_rise",
+              "visibility",
+              "next_opportunity"
+            ],
+            "instant": null,
+            "date": null
+          }
+        ],
+        "actions": [],
+        "articles": [],
+        "options": []
+      }
+    }
+  ],
+  "continuation": {
+    "plan": {
+      "plan_id": "332e241e5af4460b7033c0337f44d0c0",
+      "revision": 1,
+      "context_id": "09b269d696dfb59bf705f99bdf21f0c4",
+      "expires_at": "2026-12-06T16:54:21Z",
+      "continuation_token_present": true
+    },
+    "fallback_allowed": true,
+    "patch": {
+      "schema_version": 1,
+      "message_type": "task_replacements",
+      "request_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "continuation_id": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "plan_id": "332e241e5af4460b7033c0337f44d0c0",
+      "plan_revision": 1,
+      "context_id": "09b269d696dfb59bf705f99bdf21f0c4",
+      "replacements": [
+        {
+          "task_id": "task1",
+          "operation_id": "moon.observation",
+          "operation_version": 1,
+          "result": {
+            "status": "complete",
+            "date": "2026-12-07",
+            "text": "La Luna ya salió hoy a las 03:31 y sigue sobre el horizonte. La próxima puesta de la Luna es hoy a las 18:05. La próxima salida de la Luna es mañana a las 04:07. Las condiciones astronómicas son favorables para verla a simple vista ahora. Esto no contempla nubes ni obstáculos locales. En Aquellas Lunas, estos datos corresponden a Eventos › El cielo hoy.",
+            "operation_id": "moon.observation",
+            "operation_version": 1,
+            "time_basis": "current_and_next",
+            "reference_instant": "2026-12-06T12:00:00Z",
+            "data": {
+              "horizon": "above",
+              "visibility": {
+                "status": "complete",
+                "instant": "2026-12-06T12:00:00Z",
+                "category": "VISIBLE",
+                "moon_altitude_degrees": 63.798324052380885,
+                "model_fingerprint": "7c937b31d7e5517a5f124012df79d1bc7547059e234d8100288f32e673bbad20"
+              },
+              "opportunity": {
+                "status": "visible_now",
+                "start": "2026-12-06T12:00:00Z"
+              },
+              "horizon_coverage": {
+                "start": "2026-12-06T03:00:00Z",
+                "end": "2026-12-07T03:00:00Z"
+              },
+              "next_rise": {
+                "status": "complete",
+                "date": "2026-12-07",
+                "instant": "2026-12-07T07:07:08Z",
+                "text": "La próxima salida de la Luna es mañana a las 04:07.",
+                "coverage": [
+                  {
+                    "start": "2026-12-06T03:00:00Z",
+                    "end": "2026-12-07T03:00:00Z"
+                  },
+                  {
+                    "start": "2026-12-07T03:00:00Z",
+                    "end": "2026-12-08T03:00:00Z"
+                  }
+                ],
+                "provider": "hosting",
+                "source": "ac_engine",
+                "model": "AL-specialized-preserved-v1",
+                "engine": "1.0.0",
+                "equivalence_validated": false
+              },
+              "last_rise": {
+                "status": "complete",
+                "instant": "2026-12-06T06:31:11Z",
+                "date": "2026-12-06",
+                "source": "ac_engine",
+                "model": "AL-specialized-preserved-v1",
+                "engine": "1.0.0"
+              },
+              "next_set": {
+                "status": "complete",
+                "date": "2026-12-06",
+                "instant": "2026-12-06T21:05:42Z",
+                "text": "La próxima puesta de la Luna es hoy a las 18:05.",
+                "coverage": [
+                  {
+                    "start": "2026-12-06T03:00:00Z",
+                    "end": "2026-12-07T03:00:00Z"
+                  }
+                ],
+                "provider": "hosting",
+                "source": "ac_engine",
+                "model": "AL-specialized-preserved-v1",
+                "engine": "1.0.0",
+                "equivalence_validated": false
+              }
+            },
+            "failures": [],
+            "provider": "hosting",
+            "source": "ac_engine",
+            "model": "AL-specialized-preserved-v1",
+            "engine": "1.0.0",
+            "equivalence_validated": false,
+            "profile": "ac_moon_observation_v1",
+            "weather_available": false
+          }
+        }
+      ]
+    },
+    "same_id_replayed": true,
+    "different_id_reuses_result": true,
+    "query_replay_identical": true,
+    "hosting_adapter_calls": 3
+  },
+  "admin_response": {
+    "schema_version": 1,
+    "request_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "diagnostics": {
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_nano_usd": null,
+      "total_nano_usd": 49026335,
+      "budget_micro_usd": 5000000,
+      "remaining_micro_usd": 4950965,
+      "provider_ms": null,
+      "retrieved_feature_ids": [
+        "sky.day.open"
+      ],
+      "requested_operations": [
+        "moon.observation"
+      ],
+      "editorial_available": true,
+      "prompt_version": 1,
+      "backend_revision": "moon-observation.1",
+      "capabilities_revision": "android-lunar.1",
+      "reference_instant": "2026-12-06T12:00:00Z",
+      "timezone": "America/Argentina/Buenos_Aires",
+      "intent_schema_version": 4,
+      "effective_instructions_sha256": null,
+      "selected_tasks": [
+        {
+          "task_id": "task1",
+          "operation_id": "moon.observation",
+          "operation_version": 1,
+          "executor": "hosting",
+          "arguments": {
+            "operation_id": "moon.observation",
+            "time_basis": "current_and_next",
+            "date": null,
+            "instant": null,
+            "day_offset": 0,
+            "bodies": [
+              "moon"
+            ],
+            "requested_fields": [
+              "horizon",
+              "last_rise",
+              "next_set",
+              "next_rise",
+              "visibility",
+              "next_opportunity"
+            ]
+          }
+        }
+      ],
+      "hosting_results": [
+        {
+          "status": "complete",
+          "date": "2026-12-07",
+          "text": "La Luna ya salió hoy a las 03:31 y sigue sobre el horizonte. La próxima puesta de la Luna es hoy a las 18:05. La próxima salida de la Luna es mañana a las 04:07. Las condiciones astronómicas son favorables para verla a simple vista ahora. Esto no contempla nubes ni obstáculos locales. En Aquellas Lunas, estos datos corresponden a Eventos › El cielo hoy.",
+          "operation_id": "moon.observation",
+          "operation_version": 1,
+          "time_basis": "current_and_next",
+          "reference_instant": "2026-12-06T12:00:00Z",
+          "data": {
+            "horizon": "above",
+            "visibility": {
+              "status": "complete",
+              "instant": "2026-12-06T12:00:00Z",
+              "category": "VISIBLE",
+              "moon_altitude_degrees": 63.798324052380885,
+              "model_fingerprint": "7c937b31d7e5517a5f124012df79d1bc7547059e234d8100288f32e673bbad20"
+            },
+            "opportunity": {
+              "status": "visible_now",
+              "start": "2026-12-06T12:00:00Z"
+            },
+            "horizon_coverage": {
+              "start": "2026-12-06T03:00:00Z",
+              "end": "2026-12-07T03:00:00Z"
+            },
+            "next_rise": {
+              "status": "complete",
+              "date": "2026-12-07",
+              "instant": "2026-12-07T07:07:08Z",
+              "text": "La próxima salida de la Luna es mañana a las 04:07.",
+              "coverage": [
+                {
+                  "start": "2026-12-06T03:00:00Z",
+                  "end": "2026-12-07T03:00:00Z"
+                },
+                {
+                  "start": "2026-12-07T03:00:00Z",
+                  "end": "2026-12-08T03:00:00Z"
+                }
+              ],
+              "provider": "hosting",
+              "source": "ac_engine",
+              "model": "AL-specialized-preserved-v1",
+              "engine": "1.0.0",
+              "equivalence_validated": false
+            },
+            "last_rise": {
+              "status": "complete",
+              "instant": "2026-12-06T06:31:11Z",
+              "date": "2026-12-06",
+              "source": "ac_engine",
+              "model": "AL-specialized-preserved-v1",
+              "engine": "1.0.0"
+            },
+            "next_set": {
+              "status": "complete",
+              "date": "2026-12-06",
+              "instant": "2026-12-06T21:05:42Z",
+              "text": "La próxima puesta de la Luna es hoy a las 18:05.",
+              "coverage": [
+                {
+                  "start": "2026-12-06T03:00:00Z",
+                  "end": "2026-12-07T03:00:00Z"
+                }
+              ],
+              "provider": "hosting",
+              "source": "ac_engine",
+              "model": "AL-specialized-preserved-v1",
+              "engine": "1.0.0",
+              "equivalence_validated": false
+            }
+          },
+          "failures": [],
+          "provider": "hosting",
+          "source": "ac_engine",
+          "model": "AL-specialized-preserved-v1",
+          "engine": "1.0.0",
+          "equivalence_validated": false,
+          "profile": "ac_moon_observation_v1",
+          "weather_available": false
+        }
+      ]
+    },
+    "feature_refs": [
+      {
+        "feature_id": "sky.day.open",
+        "label": "El cielo hoy",
+        "candidates": [
+          {
+            "action_id": "sky.day.open",
+            "action_version": 1,
+            "parameters": {
+              "date": "2026-12-07"
+            }
+          }
+        ]
+      }
+    ],
+    "status": "answer",
+    "text": "La Luna ya salió hoy a las 03:31 y sigue sobre el horizonte. La próxima puesta de la Luna es hoy a las 18:05. La próxima salida de la Luna es mañana a las 04:07. Las condiciones astronómicas son favorables para verla a simple vista ahora. Esto no contempla nubes ni obstáculos locales. En Aquellas Lunas, estos datos corresponden a Eventos › El cielo hoy.",
+    "tasks": [],
+    "actions": [],
+    "articles": [],
+    "options": []
+  },
+  "relative_v3_response": {
+    "schema_version": 1,
+    "request_id": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "diagnostics": {
+      "model": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "cost_nano_usd": null,
+      "total_nano_usd": 49026335,
+      "budget_micro_usd": 5000000,
+      "remaining_micro_usd": 4950965,
+      "provider_ms": null,
+      "retrieved_feature_ids": [
+        "sky.day.open"
+      ],
+      "requested_operations": [
+        "sun_moon.daily_events"
+      ],
+      "editorial_available": true,
+      "prompt_version": 1,
+      "backend_revision": "moon-observation.1",
+      "capabilities_revision": "android-lunar.1",
+      "reference_instant": "2026-12-06T12:00:00Z",
+      "timezone": "America/Argentina/Buenos_Aires",
+      "intent_schema_version": 4,
+      "effective_instructions_sha256": null,
+      "selected_tasks": [
+        {
+          "task_id": "task1",
+          "operation_id": "sun_moon.daily_events",
+          "operation_version": 3,
+          "executor": "android",
+          "arguments": {
+            "operation_id": "sun_moon.daily_events",
+            "time_basis": "next",
+            "date": null,
+            "instant": null,
+            "day_offset": 0,
+            "bodies": [
+              "moon"
+            ],
+            "requested_fields": [
+              "moon.rise"
+            ]
+          }
+        }
+      ],
+      "hosting_results": []
+    },
+    "feature_refs": [
+      {
+        "feature_id": "sky.day.open",
+        "label": "El cielo hoy",
+        "candidates": [
+          {
+            "action_id": "sky.day.open",
+            "action_version": 1,
+            "parameters": {}
+          }
+        ]
+      }
+    ],
+    "status": "plan",
+    "text": null,
+    "tasks": [
+      {
+        "task_id": "task1",
+        "operation_id": "sun_moon.daily_events",
+        "operation_version": 3,
+        "fallback_allowed": false,
+        "time_basis": "next",
+        "requested_fields": [
+          "moon.rise"
+        ],
+        "instant": null,
+        "date": null
+      }
+    ],
+    "actions": [],
+    "articles": [],
+    "options": []
+  },
+  "original_bad_plan_blocked": true,
+  "private_fixture_removed": true,
+  "new_openai_calls": 0,
+  "deployed_revision": "cbba62e",
+  "files_verified": 27,
+  "anonymous_query_and_continue": 404,
+  "admin_requires_login": true,
+  "temporary_executor_removed": true,
+  "configuration_prompt_ledger_preserved_bytewise": true,
+  "installed_registry_still_debug2": true
+}

@@ -242,8 +242,33 @@ Usa Responses simulado, ledger aislado y servicios astronómicos simulados.
 Las regresiones lunares y de referencias siguen vigentes. No se cambian criterios
 astronómicos ni se hacen llamadas facturables a OpenAI.
 
-La comprobación alojada usa interpretaciones fijas, no otra campaña. Su recibo
-se añade después del despliegue. Queda pendiente la implementación Android de
+La comprobación alojada usa interpretaciones fijas, no otra campaña.
+El commit **`cbba62e`** se transfirió por el procedimiento privado dirigido
+(20 rutas revisadas, respaldo, pausa y restauración de los mismos indicadores).
+A las **16:44:22 UTC del 06/12/2026** se verificaron los hashes de las 27 rutas
+del conjunto completo y la revisión activa `android-lunar.1`.
+
+La ejecución real de PHP confirmó `.1/.2 → answer` con servicios del hosting y
+`.3 → plan` sin invocar esos servicios. Se ejecutó una continuación con el motor
+real: conservó referencia y cronología, recuperó el mismo parche al repetir el ID
+y reutilizó el resultado con otro ID. Se verificaron también cruces relativos v3,
+el rechazo del plan antiguo ante la pregunta genérica y la ejecución administrativa
+en hosting. **No se ejecutó Kotlin ni se atribuye esta prueba a un APK `.3`.**
+
+Ambos endpoints anónimos conservaron 404 y administración siguió exigiendo login.
+El archivo de configuración móvil, el prompt y su historial y el ledger conservan
+exactamente sus bytes. El presupuesto sigue en USD 5, el modelo es `gpt-6-luna` y
+el vencimiento es **12/12/2026 a las 23:08:38 UTC**. El ledger mantiene 18 recibos
+del piloto y el consumo inicial de la campaña cerrada: USD 0,049026335 estimados.
+Los ejecutores temporales y el contexto privado de la verificación se eliminaron.
+**Cero llamadas nuevas a OpenAI y costo adicional USD 0.**
+
+Evidencias: [validación local](integracion-local-2026-12-06/validacion-local.json)
+y [verificación del hosting](integracion-local-2026-12-06/verificacion-hosting.json).
+Las ocho suites pasaron con PHP normal y `php -n`, incluidas 161 comprobaciones
+nuevas, junto con 21 lint PHP y las pruebas HTTP privadas.
+
+Queda pendiente la implementación Android de
 negociación y continuación y su verificación física con `.3`; el teléfono actual
 continúa en `.2` y usando hosting donde corresponde. El formato de reemplazos es
 el contrato que deberá incorporar ese cambio Android, no una capacidad que se
