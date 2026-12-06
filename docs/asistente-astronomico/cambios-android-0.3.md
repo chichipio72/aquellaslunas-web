@@ -1,5 +1,10 @@
 # Cambios 0.3 que deberán trasladarse a Android
 
+La [extensión lunar del 06/12](salida-visibilidad-2026-12-06/README.md#apk-instalada-administración-y-contrato-futuro-android)
+identifica las capacidades adicionales necesarias para estado, cruces relativos,
+visibilidad y presentación temporal. La intención 4 es privada de PHP/OpenAI;
+no cambia las tareas v2 del APK instalado ni sus referencias `.1`/`.2`.
+
 No se modificó Android. Este listado es una propuesta para la siguiente
 integración; no afirma que la compilación 25 implemente el asistente.
 

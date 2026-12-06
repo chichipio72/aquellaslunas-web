@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/prototype.php';
 require_once __DIR__ . '/occurrences.php';
+require_once __DIR__ . '/moon-observation.php';
 
 const ASSISTANT_MOBILE_REGISTRY = 'android-debug.1';
 const ASSISTANT_MOBILE_REFERENCE_REGISTRY = 'android-debug.2';
@@ -122,7 +123,7 @@ function assistantMobileFeatureReferences(array $features,?string $dayDate,array
 }
 
 function assistantMobileRun(array $request,array $mobile,array $prompt,?AssistantOpenAI $provider=null,
-    ?AssistantLedger $ledger=null,?array $catalog=null): array
+    ?AssistantLedger $ledger=null,?array $catalog=null,bool $hostingAll=false): array
 {
     $budget=$mobile['budget_micro_usd']??ASSISTANT_BUDGET_MICRO_USD;
     if (($mobile['enabled']??false)!==true || ($mobile['generation_enabled']??false)!==true
@@ -142,10 +143,10 @@ function assistantMobileRun(array $request,array $mobile,array $prompt,?Assistan
     $generated=assistantGenerate(['enabled'=>true,'generation_enabled'=>true,'approved_prices'=>$prices],
         $provider,$ledger,$request['request_id'],$request['question'],$request['context'],$model,
         assistantArticleCandidates($catalog,$request['question']),$request['client'],$request['history'],$request['body_hash']??null,$prompt);
-    return assistantMobileResponse($request,$catalog,$generated,$ledger->summary());
+    return assistantMobileResponse($request,$catalog,$generated,$ledger->summary(),hostingAll:$hostingAll);
 }
 
-function assistantMobileResponse(array $request, array $catalog, array $generated, array $summary, ?Closure $owner=null): array
+function assistantMobileResponse(array $request, array $catalog, array $generated, array $summary, ?Closure $owner=null,bool $hostingAll=false): array
 {
     ['question'=>$question,'context'=>$context,'client'=>$client] = $request;
     $id = $request['request_id'];
@@ -157,7 +158,7 @@ function assistantMobileResponse(array $request, array $catalog, array $generate
     $requested = [];
     foreach (array_slice(is_array($raw['tasks'] ?? null) ? $raw['tasks'] : [], 0, 2) as $task) {
         $operation = $task['operation_id'] ?? null;
-        if (is_string($operation) && isset(assistantOperationCatalog()[$operation])) $requested[] = $operation;
+        if (is_string($operation) && isset(assistantOperationCatalog(true)[$operation])) $requested[] = $operation;
     }
     $diagnostics = ['model'=>$generated['provider_model'] ?? $receipt['model'] ?? null,
         'input_tokens'=>$receipt['usage']['input_tokens'] ?? null, 'output_tokens'=>$receipt['usage']['output_tokens'] ?? null,
@@ -167,6 +168,11 @@ function assistantMobileResponse(array $request, array $catalog, array $generate
         'retrieved_feature_ids'=>$retrieved, 'requested_operations'=>array_values(array_unique($requested)),
         'editorial_available'=>$catalog['revision'] !== 'unavailable'];
     $diagnostics['prompt_version']=$receipt['prompt_version']??null;
+    $diagnostics['backend_revision']=ASSISTANT_MOON_BEHAVIOR_REVISION;
+    $diagnostics['reference_instant']=$context['reference_instant'];
+    $diagnostics['timezone']=$context['observer']['timezone'];
+    $diagnostics['intent_schema_version']=$raw['schema_version']??null;
+    $diagnostics['effective_instructions_sha256']=$generated['effective_instructions_sha256']??null;
     $base = ['schema_version'=>1, 'request_id'=>$id, 'diagnostics'=>$diagnostics];
     if ($generated['status'] === 'replayed_receipt') {
         return $base + ['error'=>'replayed_receipt', 'status'=>'error'];
@@ -175,11 +181,28 @@ function assistantMobileResponse(array $request, array $catalog, array $generate
     if ($raw === null) return $base + ['error'=>$generated['status'], 'status'=>'error'];
     try { $composed = assistantCompose($raw,$question,$context,$catalog,occurrences:true,featureReferences:$withReferences); }
     catch (Throwable) { return $base + ['error'=>'presentation_failed', 'status'=>'error']; }
-    $tasks = []; $occurrence=null;
+    $tasks = []; $occurrence=null;$hostingResults=[];$hostingTexts=[];
+    $executionDeadline=hrtime(true)+9_000_000_000;
+    $hostingOwner=assistantObservationOwner($owner,$executionDeadline);
+    $today=assistantInstant($context['reference_instant'])->setTimezone(new DateTimeZone($context['observer']['timezone']))->format('Y-m-d');
     foreach ($composed['plan']['local_tasks'] ?? [] as $task) {
         $arguments = $task['arguments'];
+        if ($task['operation_id']==='moon.observation') {
+            $occurrence=assistantMoonObservation($arguments,$context,$hostingOwner);
+            $hostingResults[]=$occurrence;$hostingTexts[]=$occurrence['text'];
+            continue;
+        }
         if (in_array($arguments['time_basis'],ASSISTANT_OCCURRENCE_BASES,true)) {
-            $occurrence=assistantOccurrence($arguments,$context,$owner);
+            $occurrence=assistantOccurrence($arguments,$context,$hostingOwner,$executionDeadline);
+            $hostingResults[]=$occurrence;
+            $hostingTexts[]=$occurrence['text'].' '.assistantFeatureGuidance(['sky.day.open'],true);
+            continue;
+        }
+        // Installed APKs cannot annotate past lunar crossings. Future civil days and phase keep local priority.
+        if ($hostingAll || ($task['operation_id']==='sun_moon.daily_events'&&in_array('moon',$arguments['bodies'],true)&&$arguments['date']<=$today)) {
+            $evaluated=assistantEvaluateHosting(['tasks'=>[$arguments],'feature_ids'=>[]],$context,$hostingOwner,true);
+            $hostingResults=array_merge($hostingResults,$evaluated['results']);$hostingTexts[]=$evaluated['text'];
+            if ($arguments['date']!==null) $occurrence=['date'=>$arguments['date']];
             continue;
         }
         $tasks[] = ['task_id'=>$task['task_id'], 'operation_id'=>$task['operation_id'],
@@ -212,7 +235,10 @@ function assistantMobileResponse(array $request, array $catalog, array $generate
     $articles = array_map(static fn(array $article): array => array_intersect_key($article, array_flip([
         'article_id', 'title', 'catalog_revision', 'selection_source',
     ])), $composed['references']['articles']);
-    $text = $occurrence['text']??$composed['final_text'];
+    $base['diagnostics']['selected_tasks']=array_map(static fn($task)=>[
+        'operation_id'=>$task['operation_id'],'operation_version'=>$task['operation_version'],'arguments'=>$task['arguments']],$composed['plan']['local_tasks']??[]);
+    $base['diagnostics']['hosting_results']=$hostingResults;
+    $text = $hostingTexts?implode("\n",$hostingTexts):$composed['final_text'];
     if (!$tasks && (!is_string($text) || trim($text) === '')) $text = 'Reformulá la consulta con el dato que querés conocer.';
     if ($withReferences) $base['feature_refs']=$refs;
     return $base + ['status'=>$tasks ? 'plan' : $composed['status'], 'text'=>$text, 'tasks'=>$tasks, 'actions'=>$actions,

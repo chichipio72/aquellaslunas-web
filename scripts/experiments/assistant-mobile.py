@@ -31,9 +31,10 @@ FILES = tuple(f"includes/assistant/{name}" for name in (
     "accounting.php", "config.php", "contracts.php", "daily.php", "editorial.php",
     "instructions-v2.txt", "knowledge.php", "ledger.php", "mobile.php",
     "model-prices.json", "openai.php", "presentation.php", "prototype.php", "providers.php",
-    "prompts.php", "occurrences.php",
+    "prompts.php", "occurrences.php", "moon-observation.php", "instructions-moon-observation.txt",
 )) + (CATALOG, "android/assistant-experiment/v1/.htaccess", ENDPOINT)
 UPGRADE_FILES = (
+    "includes/assistant/moon-observation.php", "includes/assistant/instructions-moon-observation.txt",
     "includes/assistant/prompts.php", "includes/assistant/occurrences.php",
     "includes/assistant/contracts.php", "includes/assistant/daily.php", "includes/assistant/ledger.php",
     "includes/assistant/presentation.php", "includes/assistant/prototype.php", "includes/assistant/providers.php",

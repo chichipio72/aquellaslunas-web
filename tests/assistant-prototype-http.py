@@ -47,6 +47,18 @@ try:
     intent['action_ids']=['admin.delete'];assert request(session,values|{'action':'synthetic','interpretation_json':json.dumps(intent)})[0]==422
     assert php('register_shutdown_function(static function(){echo http_response_code();});putenv("APP_ENV=production");require "/var/www/html/local-tools/asistente-astronomico/index.php";')=='404'
     assert json.loads(php('require "/var/www/html/includes/assistant/prototype.php";echo assistantJson((new AssistantLedger("/var/www/html/storage/assistant-prototype"))->summary());'))==initial_budget
-    print('PASS: private HTTP/auth/CSRF/production/no-store/schema-preview/XSS/generation-gate checks and preserved historical ledger; no paid calls, editorial read-only.')
+    # The administration preview must not bypass the disabled local pilot.
+    mobile=json.loads(php('require "/var/www/html/includes/assistant/mobile.php";echo assistantJson(["enabled"=>assistantMobileConfig()["enabled"]??false]);'))
+    assert mobile['enabled'] is False
+    URL=os.environ.get('BASE_URL','http://127.0.0.1:18080/astro')+'/admin/asistente-astronomico/'
+    assert request()[0]==303
+    assert request(session,{'action':'preview','csrf_token':'invalid'})[0]==403
+    status,headers,body=request(session)
+    assert status==200 and 'no-store' in headers['Cache-Control'] and 'Historial de versiones' in body
+    csrf=re.search(r'name="csrf_token" value="([a-f0-9]+)"',body)[1]
+    version=re.search(r'name="version" value="([0-9]+)"',body)[1]
+    status,_,body=request(session,{'action':'preview','csrf_token':csrf,'version':version,'preview_id':'b'*32,'question':'¿Cuándo sale la Luna?'})
+    assert status==503 and 'La generación del asistente está deshabilitada.' in body
+    print('PASS: private HTTP/auth/CSRF/production/no-store/schema-preview/XSS/generation-gate checks, admin preview gate and preserved historical ledger; no paid calls, editorial read-only.')
 finally:
     php('session_name("aquellas_lunas_admin");session_id('+json.dumps(session)+');session_start();$_SESSION=[];session_destroy();')

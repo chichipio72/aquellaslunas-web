@@ -4,8 +4,10 @@ Versión documental **0.3.0**, protocolo móvil propuesto **1**, 05/12/2026.
 La [conciliación Android 0.2](conciliacion-0.2.md) conserva las políticas de eventos,
 metadatos y continuación. Las [correcciones 0.3](cambios-0.3.md) prevalecen para
 conocimiento, selección de datos, disponibilidad y contabilidad. Existe ahora un
-[prototipo privado local](prototipo.md), separado del transporte móvil todavía
-no implementado. GPT-6 Luna es el modelo provisional configurable; no fija
+[prototipo privado local](prototipo.md) y un [piloto móvil privado](android-experimental-03.md).
+La [salida y observación lunar](salida-visibilidad-2026-12-06/README.md) usa interpretación
+privada 4; mantiene el sobre 1 y la compatibilidad `android-debug.1`/`.2`.
+GPT-6 Luna es el modelo provisional configurable; no fija
 interfaz definitiva. Su presupuesto experimental es USD 5 y la generación permanece deshabilitada por defecto.
 
 La [primera evaluación real del 05/12/2026](evaluacion-2026-12-05/informe.md)

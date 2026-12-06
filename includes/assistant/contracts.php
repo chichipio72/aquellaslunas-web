@@ -4,6 +4,7 @@ require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/knowledge.php';
 
 const ASSISTANT_OCCURRENCE_BASES=['next','previous','time_until'];
+const ASSISTANT_MOON_OBSERVATION_BASES=['current_and_next','visibility_now','next_visibility'];
 
 function assistantIntentSchema(?array $featureIds=null,bool $occurrences=false): array
 {
@@ -11,7 +12,7 @@ function assistantIntentSchema(?array $featureIds=null,bool $occurrences=false):
     $object = static fn(array $properties): array => ['type' => 'object', 'properties' => $properties,
         'required' => array_keys($properties), 'additionalProperties' => false];
     return $object([
-        'schema_version'=>['type'=>'integer','enum'=>[$occurrences?3:2]],
+        'schema_version'=>['type'=>'integer','enum'=>[$occurrences?4:2]],
         'feature_ids'=>['type'=>'array','maxItems'=>$featureIds===[]?0:3,'items'=>($featureIds===[]?['type'=>'string']:['type'=>'string','enum'=>$featureIds??array_keys(assistantAndroidFeatureIndex())])],
         'unavailable_reason'=>['type'=>'string','enum'=>['none','outside_coverage','operation_unavailable','phase_day_policy_pending']],
         'kind' => ['type' => 'string', 'enum' => ['conceptual', 'editorial', 'app_help', 'calculation', 'clarification', 'out_of_scope','unavailable']],
@@ -20,11 +21,11 @@ function assistantIntentSchema(?array $featureIds=null,bool $occurrences=false):
         'article_ids' => ['type' => 'array', 'items' => ['type' => 'integer']],
         'action_ids' => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => array_keys(assistantPrototypeActions())]],
         'tasks' => ['type' => 'array', 'items' => $object([
-            'operation_id' => ['type' => 'string', 'enum' => ['moon.phase_at', 'sun_moon.daily_events']],
-            'time_basis' => ['type' => 'string', 'enum' => array_merge(['reference','civil_day','explicit'],$occurrences?ASSISTANT_OCCURRENCE_BASES:[])],
+            'operation_id' => ['type' => 'string', 'enum' => array_keys(assistantOperationCatalog($occurrences))],
+            'time_basis' => ['type' => 'string', 'enum' => array_merge(['reference','civil_day','explicit'],$occurrences?array_merge(ASSISTANT_OCCURRENCE_BASES,ASSISTANT_MOON_OBSERVATION_BASES):[])],
             'instant' => $nullableString, 'date' => $nullableString,
             'day_offset' => ['type' => 'integer'],
-            'requested_fields'=>['type'=>'array','items'=>['type'=>'string','enum'=>['phase','illumination','sun.rise','sun.set','moon.rise','moon.set']]],
+            'requested_fields'=>['type'=>'array','items'=>['type'=>'string','enum'=>array_merge(['phase','illumination','sun.rise','sun.set','moon.rise','moon.set'],$occurrences?['horizon','last_rise','next_set','next_rise','visibility','next_opportunity']:[])]],
             'bodies' => ['type' => 'array', 'items' => ['type' => 'string', 'enum' => ['sun', 'moon']]],
         ])],
         'clarification' => $object(['question' => $string, 'options' => ['type' => 'array', 'items' => $string]]),
@@ -93,9 +94,10 @@ function assistantValidateIntent(array $intent, array $context, array $candidate
     // Explicit compatibility with stored v1 intents; the model receives only strict v2.
     if (!isset($intent['schema_version'])) $intent=assistantUpgradeIntentV1($intent);
     assistantKeys($intent, array_keys(assistantIntentSchema()['properties']));
-    if ($intent['schema_version']!==2 && !($occurrences && $intent['schema_version']===3)) throw new InvalidArgumentException('unsupported_intent_version');
+    if ($intent['schema_version']!==2 && !($occurrences && in_array($intent['schema_version'],[3,4],true))) throw new InvalidArgumentException('unsupported_intent_version');
     $bases=['reference','civil_day','explicit'];
-    if ($intent['schema_version']===3) $bases=array_merge($bases,ASSISTANT_OCCURRENCE_BASES);
+    if ($intent['schema_version']>=3) $bases=array_merge($bases,ASSISTANT_OCCURRENCE_BASES);
+    if ($intent['schema_version']===4) $bases=array_merge($bases,ASSISTANT_MOON_OBSERVATION_BASES);
     if (!is_array($intent['feature_ids'])||!array_is_list($intent['feature_ids'])||count($intent['feature_ids'])>3
         ||count(array_unique($intent['feature_ids'],SORT_REGULAR))!==count($intent['feature_ids'])) throw new InvalidArgumentException('invalid_feature_list');
     foreach ($intent['feature_ids'] as $id) if (!is_string($id)||!isset(assistantAndroidFeatureIndex()[$id])||($featureIds!==null&&!in_array($id,$featureIds,true))) throw new InvalidArgumentException('unverified_feature');
@@ -132,10 +134,19 @@ function assistantValidateIntent(array $intent, array $context, array $candidate
     foreach ($intent['tasks'] as $i => $task) {
         if (!is_array($task)) throw new InvalidArgumentException('invalid_task');
         assistantKeys($task, ['operation_id', 'time_basis', 'instant', 'date', 'day_offset', 'bodies','requested_fields']);
-        if (!in_array($task['operation_id'], ['moon.phase_at', 'sun_moon.daily_events'], true)
+        if (!in_array($task['operation_id'], array_keys(assistantOperationCatalog($occurrences&&$intent['schema_version']===4)), true)
             || !in_array($task['time_basis'], $bases, true)
             || !is_int($task['day_offset']) || abs($task['day_offset']) > 366) throw new InvalidArgumentException('invalid_task');
         if (!is_array($task['bodies'])||!array_is_list($task['bodies'])||count($task['bodies'])>2||array_diff($task['bodies'],['sun','moon'])) throw new InvalidArgumentException('invalid_bodies');
+        if ($task['operation_id']==='moon.observation') {
+            $expected=assistantOperationCatalog(true)['moon.observation']['requested_fields'][$task['time_basis']]??null;
+            if ($expected===null||$task['requested_fields']!==$expected||$task['bodies']!==['moon']
+                ||$task['instant']!==null||$task['date']!==null||$task['day_offset']!==0||count($intent['tasks'])!==1) {
+                throw new InvalidArgumentException('invalid_observation_arguments');
+            }
+            $intent['tasks'][$i]=$task;
+            continue;
+        }
         $allowed=$task['operation_id']==='moon.phase_at'?['phase','illumination']:array_merge(...array_map(static fn($b)=>[$b.'.rise',$b.'.set'],$task['bodies']));
         if (!is_array($task['requested_fields'])||!array_is_list($task['requested_fields'])||!$task['requested_fields']
             ||count($task['requested_fields'])>4||array_diff($task['requested_fields'],$allowed)

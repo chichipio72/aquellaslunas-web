@@ -1,0 +1,172 @@
+{
+  "base_commit": "a6cb878d8b90dae8a3d7dfcc1cedc0ed0ecefd66",
+  "branch": "experiment/asistente-astronomico",
+  "behavior_revision": "moon-observation.1",
+  "private_intent_schema": 4,
+  "android_envelope": 1,
+  "android_local_operation_version": 2,
+  "compatible_registries": [
+    "android-debug.1",
+    "android-debug.2"
+  ],
+  "new_openai_calls": 0,
+  "additional_cost_usd": "0",
+  "tests": [
+    {
+      "test": "assistant-prototype.php",
+      "php_n": false,
+      "exit_code": 0,
+      "output": "PASS 63 checks; mock OpenAI, isolated ledger, no paid calls or shared DB writes\n"
+    },
+    {
+      "test": "assistant-prototype.php",
+      "php_n": true,
+      "exit_code": 0,
+      "output": "PASS 63 checks; mock OpenAI, isolated ledger, no paid calls or shared DB writes\n"
+    },
+    {
+      "test": "assistant-corrections.php",
+      "php_n": false,
+      "exit_code": 0,
+      "output": "PASS 215 checks; twenty Luna replays, recorded science only, no OpenAI or shared DB writes\n"
+    },
+    {
+      "test": "assistant-corrections.php",
+      "php_n": true,
+      "exit_code": 0,
+      "output": "PASS 215 checks; twenty Luna replays, recorded science only, no OpenAI or shared DB writes\n"
+    },
+    {
+      "test": "assistant-android-catalog.php",
+      "php_n": false,
+      "exit_code": 0,
+      "output": "PASS 1615 checks; official catalog, selective retrieval, levels/build/availability, no OpenAI or network\n"
+    },
+    {
+      "test": "assistant-android-catalog.php",
+      "php_n": true,
+      "exit_code": 0,
+      "output": "PASS 1615 checks; official catalog, selective retrieval, levels/build/availability, no OpenAI or network\n"
+    },
+    {
+      "test": "assistant-mobile.php",
+      "php_n": false,
+      "exit_code": 0,
+      "output": "mobile contract, auth, continuation, actions and budget OK\n"
+    },
+    {
+      "test": "assistant-mobile.php",
+      "php_n": true,
+      "exit_code": 0,
+      "output": "mobile contract, auth, continuation, actions and budget OK\n"
+    },
+    {
+      "test": "assistant-mobile-levels.php",
+      "php_n": false,
+      "exit_code": 0,
+      "output": "PASS 67 checks; Android levels, navigation references and legacy contract, no OpenAI\n"
+    },
+    {
+      "test": "assistant-mobile-levels.php",
+      "php_n": true,
+      "exit_code": 0,
+      "output": "PASS 67 checks; Android levels, navigation references and legacy contract, no OpenAI\n"
+    },
+    {
+      "test": "assistant-prompts-temporal.php",
+      "php_n": false,
+      "exit_code": 0,
+      "output": "assistant prompt and temporal tests passed\n"
+    },
+    {
+      "test": "assistant-prompts-temporal.php",
+      "php_n": true,
+      "exit_code": 0,
+      "output": "assistant prompt and temporal tests passed\n"
+    },
+    {
+      "test": "assistant-moon-observation.php",
+      "php_n": false,
+      "exit_code": 0,
+      "output": "assistant moon observation: 241 checks passed\n"
+    },
+    {
+      "test": "assistant-moon-observation.php",
+      "php_n": true,
+      "exit_code": 0,
+      "output": "assistant moon observation: 241 checks passed\n"
+    }
+  ],
+  "http_private_and_admin": "passed; no paid calls",
+  "php_lint_files": 18,
+  "python_syntax": "passed",
+  "owner_services_real_requests": 3,
+  "historical_artifacts_preserved": 98,
+  "owner_catalog_unchanged": true,
+  "prompt_baseline_and_store_code_unchanged": true,
+  "predeployment_audit": {
+    "audited_at": "2026-12-06T12:37:51+00:00",
+    "file_hashes": {
+      "includes/assistant/accounting.php": "ba75f0c3dc013f45385bd11e0b999e13138ce69040c791583a2e863b8961b95b",
+      "includes/assistant/config.php": "589a6f0ea8334c95c30a03d51b68ce610eabbaf4e5048a08ac08837cee199708",
+      "includes/assistant/contracts.php": "50fd2bd49c04772f55a518c37155f22492b340f2c29f82d4755c258c9ff98b0a",
+      "includes/assistant/daily.php": "796fe4337329a517f19626dd796397c75d40016b7d7d3c7299df3f96f7672ef2",
+      "includes/assistant/editorial.php": "4c2ebfc0acdbb888cdcc9224c09570d8a6f38e72f5e5e67a18375f31f1a8b913",
+      "includes/assistant/instructions-v2.txt": "9ea1cda8cbb5dee5a1e197d1a4854c34d4aea840c351f4ebf2dafcfffc5e587a",
+      "includes/assistant/knowledge.php": "5f3aabfee8948939f1c8176ecfa94066c6fc4adac1b9b3c53bf50695ce476166",
+      "includes/assistant/ledger.php": "88fa3bcd75d4ce6bd0e92d0bcf7e529fcd92fe7080c83d9c24d1bf746762279b",
+      "includes/assistant/mobile.php": "071899b1dffb6edb8a785e753eb37b2fd4db0fc4e5f7ac493d7eeb75aa6f40f1",
+      "includes/assistant/model-prices.json": "774070a0d8c73689bf42116eeb3ffd633fa98beb86181aa68a212ae93cbf6e20",
+      "includes/assistant/openai.php": "2a812ed2c2639bc780c2076f7441ab777e3ea27f421c678fc0d3d005c6efd023",
+      "includes/assistant/presentation.php": "8fb96da89fe1f16eb1803b6b56aba8dfebb41d1b434dcce73eb61effa338549b",
+      "includes/assistant/prototype.php": "5f6db762cc950e1f14fafff2352a6a440c833498966fa6fd701c2565392c52cb",
+      "includes/assistant/providers.php": "ff9615ea47e53a0108bdb465ae1691fa5cb3291ca91cd365d0449b664be71a75",
+      "includes/assistant/prompts.php": "24f952f00bf2e75b41eca603f8bb71366925d8bb7365bb0cb45f765e87001cb9",
+      "includes/assistant/occurrences.php": "d320c198832ff2f4af0e6c9bdd2cac32b6727357c6973bb2620087d07a240692",
+      "content-data/assistant-android-catalog.json": "f2d839c84d3f52fcaaa627f6aab1f25459dc5cd3d1871bc54c14ac1149836b73",
+      "android/assistant-experiment/v1/.htaccess": "3a36773145b1b9e7c2314b50ad223c99818ddfc2e076063bc772666369ca5055",
+      "android/assistant-experiment/v1/query.php": "61687513f7b6e83fa240026bc63b6e61f9e1d2cdd6068aabb05144fb90bcd4d7",
+      "admin/asistente-astronomico/index.php": "dd7f0bfdcda2601bfb7e6951b15bea562de9cbca4c5f82a77f782b37c558dcd2",
+      "includes/store-admin-navigation.php": "794ff9dbfba422aaa2f474671ebb48d1a7c07fd9cb818cdcac53ab8019dfb59c",
+      "admin/index.php": "1378005ced01c456772feea27050aaed9e0d59dabcf24c7b6829eb3b4fb2bf0b"
+    },
+    "mobile": {
+      "enabled": true,
+      "generation_enabled": true,
+      "model": "gpt-6-luna",
+      "access_expires_at": 1797116918,
+      "budget_micro_usd": 5000000
+    },
+    "general": {
+      "enabled": false,
+      "generation_enabled": false
+    },
+    "ledger": {
+      "budget_micro_usd": 5000000,
+      "estimated_cost_micro_usd": 48474,
+      "estimated_cost_nano_usd": 48465660,
+      "committed_nano_usd": 48473775,
+      "uncertain_calls": 0,
+      "inflight_calls": 0,
+      "reserved_or_uncertain_micro_usd": 0,
+      "remaining_micro_usd": 4951526,
+      "calls": 17
+    },
+    "ledger_sha256": "db1b42767c5ef33a8cfdccddf8f5b9071b75693d2464271b11b9f5777e696c59",
+    "prompt_store_sha256": "00e23173d23987cf47bd80622ebd9d9c839dd89495ec8e029d081bc3ab376b68"
+  },
+  "active_prompt_before": {
+    "id": 1,
+    "versions": 1,
+    "sha256": "9ea1cda8cbb5dee5a1e197d1a4854c34d4aea840c351f4ebf2dafcfffc5e587a",
+    "effective_instructions_sha256": "d29e1dc1518b63d6e066be890ee7cd71e2b99e7bb10488eea14832a1eb2f8087",
+    "private_schema_version": 3
+  },
+  "temporary_audit_executors_removed": true,
+  "limits": [
+    "No new model interpretation was generated",
+    "No physical Moto G52 verification",
+    "Eight civil dates for crossings, seven elapsed days for visibility, nine seconds calculation deadline",
+    "Android numerical equivalence unvalidated"
+  ]
+}

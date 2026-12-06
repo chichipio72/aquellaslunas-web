@@ -27,9 +27,10 @@ function assistantPlan(array $intent): array
 {
     $tasks = [];
     foreach ($intent['tasks'] as $i => $task) {
-        $tasks[] = ['task_id' => 'task' . ($i + 1), 'operation_id' => $task['operation_id'], 'operation_version' => assistantOperationCatalog()[$task['operation_id']]['version'],
-            'intended_executor' => 'android', 'selection_policy' => 'android_pure_calculation_when_registered',
-            'compatibility_profile' => $task['operation_id'] === 'moon.phase_at' ? 'phase_basic_v1_candidate' : 'daily_upper_limb_v1_candidate',
+        $hosting=$task['operation_id']==='moon.observation'||in_array($task['time_basis'],ASSISTANT_OCCURRENCE_BASES,true);
+        $tasks[] = ['task_id' => 'task' . ($i + 1), 'operation_id' => $task['operation_id'], 'operation_version' => assistantOperationCatalog(true)[$task['operation_id']]['version'],
+            'intended_executor' => $hosting?'hosting':'android', 'selection_policy' => $hosting?'hosting_until_compatible_android_capability':'android_pure_calculation_when_registered',
+            'compatibility_profile' => $task['operation_id']==='moon.observation'?'ac_moon_observation_v1':($task['operation_id'] === 'moon.phase_at' ? 'phase_basic_v1_candidate' : 'daily_upper_limb_v1_candidate'),
             'fallback_allowed' => false, 'arguments' => $task];
     }
     return ['schema_version' => 1, 'prototype_only' => true, 'android_registry_verified' => false, 'local_tasks' => $tasks];
@@ -52,7 +53,7 @@ function assistantReferences(array $intent, array $catalog,array $selection=[]):
 }
 
 /** Diagnostic evaluation, not a certified Android continuation or a full daily-events DTO. */
-function assistantEvaluateHosting(array $intent, array $context, ?Closure $owner = null): array
+function assistantEvaluateHosting(array $intent, array $context, ?Closure $owner = null,bool $relativeLabels=false): array
 {
     $owner ??= Closure::fromCallable('assistantOwnerRequest');
     $results = []; $texts = []; $zone = new DateTimeZone($context['observer']['timezone']);
@@ -87,7 +88,7 @@ function assistantEvaluateHosting(array $intent, array $context, ?Closure $owner
                 $texts[]='El '.$at->format('d/m/Y \a \l\a\s H:i').', '.implode(' y ',$parts).'.';
             } else {
                 $daily=assistantDailyData($d,$task,$context,$reply['model'],$reply['engine']??null);
-                $texts[]=$daily['text'];unset($daily['text']);$row=array_merge($row,$daily);
+                $texts[]=$relativeLabels?assistantDailyObservationText($daily,$context):$daily['text'];unset($daily['text']);$row=array_merge($row,$daily);
             }
         } catch (Throwable) {
             $row['status'] = 'error'; $row['source'] = null; $row['effective_coverage'] = null;
@@ -96,7 +97,7 @@ function assistantEvaluateHosting(array $intent, array $context, ?Closure $owner
         }
         $results[] = $row;
     }
-    $ids=array_values(array_unique(array_merge($intent['feature_ids']??[],...array_map(static fn($t)=>assistantOperationCatalog()[$t['operation_id']]['feature_ids'],$intent['tasks']))));
+    $ids=array_values(array_unique(array_merge($intent['feature_ids']??[],...array_map(static fn($t)=>assistantOperationCatalog(true)[$t['operation_id']]['feature_ids'],$intent['tasks']))));
     $guide=assistantFeatureGuidance($ids,true);
     if ($guide && $intent['tasks']) $texts[]=$guide;
     return ['diagnostic_only' => true, 'results' => $results, 'text' => implode("\n", $texts),

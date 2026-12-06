@@ -1,5 +1,9 @@
 # Catálogo unificado de operaciones
 
+El piloto incorpora además la operación compuesta privada `moon.observation` v1:
+[modos, proveedores y contrato Android futuro](salida-visibilidad-2026-12-06/README.md).
+Esta extensión no habilita automáticamente las filas del inventario siguiente.
+
 La [revisión 0.3](cambios-0.3.md) y el [catálogo funcional propiedad de Android](catalogo-funcional-android.md)
 complementan este anexo; no habilitan registros ni operaciones nuevas.
 

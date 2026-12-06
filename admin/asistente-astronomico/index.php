@@ -50,7 +50,7 @@ try {
             $request['body_hash']=hash('sha256',assistantJson(['preview'=>$previewHash,'version'=>$version,'question'=>$question]));
             // Avoid holding the admin session lock during provider requests.
             session_write_close();
-            $preview=assistantMobileRun($request,assistantMobileConfig(),$selected);
+            $preview=assistantMobileRun($request,assistantMobileConfig(),$selected,hostingAll:true);
         } else {
             if ($action==='draft') $draft=is_string($_POST['instructions']??null)?$_POST['instructions']:null;
             $id=$promptStore->change(is_string($action)?$action:'',$positive($_POST['expected_active']??null),$version,$draft);
@@ -126,7 +126,8 @@ $stamp=static fn(string $at):string=>(new DateTimeImmutable($at))->setTimezone($
                 <li><?= $html(implode(', ',$task['requested_fields']).' · '.($task['date']??$task['instant'])) ?></li>
                 <?php endforeach; ?>
             </ul><?php endif; ?>
-            <p>Versión <?= $html($preview['diagnostics']['prompt_version']??'—') ?> · USD <?= $html(isset($preview['diagnostics']['cost_nano_usd'])?number_format($preview['diagnostics']['cost_nano_usd']/1e9,9,'.',''):'sin confirmar') ?></p>
+            <p>Versión <?= $html($preview['diagnostics']['prompt_version']??'—') ?> · Backend <?= $html($preview['diagnostics']['backend_revision']??'—') ?> · USD <?= $html(isset($preview['diagnostics']['cost_nano_usd'])?number_format($preview['diagnostics']['cost_nano_usd']/1e9,9,'.',''):'sin confirmar') ?></p>
+            <details><summary>Interpretación y resultados astronómicos</summary><pre><?= $html(json_encode($preview['diagnostics'],JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES)) ?></pre></details>
         <?php endif; ?>
     </section>
     <section class="card">

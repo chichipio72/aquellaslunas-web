@@ -75,7 +75,32 @@ function assistantCompose(array $raw,string $question,array $context,array $cata
     }
     // These checks explain data boundaries; they do not classify arbitrary questions or execute new operations.
     $q=assistantSearchNormalize(assistantQuestionSubject($question));
+    $plain=trim(preg_replace('/[^\p{L}\p{N}\s]/u',' ',$q));
+    $plain=preg_replace('/\s+/u',' ',$plain);
     // Reject clear contradictions in temporal plans. Only the interpreter assigns the mode.
+    if ($occurrences && $intent['kind']==='calculation'
+        && preg_match('/\A(?:a que hora|cuando) (?:sale|va a salir) la luna\z/u',$plain)
+        && ($intent['tasks'][0]['operation_id']!=='moon.observation'||$intent['tasks'][0]['time_basis']!=='current_and_next')) {
+        $out['status']='clarification';$out['reason_code']='temporal_intent_conflict';
+        $out['final_text']='¿Querés conocer la situación actual y la próxima salida de la Luna, o la salida de una fecha concreta?';
+        return $out;
+    }
+    if ($occurrences && $intent['kind']==='calculation') {
+        $first=$intent['tasks'][0];
+        $visibilityMode=match($plain) {
+            'puedo ver la luna ahora'=>'visibility_now',
+            'cuando podre ver la luna'=>'next_visibility',
+            default=>null,
+        };
+        $observation=$first['operation_id']==='moon.observation';
+        if (($visibilityMode!==null&&(!$observation||$first['time_basis']!==$visibilityMode))
+            ||($observation&&preg_match('/\b(manana|ayer|\d{4})\b/u',$plain))
+            ||($observation&&$first['time_basis']==='current_and_next'&&preg_match('/\b(hoy|proxima salida|siguiente salida)\b/u',$plain))) {
+            $out['status']='clarification';$out['reason_code']='temporal_intent_conflict';
+            $out['final_text']='¿Querés conocer las condiciones actuales, la próxima oportunidad de observación o los cruces de una fecha concreta?';
+            return $out;
+        }
+    }
     if ($occurrences && $intent['kind']==='calculation'
         && !preg_match('/\b(hoy|manana|ayer)\b/u',$q)) {
         $temporalMode=match(true) {
@@ -115,7 +140,7 @@ function assistantCompose(array $raw,string $question,array $context,array $cata
     $suggested=$intent['feature_ids'];
     if ($intent['kind']==='calculation') $intent['feature_ids']=[];
     foreach ($intent['tasks'] as &$task) {
-        $intent['feature_ids']=array_values(array_unique(array_merge($intent['feature_ids'],assistantOperationCatalog()[$task['operation_id']]['feature_ids'])));
+        $intent['feature_ids']=array_values(array_unique(array_merge($intent['feature_ids'],assistantOperationCatalog(true)[$task['operation_id']]['feature_ids'])));
         if ($task['operation_id']==='moon.phase_at') {
             $phase=preg_match('/\bfases?\b/u',$q);$light=preg_match('/ilumin|porcentaje|fraccion/u',$q);
             if ($phase xor $light) $task['requested_fields']=[$phase?'phase':'illumination'];

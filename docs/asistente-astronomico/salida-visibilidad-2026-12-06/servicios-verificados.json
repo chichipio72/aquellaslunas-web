@@ -1,0 +1,206 @@
+{
+  "reference_instant": "2026-11-09T04:00:00Z",
+  "rows": [
+    {
+      "operation": "daily",
+      "milliseconds": 396.933577,
+      "reply": {
+        "version": 1,
+        "engine": "1.0.0",
+        "operation": "daily",
+        "mode": "precise",
+        "mode_applied_to_model": false,
+        "conventions": {
+          "angles": "degrees unless field states otherwise",
+          "distances": "AU unless field states otherwise",
+          "azimuth": "north=0 east=90",
+          "planetary_equator": "mean equator of date",
+          "refraction": "operation-specific; see result"
+        },
+        "model": "AL-specialized-preserved-v1",
+        "data": {
+          "date": "2026-11-09",
+          "calculation_time": "2026-11-09T12:00:00-03:00",
+          "location": {
+            "latitude": -34.6037,
+            "longitude": -58.3816,
+            "timezone": "America/Argentina/Buenos_Aires",
+            "elevation_meters": 25
+          },
+          "moon": {
+            "phase": {
+              "name": "luna nueva",
+              "angle_degrees": 3.766977722726864
+            },
+            "illumination_percent": 0.10860809520478187,
+            "distance_km": 392581.82853515033,
+            "distance_reference": "topocentric",
+            "apparent_size_percent": 97.91591969517823,
+            "age_days": 0.30900297318960346,
+            "rise": "2026-11-09T05:30:32-03:00",
+            "set": "2026-11-09T20:13:54-03:00",
+            "visibility_intervals": [
+              {
+                "start": "2026-11-09T05:30:32-03:00",
+                "end": "2026-11-09T20:13:54-03:00"
+              }
+            ]
+          },
+          "sun": {
+            "rise": "2026-11-09T05:44:36-03:00",
+            "set": "2026-11-09T19:30:37-03:00",
+            "day_length_seconds": 49561,
+            "visibility_intervals": [
+              {
+                "start": "2026-11-09T05:44:36-03:00",
+                "end": "2026-11-09T19:30:37-03:00"
+              }
+            ],
+            "light_periods": null
+          },
+          "metadata": {
+            "calculation_model": "meeus-analytical",
+            "moon_mean_distance_km": 384400,
+            "rise_set_conventions": "astronomy-engine"
+          }
+        }
+      }
+    },
+    {
+      "operation": "visibility-evaluate",
+      "milliseconds": 59.289135,
+      "reply": {
+        "version": 1,
+        "engine": "1.0.0",
+        "operation": "visibility-evaluate",
+        "mode": "precise",
+        "mode_applied_to_model": false,
+        "conventions": {
+          "angles": "degrees unless field states otherwise",
+          "distances": "AU unless field states otherwise",
+          "azimuth": "north=0 east=90",
+          "planetary_equator": "mean equator of date",
+          "refraction": "operation-specific; see result"
+        },
+        "model": "AL-specialized-preserved-v1",
+        "data": {
+          "current": {
+            "instant": 1794196800000000000,
+            "visibility": "NO_VISIBLE",
+            "moonAltitudeDegrees": -34.43769144777007,
+            "sunAltitudeDegrees": -38.27210157275878,
+            "moonAzimuthDegrees": 170.2955378085083,
+            "sunMoonSeparationDegrees": 4.443182407476465,
+            "illuminatedFraction": 0.0015108280928983753,
+            "crescentWidthArcMinutes": 0.04501026774905303,
+            "skyLuminanceCdPerSquareMeter": 1.853118439129512e-07,
+            "lunarLuminanceCdPerSquareMeter": 0.14627472443152048,
+            "thresholdContrast": 2000657.0495787042,
+            "contrastMargin": 0.3945422004683365
+          },
+          "opportunity": null,
+          "riseNote": null,
+          "showBlock": false,
+          "positions": 2,
+          "model_fingerprint": "7c937b31d7e5517a5f124012df79d1bc7547059e234d8100288f32e673bbad20"
+        }
+      }
+    },
+    {
+      "operation": "visibility-reading",
+      "milliseconds": 321.033333,
+      "reply": {
+        "version": 1,
+        "engine": "1.0.0",
+        "operation": "visibility-reading",
+        "mode": "precise",
+        "mode_applied_to_model": false,
+        "conventions": {
+          "angles": "degrees unless field states otherwise",
+          "distances": "AU unless field states otherwise",
+          "azimuth": "north=0 east=90",
+          "planetary_equator": "mean equator of date",
+          "refraction": "operation-specific; see result"
+        },
+        "model": "AL-specialized-preserved-v1",
+        "data": {
+          "current": {
+            "instant": 1794196800000000000,
+            "visibility": "NO_VISIBLE",
+            "moonAltitudeDegrees": -34.43769144777007,
+            "sunAltitudeDegrees": -38.27210157275878,
+            "moonAzimuthDegrees": 170.2955378085083,
+            "sunMoonSeparationDegrees": 4.443182407476465,
+            "illuminatedFraction": 0.0015108280928983753,
+            "crescentWidthArcMinutes": 0.04501026774905303,
+            "skyLuminanceCdPerSquareMeter": 1.853118439129512e-07,
+            "lunarLuminanceCdPerSquareMeter": 0.14627472443152048,
+            "thresholdContrast": 2000657.0495787042,
+            "contrastMargin": 0.3945422004683365
+          },
+          "searchLimitExclusive": 1794801600000000000,
+          "opportunity": {
+            "startInclusive": 1794349845000000000,
+            "endExclusive": 1794355020000000000,
+            "visibleNow": false,
+            "atStart": {
+              "instant": 1794349845000000000,
+              "visibility": "VISIBLE_EXPERIMENTADOS",
+              "moonAltitudeDegrees": 17.490888423247664,
+              "sunAltitudeDegrees": -0.6700081373353411,
+              "moonAzimuthDegrees": 250.2146184355882,
+              "sunMoonSeparationDegrees": 18.26155115191189,
+              "illuminatedFraction": 0.02531514709538002,
+              "crescentWidthArcMinutes": 0.7557316079872405,
+              "skyLuminanceCdPerSquareMeter": 1794.203344446574,
+              "lunarLuminanceCdPerSquareMeter": 151.0795919621781,
+              "thresholdContrast": 0.08346784243467924,
+              "contrastMargin": 1.0088229505176578
+            },
+            "bestSample": {
+              "instant": 1794353580000000000,
+              "visibility": "VISIBLE",
+              "moonAltitudeDegrees": 6.1599560772715805,
+              "sunAltitudeDegrees": -12.124076759354361,
+              "moonAzimuthDegrees": 242.6943949024595,
+              "sunMoonSeparationDegrees": 18.70112614802954,
+              "illuminatedFraction": 0.02653786244457551,
+              "crescentWidthArcMinutes": 0.789614128300429,
+              "skyLuminanceCdPerSquareMeter": 0.08372173024420752,
+              "lunarLuminanceCdPerSquareMeter": 43.37140068608867,
+              "thresholdContrast": 1.4123169019557824,
+              "contrastMargin": 366.80318347881854
+            },
+            "endLimitedBySearch": false,
+            "odehReference": {
+              "instant": 1794352618046000000,
+              "arcOfVisionDegrees": 18.278549102819763,
+              "crescentWidthArcMinutes": 0.776312853610406,
+              "v": 15.62830422728977,
+              "zone": "A_NAKED_EYE",
+              "waxing": true
+            }
+          },
+          "riseNote": "NOT_THIS_PASS",
+          "showBlock": true,
+          "positionProbe": {
+            "instant": 1794350145000000000,
+            "visibility": "VISIBLE",
+            "moonAltitudeDegrees": 16.556593091114845,
+            "sunAltitudeDegrees": -1.6227134398226646,
+            "moonAzimuthDegrees": 249.63322451959013,
+            "sunMoonSeparationDegrees": 18.295017222403587,
+            "illuminatedFraction": 0.02540724986747006,
+            "crescentWidthArcMinutes": 0.758278475004026,
+            "skyLuminanceCdPerSquareMeter": 778.333697609024,
+            "lunarLuminanceCdPerSquareMeter": 144.87844839295786,
+            "thresholdContrast": 0.09164210469348294,
+            "contrastMargin": 2.031154212677437
+          },
+          "positions": 6122,
+          "model_fingerprint": "7c937b31d7e5517a5f124012df79d1bc7547059e234d8100288f32e673bbad20"
+        }
+      }
+    }
+  ]
+}

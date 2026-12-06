@@ -1,5 +1,11 @@
 # Instrucciones y referencias temporales del piloto Android
 
+La [corrección de salida y observación lunar del 06/12](salida-visibilidad-2026-12-06/README.md)
+extiende este contrato con interpretación privada **4**. Define la pregunta
+genérica sin fecha, estado actual, visibilidad y oportunidad; conserva el
+historial administrable y el sobre móvil descritos aquí. Las descripciones de
+v3 que siguen documentan la corrección anterior.
+
 ## Causa y corrección
 
 La solicitud del Moto G52 ya incluía un instante UTC y la zona IANA del lugar configurado. La interpretación v2 ofrecía un instante para fase e iluminación y un día civil para salidas y puestas. Faltaba un parámetro que expresara un cruce anterior o posterior. La tarea `sun_moon.daily_events` recibía una fecha, y el motor y la plantilla Android devolvían los cruces correspondientes a ella. Así, una consulta a las 21 podía recibir como «próxima» la salida de las 03 de ese mismo día. Los recibos anteriores no almacenan el plan ni el texto, por lo que no se atribuye al modelo una salida JSON concreta de aquel turno.

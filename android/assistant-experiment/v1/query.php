@@ -14,6 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || (!isset($_SERVER['HTTPS']) || strto
 }
 
 require_once dirname(__DIR__, 3) . '/includes/assistant/mobile.php';
+header('X-Assistant-Behavior: '.ASSISTANT_MOON_BEHAVIOR_REVISION);
 
 $id = null;
 $respond = static function (int $status, string $error) use (&$id): never {

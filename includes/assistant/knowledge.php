@@ -44,7 +44,7 @@ function assistantAndroidFeatureIndex(): array
     static $index;
     return $index??=array_column(assistantAndroidKnowledge()['features'],null,'id');
 }
-function assistantOperationCatalog(): array
+function assistantOperationCatalog(bool $observation=false): array
 {
     $out=[
         'moon.phase_at'=>['version'=>2,'domain_utc'=>['start'=>'1900-01-01T00:00:00Z','end_exclusive'=>'2101-01-01T00:00:00Z'],
@@ -56,8 +56,24 @@ function assistantOperationCatalog(): array
             'requested_fields'=>['sun.rise','sun.set','moon.rise','moon.set'],'max_tasks'=>1,'feature_ids'=>['sky.day.open'],
             'limitations'=>'AC diagnostic, Android equivalence unvalidated; missing data is not absence'],
     ];
+    if ($observation) {
+        $out['sun_moon.daily_events']['relative_time_basis']=['next','previous','time_until'];
+        $out['moon.observation']=['version'=>1,
+            'domain_utc'=>['start'=>'1900-01-01T00:00:00Z','end_exclusive'=>'2101-01-01T00:00:00Z'],
+            'time_basis'=>['current_and_next','visibility_now','next_visibility'],
+            'instant'=>'original reference_instant; do not propose another time or civil date',
+            'bodies'=>['moon'],'requested_fields'=>[
+                'current_and_next'=>['horizon','last_rise','next_set','next_rise','visibility','next_opportunity'],
+                'visibility_now'=>['horizon','visibility','next_opportunity'],
+                'next_visibility'=>['visibility','next_opportunity']],
+            'feature_ids'=>['sky.day.open'],
+            'executor'=>'hosting until Android advertises this exact operation and compatible profile',
+            'limits'=>['crossings'=>'up to eight civil dates in each direction; strict UTC selection',
+                'visibility'=>'existing naked-eye contrast service, seven elapsed days; full window must fit domain'],
+            'limitations'=>'rise, upper-limb horizon and favorable naked-eye conditions are different; no weather or local obstacles'];
+    }
     foreach ($out as $op=>&$row) $row['feature_ids']=array_values(array_filter($row['feature_ids'],static fn($id)=>
-        isset(assistantAndroidFeatureIndex()[$id])&&in_array($op,assistantAndroidFeatureIndex()[$id]['assistant']['operation_candidates'],true)));
+        isset(assistantAndroidFeatureIndex()[$id])&&($op==='moon.observation'||in_array($op,assistantAndroidFeatureIndex()[$id]['assistant']['operation_candidates'],true))));
     unset($row);return $out;
 }
 function assistantMatchedFeatures(string $question): array

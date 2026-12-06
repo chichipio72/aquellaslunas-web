@@ -1,0 +1,261 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "enum": [
+        4
+      ]
+    },
+    "feature_ids": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "string",
+        "enum": [
+          "home.open",
+          "home.notices",
+          "home.today",
+          "home.tonight",
+          "home.craters",
+          "home.phases",
+          "home.upcoming",
+          "home.facts",
+          "home.trivia",
+          "events.index",
+          "sky.day.open",
+          "day.date",
+          "day.light",
+          "day.path",
+          "day.events",
+          "day.weather",
+          "sky.night.open",
+          "night.date",
+          "night.highlights",
+          "night.craters",
+          "night.details",
+          "calendar.open",
+          "lunar_events.open",
+          "lunar_events.open.calendar",
+          "eclipses.open",
+          "eclipses.open.geometry",
+          "eclipses.simulation",
+          "explore.index",
+          "sky_map.open",
+          "sky_map.open.references",
+          "sky_map.open.locate",
+          "sky_map.open.visualization",
+          "map.playback",
+          "map.planet-trails",
+          "map.stations",
+          "map.comets",
+          "trajectories.open",
+          "planner.open",
+          "photography.open",
+          "favorite_moon.open",
+          "interactive_moon.open",
+          "stations.open",
+          "stations.open.orbit",
+          "stations.open.transits",
+          "content.search",
+          "content.open",
+          "content.topic",
+          "trivias.open",
+          "settings.open",
+          "settings.open.setup",
+          "settings.usage",
+          "settings.location",
+          "settings.location.automatic",
+          "settings.location.manual",
+          "settings.appearance",
+          "settings.visibility",
+          "settings.privacy",
+          "settings.updates",
+          "settings.notifications",
+          "comments.open",
+          "about.open",
+          "about.features",
+          "about.site",
+          "about.credits",
+          "about.terms",
+          "about.watch_faces",
+          "about.watch_faces.lunar",
+          "about.watch_faces.daynight",
+          "about.watch_faces.guide",
+          "about.watch_faces.companion",
+          "about.watch_faces.complications",
+          "help.widgets.moon",
+          "help.widgets.monthly_moon",
+          "help.widgets.solar_lunar",
+          "help.widgets.day_night"
+        ]
+      }
+    },
+    "unavailable_reason": {
+      "type": "string",
+      "enum": [
+        "none",
+        "outside_coverage",
+        "operation_unavailable",
+        "phase_day_policy_pending"
+      ]
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "conceptual",
+        "editorial",
+        "app_help",
+        "calculation",
+        "clarification",
+        "out_of_scope",
+        "unavailable"
+      ]
+    },
+    "explanation": {
+      "type": "string"
+    },
+    "article_search_terms": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "article_ids": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      }
+    },
+    "action_ids": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "sky.day.open",
+          "settings.open",
+          "content.search",
+          "interactive_moon.open",
+          "about.features"
+        ]
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "operation_id": {
+            "type": "string",
+            "enum": [
+              "moon.phase_at",
+              "sun_moon.daily_events",
+              "moon.observation"
+            ]
+          },
+          "time_basis": {
+            "type": "string",
+            "enum": [
+              "reference",
+              "civil_day",
+              "explicit",
+              "next",
+              "previous",
+              "time_until",
+              "current_and_next",
+              "visibility_now",
+              "next_visibility"
+            ]
+          },
+          "instant": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "day_offset": {
+            "type": "integer"
+          },
+          "requested_fields": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "phase",
+                "illumination",
+                "sun.rise",
+                "sun.set",
+                "moon.rise",
+                "moon.set",
+                "horizon",
+                "last_rise",
+                "next_set",
+                "next_rise",
+                "visibility",
+                "next_opportunity"
+              ]
+            }
+          },
+          "bodies": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "sun",
+                "moon"
+              ]
+            }
+          }
+        },
+        "required": [
+          "operation_id",
+          "time_basis",
+          "instant",
+          "date",
+          "day_offset",
+          "requested_fields",
+          "bodies"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "clarification": {
+      "type": "object",
+      "properties": {
+        "question": {
+          "type": "string"
+        },
+        "options": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "question",
+        "options"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema_version",
+    "feature_ids",
+    "unavailable_reason",
+    "kind",
+    "explanation",
+    "article_search_terms",
+    "article_ids",
+    "action_ids",
+    "tasks",
+    "clarification"
+  ],
+  "additionalProperties": false
+}

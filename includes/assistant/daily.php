@@ -13,7 +13,7 @@ function assistantDailyData(array $d,array $task,array $context,string $model,?s
         $at=new DateTimeImmutable($s);if ($at<$start||$at>$end) throw new RuntimeException('crossing_outside_day');return $at;
     };
     $registered=$model==='AL-specialized-preserved-v1'&&$engine==='1.0.0';
-    $data=[];$states=[];$fieldStates=[];$complete=[];$texts=[];
+    $data=[];$states=[];$fieldStates=[];$complete=[];$texts=[];$horizonIntervals=[];
     $fields=$task['requested_fields']??array_merge(...array_map(static fn($b)=>[$b.'.rise',$b.'.set'],$task['bodies']));
     foreach ($task['bodies'] as $body) {
         $b=$d[$body]??null;
@@ -62,6 +62,7 @@ function assistantDailyData(array $d,array $task,array $context,string $model,?s
             $state=$allAbove?'all_day_above':'all_day_below';
         } elseif ($intervals!==null) $state='changes_or_partial_intervals';
         $states[$body]=['initial_state'=>$initial,'day_state'=>$state,'all_crossings_available'=>$complete[$body]];
+        $horizonIntervals[$body]=$intervals===null?null:array_map(static fn($i)=>['start'=>$iso($i[0]),'end'=>$iso($i[1])],$intervals);
         $parts=[];$name=$body==='sun'?'El Sol':'La Luna';$date=$start->format('d/m/Y');
         foreach (['rise'=>'salida','set'=>'puesta'] as $kind=>$label) {
             if (!in_array($body.'.'.$kind,$fields,true)) continue;
@@ -80,7 +81,7 @@ function assistantDailyData(array $d,array $task,array $context,string $model,?s
     $seconds=$end->getTimestamp()-$start->getTimestamp();
     if ($seconds!==86400) $texts[]='Ese día dura '.rtrim(rtrim(number_format($seconds/3600,2,',',''),'0'),',').' horas por el cambio de hora del lugar.';
     return ['status'=>'partial','profile'=>'ac_daily_intervals_diagnostic_v2','reason_code'=>'android_daily_equivalence_unvalidated',
-        'data'=>$data,'field_states'=>$fieldStates,'horizon_states'=>$states,'requested_fields'=>$fields,
+        'data'=>$data,'field_states'=>$fieldStates,'horizon_states'=>$states,'horizon_intervals'=>$horizonIntervals,'requested_fields'=>$fields,
         'requested_coverage'=>['start'=>$iso($start),'end'=>$iso($end)],
         'effective_coverage'=>$registered&& !in_array(null,array_column($states,'initial_state'),true)?['start'=>$iso($start),'end'=>$iso($end)]:null,
         'civil_day_duration_seconds'=>$seconds,'text'=>implode("\n",$texts),

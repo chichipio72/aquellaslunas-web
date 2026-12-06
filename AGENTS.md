@@ -1347,6 +1347,13 @@ límites: `docs/eclipse-lunar-visibilidad-3d.md`.
 
 ## Asistente astronómico experimental
 
+Las consultas lunares sin fecha no equivalen a un día civil. La intención se
+interpreta con el reloj UTC y zona del observador; el código selecciona los
+cruces y reutiliza los servicios de horizonte/contraste del propietario. Mantener
+las reglas temporales obligatorias separadas del historial editable del prompt.
+Contrato, compatibilidad del piloto y verificación del hosting:
+`docs/asistente-astronomico/salida-visibilidad-2026-12-06/README.md`.
+
 El catálogo funcional Android se consume directamente desde
 `docs/asistente-astronomico/catalogo-funcional-android.json`; Android es su
 propietario. No editar sus fichas desde web ni mantener otra versión de ayuda.
