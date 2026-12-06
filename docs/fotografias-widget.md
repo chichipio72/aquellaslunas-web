@@ -5,6 +5,12 @@ Implementación del 06/12/2026. Sección privada en
 desde el panel general y el menú administrativo. Es independiente de Galería,
 Fotografía, Contenidos y de la aplicación Android.
 
+**Desplegado y verificado en producción el 06/12/2026**, con autorización expresa
+del usuario. Acceso: [Fotografías del widget](https://aquellaslunas.com.ar/astro/admin/widget-photos/).
+La biblioteca está vacía y lista para cargar fotografías; requiere el login
+administrativo habitual. Evidencia sanitizada:
+[verificación de producción](fotografias-widget-despliegue-2026-12-06.json).
+
 ## Infraestructura reutilizada
 
 Se revisaron `store-admin-auth.php`, navegación/panel administrativos, el upload
@@ -23,8 +29,8 @@ No cambia la orientación ni la apariencia de los derivados existentes.
 Diagnóstico real **de sólo lectura** del hosting: PHP 8.5.13, GD, JPEG, PNG,
 lectura/escritura WebP y EXIF disponibles; `upload_max_filesize=50M`,
 `post_max_size=50M`, `memory_limit=512M`, `max_execution_time=30`.
-Se usó el ejecutor temporal existente y se verificó su eliminación. No se publicaron
-archivos de esta funcionalidad ni se modificaron configuraciones o datos remotos.
+En el diagnóstico inicial se usó el ejecutor temporal existente y se verificó su
+eliminación. La instalación posterior autorizada se describe al final del documento.
 
 ## Carga y optimización
 
@@ -111,9 +117,8 @@ Los conteos de disponibles/inactivas excluyen eliminadas.
 
 ## Preparación de un entorno
 
-La entrega es código y validación local. **No se aplicó SQL al hosting ni se
-desplegó esta sección**. La migración está registrada como manual y no bloquea
-ni ejecuta tareas del scheduler:
+La migración es manual y no bloquea ni ejecuta tareas del scheduler. Ya fue
+aplicada al hosting; para preparar otro entorno autorizado:
 
 ```sh
 php scripts/migrations/create-widget-photos.php
@@ -141,8 +146,9 @@ La variable de entorno `WIDGET_PHOTOS_PATH` permite seleccionar la ruta en un
 proceso de desarrollo/pruebas. Si no existe y `APP_ENV=local`, se usa
 `/tmp/aquellas-lunas-widget-photos`, **temporal, no adecuada para fotografías
 definitivas**. Para uso local duradero hay que configurar una ruta/volumen privado
-persistente fuera de ambos mounts del proyecto. No se cambia `.env`, Docker
-ni configuración de producción durante esta tarea.
+persistente fuera de ambos mounts del proyecto. El despliegue no cambia `.env`
+ni Docker; sólo agrega la ruta de esta biblioteca a la configuración privada
+de producción, conservando el resto de sus valores y su código original.
 
 Sin tabla/configuración preparadas, la sección muestra un aviso de preparación
 y no habilita cargas. No crea tablas automáticamente ni sustituye el almacenamiento
@@ -193,8 +199,52 @@ no realiza gestión avanzada de perfiles ICC/HDR; conviene exportar a sRGB antes
 de incorporar fotos con esos perfiles. No se conservan EXIF/ICC: la orientación
 JPEG se aplica antes de codificar. Una imagen ya muy comprimida puede no reducir
 sus bytes al convertirla a WebP. Las marcas de agua reciben la misma reducción y
-compresión que el resto de los píxeles. Las pruebas no certifican rendimiento bajo
-carga del hosting ni un upload productivo, que aún no se desplegó. También falta
-verificar escritura y restricciones de `open_basedir` sobre la carpeta privada
-elegida en ese entorno. Los contenedores de MariaDB y Chromium usados en las pruebas
-se eliminan al finalizar; no pasan a ser dependencias del sistema.
+compresión que el resto de los píxeles. Las pruebas funcionales de producción
+confirman uploads y escritura privada; no certifican rendimiento bajo carga.
+Los contenedores de MariaDB y Chromium usados en las pruebas locales se eliminaron
+al finalizar; no pasan a ser dependencias del sistema.
+
+## Instalación y verificación de producción — 06/12/2026
+
+Versión funcional `ecf2f4c`, rama `experiment/asistente-astronomico`. Se actualizaron
+14 archivos y se verificaron los bytes de 18 archivos de implementación/dependencias
+por FTPS con TLS. Los archivos compartidos se fusionaron sobre su versión remota,
+conservando sus cambios ajenos. La entrada de migración de fotografías se agregó
+al registro remoto sin trasladar entradas de otros experimentos pendientes.
+
+Se confirmó `@@hostname=roma.mariadb`, `DATABASE()=aquellaslunascom_web`, zona de
+sesión SYSTEM y conexión de escritura del propio hosting. El host lógico de esa
+conexión es local; no se utilizó la conexión de sólo lectura del Docker local.
+Se creó únicamente `widget_photos` (InnoDB) y se registró
+`20261206_widget_photos` con el SHA-256 del SQL en `application_schema_migrations`.
+No se ejecutó el scheduler ni se modificaron las galerías existentes.
+
+La carpeta `/home/aquellaslunascom/widget-photos` quedó fuera de `public_html`,
+con modo 0700 y escritura/lectura/borrado comprobados desde PHP del hosting.
+Los cuatro WebP de prueba tuvieron modo 0600. `open_basedir` no restringe esa
+carpeta en la configuración vigente. Sólo se agregó `widget_photos_path` al array
+de configuración privado: se verificó la igualdad estricta del resto de sus
+valores y se conservó una copia privada del archivo anterior en el propio hosting.
+Ningún secreto se descargó ni se incorporó al repositorio.
+
+Pasaron **39 verificaciones HTTPS reales**: acceso y navegación autenticados,
+recursos CSS/JS, headers privados, rechazo anónimo y CSRF, cargas PNG vertical
+y JPEG horizontal, formatos/dimensiones WebP, marcas de agua, permisos, acceso
+a miniatura y archivo principal, duplicado inactivo, activación, archivo inválido,
+confirmación de borrado y ausencia de imágenes eliminadas. La vertical quedó en
+1080×1620 y la horizontal en 1080×540, conservando sus proporciones.
+
+Se eliminaron las dos imágenes de diagnóstico, sus miniaturas y sus registros
+de prueba. Se destruyó la sesión administrativa sintética y se comprobó la
+eliminación de todos los helpers temporales. Estado final: **0 fotografías,
+0 bytes de imágenes, sin eliminaciones pendientes**. Sólo queda el lock vacío
+de la biblioteca. No se usaron fotografías reales del usuario ni OpenAI.
+
+Respaldos de los archivos públicos y manifiesto de hashes:
+`storage/widget-photos-deployments/deploy-46oil4vc/` (ignorado por Git y bloqueado
+por HTTP). El respaldo de configuración permanece exclusivamente en el directorio
+privado del hosting. La reversión debe restaurar sólo los archivos afectados y
+revisar cambios posteriores antes de recuperar la configuración; **no borrar la
+tabla, sus datos ni la carpeta de fotografías** como efecto de una reversión.
+El deploy general incorpora ambos archivos nuevos de migración en su allowlist
+y en sus órdenes FTPS explícitas.

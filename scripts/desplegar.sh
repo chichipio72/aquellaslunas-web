@@ -47,6 +47,8 @@ readonly -a DEPLOY_EXPLICIT_FILES=(
     'scripts/migrations/add-sources-credits-menu.php'
     'scripts/migrations/lunar-scene-presets.sql'
     'scripts/migrations/create-lunar-scene-presets.php'
+    'scripts/migrations/widget-photos.sql'
+    'scripts/migrations/create-widget-photos.php'
     'scripts/migrations/publish-lunar-nodes.sql'
     'scripts/migrations/publish-lunar-nodes.php'
     'scripts/migrations/update-moonrise-title-template.sql'
@@ -269,6 +271,8 @@ put "${local_root}/scripts/migrations/sources-credits-menu.sql" -o "/scripts/mig
 put "${local_root}/scripts/migrations/add-sources-credits-menu.php" -o "/scripts/migrations/add-sources-credits-menu.php"
 put "${local_root}/scripts/migrations/lunar-scene-presets.sql" -o "/scripts/migrations/lunar-scene-presets.sql"
 put "${local_root}/scripts/migrations/create-lunar-scene-presets.php" -o "/scripts/migrations/create-lunar-scene-presets.php"
+put "${local_root}/scripts/migrations/widget-photos.sql" -o "/scripts/migrations/widget-photos.sql"
+put "${local_root}/scripts/migrations/create-widget-photos.php" -o "/scripts/migrations/create-widget-photos.php"
 put "${local_root}/scripts/migrations/publish-lunar-nodes.sql" -o "/scripts/migrations/publish-lunar-nodes.sql"
 put "${local_root}/scripts/migrations/publish-lunar-nodes.php" -o "/scripts/migrations/publish-lunar-nodes.php"
 put "${local_root}/scripts/migrations/update-moonrise-title-template.sql" -o "/scripts/migrations/update-moonrise-title-template.sql"

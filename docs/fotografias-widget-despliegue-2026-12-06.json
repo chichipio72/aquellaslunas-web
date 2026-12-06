@@ -1,0 +1,221 @@
+{
+  "schema_version": 1,
+  "verified_at_utc": "2026-12-06T23:21:05+00:00",
+  "source_commit": "ecf2f4ce12f9423103caec8e831b8ccfcff64faa",
+  "url": "https://aquellaslunas.com.ar/astro/admin/widget-photos/",
+  "database": {
+    "host": "roma.mariadb",
+    "db": "aquellaslunascom_web",
+    "zone": "SYSTEM",
+    "read_only": 0,
+    "engine": "InnoDB",
+    "migration_id": "20261206_widget_photos",
+    "migration_sha256": "6c0981f9da2858a0d10dd4f1951a46aa648f013b4dca5d1c46169290152ced1e"
+  },
+  "configuration": {
+    "private_config_backup_created": true,
+    "other_configuration_preserved": true,
+    "storage_outside_public_root": true,
+    "directory_mode": "0700"
+  },
+  "files": [
+    {
+      "path": "admin/widget-photos/index.php",
+      "sha256": "7ae56ffef5e1a8a5cbb189384992f95f08732687c12aa0f7746ada9e35947b08",
+      "updated": true,
+      "matches_source_commit": true
+    },
+    {
+      "path": "admin/widget-photos/api.php",
+      "sha256": "a4da2d565a6b703db97420ddbab2c22f3d442180fd39839e18754021837af92a",
+      "updated": true,
+      "matches_source_commit": true
+    },
+    {
+      "path": "admin/widget-photos/upload.php",
+      "sha256": "b529eb9fcd2859144f839af4d4b4984fdd6f0f3c160c1a11e40c2656cb3dc209",
+      "updated": true,
+      "matches_source_commit": true
+    },
+    {
+      "path": "admin/widget-photos/image.php",
+      "sha256": "c1a067106f552b3e08e6e1889da9414d00468ef2237b8c89218d66524cd2e5be",
+      "updated": true,
+      "matches_source_commit": true
+    },
+    {
+      "path": "admin/widget-photos/photos.css",
+      "sha256": "fc99917a9396ff59cfd6c2355f02ba24f9d74e561e70f8849b737888f634e0b5",
+      "updated": true,
+      "matches_source_commit": true
+    },
+    {
+      "path": "admin/widget-photos/photos.js",
+      "sha256": "aa91ebfb6d2ae4c00d415facf20f71c5ee1e554817f8c7eaece460351a136917",
+      "updated": true,
+      "matches_source_commit": true
+    },
+    {
+      "path": "includes/widget-photos.php",
+      "sha256": "8354e64773eb7e3c56c6a41b34d53ac6d8e09138b0af5075eeb008109d255a09",
+      "updated": true,
+      "matches_source_commit": true
+    },
+    {
+      "path": "includes/widget-photos-admin.php",
+      "sha256": "59724ad8eee221141bb21711708fe8d5e618ac05993719a7cd255eaa15f63d9c",
+      "updated": true,
+      "matches_source_commit": true
+    },
+    {
+      "path": "scripts/migrations/widget-photos.sql",
+      "sha256": "6c0981f9da2858a0d10dd4f1951a46aa648f013b4dca5d1c46169290152ced1e",
+      "updated": true,
+      "matches_source_commit": true
+    },
+    {
+      "path": "scripts/migrations/create-widget-photos.php",
+      "sha256": "877fa8292bbf35d41ceac2a94527db17f5aa81b0af7a75f96e6fab0e258318a0",
+      "updated": true,
+      "matches_source_commit": true
+    },
+    {
+      "path": "admin/index.php",
+      "sha256": "a46501f10cf880d97ebbf2432d2c89865f21457bd8db4f8831a9b133db840d53",
+      "updated": true,
+      "matches_source_commit": true
+    },
+    {
+      "path": "includes/store-admin-navigation.php",
+      "sha256": "5937ecff0e707032628d6a531dc3679de758ea872289433243f160ce78c4c723",
+      "updated": true,
+      "matches_source_commit": true
+    },
+    {
+      "path": "includes/store-preview-generator.php",
+      "sha256": "84fe74bcc4975c060c7d9a56b877d8590ded9f944f8ae35eb0a91fe13edfd3fe",
+      "updated": true,
+      "matches_source_commit": true
+    },
+    {
+      "path": "scripts/migrations/registry.php",
+      "sha256": "66babde19e7c6f699261d1e8f2146d5b65e191c48fadf3c3072e3d6b81a869ae",
+      "updated": true,
+      "matches_source_commit": false
+    },
+    {
+      "path": "includes/store-photo-sync.php",
+      "sha256": "3a27bd5955dc93fd157ff6fce70d4780b86665531f211300ce5f27d16b4902ed",
+      "updated": false,
+      "matches_source_commit": true
+    },
+    {
+      "path": "includes/store-photo-upload.php",
+      "sha256": "eeb810c71d3e71839d25671c5a5ea52a919cf571d2d742a15d43013fc2742c5f",
+      "updated": false,
+      "matches_source_commit": true
+    },
+    {
+      "path": "assets/css/android-admin.css",
+      "sha256": "9493ae2dd1b4d6d1c9f144b9742cdcb9c9fe42dcc606ef3c052284b339c9940d",
+      "updated": false,
+      "matches_source_commit": true
+    },
+    {
+      "path": "admin/contenidos/editor.css",
+      "sha256": "174c3db80707a58b3d5a5e7627cf2cabdd6739d5c9341373f835a97eefc546d2",
+      "updated": false,
+      "matches_source_commit": true
+    }
+  ],
+  "production_checks": {
+    "passed": [
+      "anonymous_",
+      "anonymous_api.php",
+      "anonymous_image.php",
+      "protected_includes/widget-photos.php",
+      "protected_scripts/migrations/widget-photos.sql",
+      "protected_storage/",
+      "authenticated_ready",
+      "private_headers",
+      "asset_assets/css/android-app-promotion.css",
+      "asset_assets/js/android-app-promotion.js",
+      "asset_assets/js/install-prompt.js",
+      "asset_assets/css/styles.css",
+      "asset_assets/css/android-admin.css",
+      "asset_admin/contenidos/editor.css",
+      "asset_admin/widget-photos/photos.css",
+      "asset_admin/widget-photos/photos.js",
+      "admin_navigation",
+      "csrf_upload",
+      "upload_portrait",
+      "upload_landscape",
+      "webp_private_permissions_watermarks",
+      "dimensions_without_crop",
+      "image_thumb_3aaafca7",
+      "image_anonymous_3aaafca7_thumb",
+      "image_full_3aaafca7",
+      "image_anonymous_3aaafca7_full",
+      "image_thumb_5dd312b3",
+      "image_anonymous_5dd312b3_thumb",
+      "image_full_5dd312b3",
+      "image_anonymous_5dd312b3_full",
+      "deactivation",
+      "inactive_duplicate",
+      "activation",
+      "invalid_file",
+      "delete_confirmation",
+      "deletion_3aaafca7",
+      "deleted_image_3aaafca7",
+      "deletion_5dd312b3",
+      "deleted_image_5dd312b3"
+    ],
+    "asset_inspection": [
+      {
+        "id": "3aaafca7af535a709792ca9bbb267230",
+        "width": 1080,
+        "height": 1620,
+        "webp": true,
+        "full_mode": "600",
+        "thumb_mode": "600",
+        "watermark_region_preserved": true
+      },
+      {
+        "id": "5dd312b3b854676beeec5fa0e0d08761",
+        "width": 1080,
+        "height": 540,
+        "webp": true,
+        "full_mode": "600",
+        "thumb_mode": "600",
+        "watermark_region_preserved": true
+      }
+    ],
+    "real_uploads": 2,
+    "real_duplicate_uploads": 1,
+    "invalid_uploads": 1
+  },
+  "cleanup": {
+    "diagnostic_rows_removed": 2,
+    "session_removed": true,
+    "stats": {
+      "total": 0,
+      "active": 0,
+      "inactive": 0,
+      "bytes": 0,
+      "size_text": "0 B"
+    },
+    "pending_deletions": 0,
+    "temporary_helpers_removed": true
+  },
+  "public_catalog_enabled": false,
+  "android_modified": false,
+  "final_health": {
+    "migration_registered": true,
+    "directory_mode": "0700",
+    "remaining_photographs": 0,
+    "remaining_image_files": 0,
+    "image_storage_bytes": 0,
+    "pending_deletions": 0,
+    "only_empty_library_lock_remains": true
+  }
+}
