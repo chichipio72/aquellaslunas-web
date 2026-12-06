@@ -68,6 +68,11 @@ requireStoreAdminAuthentication();
                 <span>Administrá escenas, variantes y referencias fotográficas.</span>
                 <strong>Entrar a Fotografía</strong>
             </a>
+            <a class="card store-admin-dashboard__card" href="widget-photos/">
+                <span class="store-admin-dashboard__card-label">Fotografías del widget</span>
+                <span>Cargá y organizá las fotografías privadas para el futuro widget de Android.</span>
+                <strong>Gestionar fotografías del widget</strong>
+            </a>
             <a class="card store-admin-dashboard__card" href="presentacion/">
                 <span class="store-admin-dashboard__card-label">Visibilidad de eventos</span>
                 <span>Configurá nombres y superficies públicas para los tipos de eventos astronómicos.</span>

@@ -39,6 +39,7 @@ function renderStoreAdminNavigation(string $activeSection, string $title): void
         'site_configuration' => ['label' => 'Menú y secciones', 'href' => 'configuracion-sitio/'],
         'home_moon' => ['label' => 'Luna de portada', 'href' => 'luna-portada/'],
         'lunar_widgets' => ['label' => 'Widgets lunares', 'href' => 'widgets-lunares/'],
+        'widget_photos' => ['label' => 'Fotografías del widget', 'href' => 'widget-photos/'],
         'photography' => ['label' => 'Fotografía', 'href' => 'fotografia/'],
         'presentation' => ['label' => 'Visibilidad de eventos', 'href' => 'presentacion/'],
         'astronomy_sources' => ['label' => 'Fuentes astronómicas', 'href' => 'fuentes-astronomicas/'],

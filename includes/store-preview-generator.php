@@ -65,7 +65,7 @@ function storePreviewRotate(GdImage $image, int $degrees): GdImage
     if (!$rotated instanceof GdImage) {
         throw new RuntimeException('No se pudo aplicar la orientación de la imagen.');
     }
-    imagedestroy($image);
+    unset($image); // GdImage is released automatically; imagedestroy is deprecated in PHP 8.5.
     return $rotated;
 }
 

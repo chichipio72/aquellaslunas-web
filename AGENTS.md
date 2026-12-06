@@ -75,6 +75,11 @@ solo lectura por defecto (`WEB_DB_READ_ONLY=true`); habilitar escritura local
 el entorno ya cargado de Docker: recrear el servicio y verificarlo. Nunca imprimir
 credenciales, endpoints ni claves Push durante estas comprobaciones.
 
+Desde PHP ejecutado en el propio hosting, la configuración privada puede usar
+`localhost` (verificado el 06/12/2026); la IP anterior corresponde al acceso remoto.
+También en ese caso contrastar `@@hostname`, `DATABASE()` y la zona de sesión
+antes de escribir: no rechazar ni aceptar un entorno sólo por el host lógico.
+
 ## 3. Compatibilidad PHP
 
 Esta regla es especialmente importante.
@@ -1344,6 +1349,17 @@ Los accesos de ambos tipos usan el globo con `context-action`, sin texto visible
 con tooltip y descripción accesible «Simulación 3D», independientemente de su
 visibilidad local. No precargar el renderer o datos al listar eventos. Detalle y
 límites: `docs/eclipse-lunar-visibilidad-3d.md`.
+
+## Fotografías privadas del widget
+
+La biblioteca `admin/widget-photos/` es independiente de las galerías y de
+`STORE_DB.fotos`. Sólo conserva WebP optimizados y miniaturas, nunca originales.
+Su carpeta debe quedar fuera del árbol web, incluidos symlinks y aliases de bind
+mounts; las imágenes y el catálogo sólo se sirven a una sesión administrativa.
+No convertir el estado activo en publicación ni abrir acceso público como efecto
+de otra tarea. Los IDs estables y las marcas de eliminación se reservan para
+referencias futuras; todavía no hay publicaciones, programación o URLs firmadas.
+Operación y límites: `docs/fotografias-widget.md`.
 
 ## Asistente astronómico experimental
 

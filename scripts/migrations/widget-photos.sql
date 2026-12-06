@@ -1,0 +1,23 @@
+CREATE TABLE IF NOT EXISTS widget_photos (
+    id CHAR(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL PRIMARY KEY,
+    original_name VARCHAR(200) NOT NULL,
+    source_sha256 CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL,
+    optimized_sha256 CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NULL,
+    width INT UNSIGNED NOT NULL,
+    height INT UNSIGNED NOT NULL,
+    thumb_width INT UNSIGNED NOT NULL,
+    thumb_height INT UNSIGNED NOT NULL,
+    bytes BIGINT UNSIGNED NOT NULL,
+    thumb_bytes BIGINT UNSIGNED NOT NULL,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    processing_version SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+    created_at_utc DATETIME(6) NOT NULL,
+    updated_at_utc DATETIME(6) NOT NULL,
+    deleted_at_utc DATETIME(6) NULL,
+    purged_at_utc DATETIME(6) NULL,
+    UNIQUE KEY uq_widget_photo_source (source_sha256),
+    UNIQUE KEY uq_widget_photo_optimized (optimized_sha256),
+    KEY idx_widget_photo_gallery (deleted_at_utc,created_at_utc,id),
+    KEY idx_widget_photo_available (is_active,deleted_at_utc),
+    KEY idx_widget_photo_cleanup (purged_at_utc,deleted_at_utc)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

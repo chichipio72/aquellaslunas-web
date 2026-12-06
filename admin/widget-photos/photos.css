@@ -1,0 +1,25 @@
+.widget-photos-page .store-admin-header { flex-wrap: wrap; }
+.widget-photos-page .store-admin-header__title { min-width: 0; flex-shrink: 1; }
+.widget-photos-page .store-admin-navigation { max-width: 100%; }
+.widget-photos-page .store-admin-navigation__menu-button { grid-template-columns: auto minmax(0, 1fr) 1rem; }
+.widget-photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
+.widget-photo-card { min-width: 0; padding: .75rem; border: 1px solid var(--border); border-radius: .65rem; background: rgba(5, 10, 21, .3); }
+.widget-photo-card h3 { margin: .75rem 0 .3rem; font-size: .95rem; overflow-wrap: anywhere; }
+.widget-photo-card p { margin: .35rem 0; color: var(--muted); font-size: .8rem; }
+.widget-photo-preview { display: grid; place-items: center; height: 15rem; overflow: hidden; border-radius: .4rem; background: #070b14; }
+.widget-photo-preview img { display: block; width: 100%; height: 100%; min-width: 0; min-height: 0; object-fit: scale-down; }
+.widget-photo-preview:focus-visible { outline: 2px solid #9fb7e6; outline-offset: 3px; }
+.widget-photo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .8rem; }
+.widget-photo-actions form { margin: 0; }
+.widget-photo-actions span { overflow-wrap: anywhere; min-width: 0; }
+.widget-photo-dialog { width: min(70rem, calc(100vw - 2rem)); }
+.widget-photo-dialog > img { display: block; max-width: 100%; max-height: calc(100dvh - 10rem); object-fit: contain; margin-inline: auto; }
+.widget-photo-dialog h2 { overflow-wrap: anywhere; min-width: 0; }
+[data-delete-dialog] p { overflow-wrap: anywhere; }
+[data-upload-results] li { overflow-wrap: anywhere; }
+[data-upload-results] progress { width: 100%; display: block; margin-top: .3rem; accent-color: #d7bd72; }
+[data-photo-dropzone][aria-disabled="true"] { opacity: .5; cursor: default; }
+[data-photo-files]::file-selector-button { margin-right: .7rem; padding: .5rem .7rem; border: 1px solid #405079; border-radius: .45rem; background: #142034; color: #d9e1f0; font: inherit; cursor: pointer; }
+[data-photo-files]::file-selector-button:hover { border-color: #9fb7e6; color: #fff; }
+[data-photo-files]:disabled::file-selector-button { opacity: .5; cursor: default; }
+[data-widget-photos] [hidden] { display: none !important; }
