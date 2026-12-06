@@ -198,3 +198,26 @@ texto mostrado en el Moto G52, renovación finita y migración de clientes sin I
 tratamiento de cancelaciones/reintegros ante abuso, retención y borrado local versus
 central, privacidad pública, reconciliación automática de costos inciertos y
 protección futura con Play Integrity. El piloto permanece privado e ilimitado.
+
+## Estado de entrega y autorización de despliegue
+
+Implementación comprometida en `ba3882a`. La actualización privada y la migración
+están preparadas, pero **no fueron ejecutadas**: la revisión automática de permisos
+rechazó `registry-upgrade ba3882a` por considerar necesaria autorización explícita
+para modificar el backend y crear tablas en la base compartida de producción.
+Se solicitó esa autorización; no se intentó eludir el rechazo.
+
+El último diagnóstico remoto de lectura confirmó: piloto privado activo, modelo
+`gpt-6-luna`, presupuesto USD 5, vencimiento Unix `1797116918`, registro desactivado,
+22 recibos del piloto, ninguna solicitud incierta/en curso ni continuación en curso.
+El costo histórico acumulado registrado era USD 0,051537660; esta tarea no agregó
+generaciones ni costo. Las dos consultas remotas de estado usaron el ejecutor fijo
+existente, con eliminación y comprobación de ausencia de sus archivos temporales.
+
+No se crearon tablas, no se activó la persistencia ni se cambiaron configuración,
+autenticación o prompt del hosting. El entorno de pruebas MariaDB fue detenido
+y eliminado al cerrar las verificaciones. Se preservaron 112 archivos protegidos
+(campañas, contratos Android, instrucciones, configuración, precios y ledger de
+código) y la etiqueta de respaldo anterior. La incorporación desde Android y la
+validación real en el dispositivo siguen pendientes, incluso después de autorizar
+el despliegue.
