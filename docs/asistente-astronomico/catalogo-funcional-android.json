@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "catalog_revision": "2026-12-05.1",
+  "catalog_revision": "2026-12-05.2",
   "locale": "es-AR",
   "product": "aquellas_lunas",
   "audited_build": {
@@ -22,7 +22,7 @@
   "interpretation": {
     "purpose": "Contenido informativo para recuperar funcionalidades individuales. No es un registro ejecutable.",
     "availability": "minimum_level null indica que no hay mínimo por nivel. basic, photography y complete son mínimos acumulativos predeterminados. default_hidden es el valor de fábrica. policy_keys identifica claves que intervienen en la comprobación, no autoriza apertura. screen.trajectories es local; comments.enabled se evalúa por separado. El teléfono confirma el acceso real, datos, permisos y capacidades.",
-    "navigation": "existing describe el flujo verificado por código. common_action_ids sólo referencia el borrador de acciones comunes; no puede usarse para ejecutar rutas o efectos. pending describe validaciones o adaptaciones.",
+    "navigation": "existing y pending describen la auditoría de base y la propuesta común. common_action_ids referencia ese borrador. classification y native_actions describen las acciones internas implementadas en la compilación indicada en navigation_catalog.",
     "assistant": "operation_candidates sólo relaciona fichas con el inventario técnico común. Se requieren registro, perfil y autorización en una futura compilación. Abrir, editar, enviar, programar, descargar, instalar, compartir o conceder permisos son acciones del flujo nativo.",
     "retrieval": "Indexar por id; buscar en name, aliases y example_questions y, si hace falta, en access_path, controls e information. Recuperar sólo fichas pertinentes y sus requisitos. Distinguir las superficies con el mismo nombre por sección y access_path."
   },
@@ -39,7 +39,7 @@
     "El alcance de cobertura de un lugar, fecha, tiempo meteorológico, edición editorial, estación o eclipse depende de los datos reales del dispositivo. No se hicieron consultas de producción ni se certificó paridad astronómica con la web.",
     "En Wear están pendientes la distribución real del candidato y la comprobación en relojes físicos de entrega, activación, opciones del editor y compatibilidad por modelo. Última recepción no demuestra que la carátula esté activa ni que sus datos sean vigentes.",
     "Los textos del sistema para agregar widgets, notificaciones, permisos y selector de carátulas cambian según launcher, Android, idioma y equipo. Las etiquetas citadas del catálogo pertenecen a Aquellas Lunas; la posición de esos mandos del sistema queda por confirmar según el dispositivo.",
-    "La columna de adaptación identifica parámetros y focos aún no conectados para el asistente. No hay registro del asistente en la compilación auditada. Las acciones y operaciones del contrato común siguen siendo candidatas."
+    "El registro ampliado es nativo de Debug y su disponibilidad en respuestas reales depende de que se acuerde y despliegue una revisión nueva del backend. Las operaciones del contrato común siguen siendo candidatas."
   ],
   "sources": {
     "home": {
@@ -338,6 +338,14 @@
         "pending": "Mapear destino raíz; usar Hoy o Noche para una fecha anterior.",
         "common_action_ids": [
           "home.open"
+        ],
+        "classification": "direct_existing",
+        "native_actions": [
+          {
+            "action_id": "home.open",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -382,7 +390,9 @@
         "pending": "Abrir Inicio si corresponde. No emitir avisos ni inventar uno vigente.",
         "common_action_ids": [
           "home.open"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": []
@@ -438,7 +448,9 @@
         "common_action_ids": [
           "sky.day.open",
           "settings.notifications"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": [
@@ -489,6 +501,14 @@
         "pending": "Distinguir entrada normal de una fecha de noche resuelta.",
         "common_action_ids": [
           "sky.night.open"
+        ],
+        "classification": "direct_existing",
+        "native_actions": [
+          {
+            "action_id": "sky.night.open",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -538,6 +558,17 @@
         "pending": "Validar ID del atlas, fecha y disponibilidad del visor.",
         "common_action_ids": [
           "interactive_moon.open"
+        ],
+        "classification": "contextual",
+        "native_actions": [
+          {
+            "action_id": "interactive_moon.open",
+            "action_version": 1,
+            "parameters": {
+              "feature_id": "<id del atlas>",
+              "instant": "<UTC>"
+            }
+          }
         ]
       },
       "assistant": {
@@ -589,7 +620,9 @@
         "common_action_ids": [
           "calendar.open",
           "content.topic"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": [
@@ -642,7 +675,9 @@
           "lunar_events.open",
           "eclipses.open",
           "content.topic"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": [
@@ -690,7 +725,9 @@
         "pending": "Resolver el artículo vigente por ID antes de abrirlo.",
         "common_action_ids": [
           "content.open"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": []
@@ -737,7 +774,9 @@
         "common_action_ids": [
           "trivias.open",
           "content.open"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": []
@@ -785,6 +824,14 @@
         "pending": "Respetar la modalidad guardada y filtrar destinos.",
         "common_action_ids": [
           "events.index"
+        ],
+        "classification": "direct_existing",
+        "native_actions": [
+          {
+            "action_id": "events.index",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -839,10 +886,18 @@
         "limitations": "day.date y day.moon desde Fotografía; day.path desde Completo. Cruces pueden faltar por día polar; un día omitido es otro estado."
       },
       "navigation": {
-        "existing": "EVENTS:day con fecha desde Calendario. Entrada normal desde Inicio sin fecha explícita.",
-        "pending": "Fecha civil existente. Abrir en instante exacto o con otro observador requiere adaptar la entrada.",
+        "existing": "EVENTS:day recibe fecha civil o instante UTC. Inicio y Calendario conservan sus entradas.",
+        "pending": "El instante exige acceso efectivo a Recorrido del Sol y la Luna y el mismo observador.",
         "common_action_ids": [
           "sky.day.open"
+        ],
+        "classification": "contextual",
+        "native_actions": [
+          {
+            "action_id": "sky.day.open",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -895,7 +950,9 @@
         "common_action_ids": [
           "sky.day.open",
           "calendar.open"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": [
@@ -950,7 +1007,9 @@
         "pending": "Abrir por fecha, sin expandir el bloque desde una acción remota.",
         "common_action_ids": [
           "sky.day.open"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": [
@@ -1005,7 +1064,9 @@
         "common_action_ids": [
           "sky.day.open",
           "trajectories.open"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": [
@@ -1056,7 +1117,9 @@
           "sky.day.open",
           "lunar_events.open",
           "eclipses.open"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": [
@@ -1112,7 +1175,9 @@
           "sky.day.open",
           "sky.night.open",
           "settings.updates"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": [
@@ -1170,11 +1235,19 @@
         "limitations": "night.date desde Fotografía. night.craters, night.planets y night.stars desde Completo; night.details oculto de fábrica. Simple vista o Con instrumentos también afecta selección. Una noche puede pertenecer al día anterior."
       },
       "navigation": {
-        "existing": "EVENTS:night desde Inicio. Las recomendaciones de cráter abren EXPLORE:moon con instante e ID del rasgo.",
-        "pending": "Enlazar etiqueta de noche explícita y verificar entradas para foco de objeto o ventana.",
+        "existing": "EVENTS:night conserva la etiqueta de noche que recibe. Las recomendaciones de cráter conservan sus entradas de atlas.",
+        "pending": "El foco de un objeto o intervalo nocturno sigue pendiente.",
         "common_action_ids": [
           "sky.night.open",
           "interactive_moon.open"
+        ],
+        "classification": "contextual",
+        "native_actions": [
+          {
+            "action_id": "sky.night.open",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -1228,7 +1301,9 @@
         "pending": "La etiqueta de noche debe aplicarse al abrir; no convertirla en fecha de madrugada.",
         "common_action_ids": [
           "sky.night.open"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": [
@@ -1278,7 +1353,9 @@
         "common_action_ids": [
           "sky.night.open",
           "settings.visibility"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": [
@@ -1326,6 +1403,17 @@
         "pending": "Reusar entrada de rasgo y verificar acceso antes de ofrecerla.",
         "common_action_ids": [
           "interactive_moon.open"
+        ],
+        "classification": "contextual",
+        "native_actions": [
+          {
+            "action_id": "interactive_moon.open",
+            "action_version": 1,
+            "parameters": {
+              "feature_id": "<id del atlas>",
+              "instant": "<UTC>"
+            }
+          }
         ]
       },
       "assistant": {
@@ -1378,7 +1466,9 @@
         "pending": "Abrir la pantalla general; sólo citar el control si la política actual lo permite.",
         "common_action_ids": [
           "sky.night.open"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": [
@@ -1426,11 +1516,19 @@
         "limitations": "Ventana de 30 días civiles. Los cambios de hora pueden omitir o repetir una franja. El gráfico indica horizonte, no nubes."
       },
       "navigation": {
-        "existing": "EVENTS:calendar por fecha desde Inicio; salida a Hoy con fecha seleccionada.",
-        "pending": "Comprobar selección distinta de la fecha inicial antes de admitir selected_date.",
+        "existing": "EVENTS:calendar admite fecha inicial y otra seleccionada dentro de la ventana.",
+        "pending": "La fecha final de la ventana y los límites civiles deben ser válidos.",
         "common_action_ids": [
           "calendar.open",
           "sky.day.open"
+        ],
+        "classification": "contextual",
+        "native_actions": [
+          {
+            "action_id": "calendar.open",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -1490,10 +1588,18 @@
         "limitations": "Todos los filtros están en los tres niveles. Básico inicia con encuentros, fases y eclipses; Fotografía suma luz cenicienta y cercanías al Sol; Completo incluye todo por defecto. Guardar nivel restablece el conjunto. La falta de cobertura puede producir aviso o resultado parcial."
       },
       "navigation": {
-        "existing": "EVENTS:lunar con fecha y período; widget aporta fecha, foco opcional de ID/instante y token.",
-        "pending": "Aplicar rango, familias y foco sin entrar en el flujo normal de menú. Validar identidad publicada o calculada.",
+        "existing": "EVENTS:lunar recibe período e ID publicado si está en la copia local. Usa el mecanismo de foco existente.",
+        "pending": "La tarjeta debe pasar la visibilidad efectiva. Los IDs calculados y las familias arbitrarias no se aceptan.",
         "common_action_ids": [
           "lunar_events.open"
+        ],
+        "classification": "contextual",
+        "native_actions": [
+          {
+            "action_id": "lunar_events.open",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -1544,7 +1650,9 @@
         "pending": "Sólo explicar o guiar a la ficha. La exportación se confirma en el teléfono.",
         "common_action_ids": [
           "lunar_events.open"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": []
@@ -1592,10 +1700,18 @@
         "limitations": "Máximo global y visible localmente pueden diferir. El horizonte calculado no incluye nubes ni obstáculos. Para observar el Sol usá protección solar certificada."
       },
       "navigation": {
-        "existing": "EVENTS:eclipses desde tarjeta con UUID y máximo global; enfoca y restablece filtros.",
-        "pending": "Verificar el UUID y el rango. Derivar sólo parámetros que la ruta pueda aplicar.",
+        "existing": "EVENTS:eclipses abre listado o valida UUID y máximo global y enfoca su ficha.",
+        "pending": "Un eclipse sin coincidencia en la copia disponible queda sin enlace; la geometría de detalle conserva su control propio.",
         "common_action_ids": [
           "eclipses.open"
+        ],
+        "classification": "contextual",
+        "native_actions": [
+          {
+            "action_id": "eclipses.open",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -1647,6 +1763,14 @@
         "pending": "Abrir la ficha y dejar que la persona abra la representación.",
         "common_action_ids": [
           "eclipses.open"
+        ],
+        "classification": "contextual",
+        "native_actions": [
+          {
+            "action_id": "eclipses.open",
+            "action_version": 1,
+            "parameters": {"event_id": "<UUID>", "global_maximum_utc": "<UTC>"}
+          }
         ]
       },
       "assistant": {
@@ -1701,6 +1825,14 @@
         "pending": "Reutilizar la misma comprobación de compatibilidad y ofrecer la ficha si falla el visor.",
         "common_action_ids": [
           "eclipses.simulation"
+        ],
+        "classification": "contextual",
+        "native_actions": [
+          {
+            "action_id": "eclipses.simulation",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -1746,6 +1878,14 @@
         "pending": "Abrir la modalidad guardada y no prometer destinos que el teléfono filtre.",
         "common_action_ids": [
           "explore.index"
+        ],
+        "classification": "direct_existing",
+        "native_actions": [
+          {
+            "action_id": "explore.index",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -1796,10 +1936,18 @@
         "limitations": "En entradas normales propone vista direccional y una hora local de crepúsculo cuando corresponde; al entrar desde un evento conserva el instante. Las capas avanzadas están condicionadas por nivel."
       },
       "navigation": {
-        "existing": "EXPLORE:sky-map con instante y encuadre de evento cuando existe. El destino guarda su sesión al recrearse.",
-        "pending": "Mapear target_id al índice real y validar capa, lugar e instante antes de enfocar.",
+        "existing": "EXPLORE:sky-map recibe instante, objetivo solar/lunar/planetario o sección del panel. Mantiene las reglas del visor.",
+        "pending": "Otros objetivos del índice, como estrellas, cometas o estaciones, se buscan manualmente.",
         "common_action_ids": [
           "sky_map.open"
+        ],
+        "classification": "contextual",
+        "native_actions": [
+          {
+            "action_id": "sky_map.open",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -1849,10 +1997,20 @@
         "limitations": "Figuras y nombres están disponibles desde Básico. Las demás referencias de map.advanced-layers requieren Completo por defecto y pueden ocultarse por política."
       },
       "navigation": {
-        "existing": "Panel local del mapa. No tiene entrada externa por capa.",
-        "pending": "Abrir el mapa; no prometer abrir el panel en una opción concreta.",
+        "existing": "EXPLORE:sky-map abre Opciones del mapa en la sección indicada mediante references.",
+        "pending": "El nivel y la política habilitan la sección; abrir no activa capas, reproducción ni preferencias.",
         "common_action_ids": [
           "sky_map.open"
+        ],
+        "classification": "direct_adaptation",
+        "native_actions": [
+          {
+            "action_id": "sky_map.open",
+            "action_version": 1,
+            "parameters": {
+              "section": "references"
+            }
+          }
         ]
       },
       "assistant": {
@@ -1907,10 +2065,20 @@
         "limitations": "Básico y Fotografía usan magnitud límite 4, suelo visible y Vía Láctea al 70 % en Realista. Editar esos valores depende de map.magnitude, map.ground y map.milky-way-controls, Completo por defecto."
       },
       "navigation": {
-        "existing": "Localizar usa un ID del catálogo dentro del visor. No hay entrada general de búsqueda externa.",
-        "pending": "Un mapeo de objetivos necesita ID de mapa y validación de recursos/capas.",
+        "existing": "EXPLORE:sky-map abre Opciones del mapa en la sección indicada mediante locate.",
+        "pending": "El nivel y la política habilitan la sección; abrir no activa capas, reproducción ni preferencias.",
         "common_action_ids": [
           "sky_map.open"
+        ],
+        "classification": "direct_adaptation",
+        "native_actions": [
+          {
+            "action_id": "sky_map.open",
+            "action_version": 1,
+            "parameters": {
+              "section": "locate"
+            }
+          }
         ]
       },
       "assistant": {
@@ -1964,10 +2132,20 @@
         "limitations": "Si los controles avanzados no están permitidos, sus valores efectivos se limitan sin borrar las preferencias guardadas. Magnitud, suelo y Vía Láctea requieren Completo por defecto."
       },
       "navigation": {
-        "existing": "Panel local sin entrada externa específica.",
-        "pending": "Abrir el destino padre; los ajustes los hace la persona.",
+        "existing": "EXPLORE:sky-map abre Opciones del mapa en la sección indicada mediante visualization.",
+        "pending": "El nivel y la política habilitan la sección; abrir no activa capas, reproducción ni preferencias.",
         "common_action_ids": [
           "sky_map.open"
+        ],
+        "classification": "direct_adaptation",
+        "native_actions": [
+          {
+            "action_id": "sky_map.open",
+            "action_version": 1,
+            "parameters": {
+              "section": "visualization"
+            }
+          }
         ]
       },
       "assistant": {
@@ -2012,10 +2190,20 @@
         "limitations": "Sin esa capacidad se mantiene edición manual y Ahora. La reproducción pertenece al mapa."
       },
       "navigation": {
-        "existing": "Panel local y reloj contextual del mapa.",
-        "pending": "Puede abrirse el instante; los mandos se usan en la pantalla.",
+        "existing": "EXPLORE:sky-map abre Opciones del mapa en la sección indicada mediante time.",
+        "pending": "El nivel y la política habilitan la sección; abrir no activa capas, reproducción ni preferencias.",
         "common_action_ids": [
           "sky_map.open"
+        ],
+        "classification": "direct_adaptation",
+        "native_actions": [
+          {
+            "action_id": "sky_map.open",
+            "action_version": 1,
+            "parameters": {
+              "section": "time"
+            }
+          }
         ]
       },
       "assistant": {
@@ -2058,10 +2246,20 @@
         "limitations": "El recorrido es del mapa estelar y tiene su propia ventana. La pantalla independiente Trayectorias del Sol y la Luna muestra recorridos diarios de esos dos astros."
       },
       "navigation": {
-        "existing": "Panel local del mapa, sin entrada externa de planeta y período.",
-        "pending": "Pendiente registro de foco y período si se incorpora.",
+        "existing": "EXPLORE:sky-map abre Opciones del mapa en la sección indicada mediante trails.",
+        "pending": "El nivel y la política habilitan la sección; abrir no activa capas, reproducción ni preferencias.",
         "common_action_ids": [
           "sky_map.open"
+        ],
+        "classification": "direct_adaptation",
+        "native_actions": [
+          {
+            "action_id": "sky_map.open",
+            "action_version": 1,
+            "parameters": {
+              "section": "trails"
+            }
+          }
         ]
       },
       "assistant": {
@@ -2111,7 +2309,9 @@
         "common_action_ids": [
           "sky_map.open",
           "stations.open"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": [
@@ -2161,7 +2361,9 @@
         "pending": "Validar el ID de catálogo, revisión y cobertura antes de incorporar foco.",
         "common_action_ids": [
           "sky_map.open"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": [
@@ -2212,10 +2414,18 @@
         "limitations": "Calendario 1900–2050. Mover el punto conserva instante y zona de referencia de la visita. El punto de trabajo no cambia el lugar activo."
       },
       "navigation": {
-        "existing": "EXPLORE:trajectories abre la pantalla. La entrada tipada acepta observador, UTC, referencia, foco y token, pero el host AL abre sin pasarla.",
-        "pending": "Conectar la entrada ya prevista al host y aplicar foco/instante una sola vez.",
+        "existing": "EXPLORE:trajectories pasa la entrada existente de instante, observador, foco y zona de referencia.",
+        "pending": "El rango de pantalla es 1900–2050; se conserva el lugar activo.",
         "common_action_ids": [
           "trajectories.open"
+        ],
+        "classification": "contextual",
+        "native_actions": [
+          {
+            "action_id": "trajectories.open",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -2264,10 +2474,18 @@
         "limitations": "Los rayos no predicen obstáculos ni relieve. Cambiar el lugar de trabajo no altera el lugar activo."
       },
       "navigation": {
-        "existing": "EXPLORE:planner con contexto de evento, instante y observador admitido por el host.",
-        "pending": "La entrada genérica de instante y lugar requiere adaptador y validación de zona.",
+        "existing": "EXPLORE:planner recibe instante y observador del contexto como lugar de trabajo.",
+        "pending": "No cambia el lugar guardado ni admite coordenadas enviadas por el modelo.",
         "common_action_ids": [
           "planner.open"
+        ],
+        "classification": "contextual",
+        "native_actions": [
+          {
+            "action_id": "planner.open",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -2316,10 +2534,18 @@
         "limitations": "Es un esquema; un objeto puede estar bajo el horizonte o fuera del campo válido. Una entrada de tarjeta no cambia tus preferencias de equipo."
       },
       "navigation": {
-        "existing": "EXPLORE:photography con entrada de escena o evento validado, instante, observador y objetivos.",
-        "pending": "Comprobar el conjunto de objetivos y el lugar admitido, sin cambiar sensor o focal.",
+        "existing": "EXPLORE:photography admite UTC y objetivos planetarios/lunares tipados con el observador actual.",
+        "pending": "Conserva el equipo. Las escenas completas de acontecimientos siguen en la acción existente de sus tarjetas.",
         "common_action_ids": [
           "photography.open"
+        ],
+        "classification": "contextual",
+        "native_actions": [
+          {
+            "action_id": "photography.open",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -2368,10 +2594,18 @@
         "limitations": "Zona del lugar; una hora que se repite puede requerir elección y una hora omitida debe corregirse. Descargar y compartir son gestos explícitos."
       },
       "navigation": {
-        "existing": "EXPLORE:favorite, destino general. La edición de fecha/hora ocurre en la pantalla.",
-        "pending": "Pendiente precargar fecha, hora y offset admitido por el selector. No exportar desde la acción.",
+        "existing": "EXPLORE:favorite admite fecha/hora locales y offset explícito si la hora es ambigua.",
+        "pending": "La acción muestra la vista previa; exportar o compartir requiere interacción.",
         "common_action_ids": [
           "favorite_moon.open"
+        ],
+        "classification": "contextual",
+        "native_actions": [
+          {
+            "action_id": "favorite_moon.open",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -2426,10 +2660,18 @@
         "limitations": "Toda iluminada facilita la exploración sin representar la luz solar del momento. La cara visible depende de la cámara. El host puede ocultar la entrada si el visor no está disponible."
       },
       "navigation": {
-        "existing": "EXPLORE:moon por recomendación con instante, ID de rasgo y token. La navegación inmersiva pertenece al visor.",
-        "pending": "Validar rasgo y recursos. Confirmar entrada sólo temporal sin rasgo antes de ofrecerla.",
+        "existing": "EXPLORE:moon admite instante, rasgo del atlas o ambos, con un token de entrada local.",
+        "pending": "Revalida atlas, observador y recursos. Cada rasgo usa un ID instalado.",
         "common_action_ids": [
           "interactive_moon.open"
+        ],
+        "classification": "contextual",
+        "native_actions": [
+          {
+            "action_id": "interactive_moon.open",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -2488,10 +2730,18 @@
         "limitations": "Con datos antiguos puede haber cobertura parcial o ninguna. La predicción puede cambiar tras maniobras. Geométrica hasta ±72 h y óptica hasta ±24 h de la época orbital."
       },
       "navigation": {
-        "existing": "EXPLORE:satellites. Avisos de tránsito pueden aportar estación y fecha; el reloj orbital es independiente.",
-        "pending": "Reusar fecha/estación admitidas; comprobar horas y foco de paso con TLE vigente.",
+        "existing": "EXPLORE:satellites admite estación, inicio y ventana de la consulta de pasos.",
+        "pending": "El foco de paso, los controles orbitales y los tránsitos específicos conservan su acceso manual. La consulta requiere datos orbitales vigentes.",
         "common_action_ids": [
           "stations.open"
+        ],
+        "classification": "contextual",
+        "native_actions": [
+          {
+            "action_id": "stations.open",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -2551,7 +2801,9 @@
         "pending": "Abrir el destino padre. Verificar un foco orbital sólo si luego se incorpora.",
         "common_action_ids": [
           "stations.open"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": [
@@ -2603,7 +2855,9 @@
         "common_action_ids": [
           "stations.open",
           "settings.notifications"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": [
@@ -2652,11 +2906,19 @@
         "limitations": "El buscador local consulta su copia instalada; puede diferir del sitio. Borrar texto conserva un filtro temático activo."
       },
       "navigation": {
-        "existing": "EXPLORE:content, listado. No hay apertura confirmada con texto de búsqueda prellenado.",
-        "pending": "Abrir listado; validar prellenado antes de anunciarlo.",
+        "existing": "EXPLORE:content abre el listado y puede precargar una búsqueda acotada.",
+        "pending": "Usa la copia editorial instalada; no promete resultados si falta la copia.",
         "common_action_ids": [
           "content.search",
           "settings.updates"
+        ],
+        "classification": "contextual",
+        "native_actions": [
+          {
+            "action_id": "content.search",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -2701,10 +2963,18 @@
         "limitations": "Una copia antigua no acredita una retirada. Si falta un artículo, actualizar el catálogo cuando haya conexión puede recuperarlo."
       },
       "navigation": {
-        "existing": "EXPLORE:content por slug y token. El snapshot local ya admite lookup por ID.",
-        "pending": "Resolver ID a slug vigente; revalidar copia una sola vez cuando proceda.",
+        "existing": "EXPLORE:content abre por ID editorial, resuelto al slug de la copia válida.",
+        "pending": "La referencia ausente conserva el texto sin enlace; la acción no fuerza una descarga.",
         "common_action_ids": [
           "content.open"
+        ],
+        "classification": "contextual",
+        "native_actions": [
+          {
+            "action_id": "content.open",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -2753,6 +3023,14 @@
         "pending": "Verificar tema y producto AL contra el snapshot; no inferir ID de un título.",
         "common_action_ids": [
           "content.topic"
+        ],
+        "classification": "contextual",
+        "native_actions": [
+          {
+            "action_id": "content.topic",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -2804,6 +3082,14 @@
         "common_action_ids": [
           "trivias.open",
           "content.open"
+        ],
+        "classification": "direct_existing",
+        "native_actions": [
+          {
+            "action_id": "trivias.open",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -2856,6 +3142,14 @@
           "settings.open",
           "settings.updates",
           "settings.notifications"
+        ],
+        "classification": "direct_existing",
+        "native_actions": [
+          {
+            "action_id": "settings.open",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -2903,7 +3197,9 @@
       "navigation": {
         "existing": "Flujo local previo a la navegación. Una solicitud pendiente de widget o aviso se procesa luego de confirmar.",
         "pending": "Explicar el flujo; no ofrecer una acción que confirme decisiones.",
-        "common_action_ids": []
+        "common_action_ids": [],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": []
@@ -2947,11 +3243,19 @@
         "limitations": "Guardar aplica inmediatamente y restablece los filtros lunares predeterminados. La política remota se aplica al volver a entrar a una pantalla. Las categorías lunares siguen disponibles."
       },
       "navigation": {
-        "existing": "SETTINGS: raíz; acordeón local.",
-        "pending": "Foco de Nivel de uso pendiente; abrir Ajustes y explicar dónde elegirlo.",
+        "existing": "SETTINGS: despliega y desplaza a Nivel de uso.",
+        "pending": "La configuración se conserva hasta que la persona la cambie.",
         "common_action_ids": [
           "settings.usage",
           "settings.open"
+        ],
+        "classification": "direct_adaptation",
+        "native_actions": [
+          {
+            "action_id": "settings.usage",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -2996,11 +3300,19 @@
         "limitations": "La zona acompaña al lugar. La zona del teléfono se ofrece sólo como elección explícita en adquisición automática."
       },
       "navigation": {
-        "existing": "SETTINGS: raíz; el acordeón se abre manualmente.",
-        "pending": "El foco directo Ubicación está pendiente. Usar Ajustes raíz como orientación.",
+        "existing": "SETTINGS: despliega Ubicación y puede acercar a Ubicación automática o Ubicación manual y mapa.",
+        "pending": "No se solicita GPS ni se cambian los lugares al abrir.",
         "common_action_ids": [
           "settings.location",
           "settings.open"
+        ],
+        "classification": "direct_adaptation",
+        "native_actions": [
+          {
+            "action_id": "settings.location",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -3050,10 +3362,20 @@
         "limitations": "Si la red o la medición fallan, elegí zona o pasá a ubicación manual. Se puede usar la medición guardada después sin red."
       },
       "navigation": {
-        "existing": "Controles locales y accesos de Android a ubicación y permisos.",
-        "pending": "Abrir Ajustes; pedir permiso u obtener coordenadas requiere acción de la persona.",
+        "existing": "SETTINGS: despliega Ubicación y desplaza al bloque correspondiente.",
+        "pending": "El cambio de modo, permisos y guardado requieren interacción explícita.",
         "common_action_ids": [
           "settings.location"
+        ],
+        "classification": "direct_adaptation",
+        "native_actions": [
+          {
+            "action_id": "settings.location",
+            "action_version": 1,
+            "parameters": {
+              "section": "automatic"
+            }
+          }
         ]
       },
       "assistant": {
@@ -3103,10 +3425,20 @@
         "limitations": "Cuando cambiás las coordenadas, confirmá la zona de ese punto. El lugar activo afecta cálculos y avisos. Los puntos de trabajo de algunas herramientas son independientes."
       },
       "navigation": {
-        "existing": "Formulario y selector de mapa internos; sin entrada de identidad de lugar desde otra función del asistente.",
-        "pending": "Abrir Ajustes y explicar controles. Una respuesta no agrega, activa ni elimina lugares.",
+        "existing": "SETTINGS: despliega Ubicación y desplaza al bloque correspondiente.",
+        "pending": "El cambio de modo, permisos y guardado requieren interacción explícita.",
         "common_action_ids": [
           "settings.location"
+        ],
+        "classification": "direct_adaptation",
+        "native_actions": [
+          {
+            "action_id": "settings.location",
+            "action_version": 1,
+            "parameters": {
+              "section": "manual"
+            }
+          }
         ]
       },
       "assistant": {
@@ -3153,11 +3485,19 @@
         "limitations": "Los visores científicos conservan sus fondos propios. Algunos widgets respetan el tema al actualizar, otros tienen fondo fijo."
       },
       "navigation": {
-        "existing": "SETTINGS: raíz; acordeón local.",
-        "pending": "Foco en Apariencia pendiente. Cambiar tema o modalidad es un gesto local.",
+        "existing": "SETTINGS: despliega y desplaza a Apariencia.",
+        "pending": "La configuración se conserva hasta que la persona la cambie.",
         "common_action_ids": [
           "settings.appearance",
           "settings.open"
+        ],
+        "classification": "direct_adaptation",
+        "native_actions": [
+          {
+            "action_id": "settings.appearance",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -3200,11 +3540,19 @@
         "limitations": "Es independiente de Nivel de uso. Urano y Neptuno pueden aparecer cuando la pantalla y sus filtros los admiten. No garantiza observación."
       },
       "navigation": {
-        "existing": "SETTINGS: raíz; acordeón local.",
-        "pending": "Foco pendiente. No cambiar la preferencia desde una consulta.",
+        "existing": "SETTINGS: despliega y desplaza a Visibilidad.",
+        "pending": "La configuración se conserva hasta que la persona la cambie.",
         "common_action_ids": [
           "settings.visibility",
           "settings.open"
+        ],
+        "classification": "direct_adaptation",
+        "native_actions": [
+          {
+            "action_id": "settings.visibility",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -3247,11 +3595,19 @@
         "limitations": "El aviso inicial puede presentar opciones distintas. Cambiar un interruptor no modifica el otro ni el acceso por nivel."
       },
       "navigation": {
-        "existing": "SETTINGS: raíz; acordeón local con enlace de política.",
-        "pending": "Foco pendiente; la decisión y apertura externa siguen bajo control de la persona.",
+        "existing": "SETTINGS: despliega y desplaza a Privacidad.",
+        "pending": "La configuración se conserva hasta que la persona la cambie.",
         "common_action_ids": [
           "settings.privacy",
           "settings.open"
+        ],
+        "classification": "direct_adaptation",
+        "native_actions": [
+          {
+            "action_id": "settings.privacy",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -3295,10 +3651,18 @@
         "limitations": "Las fuentes son independientes, con cadencias y límites propios. Si falla una actualización puede conservarse la última copia válida."
       },
       "navigation": {
-        "existing": "SETTINGS: con token que expande Datos y actualizaciones.",
-        "pending": "Reusar apertura del acordeón. Un enlace del asistente no inicia descargas.",
+        "existing": "SETTINGS: despliega y desplaza a Datos y actualizaciones.",
+        "pending": "La descarga mantiene sus controles y permisos actuales.",
         "common_action_ids": [
           "settings.updates"
+        ],
+        "classification": "direct_existing",
+        "native_actions": [
+          {
+            "action_id": "settings.updates",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -3352,10 +3716,18 @@
         "limitations": "Salida lunar y de superluna 15 min antes, conjunción al atardecer anterior a la mejor ventana, eclipse 24 h antes del inicio visible local y tránsito 6 h antes si hay datos. Android puede retrasar o bloquear. La campana abre el panel sin activar. No hay avisos para pasos ordinarios de estaciones."
       },
       "navigation": {
-        "existing": "SETTINGS: con token de Notificaciones; tocar un aviso puede llevar a Eventos lunares, Eclipses o Estaciones según su contexto.",
-        "pending": "Reusar el token de apertura. Activación, sonido, permisos y programación quedan en el dispositivo.",
+        "existing": "SETTINGS: despliega Notificaciones y puede desplazar a una categoría concreta.",
+        "pending": "La fila mantiene permisos, interruptor y controles. Abrir no pide permisos ni programa avisos.",
         "common_action_ids": [
           "settings.notifications"
+        ],
+        "classification": "contextual",
+        "native_actions": [
+          {
+            "action_id": "settings.notifications",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -3409,6 +3781,14 @@
         "pending": "Revalidar habilitación al pulsar. No crear conversación, adjuntar ni enviar por el usuario.",
         "common_action_ids": [
           "comments.open"
+        ],
+        "classification": "direct_existing",
+        "native_actions": [
+          {
+            "action_id": "comments.open",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -3457,6 +3837,14 @@
         "pending": "Usar Sobre como destino padre y registrar subpáginas sólo si se añade entrada.",
         "common_action_ids": [
           "about.open"
+        ],
+        "classification": "direct_existing",
+        "native_actions": [
+          {
+            "action_id": "about.open",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -3497,11 +3885,19 @@
         "limitations": "Es una página informativa; la lista de destinos efectiva depende del nivel y del dispositivo."
       },
       "navigation": {
-        "existing": "Selección interna de página en Sobre.",
-        "pending": "Mapear la clave nativa de la página; mientras tanto abrir Sobre.",
+        "existing": "Sobre abre directamente Qué ofrece Aquellas Lunas.",
+        "pending": "Atrás recupera el origen contextual; los enlaces externos exigen una pulsación propia.",
         "common_action_ids": [
           "about.features",
           "about.open"
+        ],
+        "classification": "direct_adaptation",
+        "native_actions": [
+          {
+            "action_id": "about.features",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -3543,11 +3939,19 @@
         "limitations": "La app y el sitio tienen disponibilidades que pueden diferir."
       },
       "navigation": {
-        "existing": "Selección interna de página en Sobre.",
-        "pending": "Pendiente adaptar selección directa por clave propia.",
+        "existing": "Sobre abre directamente Acerca del sitio.",
+        "pending": "Atrás recupera el origen contextual; los enlaces externos exigen una pulsación propia.",
         "common_action_ids": [
           "about.site",
           "about.open"
+        ],
+        "classification": "direct_adaptation",
+        "native_actions": [
+          {
+            "action_id": "about.site",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -3589,11 +3993,19 @@
         "limitations": "Los créditos describen los recursos del proyecto; no muestran el proveedor efectivo de cada consulta."
       },
       "navigation": {
-        "existing": "Selección interna de página en Sobre.",
-        "pending": "Pendiente conectar la clave de página en navegación contextual.",
+        "existing": "Sobre abre directamente Fuentes y créditos.",
+        "pending": "Atrás recupera el origen contextual; los enlaces externos exigen una pulsación propia.",
         "common_action_ids": [
           "about.credits",
           "about.open"
+        ],
+        "classification": "direct_adaptation",
+        "native_actions": [
+          {
+            "action_id": "about.credits",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -3634,11 +4046,19 @@
         "limitations": "Es un documento de lectura. Las preferencias de privacidad se administran en Ajustes."
       },
       "navigation": {
-        "existing": "Selección interna de página en Sobre.",
-        "pending": "Pendiente entrada directa de la subpágina.",
+        "existing": "Sobre abre directamente Términos y condiciones (más o menos).",
+        "pending": "Atrás recupera el origen contextual; los enlaces externos exigen una pulsación propia.",
         "common_action_ids": [
           "about.terms",
           "about.open"
+        ],
+        "classification": "direct_adaptation",
+        "native_actions": [
+          {
+            "action_id": "about.terms",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -3689,11 +4109,19 @@
         "limitations": "Wear OS 6 o superior para instalar la carátula por esta vía. Un reloj Bluetooth sencillo no basta. Un reloj conocido desconectado puede mostrar datos anteriores sin permitir cambios."
       },
       "navigation": {
-        "existing": "Subpágina de Sobre condicionada por presencia. Selección de nodo y operaciones son locales.",
-        "pending": "Pendiente adaptar apertura directa con elegibilidad. No seleccionar reloj ni instalar desde el asistente.",
+        "existing": "Sobre abre directamente Carátula para reloj.",
+        "pending": "La detección y permisos del reloj conservan sus controles.",
         "common_action_ids": [
           "about.watch_faces",
           "about.open"
+        ],
+        "classification": "direct_adaptation",
+        "native_actions": [
+          {
+            "action_id": "about.watch_faces",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -3741,7 +4169,9 @@
         "pending": "Ofrecer acceso a gestión si es elegible; no instalar ni activar por la persona.",
         "common_action_ids": [
           "about.watch_faces"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": []
@@ -3789,7 +4219,9 @@
         "pending": "Guiar hacia la fila del diseño. Instalación y selección requieren confirmación local.",
         "common_action_ids": [
           "about.watch_faces"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": []
@@ -3833,10 +4265,18 @@
         "limitations": "La guía sólo explica los diseños; abrirla no cambia el reloj."
       },
       "navigation": {
-        "existing": "Subvista local del panel Wear en Sobre.",
-        "pending": "Abrir gestión elegible, sin prometer apertura directa de la guía.",
+        "existing": "Sobre abre el mismo visor local de Guía de la carátula cuando hay elegibilidad Wear.",
+        "pending": "La prueba de la guía requiere esa elegibilidad; no cambia la carátula activa.",
         "common_action_ids": [
           "about.watch_faces"
+        ],
+        "classification": "direct_adaptation",
+        "native_actions": [
+          {
+            "action_id": "about.watch_faces.guide",
+            "action_version": 1,
+            "parameters": {}
+          }
         ]
       },
       "assistant": {
@@ -3887,7 +4327,9 @@
         "pending": "Explicar el flujo en ambos dispositivos; no enviar comandos al reloj.",
         "common_action_ids": [
           "about.watch_faces"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": []
@@ -3934,7 +4376,9 @@
         "pending": "Explicar condición y consultar la gestión; no prometer que un espacio concreto es compatible.",
         "common_action_ids": [
           "about.watch_faces"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": []
@@ -3979,7 +4423,9 @@
         "pending": "Explicar cómo añadirlo; la ayuda no instala ni fija widgets.",
         "common_action_ids": [
           "help.widgets.moon"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": []
@@ -4025,7 +4471,9 @@
         "common_action_ids": [
           "help.widgets.monthly_moon",
           "lunar_events.open"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": []
@@ -4071,7 +4519,9 @@
         "common_action_ids": [
           "help.widgets.solar_lunar",
           "calendar.open"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": []
@@ -4116,7 +4566,9 @@
         "pending": "Ayuda para el launcher, sin instalación automática.",
         "common_action_ids": [
           "help.widgets.day_night"
-        ]
+        ],
+        "classification": "not_destination",
+        "native_actions": []
       },
       "assistant": {
         "operation_candidates": []
@@ -4125,5 +4577,334 @@
         "widgetDay"
       ]
     }
-  ]
+  ],
+  "navigation_catalog": {
+    "schema_version": 1,
+    "compatible_android": {
+      "package": "com.aquellaslunas.app.debug",
+      "version_code": 27,
+      "version_name": "1.1.2-assistant.2"
+    },
+    "legacy_request_registry": "android-debug.1",
+    "legacy_request_actions": [
+      "settings.open",
+      "settings.notifications",
+      "sky.day.open",
+      "eclipses.open",
+      "content.search",
+      "interactive_moon.open"
+    ],
+    "classifications": {
+      "direct_existing": "Directa existente",
+      "direct_adaptation": "Directa con adaptación",
+      "contextual": "Contextual",
+      "not_destination": "No es destino"
+    },
+    "actions": {
+      "home.open": {
+        "version": 1,
+        "parameters": {},
+        "restrictions": "Portada; conserva el reloj actual de Inicio."
+      },
+      "events.index": {
+        "version": 1,
+        "parameters": {},
+        "restrictions": "Abre índice o pestaña permitida según el modo de navegación."
+      },
+      "explore.index": {
+        "version": 1,
+        "parameters": {},
+        "restrictions": "Abre índice o pestaña permitida según el modo de navegación."
+      },
+      "sky.day.open": {
+        "version": 1,
+        "parameters": {
+          "date": {
+            "required": false
+          },
+          "instant": {
+            "required": false
+          }
+        },
+        "restrictions": "Fecha civil o UTC excluyentes. Exige el selector de fecha; el UTC también exige Recorrido."
+      },
+      "sky.night.open": {
+        "version": 1,
+        "parameters": {
+          "date": {
+            "required": false
+          }
+        },
+        "restrictions": "La fecha de inicio de la noche conserva su etiqueta civil y exige el selector de fecha."
+      },
+      "calendar.open": {
+        "version": 1,
+        "parameters": {
+          "start_date": {
+            "required": false
+          },
+          "selected_date": {
+            "required": false
+          }
+        },
+        "restrictions": "La selección requiere inicio y debe caer dentro de sus 30 días."
+      },
+      "lunar_events.open": {
+        "version": 1,
+        "parameters": {
+          "start_date": {
+            "required": false
+          },
+          "days": {
+            "required": false
+          },
+          "event_id": {
+            "required": false
+          }
+        },
+        "restrictions": "1–366 días; período completo dentro de la pantalla. El UUID exige inicio y cobertura local. Los filtros guardados se conservan."
+      },
+      "eclipses.open": {
+        "version": 1,
+        "parameters": {
+          "event_id": {
+            "required": false
+          },
+          "global_maximum_utc": {
+            "required": false
+          }
+        },
+        "restrictions": "Se admiten juntos o ausentes. UUID y máximo deben coincidir en el catálogo local. Aplica la entrada de detalle con sus filtros."
+      },
+      "eclipses.simulation": {
+        "version": 1,
+        "parameters": {
+          "event_id": {
+            "required": true
+          }
+        },
+        "restrictions": "UUID de un eclipse con simulación incluida. El globo mantiene sus propios requisitos gráficos."
+      },
+      "sky_map.open": {
+        "version": 1,
+        "parameters": {
+          "instant": {
+            "required": false
+          },
+          "target_id": {
+            "required": false
+          },
+          "section": {
+            "required": false
+          }
+        },
+        "restrictions": "Objetivos iniciales Sol, Luna y siete planetas. Urano y Neptuno requieren Con instrumentos. Secciones references, locate, visualization, time y trails; las dos últimas dependen de política."
+      },
+      "trajectories.open": {
+        "version": 1,
+        "parameters": {
+          "instant": {
+            "required": false
+          },
+          "focus": {
+            "required": false
+          },
+          "reference_timezone": {
+            "required": false
+          }
+        },
+        "restrictions": "Foco sun o moon y zona IANA opcionales con instante. Fecha de pantalla de 1900 a 2050."
+      },
+      "planner.open": {
+        "version": 1,
+        "parameters": {
+          "instant": {
+            "required": false
+          }
+        },
+        "restrictions": "Usa el observador actual como lugar de trabajo y el UTC indicado."
+      },
+      "photography.open": {
+        "version": 1,
+        "parameters": {
+          "instant": {
+            "required": false
+          },
+          "target_ids": {
+            "required": false
+          }
+        },
+        "restrictions": "Una lista de 1–5 IDs únicos (Luna y planetas) exige instante. Conserva equipo y preferencias."
+      },
+      "favorite_moon.open": {
+        "version": 1,
+        "parameters": {
+          "date": {
+            "required": false
+          },
+          "time": {
+            "required": false
+          },
+          "offset_seconds": {
+            "required": false
+          }
+        },
+        "restrictions": "Fecha y hora juntas o ninguna. Offset explícito en horas repetidas y válido en la zona del lugar. Sólo vista previa."
+      },
+      "interactive_moon.open": {
+        "version": 1,
+        "parameters": {
+          "instant": {
+            "required": false
+          },
+          "feature_id": {
+            "required": false
+          }
+        },
+        "restrictions": "ID estable del atlas instalado. Si sólo se indica el rasgo, usa el reloj de la consulta."
+      },
+      "stations.open": {
+        "version": 1,
+        "parameters": {
+          "station": {
+            "required": false
+          },
+          "start_date": {
+            "required": false
+          },
+          "hours": {
+            "required": false
+          }
+        },
+        "restrictions": "iss, tiangong o both, período 12, 24 o 48 h. El reloj orbital sigue separado."
+      },
+      "trivias.open": {
+        "version": 1,
+        "parameters": {},
+        "restrictions": "Abre la partida existente."
+      },
+      "content.search": {
+        "version": 1,
+        "parameters": {
+          "query": {
+            "required": false
+          }
+        },
+        "restrictions": "Texto de búsqueda de hasta 120 caracteres; no abre enlaces externos."
+      },
+      "content.open": {
+        "version": 1,
+        "parameters": {
+          "article_id": {
+            "required": true
+          },
+          "slug": {
+            "required": false
+          },
+          "catalog_revision": {
+            "required": false
+          }
+        },
+        "restrictions": "ID entero de artículo publicado y presente en la copia actual. Resuelve el slug local; el slug indicado es orientativo."
+      },
+      "content.topic": {
+        "version": 1,
+        "parameters": {
+          "topic_id": {
+            "required": true
+          }
+        },
+        "restrictions": "ID de tema en el catálogo editorial instalado."
+      },
+      "settings.open": {
+        "version": 1,
+        "parameters": {},
+        "restrictions": "Abre Ajustes."
+      },
+      "settings.location": {
+        "version": 1,
+        "parameters": {
+          "section": {
+            "required": false
+          }
+        },
+        "restrictions": "automatic o manual para desplazar a la subsección. Abrir no solicita GPS ni guarda lugares."
+      },
+      "settings.usage": {
+        "version": 1,
+        "parameters": {},
+        "restrictions": "Despliega Nivel de uso."
+      },
+      "settings.appearance": {
+        "version": 1,
+        "parameters": {},
+        "restrictions": "Despliega Apariencia."
+      },
+      "settings.visibility": {
+        "version": 1,
+        "parameters": {},
+        "restrictions": "Despliega Visibilidad."
+      },
+      "settings.privacy": {
+        "version": 1,
+        "parameters": {},
+        "restrictions": "Despliega Privacidad."
+      },
+      "settings.updates": {
+        "version": 1,
+        "parameters": {},
+        "restrictions": "Despliega Datos y actualizaciones; no inicia una descarga."
+      },
+      "settings.notifications": {
+        "version": 1,
+        "parameters": {
+          "category": {
+            "required": false
+          }
+        },
+        "restrictions": "Clave de categoría, por ejemplo moonrise. Despliega y desplaza a la fila, sin accionar el interruptor."
+      },
+      "comments.open": {
+        "version": 1,
+        "parameters": {},
+        "restrictions": "Exige lectura válida y Comments habilitado."
+      },
+      "about.open": {
+        "version": 1,
+        "parameters": {},
+        "restrictions": "Abre Sobre."
+      },
+      "about.features": {
+        "version": 1,
+        "parameters": {},
+        "restrictions": "Abre Qué ofrece Aquellas Lunas."
+      },
+      "about.site": {
+        "version": 1,
+        "parameters": {},
+        "restrictions": "Abre Acerca del sitio."
+      },
+      "about.credits": {
+        "version": 1,
+        "parameters": {},
+        "restrictions": "Abre Fuentes y créditos."
+      },
+      "about.terms": {
+        "version": 1,
+        "parameters": {},
+        "restrictions": "Abre Términos y condiciones (más o menos)."
+      },
+      "about.watch_faces": {
+        "version": 1,
+        "parameters": {},
+        "restrictions": "Exige elegibilidad de Wear según la detección existente."
+      },
+      "about.watch_faces.guide": {
+        "version": 1,
+        "parameters": {},
+        "restrictions": "Exige elegibilidad de Wear y abre la guía incluida."
+      }
+    },
+    "semantics": "Las acciones son candidatas a referencias de backend. El host Android vuelve a comprobar destino, identidad, parámetros y disponibilidad. Las operaciones astronómicas conservan el contrato anterior."
+  }
 }

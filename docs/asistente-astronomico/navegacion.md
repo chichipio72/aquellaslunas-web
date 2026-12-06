@@ -3,6 +3,10 @@
 La [revisión 0.3](cambios-0.3.md) y el [catálogo funcional propiedad de Android](catalogo-funcional-android.md)
 complementan este anexo; no habilitan registros ni operaciones nuevas.
 
+El [perfil móvil de referencias y niveles](referencias-niveles-movil.md) concilia
+el registro nativo de Debug con este anexo y documenta qué capacidades negocia
+el backend.
+
 Parte del [contrato 0.3.0](README.md). Conciliación con la auditoría Android del
 29/11 y la revisión del 05/12/2026. La ruta interna actual es evidencia de implementación; el `action_id`
 es **propuesta versionada** (`action_version:1`), no un deep link ya publicado.
@@ -45,7 +49,7 @@ siempre procede del contexto validado; abrir una herramienta no lo persiste.
 | `trivias.open` | `EXPLORE:trivias` | Sin parámetros; abre partida existente de seis preguntas. Una lectura recomendada usa `content.open`, no crea una trivia. |
 | `settings.open` | `SETTINGS:` | Sin parámetros. |
 | `settings.location` | Acordeón de ubicación/lugares | Foco semántico propuesto, host lo mapeará; **pendiente**. Abrir no pide GPS ni guarda una ubicación automáticamente. |
-| `settings.usage` | Nivel en Ajustes | **Pendiente** de foco interno; sólo abre, nunca cambia nivel. |
+| `settings.usage` | Nivel en Ajustes | v1, `{}`. Despliega la tarjeta Nivel de uso. El nivel sólo cambia si la persona guarda su elección. Admitida en el registro móvil `android-debug.2`. |
 | `settings.appearance` | Apariencia/navegación | **Pendiente** de foco interno; no cambiar modalidad ni tema. |
 | `settings.visibility` | Simple vista/Con instrumentos | **Pendiente** de foco; explicación o apertura sin alterar preferencia. |
 | `settings.privacy` | Privacidad/datos | **Pendiente** de foco; consentimiento y opciones conservan flujo propio. |

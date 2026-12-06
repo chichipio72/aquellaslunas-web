@@ -69,26 +69,6 @@ function assistantMatchedFeatures(string $question): array
     if (preg_match('/\barticulo\s+(?:editorial\s+)?(?:id\s*)?[0-9]+\b/u',$s)) $ids[]='content.search';
     return array_values(array_filter($ids,static fn($id)=>isset(assistantAndroidFeatureIndex()[$id])));
 }
-/** Informational eligibility, never an authorization or a claim that a version first introduced a feature. */
-function assistantFeatureEligibility(array $f,array $client=[]): array
-{
-    $d=assistantAndroidKnowledge();$levels=['basic'=>0,'photography'=>1,'complete'=>2];
-    $level=is_string($client['level']??null)?$client['level']:null;$minimum=$f['availability']['minimum_level'];
-    $version=$client['version_code']??null;$module=$client['module']??'mobile';
-    $match=$version===$d['audited_build']['version_code']&&$module==='mobile'&&($client['product']??$d['product'])===$d['product'];
-    $wearMatch=$module==='wear'&&$version!==null&&$version===($d['audited_build']['wear_version_code']??null);
-    $state='effective_access_unknown';
-    $below=$level!==null&&isset($levels[$level])&&$minimum!==null&&$levels[$level]<$levels[$minimum];
-    if ($below) $state='below_default_level';
-    if ($f['availability']['default_hidden']) $state='default_hidden';
-    // Only reported context; the phone must still confirm policy, permissions and data.
-    $primary=$f['availability']['policy_keys'][0]??null;
-    if (count($f['availability']['policy_keys'])===1&&$primary!==null&&$primary!=='screen.trajectories'&&($client['policy'][$primary]??null)===false) $state='reported_disabled';
-    if ($f['id']==='comments.open'&&($client['comments_enabled']??null)===false) $state='reported_disabled';
-    return ['state'=>$state,'build_status'=>$version===null?'not_reported':($match?'audited_build':($wearMatch?'audited_wear_component':'different_build_unverified')),
-        'audited_version_code'=>$d['audited_build']['version_code'],'reported_level'=>$level,'minimum_level_is_default'=>true,
-        'below_default_level'=>$below,'default_hidden'=>$f['availability']['default_hidden'],'action_available'=>false];
-}
 function assistantFeatureTokens(string $s): array
 {
     $tokens=assistantSearchTokens($s);$n=assistantSearchNormalize(assistantQuestionSubject($s));
@@ -96,8 +76,8 @@ function assistantFeatureTokens(string $s): array
     if(preg_match('/\b(sol|solar|solares)\b/u',$n)) $tokens[]='solar';
     return array_values(array_unique($tokens));
 }
-/** At most four cards, derived from the owner document. No sources/internal routes enter the model context. */
-function assistantRetrieveFeatures(string $question,array $client=[],int $limit=4): array
+/** Descriptive cards ranked only by the question. */
+function assistantRetrieveFeatures(string $question,int $limit=4): array
 {
     $limit=max(1,min(4,$limit));$tokens=assistantFeatureTokens($question);$q=assistantSearchNormalize(assistantQuestionSubject($question));
     $forced=assistantMatchedFeatures($question);
@@ -122,30 +102,31 @@ function assistantRetrieveFeatures(string $question,array $client=[],int $limit=
     usort($ranked,static fn($a,$b)=>$b['score']<=>$a['score']?:strcmp($a['feature']['id'],$b['feature']['id']));
     if (preg_match('/\bwidgets?\b/u',$q)&&!preg_match('/diferenci|compar|\bentre\b/u',$q)) $ranked=array_values(array_filter($ranked,static fn($r)=>$r['feature']['section']==='widgets'));
     if ($forced) $ranked=array_values(array_filter($ranked,static fn($r)=>in_array($r['feature']['id'],$forced,true)));
-    $chosen=array_slice(array_column($ranked,'feature'),0,min(3,$limit));
-    foreach ($chosen as $f) if (assistantFeatureEligibility($f,$client)['state']==='below_default_level' && count($chosen)<$limit
-        && !in_array('settings.usage',array_column($chosen,'id'),true)) $chosen[]=assistantAndroidFeatureIndex()['settings.usage'];
-    return array_map(static fn($f)=>array_intersect_key($f,array_flip(['id','section','name','purpose','information','access_path','steps','controls','availability']))
-        +['eligibility'=>assistantFeatureEligibility($f,$client),'navigation_action_available'=>false],$chosen);
+    return array_map(static function(array $f):array {
+        // Retain technical constraints without treating the owner's factory defaults as device state.
+        $notes=[];
+        foreach (['requirements','limitations'] as $field) {
+            foreach (preg_split('/(?<=[.!?])\s+/u',$f['availability'][$field]) as $sentence) {
+                if (!preg_match('/\b(?:nivel(?:es)?|pol[ií]tica|f[aá]brica)\b|\b(?:desde|requiere) (?:b[aá]sico|completo|fotograf[ií]a)\b|\b(?:screen|home|day|night|map)\.[a-z]/iu',$sentence)) {
+                    $notes[]=$sentence;
+                }
+            }
+        }
+        return array_intersect_key($f,array_flip(['id','section','name','purpose','information','access_path','steps','controls']))
+            +['technical_notes'=>$notes];
+    },array_slice(array_column($ranked,'feature'),0,min(3,$limit)));
 }
-function assistantFeatureHelp(string $id,array $client=[]): string
+function assistantFeatureHelp(string $id): string
 {
-    $f=assistantAndroidFeatureIndex()[$id];$e=assistantFeatureEligibility($f,$client);
-    if ($e['state']==='reported_disabled') return 'En el contexto indicado, esta opción no está disponible. La aplicación confirma el acceso vigente.';
-    $text=$f['access_path'].': '.implode(' ',$f['steps']);
-    $levels=['basic'=>'Básico','photography'=>'Fotografía','complete'=>'Completo'];
-    if ($e['below_default_level']) $text.=' Por defecto requiere el nivel '.$levels[$f['availability']['minimum_level']].'; podés revisarlo en '.assistantAndroidFeatureIndex()['settings.usage']['access_path'].'.';
-    if ($e['state']==='default_hidden') $text.=' Esta opción está oculta de fábrica; el acceso efectivo lo confirma la app.';
-    if ($e['build_status']==='different_build_unverified') $text.=' Estas indicaciones corresponden a Aquellas Lunas '.assistantAndroidKnowledge()['audited_build']['version_name'].' (compilación '.$e['audited_version_code'].'); en otra compilación pueden variar.';
-    return $text;
+    $f=assistantAndroidFeatureIndex()[$id];
+    return $f['access_path'].': '.implode(' ',$f['steps']).' La app comprueba el acceso en este dispositivo.';
 }
-function assistantFeatureReferences(array $ids,array $client=[]): array
+function assistantFeatureReferences(array $ids): array
 {
     $out=[];$d=assistantAndroidKnowledge();
     foreach (array_unique($ids) as $id) {
         if (!isset(assistantAndroidFeatureIndex()[$id])) continue;$f=assistantAndroidFeatureIndex()[$id];
-        $out[]=['feature_id'=>$id,'label'=>$f['name'],'location'=>$f['access_path'],'help'=>assistantFeatureHelp($id,$client),
-            'availability'=>$f['availability'],'eligibility'=>assistantFeatureEligibility($f,$client),
+        $out[]=['feature_id'=>$id,'label'=>$f['name'],'location'=>$f['access_path'],'help'=>assistantFeatureHelp($id),
             'catalog_revision'=>$d['catalog_revision'],'catalog_sha256'=>assistantAndroidCatalogSnapshot()['sha256'],'audited_version_code'=>$d['audited_build']['version_code'],'action_available'=>false,'action_id'=>null];
     }
     return $out;

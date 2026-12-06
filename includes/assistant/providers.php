@@ -35,7 +35,7 @@ function assistantPlan(array $intent): array
     return ['schema_version' => 1, 'prototype_only' => true, 'android_registry_verified' => false, 'local_tasks' => $tasks];
 }
 
-function assistantReferences(array $intent, array $catalog,array $selection=[],array $androidClient=[]): array
+function assistantReferences(array $intent, array $catalog,array $selection=[]): array
 {
     $articles = [];
     foreach ($intent['article_ids'] as $id) foreach ($catalog['articles'] as $article) {
@@ -48,7 +48,7 @@ function assistantReferences(array $intent, array $catalog,array $selection=[],a
     // Article actions are derived by the client from these IDs, not duplicated in actions[].
     $actions = [];
     foreach (array_unique($intent['action_ids']) as $id) $actions[] = ['action_id' => $id] + assistantPrototypeActions()[$id];
-    return ['articles' => $articles, 'actions' => $actions,'features'=>assistantFeatureReferences($intent['feature_ids']??[],$androidClient)];
+    return ['articles' => $articles, 'actions' => $actions,'features'=>assistantFeatureReferences($intent['feature_ids']??[])];
 }
 
 /** Diagnostic evaluation, not a certified Android continuation or a full daily-events DTO. */

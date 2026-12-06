@@ -34,13 +34,35 @@ function assistantFeatureGuidance(array $ids,bool $again=false): string
     $refs=assistantFeatureReferences($ids);
     if (!$refs) return '';
     $paths=array_column($refs,'location');
-    return ($again?'Podés volver a consultar estos datos en ':'Podés consultarlo en ').implode(' o ',$paths).'.';
+    return ($again?'En Aquellas Lunas, estos datos corresponden a ':'La ruta de referencia en Aquellas Lunas es ').implode(' o ',$paths).'.';
 }
-function assistantCompose(array $raw,string $question,array $context,array $catalog,bool $evaluate=false,?Closure $owner=null,array $androidClient=[],bool $occurrences=false): array
+
+/** An unstructured model answer is never used as evidence of app access. */
+function assistantWithoutAccessClaims(string $text): string
+{
+    $sentences=preg_split('/(?<=[.!?])\s+|\R+/u',$text);
+    $sentences=array_filter($sentences,static function(string $sentence): bool {
+        $level='(?:basico|fotografia|completo)';
+        $access='(?:disponible|deshabilitad\w*|bloquead\w*|ocult\w*|habilitad\w*)';
+        $surface='(?:app|android|aquellas lunas|dispositivo|tu nivel|funcion|pantalla|herramienta|nivel actual)';
+        $claims=[
+            "\\b(?:nivel(?:es)?|modo) $level\\b",
+            "\\b(?:requiere|necesitas|exige|desde|solo en|solo con) (?:el )?(?:nivel )?$level\\b",
+            '\b(?:cambia|subi|baja|elegi|selecciona|pasa|activa|accede|para acceder|no podes|puedes)\b.{0,40}\bnivel(?:es)?\b',
+            "\\b$access\\b.{0,45}\\b(?:$surface|$level)\\b",
+            "\\b$surface\\b.{0,45}\\b$access\\b",
+        ];
+        return !preg_match('/'.implode('|',$claims).'/u',assistantSearchNormalize($sentence));
+    });
+    return trim(implode(' ',$sentences));
+}
+
+function assistantCompose(array $raw,string $question,array $context,array $catalog,bool $evaluate=false,?Closure $owner=null,bool $occurrences=false,bool $featureReferences=false): array
 {
     $out=['status'=>'answer','raw_interpretation'=>$raw,'interpretation'=>null,'references'=>['articles'=>[],'actions'=>[],'features'=>[]],
         'article_selection'=>[],'final_text'=>null,'reason_code'=>null,'plan'=>null];
-    try {$intent=assistantValidateIntent($raw,$context,array_column(assistantArticleCandidates($catalog,$question),'id'),array_column(assistantRetrieveFeatures($question,$androidClient),'id'),$occurrences);}
+    $retrieved=array_column(assistantRetrieveFeatures($question),'id');
+    try {$intent=assistantValidateIntent($raw,$context,array_column(assistantArticleCandidates($catalog,$question),'id'),$retrieved,$occurrences);}
     catch (Throwable $e) {
         $code=in_array($e->getMessage(),['civil_day_skipped','instant_outside_domain','invalid_civil_date','invalid_utc_instant'],true)?$e->getMessage():'interpretation_rejected';
         $date=$raw['tasks'][0]['date']??null;
@@ -90,6 +112,7 @@ function assistantCompose(array $raw,string $question,array $context,array $cata
         $intent['clarification']=['question'=>'','options'=>[]];
     }
     if ($intent['kind']!=='clarification') $intent['feature_ids']=array_values(array_unique(array_merge($intent['feature_ids'],$matched)));
+    $suggested=$intent['feature_ids'];
     if ($intent['kind']==='calculation') $intent['feature_ids']=[];
     foreach ($intent['tasks'] as &$task) {
         $intent['feature_ids']=array_values(array_unique(array_merge($intent['feature_ids'],assistantOperationCatalog()[$task['operation_id']]['feature_ids'])));
@@ -103,24 +126,32 @@ function assistantCompose(array $raw,string $question,array $context,array $cata
         }
     }
     unset($task);
+    if ($featureReferences && $intent['kind']==='calculation') {
+        $intent['feature_ids']=array_values(array_unique(array_merge($intent['feature_ids'],$suggested)));
+    }
     if ($intent['kind']==='app_help') {
-        $targets=$matched?:($intent['feature_ids']?:array_slice(array_column(assistantRetrieveFeatures($question,$androidClient),'id'),0,1));
-        if ($targets) {
-            $intent['feature_ids']=$targets;
-            $knownWorkflow=($targets[0]==='settings.notifications'&&preg_match('/\b(luna|lunar|lunares)\b/u',$q)&&preg_match('/\b(salidas?|sale)\b/u',$q)&&preg_match('/\b(activ\w*|configur\w*|como)\b/u',$q))
-                ||($targets[0]==='settings.location'&&preg_match('/\b(cambi\w*|eleg\w*|guard\w*)\b/u',$q));
-            if ($knownWorkflow) $intent['explanation']=assistantFeatureHelp($targets[0],$androidClient);
-            $intent['action_ids']=[];
-        }
+        $targets=$matched?:($intent['feature_ids']?:array_slice($retrieved,0,1));
+        $intent['feature_ids']=$targets;
+        $intent['explanation']=$targets ? assistantFeatureHelp($targets[0])
+            : 'Decime qué herramienta o control querés encontrar en Aquellas Lunas.';
+        $intent['action_ids']=[];
+    } elseif (in_array($intent['kind'],['conceptual','editorial'],true)) {
+        $intent['explanation']=assistantWithoutAccessClaims($intent['explanation']);
+        if ($intent['explanation']==='') $intent['explanation']='La disponibilidad de las herramientas se comprueba en la aplicación.';
+    } elseif ($intent['kind']==='clarification') {
+        $intent['clarification']['question']=assistantWithoutAccessClaims($intent['clarification']['question'])
+            ?: '¿Qué dato astronómico o función de la aplicación querés consultar?';
+        $intent['clarification']['options']=array_values(array_filter($intent['clarification']['options'],
+            static fn(string $option):bool=>assistantWithoutAccessClaims($option)===$option));
     }
     $intent['feature_ids']=array_slice($intent['feature_ids'],0,3);
     $selected=in_array($intent['kind'],['clarification','unavailable'],true)?[]:assistantSelectArticles($intent,$catalog,$question);
     $intent['article_ids']=array_column($selected,'article_id');$out['article_selection']=$selected;
     $out['android_catalog_revision']=assistantAndroidKnowledge()['catalog_revision'];
     $out['android_catalog_sha256']=assistantAndroidCatalogSnapshot()['sha256'];
-    $out['retrieved_feature_ids']=array_column(assistantRetrieveFeatures($question,$androidClient),'id');
+    $out['retrieved_feature_ids']=$retrieved;
     $out['discarded_article_ids']=array_values(array_diff($raw['article_ids'],array_column($selected,'article_id')));
-    $out['references']=assistantReferences($intent,$catalog,$selected,$androidClient);$out['interpretation']=$intent;$out['plan']=assistantPlan($intent);
+    $out['references']=assistantReferences($intent,$catalog,$selected);$out['interpretation']=$intent;$out['plan']=assistantPlan($intent);
     $out['status']=$intent['kind']==='unavailable'?'unavailable':($intent['kind']==='clarification'?'clarification':'answer');
     $out['final_text']=match($intent['kind']) {
         'calculation'=>null,'clarification'=>$intent['clarification']['question'],

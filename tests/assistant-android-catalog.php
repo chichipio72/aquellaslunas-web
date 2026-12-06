@@ -40,10 +40,13 @@ $queries=[
 $context=assistantContext(['reference_instant'=>'2026-12-05T18:00:00Z','observer'=>['latitude'=>-34.6,'longitude'=>-58.4,'elevation_meters'=>20,'timezone'=>'America/Argentina/Buenos_Aires']]);
 $client=['product'=>'aquellas_lunas','module'=>'mobile','version_code'=>25,'level'=>'basic'];
 foreach($queries as $q=>$id){
- $cards=assistantRetrieveFeatures($q,$client);
+ $cards=assistantRetrieveFeatures($q);
  kc($cards[0]['id']===$id,'Most pertinent card '.$id);
  kc(count($cards)<=4&&count($cards)<count($index),'Selective bounded retrieval '.$id);
- foreach($cards as $card){kc($card['availability']===$index[$card['id']]['availability'],'Preserve owner availability '.$card['id']);kc(!isset($card['evidence'])&&!isset($card['navigation']),'No internal source paths or executable routes');}
+ foreach($cards as $card){
+     kc(array_key_exists('technical_notes',$card)&&!isset($card['availability'])&&!isset($card['eligibility']),'Descriptive constraints without factory policy '.$card['id']);
+     kc(!isset($card['evidence'])&&!isset($card['navigation']),'No internal source paths or executable routes');
+ }
  $request=assistantBuildRequest($q,$context,ASSISTANT_DEFAULT_MODEL,[],$client);
  $wire=json_decode($request['input'][0]['content'][0]['text'],true,32,JSON_THROW_ON_ERROR);
  kc($wire['known_app_features']===$cards,'Model receives only retrieved cards');
@@ -51,30 +54,15 @@ foreach($queries as $q=>$id){
  kc($wire['android_catalog']['verification_limits']===$d['verification_limits'],'Global owner verification limits retained');
  kc(count($wire['available_operations'])===2,'Informational operation candidates never become tools');
 }
-$photo=assistantRetrieveFeatures('¿Por qué no veo Fotografía?',$client);
-kc($photo[0]['eligibility']['state']==='below_default_level'&&in_array('settings.usage',array_column($photo,'id'),true),'Lower level retains informative card and level guidance');
-kc(str_contains(assistantFeatureHelp('photography.open',$client),'Por defecto requiere el nivel Fotografía'),'Default level explained without promising effective access');
-$old=$client;$old['version_code']=24;
-kc(assistantFeatureEligibility($index['sky.day.open'],$old)['build_status']==='different_build_unverified','No invented minimum version for older APK');
-kc(str_contains(assistantFeatureHelp('settings.location',$old),'otra compilación pueden variar'),'Different version is disclosed');
-$wear=$client;$wear['module']='wear';$wear['version_code']=25;
-kc(assistantFeatureEligibility($index['sky.day.open'],$wear)['build_status']==='different_build_unverified','Same version number in Wear is not authenticated mobile');
-$wear['version_code']=$d['audited_build']['wear_version_code'];
-kc(assistantFeatureEligibility($index['about.watch_faces.complications'],$wear)['build_status']==='audited_wear_component','Wear component is identified from owner metadata');
-kc(assistantFeatureReferences(['about.watch_faces.complications'],$wear)[0]['action_available']===false,'Audited Wear component does not authorize native navigation');
-$hidden=assistantFeatureEligibility($index['night.details'],$client);kc($hidden['state']==='default_hidden','Hidden default retained');
-$off=$client;$off['comments_enabled']=false;
-kc(assistantFeatureEligibility($index['comments.open'],$off)['state']==='reported_disabled','Comments global flag treated separately');
-$off=$client;$off['policy']=['screen.photography'=>false];
-kc(assistantFeatureEligibility($index['photography.open'],$off)['state']==='reported_disabled','Reported primary policy restriction is respected');
-$off=$client;$off['policy']=['screen.trajectories'=>false];
-kc(assistantFeatureEligibility($index['trajectories.open'],$off)['state']!=='reported_disabled','Local trajectories capability is not a remote policy override');
-$spoof=$client;$spoof['supported_actions']=['settings.notifications'];$spoof['registry_verified']=true;
-kc(assistantFeatureReferences(['settings.notifications'],$spoof)[0]['action_available']===false,'Catalog and declared client flags never enable navigation');
+$photo=assistantRetrieveFeatures('¿Por qué no veo Fotografía?');
+kc($photo[0]['id']==='photography.open','Relevant feature retained without client policy');
+kc(!str_contains(assistantFeatureHelp('photography.open'),'requiere el nivel'),'No invented effective minimum');
+kc($index['night.details']['availability']['default_hidden']===true,'Factory metadata kept in Android source');
+kc(assistantFeatureReferences(['settings.notifications'])[0]['action_available']===false,'A feature reference does not authorize execution');
 $q='¿Cómo activo una notificación de salida lunar?';$cards=assistantRetrieveFeatures($q);
 $selected=$cards[0];
 kc($selected['steps']===$index['settings.notifications']['steps']&&in_array('Salidas de la Luna',$selected['controls'],true),'Verified category and permission steps preserved');
-kc(str_contains($selected['availability']['limitations'],'No hay avisos para pasos ordinarios'),'Do not invent ordinary satellite pass alerts');
+kc(str_contains(implode(' ',$selected['technical_notes']),'No hay avisos para pasos ordinarios'),'Do not invent ordinary satellite pass alerts');
 $none=assistantBuildRequest('zzzzzzzz',$context,ASSISTANT_DEFAULT_MODEL,[]);
 kc($none['text']['format']['schema']['properties']['feature_ids']['maxItems']===0,'No feature IDs allowed without retrieved cards');
 $dup=$d;$dup['features'][]=$d['features'][0];kr(fn()=>assistantValidateAndroidCatalog($dup),'Duplicate IDs rejected');

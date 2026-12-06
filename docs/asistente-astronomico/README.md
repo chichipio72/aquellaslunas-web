@@ -203,8 +203,10 @@ por separado las capacidades estáticas y los esquemas admitidos de estos datos.
 
 `UsagePolicy` conserva su responsabilidad sobre controles y destinos. El
 registro de cálculo no sustituye esa política. El asistente puede explicar un
-fenómeno a cualquier nivel; filtra recomendaciones de controles no accesibles
-y revalida la política al pulsar. Servicios exclusivos de Aquellos Cielos en
+fenómeno y ejecutar operaciones en cualquier nivel. Las referencias a funcionalidades
+se eligen por pertinencia. Android evalúa cada candidato a destino con su política
+efectiva al mostrarlo y al pulsar. Si cambiar de nivel es suficiente, Android
+calcula el mínimo y puede ofrecer `settings.usage` v1. Servicios exclusivos de Aquellos Cielos en
 módulos Android compartidos no habilitan pantallas AL.
 
 ## 5. Selección determinista y resolución de eventos
@@ -439,6 +441,11 @@ Los resultados locales no requieren un roundtrip de éxito; `outcome` permite
 conocer el cierre final sin convertirse en dependencia para mostrarlo.
 
 ## 8. Artículos y referencias
+
+Las fichas funcionales informan sobre herramientas y los candidatos de navegación
+identifican acciones versionadas con parámetros concretos. Su inclusión no
+autoriza una apertura. El [perfil móvil negociado](referencias-niveles-movil.md)
+documenta `feature_refs`, las acciones y la compatibilidad con `android-debug.1`.
 
 ALW sigue siendo autoridad editorial MySQL. Reutilizar catálogo validado,
 `astronomyContentSearchArticles()`, temas, reglas de evento y publicaciones

@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ENDPOINT = "android/assistant-experiment/v1/query.php"
 CATALOG = "content-data/assistant-android-catalog.json"
 ADMIN = "admin/asistente-astronomico/index.php"
-PILOT_BASE = "83d4deb"
+PILOT_BASE = "3005323"
 FILES = tuple(f"includes/assistant/{name}" for name in (
     "accounting.php", "config.php", "contracts.php", "daily.php", "editorial.php",
     "instructions-v2.txt", "knowledge.php", "ledger.php", "mobile.php",
@@ -37,7 +37,8 @@ UPGRADE_FILES = (
     "includes/assistant/prompts.php", "includes/assistant/occurrences.php",
     "includes/assistant/contracts.php", "includes/assistant/daily.php", "includes/assistant/ledger.php",
     "includes/assistant/presentation.php", "includes/assistant/prototype.php", "includes/assistant/providers.php",
-    "includes/assistant/mobile.php", ENDPOINT, ADMIN, "includes/store-admin-navigation.php", "admin/index.php",
+    "includes/assistant/mobile.php", "includes/assistant/knowledge.php", CATALOG,
+    ENDPOINT, ADMIN, "includes/store-admin-navigation.php", "admin/index.php",
 )
 
 MANAGE = r"""
@@ -110,9 +111,11 @@ try {
 echo assistantJson($resume??['enabled'=>$next['enabled'],'expires_at'=>$next['access_expires_at']??null]);
 """
 
+def tracked_path(path):
+    return "docs/asistente-astronomico/catalogo-funcional-android.json" if path == CATALOG else path
+
 def source(revision, path):
-    tracked = "docs/asistente-astronomico/catalogo-funcional-android.json" if path == CATALOG else path
-    return subprocess.check_output(["git", "show", f"{revision}:{tracked}"], cwd=ROOT)
+    return subprocess.check_output(["git", "show", f"{revision}:{tracked_path(path)}"], cwd=ROOT)
 
 def get(ftp, path):
     out = io.BytesIO()
@@ -187,7 +190,7 @@ def deploy(account, revision, *, upgrade=False):
         before = {path: get(ftp, path) for path in paths}
         if upgrade:
             for path, after in contents.items():
-                check = subprocess.run(["git", "show", f"{PILOT_BASE}:{path}"], cwd=ROOT, capture_output=True)
+                check = subprocess.run(["git", "show", f"{PILOT_BASE}:{tracked_path(path)}"], cwd=ROOT, capture_output=True)
                 baseline = check.stdout if check.returncode == 0 else None
                 if before[path] != baseline and before[path] != after:
                     raise RuntimeError(f"Protected remote change in {path}; merge before uploading")

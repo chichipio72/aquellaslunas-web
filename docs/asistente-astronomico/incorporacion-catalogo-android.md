@@ -6,12 +6,12 @@ es la referencia humana transferida por Android. **No editar ninguno desde web**
 no crear una segunda lista de instrucciones y no completar datos mediante
 suposiciones sobre pantallas, versiones o niveles.
 
-La revisión recibida es **2026-12-05.1**, esquema 1, 75 fichas, Aquellas Lunas
-**1.1.2 / 25**. Declara revisión Android
+La revisión recibida es **2026-12-05.2**, esquema 1, 75 fichas y 36 acciones nativas
+de **1.1.2-assistant.2 / 27**. Conserva la auditoría funcional de **1.1.2 / 25**. Declara revisión Android
 `7c577528474be5c36df4970d89f0c3839bde3049`, base
 `3bc355b479b361971012e8706ef59d2751f8874b` y Wear
 `0.26-watchface-push / 26`. Es evidencia estática; no certifica política remota
-actual, dispositivos físicos ni compilación compatible con el asistente.
+actual ni acceso efectivo en un dispositivo.
 
 ## Lectura y selección
 
@@ -23,13 +23,13 @@ No existe descarga remota automática ni sincronización nueva.
 
 `assistantRetrieveFeatures()` busca en nombre, aliases y preguntas de ejemplo,
 con apoyo de ruta, controles e información. No envía el catálogo entero:
-recupera hasta tres fichas principales y, si hace falta por nivel, una cuarta
-con Nivel de uso. Las consultas claras de avisos, ubicación y eclipses priorizan
+recupera hasta tres fichas principales según la consulta. Las consultas claras de avisos, ubicación y eclipses priorizan
 su ficha. La asociación de las dos operaciones ejecutables a Hoy se comprueba
 contra la ficha propietaria. Se desambiguan mapa/trayectorias y widgets/calendarios.
 
-El modelo recibe sólo las fichas seleccionadas, con disponibilidad y restricciones
-completas, sin `evidence`, `sources` o rutas técnicas `navigation.existing`.
+El modelo recibe sólo las fichas seleccionadas y sus notas técnicas. Los mínimos
+de fábrica, la política aplicada, `evidence`, `sources` y las rutas técnicas
+`navigation.existing` quedan fuera de su contexto.
 Su schema sólo permite sus IDs. Un nombre o alias puede ser ambiguo; la selección
 léxica no garantiza comprender toda paráfrasis. Es preferible no recomendar
 antes que inventar una ficha. Ajustes de búsqueda pertenecen al backend; corregir
@@ -37,23 +37,14 @@ contenido de una ficha requiere una revisión del propietario.
 
 ## Versión, nivel y acceso
 
-Las fichas describen la compilación auditada, no la primera APK que incorporó
-cada función. Un cliente diferente se marca `different_build_unverified`, sin
-inventar una versión mínima. Móvil y Wear no se equiparan por código de versión.
-El nivel puede ser desconocido; los mínimos `basic`, `photography`, `complete`
-son acumulativos **predeterminados**. Las opciones ocultas y los controles por
-nivel se conservan. La política y los permisos efectivos los confirma Android.
-
-El contexto opcional de pruebas (`product`, `module`, `version_code`, `level`,
-`policy`, `comments_enabled`) sólo describe condiciones; no autentica una APK ni
-habilita navegación. Las claves de política no se convierten en permisos. Se
-respeta la distinción del catálogo: `screen.trajectories` es local y la bandera
-de Comentarios es independiente. Las limitaciones de datos, TLE, meteorología,
-gráficos, reloj y permisos siguen junto a cada ficha.
+Las fichas describen la compilación auditada. Sus mínimos y opciones ocultas
+siguen siendo valores de fábrica. Android resuelve el nivel y los permisos
+efectivos al evaluar una acción con sus parámetros.
 
 `navigation.common_action_ids` es un borrador informativo. No se despachan rutas,
-intents, callbacks ni efectos desde esos datos. El registro nativo del asistente
-sigue sin existir en la compilación 25. Los enlaces web del laboratorio llevan
+intents, callbacks ni efectos desde esos datos. `navigation.native_actions`
+describe candidatos y `navigation_catalog` identifica el registro de Debug 27.
+Los enlaces web del laboratorio llevan
 `platform:web_prototype`; no acreditan acción Android. El catálogo tampoco
 habilita sus `assistant.operation_candidates`: el registro ejecutable conserva
 exactamente **dos** operaciones.
@@ -82,10 +73,8 @@ exactamente **dos** operaciones.
    Ninguna renovación autoriza llamadas a OpenAI ni despliegue. No tocar la
    campaña histórica ni sus calificaciones.
 
-En esta incorporación sólo se verificó la identidad de los archivos recibidos
-y su estabilidad local; no se leyó otro checkout Android para certificar por
-separado sus hashes de origen. El recibo de incorporación conserva los hashes
-locales y la procedencia declarada, sin afirmar una certificación de dispositivo.
+La revisión 2026-12-05.2 se cotejó por bytes con el commit Android `ba35996`.
+La [integración de referencias](referencias-niveles-movil.md) detalla su procedencia.
 
 **Discrepancia conservada:** `common_contract.version` del JSON propietario dice
 `0.1.0`; el contrato web conciliado vigente pasa a 0.3.0. No se corrige el archivo
@@ -95,9 +84,7 @@ IDs y deben revisarse con el propietario en una transferencia posterior.
 
 ## Empaquetado y privacidad
 
-No se despliega nada en esta tarea. `docs/` ya está excluido del despliegue normal;
-el lector funciona en el prototipo privado local. Antes de un despliegue futuro
-habrá que acordar una inclusión explícita del **mismo artefacto propietario** en
-almacenamiento privado y adaptar su ubicación de lectura, sin publicar rutas ni
-mantener otra versión editable. No habilitar el asistente si falta el catálogo.
-Se requiere autorización posterior; no se cambia hoy el script de despliegue.
+No se despliega nada en esta tarea. `docs/` está excluido del despliegue normal.
+El empaquetado dirigido del piloto reutiliza los mismos bytes en
+`content-data/assistant-android-catalog.json`, protegido de HTTP. Nunca se administra
+la copia del backend de forma independiente.

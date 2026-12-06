@@ -13,8 +13,10 @@ function assistantBuildRequest(string $question, array $context, string $model, 
     if (!preg_match('/\A[a-zA-Z0-9._:-]{1,160}\z/', $model)) throw new InvalidArgumentException('invalid_model');
     $metadata = array_map(static fn($a) => ['article_id' => $a['id'], 'title' => $a['title'], 'summary' => $a['summary'],'topics'=>$a['topics']??[],'relevance'=>$a['_assistant_relevance']['kind']??'unreviewed'], $candidates);
     $local = assistantInstant($context['reference_instant'])->setTimezone(new DateTimeZone($context['observer']['timezone']));
-    $features=assistantRetrieveFeatures($question,$androidClient);
-    $instructions=($prompt??assistantBaselinePrompt())['text'];
+    $features=assistantRetrieveFeatures($question);
+    $instructions=str_replace(
+        'Respetá la compilación auditada, nivel mínimo de fábrica, opciones ocultas, requisitos y limitaciones; una política remota o dispositivo distinto puede cambiar el acceso efectivo. ',
+        '',($prompt??assistantBaselinePrompt())['text']);
     $turnContext = [];
     if ($history !== null) {
         $instructions .= "\nEn el experimento Android, los turnos previos acotados sólo sirven para resolver referencias de la pregunta actual. "
@@ -29,6 +31,10 @@ RULES;
         $turnContext = ['prior_turns' => $history, 'visibility_mode' => $androidClient['visibility'] ?? null,
             'temporal_modes'=>['civil_day','explicit','reference','next','previous','time_until']];
     }
+    $instructions .= "\nRegla de disponibilidad, con prioridad sobre el texto editable: el nivel de uso nunca limita temas ni cálculos. "
+        . "Elegí las funcionalidades pertinentes entre las fichas recibidas. No afirmes el nivel requerido, si una herramienta está habilitada "
+        . "u oculta para esta persona, ni sugieras cambiar de nivel. Android determina el acceso y el código presenta las alternativas. "
+        . "Los niveles mencionados por el usuario o en el historial y las fechas de compilación no demuestran disponibilidad.";
     $request = ['model' => $model, 'store' => false, 'stream' => false, 'service_tier' => 'default',
         'max_output_tokens' => ASSISTANT_MAX_OUTPUT_TOKENS, 'instructions' => $instructions,
         'input' => [['role' => 'user', 'content' => [['type' => 'input_text', 'text' => assistantJson([
@@ -97,7 +103,7 @@ function assistantGenerate(array $config, AssistantOpenAI $client, AssistantLedg
         $providerModel = is_string($reply['model'] ?? null) ? assistantText($reply['model'], 160) : null;
         $usage = assistantUsage($reply);
         $raw = assistantParseResponse($reply);
-        $intent = assistantValidateIntent($raw, $context, array_column($candidates, 'id'),array_column(assistantRetrieveFeatures($question,$androidClient),'id'),$history!==null);
+        $intent = assistantValidateIntent($raw, $context, array_column($candidates, 'id'),array_column(assistantRetrieveFeatures($question),'id'),$history!==null);
         $status = $usage === null ? 'interpreted_usage_unknown' : 'interpreted';
         if ($usage !== null && ($usage['input_tokens'] > ASSISTANT_RESERVED_INPUT_TOKENS || $usage['output_tokens'] > ASSISTANT_MAX_OUTPUT_TOKENS)) {
             $status = 'usage_bound_exceeded';

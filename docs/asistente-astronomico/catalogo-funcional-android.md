@@ -1,12 +1,57 @@
 # Catálogo funcional de Aquellas Lunas Android
 
-Revisión **2026-12-05.1**, esquema **1**, 75 funcionalidades y superficies. Android **1.1.2 / 25**, paquete `com.aquellaslunas.app`. Componente Wear **0.26-watchface-push / 26**. Código auditado en `7c577528474be5c36df4970d89f0c3839bde3049`; línea base funcional `3bc355b479b361971012e8706ef59d2751f8874b`.
+Revisión **2026-12-05.2**, esquema **1**, 75 funcionalidades y superficies. La auditoría funcional de base corresponde a Android **1.1.2 / 25**, paquete `com.aquellaslunas.app`, y Wear **0.26-watchface-push / 26**. Código auditado en `7c577528474be5c36df4970d89f0c3839bde3049`, con línea base funcional `3bc355b479b361971012e8706ef59d2751f8874b`. La navegación ampliada corresponde a la compilación Debug detallada debajo.
 
 Se contrastaron el árbol de producción, los textos de interfaz, los recursos empaquetados, el manifiesto y los contratos vigentes. Las rutas y acciones se describen desde el uso normal. Los títulos variables y los mandos que dependen del equipo se indican en su ficha. La evidencia es estática y se apoya en validaciones previas documentadas cuando existen. [Reglas Android](../../AGENTS.md) · [README de Android](../../README.md) · [Catálogo JSON](catalogo-funcional-android.json).
 
 Los mínimos indicados son los valores de fábrica de Básico, Fotografía y Completo. La política remota puede cambiar reglas registradas y ocultar opciones al volver a entrar a una pantalla. Guardar el nivel aplica la elección local y repone los filtros lunares iniciales. Ubicación, preferencias de observación, datos y permisos se evalúan por separado. Trayectorias es una capacidad local de los tres niveles. [Niveles de uso](../niveles-uso.md).
 
-La navegación existente describe lo que hoy puede abrir el teléfono. Las acciones listadas son referencias al borrador del contrato común y las operaciones sólo son candidatas técnicas. El asistente podrá explicar el funcionamiento con este catálogo. Por ejemplo, puede indicar dónde activar **Salidas de la Luna**, mientras que el interruptor, el permiso y la visualización del aviso pertenecen al flujo del teléfono. Las fichas de ayuda sin operación siguen siendo recuperables. [Navegación común](navegacion.md) · [Operaciones comunes](operaciones.md).
+La navegación existente y las adaptaciones pendientes de la auditoría describen la línea base y la propuesta común. La clasificación de navegación de cada ficha describe la compatibilidad nativa de esta entrega. Las operaciones se conservan como inventario técnico. El asistente puede enlazar a **Salidas de la Luna** y explicar el procedimiento, mientras que el interruptor y el permiso pertenecen al flujo del teléfono. Las fichas de ayuda sin operación siguen siendo recuperables. [Navegación común](navegacion.md) · [Operaciones comunes](operaciones.md).
+
+## Acciones nativas de navegación
+
+Registro 1 en Debug móvil **1.1.2-assistant.2 / 27**. La clasificación junto a cada ficha indica si había navegación directa reutilizable, si necesitó una adaptación, si admite un contexto o si describe un control o superficie sin destino propio. En la tabla, `?` indica un campo opcional.
+
+| Acción | Parámetros | Restricciones |
+| --- | --- | --- |
+| `home.open` | — | Portada; conserva el reloj actual de Inicio. |
+| `events.index` | — | Abre índice o pestaña permitida según el modo de navegación. |
+| `explore.index` | — | Abre índice o pestaña permitida según el modo de navegación. |
+| `sky.day.open` | date?, instant? | Fecha civil o UTC excluyentes. Exige el selector de fecha; el UTC también exige Recorrido. |
+| `sky.night.open` | date? | La fecha de inicio de la noche conserva su etiqueta civil y exige el selector de fecha. |
+| `calendar.open` | start_date?, selected_date? | La selección requiere inicio y debe caer dentro de sus 30 días. |
+| `lunar_events.open` | start_date?, days?, event_id? | 1–366 días; período completo dentro de la pantalla. El UUID exige inicio y cobertura local. Los filtros guardados se conservan. |
+| `eclipses.open` | event_id?, global_maximum_utc? | Se admiten juntos o ausentes. UUID y máximo deben coincidir en el catálogo local. Aplica la entrada de detalle con sus filtros. |
+| `eclipses.simulation` | event_id | UUID de un eclipse con simulación incluida. El globo mantiene sus propios requisitos gráficos. |
+| `sky_map.open` | instant?, target_id?, section? | Objetivos iniciales Sol, Luna y siete planetas. Urano y Neptuno requieren Con instrumentos. Secciones references, locate, visualization, time y trails; las dos últimas dependen de política. |
+| `trajectories.open` | instant?, focus?, reference_timezone? | Foco sun o moon y zona IANA opcionales con instante. Fecha de pantalla de 1900 a 2050. |
+| `planner.open` | instant? | Usa el observador actual como lugar de trabajo y el UTC indicado. |
+| `photography.open` | instant?, target_ids? | Una lista de 1–5 IDs únicos (Luna y planetas) exige instante. Conserva equipo y preferencias. |
+| `favorite_moon.open` | date?, time?, offset_seconds? | Fecha y hora juntas o ninguna. Offset explícito en horas repetidas y válido en la zona del lugar. Sólo vista previa. |
+| `interactive_moon.open` | instant?, feature_id? | ID estable del atlas instalado. Si sólo se indica el rasgo, usa el reloj de la consulta. |
+| `stations.open` | station?, start_date?, hours? | iss, tiangong o both, período 12, 24 o 48 h. El reloj orbital sigue separado. |
+| `trivias.open` | — | Abre la partida existente. |
+| `content.search` | query? | Texto de búsqueda de hasta 120 caracteres; no abre enlaces externos. |
+| `content.open` | article_id, slug?, catalog_revision? | ID entero de artículo publicado y presente en la copia actual. Resuelve el slug local; el slug indicado es orientativo. |
+| `content.topic` | topic_id | ID de tema en el catálogo editorial instalado. |
+| `settings.open` | — | Abre Ajustes. |
+| `settings.location` | section? | automatic o manual para desplazar a la subsección. Abrir no solicita GPS ni guarda lugares. |
+| `settings.usage` | — | Despliega Nivel de uso. |
+| `settings.appearance` | — | Despliega Apariencia. |
+| `settings.visibility` | — | Despliega Visibilidad. |
+| `settings.privacy` | — | Despliega Privacidad. |
+| `settings.updates` | — | Despliega Datos y actualizaciones; no inicia una descarga. |
+| `settings.notifications` | category? | Clave de categoría, por ejemplo moonrise. Despliega y desplaza a la fila, sin accionar el interruptor. |
+| `comments.open` | — | Exige lectura válida y Comments habilitado. |
+| `about.open` | — | Abre Sobre. |
+| `about.features` | — | Abre Qué ofrece Aquellas Lunas. |
+| `about.site` | — | Abre Acerca del sitio. |
+| `about.credits` | — | Abre Fuentes y créditos. |
+| `about.terms` | — | Abre Términos y condiciones (más o menos). |
+| `about.watch_faces` | — | Exige elegibilidad de Wear según la detección existente. |
+| `about.watch_faces.guide` | — | Exige elegibilidad de Wear y abre la guía incluida. |
+
+[Compatibilidad web y validación Android](navegacion-interna-debug.md).
 
 ## Validación y transferencia
 
@@ -37,6 +82,11 @@ assert {head[2] for head in heads} == set(features)
 actions = set(re.findall(r"^\| `([^\n`]+)` \|", read("navegacion.md"), re.M))
 actions.update(re.findall(r"`(help\.widgets\.[a-z_]+)`", read("navegacion.md")))
 operations = set(re.findall(r"^\| `([^\n`]+)` \|", read("operaciones.md"), re.M))
+native = data["navigation_catalog"]
+registered = native["actions"]
+assert set(native["legacy_request_actions"]) <= set(registered)
+table = markdown.split("## Acciones nativas de navegación", 1)[1].split("## Validación y transferencia", 1)[0]
+assert set(re.findall(r"^\| `([a-z0-9_.]+)` \|", table, re.M)) == set(registered)
 for i, head in enumerate(heads):
     item = features[head[2]]
     assert item["name"] == head[1], item["id"]
@@ -52,6 +102,14 @@ for i, head in enumerate(heads):
     values += navigation["common_action_ids"] + item["assistant"]["operation_candidates"]
     assert all(value in block for value in values), item["id"]
     assert set(navigation["common_action_ids"]) <= actions, item["id"]
+    category = native["classifications"][navigation["classification"]]
+    assert f"**Clasificación de navegación.** {category}." in block, item["id"]
+    proposed = navigation["native_actions"]
+    assert bool(proposed) == (navigation["classification"] != "not_destination"), item["id"]
+    for link in proposed:
+        identifier = link["action_id"]
+        assert identifier in registered and identifier in block, item["id"]
+        assert link["action_version"] == registered[identifier]["version"], item["id"]
     assert set(item["assistant"]["operation_candidates"]) <= operations, item["id"]
     assert set(item["evidence"]) <= set(data["sources"]), item["id"]
 print(f"{len(features)} fichas coherentes")
@@ -90,6 +148,8 @@ Portada para consultar el cielo del lugar guardado. Resume el cielo actual, la n
 
 **Claves de acceso.** `screen.home`
 
+**Clasificación de navegación.** Directa existente. `home.open`.
+
 **Navegación actual.** HOME: sin parámetros. Los enlaces internos conservan Inicio como origen.
 
 **Acciones del contrato.** `home.open`. Mapear destino raíz; usar Hoy o Noche para una fecha anterior.
@@ -117,6 +177,8 @@ Leer avisos públicos relevantes cuando el sitio los publica. Texto y, cuando es
 **Disponibilidad.** Desde Básico por defecto. Configuración remota y última publicación válida. Abrir el enlace puede requerir conexión. El título es editorial y cambia según el aviso, no hay un rótulo fijo Avisos de Inicio. Sólo se muestran avisos aplicables y vigentes.
 
 **Claves de acceso.** `home.notices`
+
+**Clasificación de navegación.** No es destino. Sin enlace propio.
 
 **Navegación actual.** El título es editorial y cambia según el aviso. Sólo se muestran avisos aplicables y vigentes.
 
@@ -147,6 +209,8 @@ Leer la situación de la Luna de un vistazo. Fase, iluminación, posición en pa
 
 **Claves de acceso.** `home.today` · `home.lunar-details` (oculto)
 
+**Clasificación de navegación.** No es destino. Sin enlace propio.
+
 **Navegación actual.** EVENTS:day desde la tarjeta si está permitido; campana abre Ajustes con Notificaciones expandida.
 
 **Acciones del contrato.** `sky.day.open` · `settings.notifications`. Usar Hoy por fecha sólo si se conserva el lugar y la fecha de la respuesta.
@@ -176,6 +240,8 @@ Encontrar un resumen de lo que conviene mirar de noche. Inicio y fin de la noche
 
 **Claves de acceso.** `home.tonight`
 
+**Clasificación de navegación.** Directa existente. `sky.night.open`.
+
 **Navegación actual.** EVENTS:night desde Inicio sin fecha explícita.
 
 **Acciones del contrato.** `sky.night.open`. Distinguir entrada normal de una fecha de noche resuelta.
@@ -203,6 +269,8 @@ Elegir una formación lunar con luz rasante favorable. Cráter destacado, tamañ
 **Disponibilidad.** Desde Completo por defecto. Lugar guardado, recomendación disponible y visor lunar accesible. La iluminación prevista no refleja nubes, relieve local ni disponibilidad del equipo.
 
 **Claves de acceso.** `home.craters`
+
+**Clasificación de navegación.** Contextual. `interactive_moon.open {"feature_id":"<id del atlas>","instant":"<UTC>"}`.
 
 **Navegación actual.** EXPLORE:moon con instante, ID del rasgo y token local.
 
@@ -233,6 +301,8 @@ Encontrar las siguientes fases principales. Nombre, fecha y hora local de cada f
 
 **Claves de acceso.** `home.phases`
 
+**Clasificación de navegación.** No es destino. Sin enlace propio.
+
 **Navegación actual.** EVENTS:calendar; enlace editorial por tema cuando hay artículos.
 
 **Acciones del contrato.** `calendar.open` · `content.topic`. Validar contenido y destino; no reutilizar hora de otro lugar.
@@ -262,6 +332,8 @@ Descubrir acontecimientos destacados cercanos. Tarjetas con horario, observabili
 
 **Claves de acceso.** `home.upcoming`
 
+**Clasificación de navegación.** No es destino. Sin enlace propio.
+
 **Navegación actual.** EVENTS:lunar por fecha y 30 días; fichas de eclipses por fecha o por UUID y máximo global en la acción de tarjeta.
 
 **Acciones del contrato.** `lunar_events.open` · `eclipses.open` · `content.topic`. Validar referencias, período y elegibilidad antes de ofrecer una acción.
@@ -290,6 +362,8 @@ Leer una curiosidad breve sobre el cielo. Texto editorial y, si existen, imagen 
 
 **Claves de acceso.** `home.facts`
 
+**Clasificación de navegación.** No es destino. Sin enlace propio.
+
 **Navegación actual.** EXPLORE:content con slug y token si la curiosidad tiene lectura.
 
 **Acciones del contrato.** `content.open`. Resolver el artículo vigente por ID antes de abrirlo.
@@ -317,6 +391,8 @@ Responder una pregunta del cielo desde Inicio. Opciones, acierto o error y expli
 **Disponibilidad.** Desde Básico por defecto. Copia editorial local. Comparte el historial con Trivias. La explicación se revela después de responder.
 
 **Claves de acceso.** `home.trivia`
+
+**Clasificación de navegación.** No es destino. Sin enlace propio.
 
 **Navegación actual.** EXPLORE:content con slug si hay lectura asociada.
 
@@ -348,6 +424,8 @@ Encontrar las herramientas de fechas y acontecimientos. Accesos a Hoy, noche, ca
 
 **Claves de acceso.** —
 
+**Clasificación de navegación.** Directa existente. `events.index`.
+
 **Navegación actual.** EVENTS:index en modo Índices; selección de sección en Pestañas.
 
 **Acciones del contrato.** `events.index`. Respetar la modalidad guardada y filtrar destinos.
@@ -377,9 +455,11 @@ Explorar la Luna, el Sol y sus horarios para un día civil. Resumen lunar, horas
 
 **Claves de acceso.** `screen.day` · `day.date` (Fotografía) · `day.moon` (Fotografía) · `day.path` (Completo) · `day.light` (Básico) · `day.events` (Básico) · `day.weather` (Básico)
 
-**Navegación actual.** EVENTS:day con fecha desde Calendario. Entrada normal desde Inicio sin fecha explícita.
+**Clasificación de navegación.** Contextual. `sky.day.open`.
 
-**Acciones del contrato.** `sky.day.open`. Fecha civil existente. Abrir en instante exacto o con otro observador requiere adaptar la entrada.
+**Navegación actual.** EVENTS:day recibe fecha civil o instante UTC. Inicio y Calendario conservan sus entradas.
+
+**Acciones del contrato.** `sky.day.open`. El instante exige acceso efectivo a Recorrido del Sol y la Luna y el mismo observador.
 
 **Operaciones candidatas.** `sun_moon.daily_events` · `moon.phase_at` · `horizon.crossing_details` · `sun.transit_and_bands`
 
@@ -404,6 +484,8 @@ Volver a la fecha actual o elegir otra fecha en El cielo hoy. Cambia los horario
 **Disponibilidad.** Desde Fotografía por defecto. Ubicación confirmada; relojes locales del lugar. El control propio depende de day.date. La entrada desde Calendario abre un día seleccionado mediante un flujo aparte.
 
 **Claves de acceso.** `day.date`
+
+**Clasificación de navegación.** No es destino. Sin enlace propio.
 
 **Navegación actual.** EVENTS:day con fecha desde Calendario. Selector intradiario de recorrido sólo si está habilitado.
 
@@ -433,6 +515,8 @@ Entender horarios y duración de la luz para el lugar y fecha. Salida, puesta, d
 
 **Claves de acceso.** `day.light`
 
+**Clasificación de navegación.** No es destino. Sin enlace propio.
+
 **Navegación actual.** EVENTS:day por fecha. Bloque sin foco externo.
 
 **Acciones del contrato.** `sky.day.open`. Abrir por fecha, sin expandir el bloque desde una acción remota.
@@ -460,6 +544,8 @@ Seguir la altura de ambos astros a lo largo del día. Curvas, posición en el in
 **Disponibilidad.** Desde Completo por defecto. Lugar guardado y cálculo local. La altura del gráfico sigue el modelo de la pantalla. El recorrido no es el globo 3D de Explorar.
 
 **Claves de acceso.** `day.path`
+
+**Clasificación de navegación.** No es destino. Sin enlace propio.
 
 **Navegación actual.** EVENTS:day por fecha; selección intradiaria local.
 
@@ -489,6 +575,8 @@ Consultar acontecimientos de la fecha que se está viendo. Tarjetas con horarios
 
 **Claves de acceso.** `day.events`
 
+**Clasificación de navegación.** No es destino. Sin enlace propio.
+
 **Navegación actual.** EVENTS:lunar desde la fecha consultada; EVENTS:eclipses desde la fecha cuando corresponde.
 
 **Acciones del contrato.** `sky.day.open` · `lunar_events.open` · `eclipses.open`. Conservar la fecha civil y no adivinar un UUID a partir del título.
@@ -516,6 +604,8 @@ Consultar nubosidad y otras condiciones previstas para observar. Resumen de nube
 **Disponibilidad.** Desde Básico por defecto. Lugar guardado y pronóstico reciente descargado; conexión para actualizar. Es una estimación, separada del cálculo astronómico. Puede tener huecos o quedar desactualizado; la media nocturna usa sólo muestras disponibles. El bloque depende de la política del destino.
 
 **Claves de acceso.** `day.weather` · `night.weather`
+
+**Clasificación de navegación.** No es destino. Sin enlace propio.
 
 **Navegación actual.** Bloque local de Hoy/Noche/Inicio. SETTINGS: con token de actualizaciones.
 
@@ -546,9 +636,11 @@ Explorar una noche y sus oportunidades de observación. Anochecer, amanecer, des
 
 **Claves de acceso.** `screen.night` · `night.date` (Fotografía) · `night.boundaries` (Básico) · `night.highlights` (Básico) · `night.encounters` (Básico) · `night.weather` (Básico) · `night.craters` (Completo) · `night.planets` (Completo) · `night.stars` (Completo) · `night.details` (oculto)
 
-**Navegación actual.** EVENTS:night desde Inicio. Las recomendaciones de cráter abren EXPLORE:moon con instante e ID del rasgo.
+**Clasificación de navegación.** Contextual. `sky.night.open`.
 
-**Acciones del contrato.** `sky.night.open` · `interactive_moon.open`. Enlazar etiqueta de noche explícita y verificar entradas para foco de objeto o ventana.
+**Navegación actual.** EVENTS:night conserva la etiqueta de noche que recibe. Las recomendaciones de cráter conservan sus entradas de atlas.
+
+**Acciones del contrato.** `sky.night.open` · `interactive_moon.open`. El foco de un objeto o intervalo nocturno sigue pendiente.
 
 **Operaciones candidatas.** `sky.night` · `objects.observability` · `moon.atlas_and_recommendations` · `weather.lunar_night_clouds`
 
@@ -573,6 +665,8 @@ Explorar otra noche y volver a la actual o próxima. Cambia la noche consultada 
 **Disponibilidad.** Desde Fotografía por defecto. Lugar guardado y zona del lugar; cálculo del intervalo local. La etiqueta de noche corresponde a su inicio. El control puede no aparecer por nivel o política; una fecha omitida no se sustituye silenciosamente.
 
 **Claves de acceso.** `night.date`
+
+**Clasificación de navegación.** No es destino. Sin enlace propio.
 
 **Navegación actual.** Selector y botones del propio destino EVENTS:night.
 
@@ -602,6 +696,8 @@ Encontrar objetos destacados sin revisar todo el cielo. Sugerencias de objetos, 
 
 **Claves de acceso.** `night.highlights`
 
+**Clasificación de navegación.** No es destino. Sin enlace propio.
+
 **Navegación actual.** Bloque local de EVENTS:night; destino general conserva su fecha de noche.
 
 **Acciones del contrato.** `sky.night.open` · `settings.visibility`. Foco de objeto o tramo requiere adaptación; una recomendación no es una garantía.
@@ -630,6 +726,8 @@ Elegir un cráter interesante para esa noche. Formación recomendada y opciones 
 
 **Claves de acceso.** `night.craters`
 
+**Clasificación de navegación.** Contextual. `interactive_moon.open {"feature_id":"<id del atlas>","instant":"<UTC>"}`.
+
 **Navegación actual.** EXPLORE:moon con rasgo, instante y token de apertura.
 
 **Acciones del contrato.** `interactive_moon.open`. Reusar entrada de rasgo y verificar acceso antes de ofrecerla.
@@ -657,6 +755,8 @@ Profundizar en los intervalos calculados de la noche cuando la política muestra
 **Disponibilidad.** Oculto de fábrica. Lugar guardado; geometría local. Oculto en los valores incluidos de los tres niveles. La mera presencia del cálculo no implica que la tarjeta se pueda abrir. Una noche polar puede no tener el intervalo buscado.
 
 **Claves de acceso.** `night.details`
+
+**Clasificación de navegación.** No es destino. Sin enlace propio.
 
 **Navegación actual.** Bloque interno de EVENTS:night, sin foco externo.
 
@@ -687,9 +787,11 @@ Comparar la luz y las horas con Luna de los próximos días. Treinta fechas, fig
 
 **Claves de acceso.** `screen.calendar`
 
-**Navegación actual.** EVENTS:calendar por fecha desde Inicio; salida a Hoy con fecha seleccionada.
+**Clasificación de navegación.** Contextual. `calendar.open`.
 
-**Acciones del contrato.** `calendar.open` · `sky.day.open`. Comprobar selección distinta de la fecha inicial antes de admitir selected_date.
+**Navegación actual.** EVENTS:calendar admite fecha inicial y otra seleccionada dentro de la ventana.
+
+**Acciones del contrato.** `calendar.open` · `sky.day.open`. La fecha final de la ventana y los límites civiles deben ser válidos.
 
 **Operaciones candidatas.** `sky.daylight_calendar`
 
@@ -717,9 +819,11 @@ Buscar fases y fenómenos lunares en un período. Fases, encuentros, eclipses, p
 
 **Claves de acceso.** `screen.lunar`
 
-**Navegación actual.** EVENTS:lunar con fecha y período; widget aporta fecha, foco opcional de ID/instante y token.
+**Clasificación de navegación.** Contextual. `lunar_events.open`.
 
-**Acciones del contrato.** `lunar_events.open`. Aplicar rango, familias y foco sin entrar en el flujo normal de menú. Validar identidad publicada o calculada.
+**Navegación actual.** EVENTS:lunar recibe período e ID publicado si está en la copia local. Usa el mecanismo de foco existente.
+
+**Acciones del contrato.** `lunar_events.open`. La tarjeta debe pasar la visibilidad efectiva. Los IDs calculados y las familias arbitrarias no se aceptan.
 
 **Operaciones candidatas.** `events.published` · `events.lunar_cards`
 
@@ -745,6 +849,8 @@ Preparar un evento para guardarlo en la agenda del teléfono. Propuesta con tít
 **Disponibilidad.** Desde Básico por defecto. App externa que acepte la propuesta. No requiere permiso de calendario directo de Aquellas Lunas. Sólo tarjetas elegibles. Guardar depende de la app de calendario y de tu confirmación. No activa una suscripción astronómica.
 
 **Claves de acceso.** `screen.lunar`
+
+**Clasificación de navegación.** No es destino. Sin enlace propio.
 
 **Navegación actual.** Abre el editor de la agenda externa mediante un gesto local.
 
@@ -775,9 +881,11 @@ Consultar cuándo ocurren y si se ven desde un lugar. Fechas, tipos, contactos, 
 
 **Claves de acceso.** `screen.eclipses`
 
-**Navegación actual.** EVENTS:eclipses desde tarjeta con UUID y máximo global; enfoca y restablece filtros.
+**Clasificación de navegación.** Contextual. `eclipses.open`.
 
-**Acciones del contrato.** `eclipses.open`. Verificar el UUID y el rango. Derivar sólo parámetros que la ruta pueda aplicar.
+**Navegación actual.** EVENTS:eclipses abre listado o valida UUID y máximo global y enfoca su ficha.
+
+**Acciones del contrato.** `eclipses.open`. Un eclipse sin coincidencia en la copia disponible queda sin enlace; la geometría de detalle conserva su control propio.
 
 **Operaciones candidatas.** `eclipse.local_circumstances`
 
@@ -803,6 +911,8 @@ Examinar cómo cambian discos o sombras a lo largo del eclipse. Diagrama local d
 **Disponibilidad.** Desde Básico por defecto. Catálogo, lugar guardado y recursos de representación disponibles. Una imagen de mapa global no da el horario local. Geometría y mapa dependen del evento; la Simulación 3D es un visor independiente.
 
 **Claves de acceso.** `screen.eclipses`
+
+**Clasificación de navegación.** Contextual. `eclipses.open {"event_id":"<UUID>","global_maximum_utc":"<UTC>"}` abre la ficha y deja la selección del visor disponible en ella.
 
 **Navegación actual.** Subvistas desde la ficha; la entrada contextual verificada abre la tarjeta por UUID y máximo global.
 
@@ -832,6 +942,8 @@ Explorar cómo cambia la visibilidad geográfica del eclipse. Globo y secuencia 
 **Disponibilidad.** Desde Básico por defecto. Datos incluidos y capacidades gráficas del equipo; no descarga la escena. Globo disponible por compatibilidad del eclipse, independientemente de su visibilidad local. El mapa geográfico no reemplaza los horarios de la ficha. En observación solar real usá protección certificada.
 
 **Claves de acceso.** `screen.eclipses`
+
+**Clasificación de navegación.** Contextual. `eclipses.simulation`.
 
 **Navegación actual.** Acción interna desde tarjeta por UUID reconocido. Ruta y visor dependen de solar/lunar.
 
@@ -864,6 +976,8 @@ Encontrar herramientas de observación, planificación y aprendizaje. Accesos a 
 
 **Claves de acceso.** —
 
+**Clasificación de navegación.** Directa existente. `explore.index`.
+
 **Navegación actual.** EXPLORE:index en Índices; selección de sección en Pestañas.
 
 **Acciones del contrato.** `explore.index`. Abrir la modalidad guardada y no prometer destinos que el teléfono filtre.
@@ -894,9 +1008,11 @@ Orientarse y reconocer el cielo para un lugar y momento. Estrellas, constelacion
 
 **Claves de acceso.** `screen.sky-map`
 
-**Navegación actual.** EXPLORE:sky-map con instante y encuadre de evento cuando existe. El destino guarda su sesión al recrearse.
+**Clasificación de navegación.** Contextual. `sky_map.open`.
 
-**Acciones del contrato.** `sky_map.open`. Mapear target_id al índice real y validar capa, lugar e instante antes de enfocar.
+**Navegación actual.** EXPLORE:sky-map recibe instante, objetivo solar/lunar/planetario o sección del panel. Mantiene las reglas del visor.
+
+**Acciones del contrato.** `sky_map.open`. Otros objetivos del índice, como estrellas, cometas o estaciones, se buscan manualmente.
 
 **Operaciones candidatas.** `objects.position` · `objects.constellation`
 
@@ -922,9 +1038,11 @@ Mostrar guías para leer el mapa. Figuras y nombres de constelaciones; Completo 
 
 **Claves de acceso.** `screen.sky-map` · `map.advanced-layers` (Completo)
 
-**Navegación actual.** Panel local del mapa. No tiene entrada externa por capa.
+**Clasificación de navegación.** Directa con adaptación. `sky_map.open {"section":"references"}`.
 
-**Acciones del contrato.** `sky_map.open`. Abrir el mapa; no prometer abrir el panel en una opción concreta.
+**Navegación actual.** EXPLORE:sky-map abre Opciones del mapa en la sección indicada mediante references.
+
+**Acciones del contrato.** `sky_map.open`. El nivel y la política habilitan la sección; abrir no activa capas, reproducción ni preferencias.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -951,9 +1069,11 @@ Encontrar un objeto y centrar la vista. Resultados del catálogo disponible y fi
 
 **Claves de acceso.** `screen.sky-map` · `map.magnitude` (Completo) · `map.ground` (Completo) · `map.milky-way-controls` (Completo) · `map.stations` (Completo) · `map.comets` (Completo)
 
-**Navegación actual.** Localizar usa un ID del catálogo dentro del visor. No hay entrada general de búsqueda externa.
+**Clasificación de navegación.** Directa con adaptación. `sky_map.open {"section":"locate"}`.
 
-**Acciones del contrato.** `sky_map.open`. Un mapeo de objetivos necesita ID de mapa y validación de recursos/capas.
+**Navegación actual.** EXPLORE:sky-map abre Opciones del mapa en la sección indicada mediante locate.
+
+**Acciones del contrato.** `sky_map.open`. El nivel y la política habilitan la sección; abrir no activa capas, reproducción ni preferencias.
 
 **Operaciones candidatas.** `objects.position`
 
@@ -979,9 +1099,11 @@ Ajustar la apariencia del mapa y, cuando corresponde, qué se dibuja. Fondos y c
 
 **Claves de acceso.** `screen.sky-map` · `map.magnitude` (Completo) · `map.ground` (Completo) · `map.milky-way-controls` (Completo)
 
-**Navegación actual.** Panel local sin entrada externa específica.
+**Clasificación de navegación.** Directa con adaptación. `sky_map.open {"section":"visualization"}`.
 
-**Acciones del contrato.** `sky_map.open`. Abrir el destino padre; los ajustes los hace la persona.
+**Navegación actual.** EXPLORE:sky-map abre Opciones del mapa en la sección indicada mediante visualization.
+
+**Acciones del contrato.** `sky_map.open`. El nivel y la política habilitan la sección; abrir no activa capas, reproducción ni preferencias.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -1007,9 +1129,11 @@ Ver cómo cambia el cielo al pasar el tiempo. Animación y velocidad del reloj d
 
 **Claves de acceso.** `map.playback`
 
-**Navegación actual.** Panel local y reloj contextual del mapa.
+**Clasificación de navegación.** Directa con adaptación. `sky_map.open {"section":"time"}`.
 
-**Acciones del contrato.** `sky_map.open`. Puede abrirse el instante; los mandos se usan en la pantalla.
+**Navegación actual.** EXPLORE:sky-map abre Opciones del mapa en la sección indicada mediante time.
+
+**Acciones del contrato.** `sky_map.open`. El nivel y la política habilitan la sección; abrir no activa capas, reproducción ni preferencias.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -1035,9 +1159,11 @@ Dibujar el desplazamiento aparente de planetas en el mapa estelar. Trazos del pl
 
 **Claves de acceso.** `map.planet-trails`
 
-**Navegación actual.** Panel local del mapa, sin entrada externa de planeta y período.
+**Clasificación de navegación.** Directa con adaptación. `sky_map.open {"section":"trails"}`.
 
-**Acciones del contrato.** `sky_map.open`. Pendiente registro de foco y período si se incorpora.
+**Navegación actual.** EXPLORE:sky-map abre Opciones del mapa en la sección indicada mediante trails.
+
+**Acciones del contrato.** `sky_map.open`. El nivel y la política habilitan la sección; abrir no activa capas, reproducción ni preferencias.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -1063,6 +1189,8 @@ Encontrar estaciones espaciales en la vista del cielo. Posición en el mapa, bú
 **Disponibilidad.** Desde Completo por defecto. Datos orbitales recientes; se usan datos guardados si son válidos. Actualizar necesita internet. La posición del mapa corresponde al instante seleccionado y al lugar activo. Sin datos suficientes no se dibuja.
 
 **Claves de acceso.** `map.stations`
+
+**Clasificación de navegación.** No es destino. Sin enlace propio.
 
 **Navegación actual.** Selección local por estación; la acción de mapa desde eventos admite contexto específico, no búsqueda genérica.
 
@@ -1091,6 +1219,8 @@ Localizar cometas del catálogo actualizado en el cielo. Posición aparente, dat
 **Disponibilidad.** Desde Completo por defecto. Catálogo descargado vigente y muestras suficientes para el instante. Actualizar requiere conexión. No hay posición fuera de la cobertura útil ni garantía de que sea visible a ojo. Fecha y política pueden ocultarlo.
 
 **Claves de acceso.** `map.comets`
+
+**Clasificación de navegación.** No es destino. Sin enlace propio.
 
 **Navegación actual.** Selección local del catálogo de cometas del mapa.
 
@@ -1121,9 +1251,11 @@ Seguir recorridos diarios del Sol y la Luna sobre un mapa 3D. Arcos, posiciones 
 
 **Claves de acceso.** `screen.trajectories`
 
-**Navegación actual.** EXPLORE:trajectories abre la pantalla. La entrada tipada acepta observador, UTC, referencia, foco y token, pero el host AL abre sin pasarla.
+**Clasificación de navegación.** Contextual. `trajectories.open`.
 
-**Acciones del contrato.** `trajectories.open`. Conectar la entrada ya prevista al host y aplicar foco/instante una sola vez.
+**Navegación actual.** EXPLORE:trajectories pasa la entrada existente de instante, observador, foco y zona de referencia.
+
+**Acciones del contrato.** `trajectories.open`. El rango de pantalla es 1900–2050; se conserva el lugar activo.
 
 **Operaciones candidatas.** `planning.trajectories`
 
@@ -1150,9 +1282,11 @@ Planear desde qué punto y en qué dirección observar Sol o Luna. Azimuts dibuj
 
 **Claves de acceso.** `screen.planner`
 
-**Navegación actual.** EXPLORE:planner con contexto de evento, instante y observador admitido por el host.
+**Clasificación de navegación.** Contextual. `planner.open`.
 
-**Acciones del contrato.** `planner.open`. La entrada genérica de instante y lugar requiere adaptador y validación de zona.
+**Navegación actual.** EXPLORE:planner recibe instante y observador del contexto como lugar de trabajo.
+
+**Acciones del contrato.** `planner.open`. No cambia el lugar guardado ni admite coordenadas enviadas por el modelo.
 
 **Operaciones candidatas.** `planning.directions`
 
@@ -1179,9 +1313,11 @@ Preparar el encuadre de una escena celeste. Esquema de Luna y otros objetivos, c
 
 **Claves de acceso.** `screen.photography`
 
-**Navegación actual.** EXPLORE:photography con entrada de escena o evento validado, instante, observador y objetivos.
+**Clasificación de navegación.** Contextual. `photography.open`.
 
-**Acciones del contrato.** `photography.open`. Comprobar el conjunto de objetivos y el lugar admitido, sin cambiar sensor o focal.
+**Navegación actual.** EXPLORE:photography admite UTC y objetivos planetarios/lunares tipados con el observador actual.
+
+**Acciones del contrato.** `photography.open`. Conserva el equipo. Las escenas completas de acontecimientos siguen en la acción existente de sus tarjetas.
 
 **Operaciones candidatas.** `photo.composition`
 
@@ -1208,9 +1344,11 @@ Recrear la Luna de una fecha especial y preparar una imagen. Aspecto desde el lu
 
 **Claves de acceso.** `screen.favorite`
 
-**Navegación actual.** EXPLORE:favorite, destino general. La edición de fecha/hora ocurre en la pantalla.
+**Clasificación de navegación.** Contextual. `favorite_moon.open`.
 
-**Acciones del contrato.** `favorite_moon.open`. Pendiente precargar fecha, hora y offset admitido por el selector. No exportar desde la acción.
+**Navegación actual.** EXPLORE:favorite admite fecha/hora locales y offset explícito si la hora es ambigua.
+
+**Acciones del contrato.** `favorite_moon.open`. La acción muestra la vista previa; exportar o compartir requiere interacción.
 
 **Operaciones candidatas.** `moon.favorite_date`
 
@@ -1237,9 +1375,11 @@ Explorar la Luna como globo y consultar su atlas. Fase y orientación para el lu
 
 **Claves de acceso.** `screen.moon`
 
-**Navegación actual.** EXPLORE:moon por recomendación con instante, ID de rasgo y token. La navegación inmersiva pertenece al visor.
+**Clasificación de navegación.** Contextual. `interactive_moon.open`.
 
-**Acciones del contrato.** `interactive_moon.open`. Validar rasgo y recursos. Confirmar entrada sólo temporal sin rasgo antes de ofrecerla.
+**Navegación actual.** EXPLORE:moon admite instante, rasgo del atlas o ambos, con un token de entrada local.
+
+**Acciones del contrato.** `interactive_moon.open`. Revalida atlas, observador y recursos. Cada rasgo usa un ID instalado.
 
 **Operaciones candidatas.** `moon.appearance` · `moon.atlas_and_recommendations`
 
@@ -1266,9 +1406,11 @@ Consultar pasos y oportunidades de observar las estaciones. Próximos pasos por 
 
 **Claves de acceso.** `screen.satellites`
 
-**Navegación actual.** EXPLORE:satellites. Avisos de tránsito pueden aportar estación y fecha; el reloj orbital es independiente.
+**Clasificación de navegación.** Contextual. `stations.open`.
 
-**Acciones del contrato.** `stations.open`. Reusar fecha/estación admitidas; comprobar horas y foco de paso con TLE vigente.
+**Navegación actual.** EXPLORE:satellites admite estación, inicio y ventana de la consulta de pasos.
+
+**Acciones del contrato.** `stations.open`. El foco de paso, los controles orbitales y los tránsitos específicos conservan su acceso manual. La consulta requiere datos orbitales vigentes.
 
 **Operaciones candidatas.** `station.passes_and_optical` · `station.state`
 
@@ -1294,6 +1436,8 @@ Explorar la Tierra y el recorrido de las estaciones en un globo. Posición, traz
 **Disponibilidad.** Desde Completo por defecto. Datos orbitales válidos y soporte gráfico. Los recursos del globo son locales. El reloj del globo es independiente de la búsqueda de pasos. No extrapola posiciones cuando no hay datos orbitales útiles.
 
 **Claves de acceso.** `screen.satellites`
+
+**Clasificación de navegación.** No es destino. Sin enlace propio.
 
 **Navegación actual.** Subvista local de estaciones; sin ruta contextual propia del asistente.
 
@@ -1324,6 +1468,8 @@ Consultar si una estación cruza el disco lunar desde el lugar elegido. Cruce o 
 
 **Claves de acceso.** `screen.satellites`
 
+**Clasificación de navegación.** No es destino. La búsqueda se inicia desde la pantalla de la estación.
+
 **Navegación actual.** Tarjetas locales dentro de EXPLORE:satellites. Avisos pueden seleccionar estación y fecha de tránsito.
 
 **Acciones del contrato.** `stations.open` · `settings.notifications`. Validar identidad orbital y contexto si se ofrece foco exacto.
@@ -1353,9 +1499,11 @@ Encontrar lecturas de astronomía sin salir de la app. Listado de artículos, te
 
 **Claves de acceso.** `screen.content`
 
-**Navegación actual.** EXPLORE:content, listado. No hay apertura confirmada con texto de búsqueda prellenado.
+**Clasificación de navegación.** Contextual. `content.search`.
 
-**Acciones del contrato.** `content.search` · `settings.updates`. Abrir listado; validar prellenado antes de anunciarlo.
+**Navegación actual.** EXPLORE:content abre el listado y puede precargar una búsqueda acotada.
+
+**Acciones del contrato.** `content.search` · `settings.updates`. Usa la copia editorial instalada; no promete resultados si falta la copia.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -1382,9 +1530,11 @@ Leer un artículo y seguir lecturas relacionadas. Cuerpo editorial, imágenes, r
 
 **Claves de acceso.** `screen.content`
 
-**Navegación actual.** EXPLORE:content por slug y token. El snapshot local ya admite lookup por ID.
+**Clasificación de navegación.** Contextual. `content.open`.
 
-**Acciones del contrato.** `content.open`. Resolver ID a slug vigente; revalidar copia una sola vez cuando proceda.
+**Navegación actual.** EXPLORE:content abre por ID editorial, resuelto al slug de la copia válida.
+
+**Acciones del contrato.** `content.open`. La referencia ausente conserva el texto sin enlace; la acción no fuerza una descarga.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -1410,6 +1560,8 @@ Encontrar lecturas sobre un acontecimiento desde su ficha. Listado temático de 
 **Disponibilidad.** Desde Básico por defecto. Copia editorial v2 con tema y artículos disponibles; se respeta acceso a Contenidos. El libro depende de que el tema tenga lecturas locales y de la elegibilidad de la tarjeta.
 
 **Claves de acceso.** `screen.content`
+
+**Clasificación de navegación.** Contextual. `content.topic`.
 
 **Navegación actual.** EXPLORE:content por ID de tema y token aplicado una vez.
 
@@ -1439,6 +1591,8 @@ Jugar una partida de seis preguntas sobre el cielo. Pregunta con opciones, corre
 **Disponibilidad.** Desde Básico por defecto. Copia editorial local con suficientes preguntas. No necesita red para corregir ni jugar con la copia. Cada partida tiene seis preguntas. En el historial cuenta la última respuesta por ID, incluso si se respondió desde Inicio.
 
 **Claves de acceso.** `screen.trivias`
+
+**Clasificación de navegación.** Directa existente. `trivias.open`.
 
 **Navegación actual.** EXPLORE:trivias sin parámetros. Puede abrir un artículo relacionado por slug.
 
@@ -1470,6 +1624,8 @@ Encontrar las preferencias y el mantenimiento de la aplicación. Controles para 
 
 **Claves de acceso.** —
 
+**Clasificación de navegación.** Directa existente. `settings.open`.
+
 **Navegación actual.** SETTINGS: raíz. Datos y actualizaciones y Notificaciones admiten sus entradas existentes.
 
 **Acciones del contrato.** `settings.open` · `settings.updates` · `settings.notifications`. Abrir raíz o un panel ya soportado según el caso.
@@ -1499,6 +1655,8 @@ Completar la configuración pendiente antes del uso normal. Ubicación, nivel y 
 
 **Claves de acceso.** —
 
+**Clasificación de navegación.** No es destino. Sin enlace propio.
+
 **Navegación actual.** Flujo local previo a la navegación. Una solicitud pendiente de widget o aviso se procesa luego de confirmar.
 
 **Acciones del contrato.** —. Explicar el flujo; no ofrecer una acción que confirme decisiones.
@@ -1527,9 +1685,11 @@ Elegir cuántas herramientas y detalles se muestran. Tres niveles, explicación 
 
 **Claves de acceso.** —
 
-**Navegación actual.** SETTINGS: raíz; acordeón local.
+**Clasificación de navegación.** Directa con adaptación. `settings.usage`.
 
-**Acciones del contrato.** `settings.usage` · `settings.open`. Foco de Nivel de uso pendiente; abrir Ajustes y explicar dónde elegirlo.
+**Navegación actual.** SETTINGS: despliega y desplaza a Nivel de uso.
+
+**Acciones del contrato.** `settings.usage` · `settings.open`. La configuración se conserva hasta que la persona la cambie.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -1556,9 +1716,11 @@ Cambiar desde dónde se calculan los horarios y visibilidad. Lugar activo, coord
 
 **Claves de acceso.** —
 
-**Navegación actual.** SETTINGS: raíz; el acordeón se abre manualmente.
+**Clasificación de navegación.** Directa con adaptación. `settings.location`.
 
-**Acciones del contrato.** `settings.location` · `settings.open`. El foco directo Ubicación está pendiente. Usar Ajustes raíz como orientación.
+**Navegación actual.** SETTINGS: despliega Ubicación y puede acercar a Ubicación automática o Ubicación manual y mapa.
+
+**Acciones del contrato.** `settings.location` · `settings.open`. No se solicita GPS ni se cambian los lugares al abrir.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -1586,9 +1748,11 @@ Medir el lugar con el dispositivo y guardarlo. Coordenadas, altura, precisión d
 
 **Claves de acceso.** —
 
-**Navegación actual.** Controles locales y accesos de Android a ubicación y permisos.
+**Clasificación de navegación.** Directa con adaptación. `settings.location {"section":"automatic"}`.
 
-**Acciones del contrato.** `settings.location`. Abrir Ajustes; pedir permiso u obtener coordenadas requiere acción de la persona.
+**Navegación actual.** SETTINGS: despliega Ubicación y desplaza al bloque correspondiente.
+
+**Acciones del contrato.** `settings.location`. El cambio de modo, permisos y guardado requieren interacción explícita.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -1616,9 +1780,11 @@ Guardar puntos de observación y alternar entre ellos. Lista de lugares y formul
 
 **Claves de acceso.** —
 
-**Navegación actual.** Formulario y selector de mapa internos; sin entrada de identidad de lugar desde otra función del asistente.
+**Clasificación de navegación.** Directa con adaptación. `settings.location {"section":"manual"}`.
 
-**Acciones del contrato.** `settings.location`. Abrir Ajustes y explicar controles. Una respuesta no agrega, activa ni elimina lugares.
+**Navegación actual.** SETTINGS: despliega Ubicación y desplaza al bloque correspondiente.
+
+**Acciones del contrato.** `settings.location`. El cambio de modo, permisos y guardado requieren interacción explícita.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -1644,9 +1810,11 @@ Cambiar tema y forma de navegar entre herramientas. Tema del sistema, claro u os
 
 **Claves de acceso.** —
 
-**Navegación actual.** SETTINGS: raíz; acordeón local.
+**Clasificación de navegación.** Directa con adaptación. `settings.appearance`.
 
-**Acciones del contrato.** `settings.appearance` · `settings.open`. Foco en Apariencia pendiente. Cambiar tema o modalidad es un gesto local.
+**Navegación actual.** SETTINGS: despliega y desplaza a Apariencia.
+
+**Acciones del contrato.** `settings.appearance` · `settings.open`. La configuración se conserva hasta que la persona la cambie.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -1672,9 +1840,11 @@ Elegir si las sugerencias incluyen objetos para instrumentos. Opciones de observ
 
 **Claves de acceso.** —
 
-**Navegación actual.** SETTINGS: raíz; acordeón local.
+**Clasificación de navegación.** Directa con adaptación. `settings.visibility`.
 
-**Acciones del contrato.** `settings.visibility` · `settings.open`. Foco pendiente. No cambiar la preferencia desde una consulta.
+**Navegación actual.** SETTINGS: despliega y desplaza a Visibilidad.
+
+**Acciones del contrato.** `settings.visibility` · `settings.open`. La configuración se conserva hasta que la persona la cambie.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -1700,9 +1870,11 @@ Elegir si compartís estadísticas y diagnósticos. Dos interruptores independie
 
 **Claves de acceso.** —
 
-**Navegación actual.** SETTINGS: raíz; acordeón local con enlace de política.
+**Clasificación de navegación.** Directa con adaptación. `settings.privacy`.
 
-**Acciones del contrato.** `settings.privacy` · `settings.open`. Foco pendiente; la decisión y apertura externa siguen bajo control de la persona.
+**Navegación actual.** SETTINGS: despliega y desplaza a Privacidad.
+
+**Acciones del contrato.** `settings.privacy` · `settings.open`. La configuración se conserva hasta que la persona la cambie.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -1728,9 +1900,11 @@ Ver el estado de datos externos y pedir una actualización. Última actualizaci�
 
 **Claves de acceso.** —
 
-**Navegación actual.** SETTINGS: con token que expande Datos y actualizaciones.
+**Clasificación de navegación.** Directa existente. `settings.updates`.
 
-**Acciones del contrato.** `settings.updates`. Reusar apertura del acordeón. Un enlace del asistente no inicia descargas.
+**Navegación actual.** SETTINGS: despliega y desplaza a Datos y actualizaciones.
+
+**Acciones del contrato.** `settings.updates`. La descarga mantiene sus controles y permisos actuales.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -1757,9 +1931,11 @@ Activar o desactivar recordatorios por fenómeno. Ocho categorías de avisos y e
 
 **Claves de acceso.** —
 
-**Navegación actual.** SETTINGS: con token de Notificaciones; tocar un aviso puede llevar a Eventos lunares, Eclipses o Estaciones según su contexto.
+**Clasificación de navegación.** Contextual. `settings.notifications`.
 
-**Acciones del contrato.** `settings.notifications`. Reusar el token de apertura. Activación, sonido, permisos y programación quedan en el dispositivo.
+**Navegación actual.** SETTINGS: despliega Notificaciones y puede desplazar a una categoría concreta.
+
+**Acciones del contrato.** `settings.notifications`. La fila mantiene permisos, interruptor y controles. Abrir no pide permisos ni programa avisos.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -1785,6 +1961,8 @@ Enviar comentarios y consultar respuestas en la app. Conversación de esta insta
 **Disponibilidad.** Todos los niveles. Conexión para sincronizar y enviar; historial local si existe. Avisos de respuesta dependen del permiso y del servicio de entrega. Controlado por comments.enabled y disponibilidad del servicio. Puede haber un mensaje pendiente sin entregar. La identidad corresponde a esta instalación.
 
 **Claves de acceso.** `comments.enabled`
+
+**Clasificación de navegación.** Directa existente. `comments.open`.
 
 **Navegación actual.** SETTINGS:comments, también desde aviso de respuesta con su entrada local.
 
@@ -1816,6 +1994,8 @@ Conocer la aplicación, su versión y páginas informativas. Portada, versión, 
 
 **Claves de acceso.** —
 
+**Clasificación de navegación.** Directa existente. `about.open`.
+
 **Navegación actual.** ABOUT: raíz con páginas internas por selección.
 
 **Acciones del contrato.** `about.open`. Usar Sobre como destino padre y registrar subpáginas sólo si se añade entrada.
@@ -1844,9 +2024,11 @@ Leer una introducción a las herramientas disponibles. Descripción editorial de
 
 **Claves de acceso.** —
 
-**Navegación actual.** Selección interna de página en Sobre.
+**Clasificación de navegación.** Directa con adaptación. `about.features`.
 
-**Acciones del contrato.** `about.features` · `about.open`. Mapear la clave nativa de la página; mientras tanto abrir Sobre.
+**Navegación actual.** Sobre abre directamente Qué ofrece Aquellas Lunas.
+
+**Acciones del contrato.** `about.features` · `about.open`. Atrás recupera el origen contextual; los enlaces externos exigen una pulsación propia.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -1872,9 +2054,11 @@ Conocer el proyecto Aquellas Lunas y sus canales públicos. Historia y comunidad
 
 **Claves de acceso.** —
 
-**Navegación actual.** Selección interna de página en Sobre.
+**Clasificación de navegación.** Directa con adaptación. `about.site`.
 
-**Acciones del contrato.** `about.site` · `about.open`. Pendiente adaptar selección directa por clave propia.
+**Navegación actual.** Sobre abre directamente Acerca del sitio.
+
+**Acciones del contrato.** `about.site` · `about.open`. Atrás recupera el origen contextual; los enlaces externos exigen una pulsación propia.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -1900,9 +2084,11 @@ Consultar el origen de datos, recursos y herramientas. Atribuciones y enlaces a 
 
 **Claves de acceso.** —
 
-**Navegación actual.** Selección interna de página en Sobre.
+**Clasificación de navegación.** Directa con adaptación. `about.credits`.
 
-**Acciones del contrato.** `about.credits` · `about.open`. Pendiente conectar la clave de página en navegación contextual.
+**Navegación actual.** Sobre abre directamente Fuentes y créditos.
+
+**Acciones del contrato.** `about.credits` · `about.open`. Atrás recupera el origen contextual; los enlaces externos exigen una pulsación propia.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -1928,9 +2114,11 @@ Consultar el texto informativo sobre el uso de la app. Condiciones y aclaracione
 
 **Claves de acceso.** —
 
-**Navegación actual.** Selección interna de página en Sobre.
+**Clasificación de navegación.** Directa con adaptación. `about.terms`.
 
-**Acciones del contrato.** `about.terms` · `about.open`. Pendiente entrada directa de la subpágina.
+**Navegación actual.** Sobre abre directamente Términos y condiciones (más o menos).
+
+**Acciones del contrato.** `about.terms` · `about.open`. Atrás recupera el origen contextual; los enlaces externos exigen una pulsación propia.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -1957,9 +2145,11 @@ Consultar un reloj Wear OS y sus opciones de carátula. Reloj elegido, versión 
 
 **Claves de acceso.** —
 
-**Navegación actual.** Subpágina de Sobre condicionada por presencia. Selección de nodo y operaciones son locales.
+**Clasificación de navegación.** Directa con adaptación. `about.watch_faces`.
 
-**Acciones del contrato.** `about.watch_faces` · `about.open`. Pendiente adaptar apertura directa con elegibilidad. No seleccionar reloj ni instalar desde el asistente.
+**Navegación actual.** Sobre abre directamente Carátula para reloj.
+
+**Acciones del contrato.** `about.watch_faces` · `about.open`. La detección y permisos del reloj conservan sus controles.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -1985,6 +2175,8 @@ Mostrar la Luna en un reloj compatible. Imagen lunar, iluminación y datos dispo
 **Disponibilidad.** Todos los niveles. Reloj compatible, puente actualizado, conexión y datos lunares del teléfono. Activación remota requiere permiso del reloj. Instalar un diseño puede reemplazar el diseño propio en el mismo espacio. Los datos pueden quedar pendientes o vencer sin nueva sincronización.
 
 **Claves de acceso.** —
+
+**Clasificación de navegación.** No es destino. Sin enlace propio.
 
 **Navegación actual.** Sobre › Carátula para reloj o app Aquellas Lunas en Wear. Activación es gesto local.
 
@@ -2015,6 +2207,8 @@ Ver la hora y el ciclo de luz y Luna en Wear OS. Anillo de luz/oscuridad y datos
 
 **Claves de acceso.** —
 
+**Clasificación de navegación.** No es destino. Sin enlace propio.
+
 **Navegación actual.** Subselección de gestión Wear en Sobre, sin acción remota propia.
 
 **Acciones del contrato.** `about.watch_faces`. Guiar hacia la fila del diseño. Instalación y selección requieren confirmación local.
@@ -2043,9 +2237,11 @@ Leer la guía visual de los diseños desde el teléfono. Infografía incluida a 
 
 **Claves de acceso.** —
 
-**Navegación actual.** Subvista local del panel Wear en Sobre.
+**Clasificación de navegación.** Directa con adaptación. `about.watch_faces.guide`.
 
-**Acciones del contrato.** `about.watch_faces`. Abrir gestión elegible, sin prometer apertura directa de la guía.
+**Navegación actual.** Sobre abre el mismo visor local de Guía de la carátula cuando hay elegibilidad Wear.
+
+**Acciones del contrato.** `about.watch_faces`. La prueba de la guía requiere esa elegibilidad; no cambia la carátula activa.
 
 **Operaciones candidatas.** Sólo información o guía de uso.
 
@@ -2070,6 +2266,8 @@ Ver en el reloj si recibió datos y gestionar el estado local de la carátula. I
 **Disponibilidad.** Todos los niveles. App del reloj instalada. Los datos vigentes requieren recepción desde el teléfono. Las carátulas pueden usar proveedores de datos instalados en el reloj. Actualizar estado consulta el estado local. La última recepción no prueba que la carátula esté activa ni que siga vigente. Las posibilidades de elegir proveedores dependen de la carátula del reloj.
 
 **Claves de acceso.** —
+
+**Clasificación de navegación.** No es destino. Sin enlace propio.
 
 **Navegación actual.** Actividad del reloj desde su launcher. Sobre muestra información del reloj elegido en el teléfono.
 
@@ -2098,6 +2296,8 @@ Usar datos de Aquellas Lunas como elementos de una carátula compatible en Wear 
 **Disponibilidad.** Todos los niveles. Componente Wear instalado, datos sincronizados y carátula que acepte el tipo de elemento. Los nombres están declarados por el puente; el selector y sus compatibilidades dependen del reloj. No se acredita compatibilidad con todas las esferas ni edición en todos los modelos.
 
 **Claves de acceso.** —
+
+**Clasificación de navegación.** No es destino. Sin enlace propio.
 
 **Navegación actual.** Selector del sistema del reloj. No hay ruta propia desde el móvil para elegir el espacio.
 
@@ -2129,6 +2329,8 @@ Mirar la Luna desde la pantalla de inicio del teléfono. Imagen lunar, fase e il
 
 **Claves de acceso.** —
 
+**Clasificación de navegación.** No es destino. Sin enlace propio.
+
 **Navegación actual.** Abre la actividad principal de la app. El agregado se hace en el launcher.
 
 **Acciones del contrato.** `help.widgets.moon`. Explicar cómo añadirlo; la ayuda no instala ni fija widgets.
@@ -2158,6 +2360,8 @@ Consultar las fases y eventos de un mes desde el launcher. Miniaturas diarias y 
 
 **Claves de acceso.** —
 
+**Clasificación de navegación.** No es destino. Sin enlace propio.
+
 **Navegación actual.** EVENTS:lunar con fecha; puede aportar ID de evento, instante y token.
 
 **Acciones del contrato.** `help.widgets.monthly_moon` · `lunar_events.open`. Guiar al launcher o reusar el destino nativo de Eventos lunares; no ejecutar el gesto por el usuario.
@@ -2186,6 +2390,8 @@ Ver de un vistazo 30 días de luz y presencia lunar en el launcher. Lista despla
 
 **Claves de acceso.** —
 
+**Clasificación de navegación.** No es destino. Sin enlace propio.
+
 **Navegación actual.** Sin destino contextual desde las filas del widget.
 
 **Acciones del contrato.** `help.widgets.solar_lunar` · `calendar.open`. Explicar la diferencia de interacción o dirigir al Calendario de la app.
@@ -2213,6 +2419,8 @@ Consultar el ciclo diario y la Luna en un reloj visual del launcher. Anillo de d
 **Disponibilidad.** Todos los niveles. Lugar guardado y launcher con widgets; cálculo local. Se actualiza periódicamente y su tamaño depende del launcher. Es independiente de la carátula del reloj Wear OS.
 
 **Claves de acceso.** —
+
+**Clasificación de navegación.** No es destino. Sin enlace propio.
 
 **Navegación actual.** Abre la actividad principal de la app.
 
