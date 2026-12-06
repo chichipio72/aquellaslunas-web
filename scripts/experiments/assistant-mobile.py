@@ -157,7 +157,8 @@ def verify_admin_anonymous(account):
         def redirect_request(self, req, fp, code, msg, headers, newurl):
             return None
     try:
-        urllib.request.build_opener(NoRedirect).open(f"{account.url}/{ADMIN}", timeout=12)
+        request = urllib.request.Request(f"{account.url}/{ADMIN}", headers={"User-Agent": "Mozilla/5.0"})
+        urllib.request.build_opener(NoRedirect).open(request, timeout=12)
     except urllib.error.HTTPError as exc:
         if exc.code in (302, 303) and re.search(r"(?:^|/)login\.php(?:[?#]|$)", exc.headers.get("Location", "")):
             return
