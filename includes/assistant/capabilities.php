@@ -12,7 +12,7 @@ function assistantMobileBuilds(): array
         'android-debug.1'=>$base+['feature_references'=>false,'lunar_local'=>false,'source_commit'=>null],
         'android-debug.2'=>$base+['feature_references'=>true,'lunar_local'=>false,'source_commit'=>'817e639'],
         ASSISTANT_MOBILE_LUNAR_REGISTRY=>$base+['feature_references'=>true,'lunar_local'=>true,
-            'version_name'=>'1.1.2-assistant.3','source_commit'=>'817e639','negotiation'=>'explicit_registry_required'],
+            'version_name'=>'1.1.2-assistant.3','source_commit'=>'881c8bc','negotiation'=>'explicit_registry_required'],
     ];
 }
 
