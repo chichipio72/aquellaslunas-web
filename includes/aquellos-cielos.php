@@ -7,13 +7,14 @@ function aquellosCielosEngineConfig(): array
     if (!is_file($path)) return ['enabled'=>false];
     $value=require $path;
     if (!is_array($value)) throw new RuntimeException('Invalid unified astronomy configuration.');
+    \AquellosCielos\Client\ClientRuntime::configure(['consumer'=>'aquellas-lunas','directory'=>getenv('AC_HTTP_STORAGE') ?: ($value['http_storage']??dirname($path,2).'/storage/ac-http')]);
     return $value;
 }
 function aquellosCielosEngineEnabled(string $operation): bool
 {
     if(($GLOBALS['ac_owner_circuit_open']??false)===true)return false;
     $config=aquellosCielosEngineConfig();
-    return ($config['enabled']??false)===true && in_array($operation,$config['operations']??['daily','range','directions','moon_instant','altitude_profile','tonight','events','moon-appearance','moon-bright-limb','libration','stations','lunar-explorer','satellite-search','satellite-lunar-search','lunar-events','scientific-batch','appearance-series','lunar-observation','observational-tonight','visibility-evaluate','visibility-reading'],true);
+    return ($config['enabled']??false)===true && in_array($operation,$config['operations']??['lunar-simulation','daily','range','directions','moon_instant','altitude_profile','tonight','events','moon-appearance','moon-bright-limb','libration','stations','lunar-explorer','satellite-search','satellite-lunar-search','lunar-events','scientific-batch','appearance-series','lunar-observation','observational-tonight','visibility-evaluate','visibility-reading'],true);
 }
 function aquellosCielosGeneral(string $functionality,array $parameters,int $timeout): ?array
 {

@@ -1,6 +1,7 @@
 # Visibilidad geográfica 3D de eclipses lunares
 
-Implementación local del 27/11/2026. **Sin publicar.** Complementa la
+Implementación inicial del 27/11/2026; composición centralizada y publicación
+comprobadas el 05/12/2026. Complementa la
 [integración solar existente](eclipse-simulacion-web.md); las descripciones
 históricas de botones con texto o de rechazo de eclipses lunares de ese documento
 quedan sustituidas por el comportamiento descrito aquí.
@@ -31,8 +32,9 @@ lunar/solar y visibilidad mundial. El fragmento permite reabrir la ficha correct
 
 ## Cálculo y representación
 
-`includes/lunar-eclipse-simulation.php` calcula contactos y clasificación mediante
-`LunarEclipseCalculator`. Reutiliza sólo los vectores terrestres del Sol y la Luna
+`includes/lunar-eclipse-simulation.php` solicita la composición completa mediante
+`lunar-simulation` al propietario Aquellos Cielos, que calcula contactos y clasificación
+mediante el mismo `LunarEclipseCalculator`. Reutiliza sólo los vectores terrestres del Sol y la Luna
 de `SolarEclipseShadowGeometry`, calculados con las posiciones Meeus existentes.
 No modifica clases del motor ni consulta FastAPI desde el navegador. No utiliza
 la geometría de sombras solares para decidir visibilidad lunar.
@@ -40,7 +42,11 @@ la geometría de sombras solares para decidir visibilidad lunar.
 El payload JSON incluido en la página contiene vectores cada 30 segundos desde
 10 minutos antes de P1 hasta aproximadamente 10 minutos después de P4 y una serie
 adicional con los contactos exactos. Sólo se genera al abrir la simulación.
-No se crean archivos de datos, polígonos precalculados ni cachés persistentes.
+No se persisten polígonos. Desde el 05/12/2026 se reutiliza la respuesta científica
+exacta en cachés privadas por fecha y revisión del modelo, validada mediante el
+contexto del propietario; nunca se reutiliza una máscara geográfica del navegador.
+Se evita una llamada HTTP por muestra: una apertura fría requiere un POST de cálculo
+y una repetida válida ninguno, además de la consulta pequeña de contexto.
 
 `assets/js/solar-eclipse/lunar-visibility.js` construye una máscara efímera de
 720×360 celdas, con la normal geodésica de cada lugar y su posición WGS84 a nivel
@@ -90,7 +96,9 @@ desde un hemisferio terrestre amplio y su unión temporal es aún mayor.
 La API de distribución ALSG, el cargador, Worker, decodificador y todos los datos
 precalculados solares permanecen sin cambios. La rama solar continúa leyendo sus
 paquetes publicados, con la misma aproximación de iluminación por eje Besseliano.
-No hubo despliegue, migraciones ni escrituras en bases de datos.
+Las comprobaciones iniciales no incluyeron despliegue ni escrituras en bases de
+datos. La publicación del 05/12/2026 sí desplegó la composición centralizada,
+compresión y caché; conserva los modelos y no modifica bases ni paquetes ALSG.
 
 ## Comprobaciones y límites
 

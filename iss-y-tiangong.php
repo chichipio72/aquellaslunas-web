@@ -1,6 +1,16 @@
 <?php
 
 declare(strict_types=1);
+// HEAD must not generate orbital series or remote calculations.
+if(($_SERVER['REQUEST_METHOD']??'GET')==='HEAD'){header('Content-Type: text/html; charset=utf-8');header('Cache-Control: no-store');exit;}
+// Temporal viewer URLs are interactive state, not an indexable graph of future passes.
+if(isset($_GET['time'])&&preg_match('/bot|crawler|spider|slurp/i',$_SERVER['HTTP_USER_AGENT']??'')){
+    header('Cache-Control: private, no-store, no-cache, must-revalidate');
+    header('CDN-Cache-Control: no-store');header('Vary: User-Agent');
+    header('X-Robots-Tag: noindex, nofollow');
+    header('Link: <https://aquellaslunas.com.ar/astro/iss-y-tiangong.php>; rel="canonical"');
+    http_response_code(204);exit;
+}
 
 require_once __DIR__ . '/includes/api-client.php';
 require_once __DIR__ . '/includes/location-context.php';
@@ -32,6 +42,7 @@ try { $payload = satelliteStationsVisualizationPayload($location, $instant); }
 catch (Throwable $exception) { error_log('Aquellas Lunas stations viewer: ' . $exception->getMessage()); $error = 'No pudimos preparar las órbitas en este momento.'; }
 if ($payload !== null) $payload['start_paused'] = $requestedEventInstant;
 $seo = aquellasLunasSeoPage('ISS y Tiangong | Aquellas Lunas', 'Seguí en 3D las órbitas de la ISS y Tiangong alrededor de la Tierra.', '/iss-y-tiangong.php', 'website');
+if(isset($_GET['time'])||isset($_GET['station'])){$seo['robots']='noindex, nofollow';header('X-Robots-Tag: noindex, nofollow');}
 $html = static fn(mixed $value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 $passes = is_array($payload['passes'] ?? null) ? $payload['passes'] : [];
 $passTime = static fn(string $value): string => (new DateTimeImmutable($value))->format('d/m · H:i');
@@ -47,12 +58,7 @@ $approachLabel = static function (array $approach): string {
         default => 'Paso cercano a ' . $body,
     };
 };
-$passViewerUrl = static function (array $pass, string $instant): string {
-    return astronomyInternalUrl('iss-y-tiangong.php?' . http_build_query([
-        'station' => ($pass['satellite'] ?? '') === 'tiangong' ? 'tiangong' : 'iss',
-        'time' => $instant,
-    ], '', '&', PHP_QUERY_RFC3986));
-};
+
 ?>
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <?php renderSeoHead($seo); renderAnalyticsTracking(); renderFaviconLinks(); ?>
@@ -82,7 +88,7 @@ $passViewerUrl = static function (array $pass, string $instant): string {
 <?php if ($passes !== []): ?><div class="stations-passes-list">
 <?php foreach ($passes as $pass): ?><article class="stations-pass stations-pass--<?= $html($pass['satellite']) ?>">
 <div class="stations-pass-name"><i aria-hidden="true"></i><h3><?= $pass['satellite'] === 'iss' ? 'ISS' : 'Tiangong' ?></h3><strong>Altura máx. <?= number_format((float) $pass['maximum_altitude_degrees'], 1, ',', '.') ?>°</strong></div>
-<dl><div><dt>Inicio</dt><dd><a class="stations-pass-time-link" href="<?= $html($passViewerUrl($pass, $pass['start'])) ?>" aria-label="Ver <?= $pass['satellite'] === 'iss' ? 'ISS' : 'Tiangong' ?> al inicio del pasaje"><time datetime="<?= $html($pass['start']) ?>"><?= $html($passTime($pass['start'])) ?></time></a><small><?= $html($passAzimuth((float) $pass['appearance_azimuth_degrees'])) ?></small></dd></div><div><dt>Máxima altura</dt><dd><time datetime="<?= $html($pass['maximum']) ?>"><?= $html($passTime($pass['maximum'])) ?></time></dd></div><div><dt>Fin</dt><dd><a class="stations-pass-time-link" href="<?= $html($passViewerUrl($pass, $pass['end'])) ?>" aria-label="Ver <?= $pass['satellite'] === 'iss' ? 'ISS' : 'Tiangong' ?> al final del pasaje"><time datetime="<?= $html($pass['end']) ?>"><?= $html($passTime($pass['end'])) ?></time></a><small><?= $html($passAzimuth((float) $pass['disappearance_azimuth_degrees'])) ?></small></dd></div></dl>
+<dl><div><dt>Inicio</dt><dd><form class="stations-pass-form" method="get" action="<?= $html(astronomyInternalUrl('iss-y-tiangong.php')) ?>"><input type="hidden" name="station" value="<?= $html($pass['satellite']) ?>"><button class="stations-pass-time-link" type="submit" name="time" value="<?= $html($pass['start']) ?>" aria-label="Ver <?= $pass['satellite'] === 'iss' ? 'ISS' : 'Tiangong' ?> al inicio del pasaje"><time datetime="<?= $html($pass['start']) ?>"><?= $html($passTime($pass['start'])) ?></time></button></form><small><?= $html($passAzimuth((float) $pass['appearance_azimuth_degrees'])) ?></small></dd></div><div><dt>Máxima altura</dt><dd><time datetime="<?= $html($pass['maximum']) ?>"><?= $html($passTime($pass['maximum'])) ?></time></dd></div><div><dt>Fin</dt><dd><form class="stations-pass-form" method="get" action="<?= $html(astronomyInternalUrl('iss-y-tiangong.php')) ?>"><input type="hidden" name="station" value="<?= $html($pass['satellite']) ?>"><button class="stations-pass-time-link" type="submit" name="time" value="<?= $html($pass['end']) ?>" aria-label="Ver <?= $pass['satellite'] === 'iss' ? 'ISS' : 'Tiangong' ?> al final del pasaje"><time datetime="<?= $html($pass['end']) ?>"><?= $html($passTime($pass['end'])) ?></time></button></form><small><?= $html($passAzimuth((float) $pass['disappearance_azimuth_degrees'])) ?></small></dd></div></dl>
 <?php if (($pass['approaches'] ?? []) !== []): ?><p class="stations-pass-approaches"><?php foreach ($pass['approaches'] as $approach): ?><span><?= $html($approachLabel($approach)) ?></span><?php endforeach; ?></p><?php endif; ?>
 </article><?php endforeach; ?>
 </div><?php else: ?><p class="stations-passes-empty">No hay pasos de al menos 10° durante las próximas 48 horas.</p><?php endif; ?>

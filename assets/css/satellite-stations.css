@@ -48,3 +48,7 @@
 @media (max-width: 800px) { .stations-main { padding-block: 1.2rem 2rem; }.stations-stage { grid-template-columns: 1fr; min-height: 0; }.stations-render { min-height: min(68vh,38rem); }.stations-clock { flex: 1 1 100%; margin-left: 0; } }
 @media (max-width: 520px) { .stations-controls label { flex: 1 1 8rem; }.stations-controls select { width: 100%; }.stations-controls button { flex: 1 1 auto; }.stations-render { min-height: 29rem; }.stations-help { left: .55rem; right: auto; } }
 @media (max-width: 420px) { .stations-pass dl { grid-template-columns: 1fr; }.stations-pass dl div { display: grid; grid-template-columns: 7rem 1fr; align-items: start; }.stations-pass dd { margin-top: 0; } }
+
+/* Submit temporal viewer state on a user action without publishing a crawl graph. */
+.stations-pass-form { margin: 0; }
+button.stations-pass-time-link { padding: 0; border: 0; background: transparent; font: inherit; text-align: inherit; cursor: pointer; }

@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+if(($_SERVER['REQUEST_METHOD']??'GET')==='HEAD'){header('Content-Type: text/html; charset=utf-8');header('Cache-Control: no-store');exit;}
 require_once __DIR__.'/includes/api-client.php';
 require_once __DIR__.'/includes/solar-eclipse-simulation.php';
 require_once __DIR__.'/includes/android/solar-geometries.php';

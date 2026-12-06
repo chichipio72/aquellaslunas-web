@@ -20,6 +20,9 @@ function lunarSimulationConfig(string $dateText): array
 {
     $date = DateTimeImmutable::createFromFormat('!Y-m-d', $dateText, new DateTimeZone('UTC'));
     if (!$date || $date->format('Y-m-d') !== $dateText || $dateText < '1900-01-01' || $dateText > '2050-12-31') throw new InvalidArgumentException('Fecha inválida.');
+    // One owner-side series replaces the remote call formerly made for every frame.
+    $remote=aquellosCielosOwnerOperation('lunar-simulation',['date'=>$dateText],180);
+    if($remote!==null)return $remote;
     $events = (new AstronomyEngine\LunarEclipseCalculator())->events($date, $date->modify('+1 day'));
     if (count($events) !== 1) throw new OutOfBoundsException('No existe un eclipse lunar en esa fecha.');
     $event = $events[0];

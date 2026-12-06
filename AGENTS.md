@@ -1381,3 +1381,33 @@ privada de tarifas. Nunca copiar su clave del hosting para probarlo localmente.
 La evaluación AC de primeros cruces es diagnóstica y no certifica la lista/estado
 diario Android. Las rutas móviles, A/B/C, atestación y continuación pública
 siguen sin implementar. Contrato conciliado y límites: `docs/asistente-astronomico/`.
+
+
+## Transferencia al propietario y control de rastreo (2026-12-05)
+
+El cliente canónico continúa en Aquellos Cielos. Distribuir cambios dirigidos con
+`tools/distribute_clients.py --target ac --target al --file AstronomyClient.php --file CurlTransport.php --file ClientRuntime.php --file ExactCache.php` desde ese proyecto; no tocar CB
+sin autorización. Negociar gzip estándar y mantener TLS verificado. La caché exacta
+privada de AL entra por `ClientRuntime`/`ExactCache`, con contexto del propietario
+validado cada generación PHP; conserva origen, modelo, todos los parámetros y la
+revisión/confianza de TLE cuando corresponde. No redondear coordenadas/instantes,
+cachear relojes implícitos ni sustituir la reevaluación actual de visibilidad.
+
+`lunarSimulationConfig()` delega la composición completa a `lunar-simulation` en AC.
+No restaurar una llamada remota por cada muestra ni copiar algoritmos nuevos a AL.
+Conservar los 30 segundos, contactos exactos y payload del renderer; no persistir
+polígonos. La reutilización de una serie por fecha/modelo es independiente del
+cálculo dinámico de las máscaras en el navegador.
+
+Los instantes de pasajes de ISS/Tiangong se abren mediante formularios GET nativos,
+con las mismas URLs compartibles. No volver a publicar un grafo de enlaces a pasajes
+futuros. Las variantes temporales no son indexables; los User-Agents declarados de
+rastreadores reciben 204 antes de cargar ciencia para esas variantes. HEAD de los
+visores no genera series. No aplicar esta restricción a la navegación humana.
+
+La instrumentación de transporte privada registra una fila por HTTP o hit de caché,
+con correlación y bytes, sin cuerpos, coordenadas, IP, cookies ni secretos. Es distinta
+de la traza científica opcional de `astronomy-trace.php`; no habilitar esa traza SQL
+para supervisar ancho de banda. Las etiquetas de consumidor son observación, no
+autenticación. Operación, umbrales y reversión dirigida están documentados en
+`/srv/proyectos/aquelloscielos/docs/latencia-motor/README.md` (actualización del 05/12).
