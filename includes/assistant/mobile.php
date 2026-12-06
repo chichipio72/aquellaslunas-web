@@ -6,6 +6,7 @@ require_once __DIR__ . '/occurrences.php';
 require_once __DIR__ . '/moon-observation.php';
 require_once __DIR__ . '/capabilities.php';
 require_once __DIR__ . '/continuations.php';
+require_once __DIR__ . '/registry-contracts.php';
 
 const ASSISTANT_MOBILE_REGISTRY = 'android-debug.1';
 const ASSISTANT_MOBILE_REFERENCE_REGISTRY = 'android-debug.2';
@@ -59,7 +60,10 @@ function assistantMobileRequest(array $input): array
     }
     $client = $input['client'];
     if (!is_array($client) || !is_array($input['context'])) throw new InvalidArgumentException('invalid_request');
-    assistantKeys($client, ['product', 'package', 'version_code', 'registry_revision', 'level', 'visibility', 'policy_revision', 'actions']);
+    $required=['product','package','version_code','registry_revision','level','visibility','policy_revision','actions'];
+    assistantKeys($client,array_merge($required,array_keys(array_intersect_key($client,array_flip(['extensions','version_name'])))));
+    assistantRegistryExtensions($client);
+    if(array_key_exists('version_name',$client))$client['version_name']=assistantText($client['version_name'],80);
     if ($client['product'] !== 'aquellas_lunas' || $client['package'] !== 'com.aquellaslunas.app.debug'
         || $client['version_code'] !== ASSISTANT_MOBILE_VERSION_CODE
         || !is_string($client['registry_revision']) || !isset(assistantMobileBuilds()[$client['registry_revision']])) {
@@ -197,6 +201,8 @@ function assistantMobileResponse(array $request, array $catalog, array $generate
     if ($raw === null) return $base + ['error'=>$generated['status'], 'status'=>'error'];
     try { $composed = assistantCompose($raw,$question,$context,$catalog,occurrences:true,featureReferences:$withReferences); }
     catch (Throwable) { return $base + ['error'=>'presentation_failed', 'status'=>'error']; }
+    $base['diagnostics']['intent_kind']=$composed['interpretation']['kind']??null;
+    if($composed['reason_code']!==null)$base['diagnostics']['interpretation_reason']=$composed['reason_code'];
     $tasks = []; $occurrence=null;$hostingResults=[];$hostingTexts=[];
     $executionDeadline=hrtime(true)+9_000_000_000;
     $hostingOwner=assistantObservationOwner($owner,$executionDeadline);

@@ -4,6 +4,16 @@ declare(strict_types=1);
 
 return [
     [
+        'id'=>'20261206_assistant_registry',
+        'mode'=>'manual',
+        'blocks_tasks'=>false,
+        'checksum_file'=>__DIR__.'/assistant-registry.sql',
+        'run'=>static function(PDO $connection): void {
+            require_once __DIR__.'/create-assistant-registry.php';
+            runAssistantRegistryMigration($connection);
+        },
+    ],
+    [
         'id' => '20261121_content_products',
         'mode' => 'manual',
         'blocks_tasks' => false,

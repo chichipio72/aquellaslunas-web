@@ -10,6 +10,7 @@ sendStoreAdminHeaders();
 startStoreAdminSession();
 requireStoreAdminAuthentication();
 require_once __DIR__.'/../../includes/assistant/mobile.php';
+require_once __DIR__.'/../../includes/assistant/registry-service.php';
 
 $html=static fn(mixed $v):string=>htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
 $positive=static function(mixed $v):int {
@@ -50,7 +51,7 @@ try {
             $request['body_hash']=hash('sha256',assistantJson(['preview'=>$previewHash,'version'=>$version,'question'=>$question]));
             // Avoid holding the admin session lock during provider requests.
             session_write_close();
-            $preview=assistantMobileRun($request,assistantMobileConfig(),$selected,hostingAll:true);
+            $preview=assistantRegisteredRun($request,assistantMobileConfig(),$selected,hostingAll:true);
         } else {
             if ($action==='draft') $draft=is_string($_POST['instructions']??null)?$_POST['instructions']:null;
             $id=$promptStore->change(is_string($action)?$action:'',$positive($_POST['expected_active']??null),$version,$draft);
@@ -84,6 +85,7 @@ $stamp=static fn(string $at):string=>(new DateTimeImmutable($at))->setTimezone($
 <body class="store-admin">
 <?php renderStoreAdminNavigation('astronomy_assistant','Asistente astronómico'); ?>
 <main class="store-admin-main android-admin">
+    <section class="card"><h2>Registro y cuotas</h2><p><a class="button" href="registro.php">Consultas, estadísticas y cuota diaria</a></p><p>El historial del prompt se administra debajo y se conserva por separado.</p></section>
     <?php if ($error!==null || isset($_GET['saved'])): ?>
     <section class="card" aria-label="Resultado">
         <?php if ($error!==null): ?><p role="alert"><?= $html($error) ?></p>

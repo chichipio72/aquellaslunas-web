@@ -14,6 +14,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || (!isset($_SERVER['HTTPS']) || strto
 }
 
 require_once dirname(__DIR__, 3) . '/includes/assistant/mobile.php';
+require_once dirname(__DIR__, 3) . '/includes/assistant/registry-service.php';
 header('X-Assistant-Behavior: '.ASSISTANT_MOON_BEHAVIOR_REVISION);
 header('X-Assistant-Capabilities: '.ASSISTANT_CAPABILITIES_REVISION);
 
@@ -35,17 +36,28 @@ try {
     $input = json_decode($bytes, true, 16, JSON_THROW_ON_ERROR);
     if (!is_array($input)) $respond(400, 'invalid_request');
     $request = assistantMobileRequest($input);
+    $request['installation_hash']=assistantInstallationHash($_SERVER['HTTP_X_ASSISTANT_INSTALLATION']??null);
     $id = $request['request_id'];
     $request['body_hash']=hash('sha256',$bytes);
-    echo assistantJson(assistantMobileRun($request,$mobile,assistantMobilePrompts()->version()));
+    echo assistantJson(assistantRegisteredRun($request,$mobile,assistantMobilePrompts()->version()));
+} catch (AssistantRegistryError $exception) {
+    http_response_code($exception->httpStatus);
+    $reply=['schema_version'=>1,'request_id'=>$id,'error'=>$exception->getMessage()];
+    if(isset($request,$mobile)&&in_array('daily_quota.v1',assistantRegistryExtensions($request['client']),true)) {
+        try {
+            $repo=assistantRegistryRuntime($mobile);$ledger=new AssistantLedger(ASSISTANT_MOBILE_LEDGER,$mobile['budget_micro_usd'],ASSISTANT_MOBILE_PRIOR_NANO_USD);
+            if($repo!==null){$state=assistantRegistryQuotaResponse($repo,$request['installation_hash']??null,$mobile,$ledger);$reply['quota']=$state['quota'];$reply['availability']=$state['availability'];}
+        }catch(Throwable){}
+    }
+    echo assistantJson($reply);
 } catch (InvalidArgumentException | JsonException $exception) {
     $code = $exception->getMessage();
     $respond($code === 'idempotency_conflict' ? 409 : 422, in_array($code,
         ['idempotency_conflict', 'client_unsupported', 'invalid_observer', 'invalid_timezone', 'instant_outside_domain'], true) ? $code : 'invalid_request');
 } catch (Throwable $exception) {
     $code = $exception->getMessage();
-    if (in_array($code,['continuation_expired','continuation_not_found'],true)) {
-        $respond($code==='continuation_expired'?410:404,$code==='continuation_expired'?$code:'access_denied');
+    if (in_array($code,['continuation_expired','continuation_not_found','record_redacted'],true)) {
+        $respond(in_array($code,['continuation_expired','record_redacted'],true)?410:404,$code==='continuation_not_found'?'access_denied':$code);
     }
     if ($code === 'request_already_in_progress') header('Retry-After: 4');
     $respond($code === 'request_already_in_progress' ? 429 : 503, in_array($code,

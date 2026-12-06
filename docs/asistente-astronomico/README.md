@@ -626,7 +626,17 @@ suscripciones, Analytics o trazas como almacén de texto de preguntas.
 | Cierre Android | `outcome` por tarea y estado de presentación, fuentes intentadas, latencia agregada, acción abierta opcional según política de privacidad. Sin coordenadas, texto adicional ni valores científicos por defecto. |
 | Evaluación detallada futura | Fixtures controladas o participación optativa para desacuerdos y resultados comparados. No activar captura masiva de coordenadas/respuestas locales por el hecho de habilitar el asistente. |
 
-`outcome` es opcional y acotado: `schema_version`, `outcome_id` UUID,
+La extensión privada implementada el 06/12/2026, por pedido explícito de registrar
+preguntas y respuestas finales, está en
+[registro-cuotas-android-v1.md](registro-cuotas-android-v1.md). Para el piloto
+prevalece ese contrato: texto final informado por Android, report_id de 32 hex,
+revisión secuencial, instalación seudónima, referencias efectivamente presentadas
+y sin coordenadas del contexto. No vuelve obligatorios los campos para clientes
+anteriores. Persistencia y privacidad:
+[persistencia-administracion-2026-12-06.md](persistencia-administracion-2026-12-06.md).
+La renovación permanece pendiente y la cuota ilimitada por decisión del usuario.
+
+El borrador común anterior proponía un `outcome` opcional y acotado: `schema_version`, `outcome_id` UUID,
 `request_id`, `context_id`, `plan_id`, `status` final de presentación y
 `tasks[{task_id,status,source,reason_code?,elapsed_ms}]`. El servidor verifica
 pertenencia y catálogo de fuentes; lo trata como reporte del cliente, sin
@@ -634,7 +644,8 @@ modificar reservas de OpenAI ni convertir sus datos en autoridad científica.
 Una caída de este registro no impide mostrar la respuesta. No añade preguntas
 ni necesita un seguimiento permanente de instalación.
 
-Separar tres retenciones: contexto preciso/continuación y respuesta completa de
+Separar las retenciones. Los siguientes plazos son propuestas anteriores, no
+autorización para borrar mensajes del nuevo registro central: contexto preciso/continuación y respuesta completa de
 diez minutos propuestos; deduplicación/replay de estado por 24 h propuesto;
 análisis editorial con plazo por decidir y agregados posteriores sin texto.
 Ubicación exacta sólo en el contexto temporal imprescindible para calcular;

@@ -59,7 +59,14 @@ try:
     version=re.search(r'name="version" value="([0-9]+)"',body)[1]
     status,_,body=request(session,{'action':'preview','csrf_token':csrf,'version':version,'preview_id':'b'*32,'question':'¿Cuándo sale la Luna?'})
     assert status==503 and 'La generación del asistente está deshabilitada.' in body
-    for endpoint in ('query.php','continue.php'):
+    URL=os.environ.get('BASE_URL','http://127.0.0.1:18080/astro')+'/admin/asistente-astronomico/registro.php'
+    assert request()[0]==303
+    assert request(session,{'action':'settings','csrf_token':'invalid'})[0]==403
+    status,headers,body=request(session)
+    assert status==503 and 'no-store' in headers['Cache-Control'] and 'noindex' in headers['X-Robots-Tag']
+    assert 'Registro y cuotas' in body and 'no está habilitado' in body
+    assert request(session,{'action':'redact','csrf_token':'invalid','request_id':'a'*32})[0]==403
+    for endpoint in ('query.php','continue.php','quota.php','outcome.php'):
         URL=os.environ.get('BASE_URL','http://127.0.0.1:18080/astro')+'/android/assistant-experiment/v1/'+endpoint
         status,headers,body=request()
         assert status==404 and json.loads(body)['error']=='access_denied' and 'no-store' in headers['Cache-Control']

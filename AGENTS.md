@@ -1347,6 +1347,18 @@ límites: `docs/eclipse-lunar-visibilidad-3d.md`.
 
 ## Asistente astronómico experimental
 
+El registro central privado del asistente usa MariaDB/InnoDB y es independiente
+del chat local, el ledger económico y el historial del prompt. No guardar allí
+observador/coordenadas del contexto, historial completo, credenciales ni tokens.
+Una respuesta materializada en Android se etiqueta `android_reported`; un informe
+o continuación no crea otra pregunta ni otro cargo. Las extensiones se anuncian
+opcionalmente, preservando `.1/.2/.3`. La renovación diaria sigue pendiente y el
+experimento ilimitado: no activar cuotas finitas sin acuerdo explícito. No borrar
+mensajes automáticamente ni convertir el borrado local en borrado central sin
+política acordada. Contratos y operación:
+`docs/asistente-astronomico/registro-cuotas-android-v1.md` y
+`docs/asistente-astronomico/persistencia-administracion-2026-12-06.md`.
+
 Las capacidades lunares locales nuevas requieren `android-debug.3` explícito;
 `.1` y `.2` mantienen sus contratos aunque compartan código de versión 27.
 Una continuación privada recupera el plan/contexto guardados y sólo reemplaza
