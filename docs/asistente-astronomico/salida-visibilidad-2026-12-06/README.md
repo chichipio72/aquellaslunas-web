@@ -169,7 +169,50 @@ contraste numérico independiente del motor.
 Las regresiones de prototipo, reproducción histórica, catálogo Android, móvil,
 niveles y prompts se ejecutan con PHP normal y `php -n` dentro de Docker. Los
 históricos y recibos no se reescriben. No se generan nuevas evaluaciones de modelos.
-Las verificaciones finales del despliegue se registran por separado en esta carpeta.
+Pasaron las siete suites en los dos modos, incluidas **241 comprobaciones nuevas**,
+18 lint PHP y las comprobaciones HTTP de acceso, CSRF, escape, no-store y bloqueo
+de generación local/administrativa. Detalle en [validacion-local.json](validacion-local.json).
+
+## Despliegue privado y verificación real
+
+Se transfirió el código del commit **`3c883d5`** por el procedimiento dirigido:
+17 rutas revisadas, respaldo previo, pausa temporal y restauración de los mismos
+indicadores del piloto. No se desplegaron los cambios ajenos del árbol de trabajo.
+La primera revisión automática había rechazado la transferencia por considerar
+ausente la autorización; se cotejaron las líneas 152–154 de la consigna adjunta,
+que ordenan actualizar y verificar el piloto privado y administración. La revisión
+posterior permitió la misma operación, sin cambiar su alcance ni usar otro canal.
+
+A las **13:00:05 UTC del 06/12/2026** se verificaron los hashes de las 24 rutas
+del conjunto completo del piloto. La ejecución PHP alojada confirmó esquema 4,
+reglas obligatorias nuevas, `moon-observation.1` y respuestas producidas mediante
+el mismo compositor que usan el endpoint y el chat administrativo. Se comprobaron
+tres interpretaciones **simuladas** con los servicios astronómicos reales:
+
+| Caso fijo | Resultado observado |
+| --- | --- |
+| Buenos Aires, 06/12 a las 09:00, registro instalado `.1` | Ya salió hoy 03:31 y sigue sobre el horizonte; próxima puesta hoy 18:05; próxima salida mañana 04:07; condiciones de simple vista favorables. |
+| Misma consulta, registro `.2` | Mismo texto científico, referencias por ficha presentes y ningún DTO nuevo enviado como tarea Android. |
+| Ruta administrativa, Buenos Aires, 09/11 a la 01:00 | Bajo el horizonte; próxima salida hoy 05:30; condiciones desfavorables; oportunidad mañana alrededor de 19:30, inicialmente difícil. |
+
+Los horarios son resultados del propietario, **no del modelo**. Se validó además
+que un plan diario antiguo ante la pregunta genérica queda en aclaración sin
+ejecutar cálculos. Las comprobaciones directas de aplicación no generan consultas
+OpenAI ni escriben recibos. Las duraciones de estos casos no miden latencia del
+modelo; los ejecutados dentro de la misma petición pueden reutilizar resultados.
+
+El endpoint anónimo siguió devolviendo **404**, con encabezado de comportamiento
+corregido, y administración siguió exigiendo login. Se comprobó la eliminación de
+los ejecutores temporales. La [verificación de hosting](verificacion-hosting.json)
+conserva respuestas completas, tareas y procedencias, sin credenciales.
+
+Permanecen iguales el modelo `gpt-6-luna`, presupuesto USD 5 y vencimiento del
+piloto **12/12/2026 a las 23:08:38 UTC**. El piloto privado recuperó sus indicadores
+previos; el flujo público y laboratorio general siguen deshabilitados. El texto
+administrable continúa en la versión 1 y el historial privado conserva su SHA-256.
+El ledger también conserva exactamente sus bytes: 17 recibos del piloto más el
+consumo inicial de la campaña cerrada, total estimado **USD 0,048465660**.
+**Cero llamadas nuevas a OpenAI; costo adicional de esta tarea USD 0.**
 
 Queda pendiente comprobar manualmente cómo el modelo interpreta las nuevas
 instrucciones, la presentación física en Moto G52 y las condiciones del lugar.
