@@ -130,8 +130,12 @@ acredita reglas internas de Cloudflare ni sustituye la auditoría de su cuenta.
 La segunda etapa privada de [fotografías del widget](fotografias-widget-publicaciones.md)
 reutiliza este mismo cron: concilia publicaciones después del lock común, con
 migración manual no bloqueante y fallo independiente de FCM/avisos. Su despliegue
-está pendiente; no agregar otro cron. Confirmar cadencia de un minuto para la
-puntualidad esperada de inicios, vencimientos y medianoche Buenos Aires.
+fue verificado el 07/12/2026 UTC; no agregar otro cron. Se confirmó la cadencia
+existente de un minuto y las transiciones manual/programada/automática reales.
+La tarea registra su éxito en `scheduled_task_status.widget_photo_publications`.
+El estado público y la descarga revocable se describen en el
+[contrato Android](widget-fotografias-api-v1.md) y el
+[informe de producción](fotografias-widget-despliegue-2026-12-07.md).
 
 El cron debe invocar por CLI `scripts/run-scheduled-tasks.php`. El comando exacto
 documentado para cPanel usa el PHP 8.5 de CloudLinux y timezone

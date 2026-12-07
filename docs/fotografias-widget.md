@@ -1,9 +1,11 @@
 # Fotografías del widget — primera etapa
 
-La segunda etapa está implementada y validada localmente, **sin desplegar todavía**:
-[gestión de publicaciones](fotografias-widget-publicaciones.md). Los límites que
-siguen describen la primera entrega y su instalación histórica; los IDs, imágenes
-y control de acceso privados se reutilizan sin migrar ni copiar los archivos.
+**Estado actual, 07/12/2026 UTC:** biblioteca, [gestión de publicaciones](fotografias-widget-publicaciones.md)
+y [API pública del widget](widget-fotografias-api-v1.md) desplegadas y verificadas.
+La administración y el catálogo siguen privados; sólo la foto vigente puede
+descargarse con firma temporal. [Informe del despliegue](fotografias-widget-despliegue-2026-12-07.md).
+Los apartados siguientes conservan la descripción e instalación histórica de la
+primera entrega; las etapas posteriores reutilizan sus IDs y archivos privados.
 
 Implementación del 06/12/2026. Sección privada en
 `/astro/admin/widget-photos/`, titulada **Fotografías del widget**. Tiene acceso
@@ -12,7 +14,7 @@ Fotografía, Contenidos y de la aplicación Android.
 
 **Desplegado y verificado en producción el 06/12/2026**, con autorización expresa
 del usuario. Acceso: [Fotografías del widget](https://aquellaslunas.com.ar/astro/admin/widget-photos/).
-La biblioteca está vacía y lista para cargar fotografías; requiere el login
+Al finalizar aquella primera instalación, la biblioteca estaba vacía; requiere el login
 administrativo habitual. Evidencia sanitizada:
 [verificación de producción](fotografias-widget-despliegue-2026-12-06.json).
 

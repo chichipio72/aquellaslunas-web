@@ -1,0 +1,219 @@
+{
+  "checked_at_utc": "2026-12-07",
+  "source_commit": "8accc96",
+  "production": true,
+  "temporary_helpers_removed_after_each_execution": true,
+  "signed_urls_or_keys_in_evidence": false,
+  "observations": {
+    "backup": {
+      "identity": {
+        "host": "roma.mariadb",
+        "db": "aquellaslunascom_web",
+        "zone": "SYSTEM",
+        "ro": 0
+      },
+      "photo_rows": 10,
+      "image_files": 20,
+      "private_backup": "/home/aquellaslunascom/widget-photo-backups/api-20261207",
+      "config_backed_up": true,
+      "cron_cadence": "*/1 * * * *",
+      "cron_command_sha256": "3a40bc159fad43d15732dc50e8771fdc0dec3da0e5bf8f9c7c19639bda317baa"
+    },
+    "provision": {
+      "identity": {
+        "host": "roma.mariadb",
+        "db": "aquellaslunascom_web",
+        "zone": "SYSTEM",
+        "ro": 0
+      },
+      "other_configuration_preserved": true,
+      "signing_key_provisioned_on_hosting_only": true,
+      "api_enabled": false,
+      "migration_id": "20261206_widget_photo_publications",
+      "schema_sha256": "1318400cae48df45d758d438c28a1d11c46e2b46c821aef20670d4aaa9bd2095",
+      "engines": {
+        "widget_photos": "InnoDB",
+        "widget_photo_publications": "InnoDB",
+        "widget_photo_publication_history": "InnoDB",
+        "widget_photo_publication_state": "InnoDB"
+      }
+    },
+    "validation-start": {
+      "checks": [
+        "automatic_with_real_photo",
+        "manual_immediate_indefinite",
+        "overlap_rejected",
+        "manual_finish_resumes_auto",
+        "future_revision_edit",
+        "future_cancelled",
+        "contiguous_manual_fixed_and_schedule"
+      ],
+      "boundary_utc": "2026-12-07T02:01:00+00:00",
+      "end_utc": "2026-12-07T02:03:00+00:00",
+      "test_photos": 2,
+      "api_enabled": false
+    },
+    "cron-observations": [
+      {
+        "server_utc": "2026-12-07T02:00:11+00:00",
+        "current_mode": "manual",
+        "current_started_at": "2026-12-07 01:59:52.384272",
+        "own_diagnostic_special": true,
+        "manual_status": "ready",
+        "schedule_status": "ready",
+        "cron": {
+          "last_success_at": "2026-12-07 02:00:03",
+          "last_status": "success"
+        },
+        "boundary_utc": "2026-12-07T02:01:00+00:00",
+        "end_utc": "2026-12-07T02:03:00+00:00"
+      },
+      {
+        "server_utc": "2026-12-07T02:01:06+00:00",
+        "current_mode": "scheduled",
+        "current_started_at": "2026-12-07 02:01:03.300176",
+        "own_diagnostic_special": true,
+        "manual_status": "finished",
+        "schedule_status": "ready",
+        "cron": {
+          "last_success_at": "2026-12-07 02:01:03",
+          "last_status": "success"
+        },
+        "boundary_utc": "2026-12-07T02:01:00+00:00",
+        "end_utc": "2026-12-07T02:03:00+00:00"
+      },
+      {
+        "server_utc": "2026-12-07T02:01:44+00:00",
+        "current_mode": "scheduled",
+        "current_started_at": "2026-12-07 02:01:03.300176",
+        "own_diagnostic_special": true,
+        "manual_status": "finished",
+        "schedule_status": "ready",
+        "cron": {
+          "last_success_at": "2026-12-07 02:01:03",
+          "last_status": "success"
+        },
+        "boundary_utc": "2026-12-07T02:01:00+00:00",
+        "end_utc": "2026-12-07T02:03:00+00:00"
+      },
+      {
+        "server_utc": "2026-12-07T02:02:59+00:00",
+        "current_mode": "scheduled",
+        "current_started_at": "2026-12-07 02:01:03.300176",
+        "own_diagnostic_special": true,
+        "manual_status": "finished",
+        "schedule_status": "ready",
+        "cron": {
+          "last_success_at": "2026-12-07 02:02:02",
+          "last_status": "success"
+        },
+        "boundary_utc": "2026-12-07T02:01:00+00:00",
+        "end_utc": "2026-12-07T02:03:00+00:00"
+      }
+    ],
+    "validation-finish": {
+      "checks": [
+        "real_cron_started_schedule",
+        "real_cron_expired_manual_and_schedule",
+        "exact_utc_history_boundaries",
+        "automatic_restored",
+        "only_diagnostic_records_removed",
+        "all_original_photo_rows_and_bytes_preserved",
+        "private_context_removed"
+      ],
+      "original_photos": 10
+    },
+    "enabled": {
+      "api_enabled": true,
+      "other_configuration_preserved": true,
+      "signing_key_remains_only_on_hosting": true
+    },
+    "admin-checks": {
+      "passed": [
+        "authenticated_GET_admin/widget-photos/",
+        "authenticated_GET_admin/widget-photos/publications.php",
+        "authenticated_POST_admin/widget-photos/publications.php",
+        "temporary_validation_session_destroyed"
+      ]
+    },
+    "public-checks": {
+      "passed": [
+        "anonymous_current_200_minimal_schema",
+        "no_catalog_history_or_future_photos",
+        "cdn_bypass_revalidation_headers",
+        "metadata_weak_etag_304",
+        "signed_webp_exact_size_sha256",
+        "image_etag_304_after_authorization",
+        "image_head",
+        "tampered_signature_rejected",
+        "old_unexpired_signature_rejected_before_304",
+        "correct_expired_signature_rejected",
+        "invalid_query_method_and_path_rejected",
+        "anonymous_admin_denied",
+        "private_code_storage_directory_listing_denied",
+        "public_home_editorial_features_credits_200"
+      ],
+      "photo_bytes_checked": 98580,
+      "status": "published"
+    },
+    "final-integrity": {
+      "identity": {
+        "host": "roma.mariadb",
+        "db": "aquellaslunascom_web",
+        "zone": "SYSTEM",
+        "ro": 0
+      },
+      "deployed_files": {
+        "includes/widget-photo-publications.php": "eb2376e51e1f8c26e085ffc14b676038be94e5cdf7fd4826398286b444e8a1af",
+        "includes/widget-photo-publications-view.php": "f18bd8e92f8d69f1b71bf7755c14d7af50445f06f0f4157cb355e3d5c3fed8e2",
+        "includes/widget-photo-api.php": "d142a8f675a47d1adc95e5ae99078af04212f8b32ee585173c1b2f333d2fcdc1",
+        "scripts/migrations/widget-photo-publications.sql": "1318400cae48df45d758d438c28a1d11c46e2b46c821aef20670d4aaa9bd2095",
+        "scripts/migrations/create-widget-photo-publications.php": "fc4a69abf3fe3208da40ee05d6d1a0d083b83216771d078c4f16a528aa7bdc99",
+        "includes/widget-photos.php": "8d0ded635a44d602a8a2286404a868c7628ff2fb22d2e3958765399eb5621202",
+        "admin/widget-photos/photos.css": "b2247fcc84d742123844aa5ae85aa62764b283d6fd05356e35eec5add0122009",
+        "admin/widget-photos/photos.js": "deb9cb0f17f615666b4d9db7a1565e33c5d183da038b84fa3402b545a2b37a08",
+        "admin/widget-photos/publications.php": "daf9db758eb1ab3f7a55e363f28b6219b5bf872a3ab79206f1187d9e5e60c42e",
+        "admin/widget-photos/index.php": "7c95b097e761bbd8aa2328dedb133f0dbc6b47e25cc49af889df07cabdb6af89",
+        "android/widget-photos/v1/.htaccess": "bab9c51fffa52e0d3157e2546f4a742e95a8c09e1e7db61513cc09aaa045c372",
+        "android/widget-photos/v1/current.php": "3b3c5dd58c1ed137d94894ddf75a5356ca6000f67956c26a8532fdef19f30daa",
+        "android/widget-photos/v1/image.php": "678b2b38f79dd3123358d89c3da9633214cf3ffe70c8e1b75d0a09e219f4fb1c",
+        "scripts/migrations/registry.php": "c7670c059d80537c370461c403fc812c4793cff200317ccdbce2f857c9b08fb4",
+        "scripts/run-scheduled-tasks.php": "fb0cd62210cd5afe43da439f2f6e42b48ae3c32fbfccc6a62cdd192d448d0555"
+      },
+      "api_enabled": true,
+      "other_private_configuration_preserved": true,
+      "cron_unchanged": true,
+      "cron_status": {
+        "last_success_at": "2026-12-07 02:05:02",
+        "last_status": "success"
+      },
+      "current": {
+        "mode": "automatic",
+        "started_at_utc": "2026-12-07 02:03:02.559896"
+      },
+      "original_photo_count": 10,
+      "image_file_count": 20,
+      "image_files_0600": true,
+      "directory_0700": true,
+      "diagnostic_rows_remaining": 0,
+      "diagnostic_context_removed": true,
+      "migration_checksum": "1318400cae48df45d758d438c28a1d11c46e2b46c821aef20670d4aaa9bd2095"
+    }
+  },
+  "local_checks": {
+    "api_base_php_and_php_n": 32,
+    "publication_base_php_and_php_n": 15,
+    "publication_mysql": 55,
+    "publication_restart": 5,
+    "api_mysql": 13,
+    "api_http": 18,
+    "admin_browser": 24,
+    "responsive_widths": [
+      1280,
+      768,
+      360
+    ],
+    "php_lint": true,
+    "isolated_containers_removed": true
+  }
+}

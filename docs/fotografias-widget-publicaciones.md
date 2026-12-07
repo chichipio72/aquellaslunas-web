@@ -1,8 +1,10 @@
 # Fotografías del widget: gestión de publicaciones
 
-Implementación y validación local del 06/12/2026. Amplía la biblioteca privada
-[ya desplegada](fotografias-widget.md), sin endpoint público, URLs firmadas ni
-cambios en Android. Esta segunda etapa **no está desplegada en el hosting**.
+Implementación inicial del 06/12/2026, **desplegada y verificada en el hosting el
+07/12/2026 UTC**. Amplía la [biblioteca privada](fotografias-widget.md).
+La API pública y las firmas se incorporan por separado con su
+[contrato Android v1](widget-fotografias-api-v1.md), sin cambios en Android.
+[Despliegue y pruebas reales](fotografias-widget-despliegue-2026-12-07.md).
 
 ## Reglas
 
@@ -108,10 +110,11 @@ GET autenticado para refrescar el panel privado; POST autenticado y CSRF para
 acciones. No es el endpoint del futuro widget. Conserva no-store, noindex y nosniff.
 La galería refresca el panel tras uploads/cambios de actividad/borrado mediante su
 JavaScript existente, sin polling ni borrar el progreso de carga. Los nombres
-se escapan en HTML. La imagen sigue pasando por `image.php` con sesión; no hay
-catálogo público, enlaces directos al filesystem, CORS o firmas.
+se escapan en HTML. La imagen administrativa sigue pasando por `image.php` con
+sesión. La API sólo permite la foto vigente con firma temporal; no publica el
+catálogo, enlaces al filesystem ni imágenes de la agenda/historial.
 
-## Requisitos y pasos de despliegue (pendientes)
+## Procedimiento de despliegue
 
 1. Revisar el diff de esta rama contra los cambios posteriores en hosting. Respaldar
    coordinadamente tablas y carpeta privada. No ejecutar el espejo general sobre

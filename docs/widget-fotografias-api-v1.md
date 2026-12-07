@@ -68,6 +68,8 @@ Guardar el ETag recibido y el cuerpo asociado. La siguiente consulta envía ese
 valor exacto mediante `If-None-Match: "..."`. 304 no tiene cuerpo: conserva el JSON
 anterior. Se admiten validadores débiles y listas HTTP. No usar `If-None-Match: *`
 para mantener una copia: sólo comprueba existencia, no su versión.
+Cloudflare puede entregar un ETag débil (`W/"..."`): conservarlo completo, sin
+añadir otro prefijo. Esto se verificó sobre el dominio definitivo.
 
 El ETag del estado incluye la publicación, la foto y la concesión de descarga.
 Las concesiones cambian en cada hora UTC: vencen al comienzo de la hora siguiente
@@ -138,6 +140,13 @@ Ventanas atómicas en filesystem privado, identidades HMAC, sin persistir IP en 
 limitador. No confiar en encabezados de IP enviados por el solicitante. NAT/proxy
 pueden compartir límites. Se pueden ajustar en configuración privada del hosting;
 no equivalen a protección contra un ataque distribuido volumétrico.
+El limitador puede responder `storage_unavailable` o `request_in_progress` con
+HTTP 503; se conserva el código existente del componente compartido.
+
+La capa Cloudflare puede responder con un error HTML antes de llegar a PHP.
+El cliente debe contemplar cuerpos no JSON y evitar bucles. En producción se
+verificó acceso anónimo con `okhttp/4.12.0`; el agente genérico `Python-urllib`
+fue bloqueado en el perímetro y se sustituyó sólo para la herramienta de diagnóstico.
 
 ## Operación y compatibilidad
 
