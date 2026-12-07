@@ -1355,16 +1355,22 @@ límites: `docs/eclipse-lunar-visibilidad-3d.md`.
 La biblioteca `admin/widget-photos/` es independiente de las galerías y de
 `STORE_DB.fotos`. Sólo conserva WebP optimizados y miniaturas, nunca originales.
 Su carpeta debe quedar fuera del árbol web, incluidos symlinks y aliases de bind
-mounts; las imágenes y el catálogo sólo se sirven a una sesión administrativa.
+mounts; el catálogo y la biblioteca sólo se sirven a una sesión administrativa.
+La API pública del widget es la única excepción para imágenes: entrega únicamente
+la publicación vigente y una URL HMAC temporal, revalidada contra la vigencia antes
+de servir bytes o 304. Nunca publicar archivos estáticos ni permitir cachés frescas
+que eviten esa comprobación. La clave de firma vive en la configuración privada
+del hosting; no compartirla con otros servicios ni trasladarla a Android.
 El estado activo es elegibilidad, no una publicación. Las publicaciones se gestionan
 por separado bajo el lock transaccional único de `widget_photo_publication_state`;
 cron, administración y cambios de disponibilidad deben conservar ese orden de lock.
-No abrir acceso público ni generar URLs firmadas como efecto de esta gestión.
+La gestión administrativa no concede acceso a fotografías futuras o anteriores.
 Rotación a las 00:00 de Buenos Aires, persistencia UTC y recuperación sin inventar
 publicaciones omitidas. Las especiales no se solapan: advertir antes de guardar.
 La tarea usa el cron común, nunca un cron paralelo. No activar la migración ni
 desplegar sobre el hosting por el mero hecho de compilar/probar esta etapa.
-Operación: `docs/fotografias-widget.md` y `docs/fotografias-widget-publicaciones.md`.
+Operación: `docs/fotografias-widget.md`, `docs/fotografias-widget-publicaciones.md`
+y contrato Android `docs/widget-fotografias-api-v1.md`.
 
 ## Asistente astronómico experimental
 

@@ -39,7 +39,10 @@ try {
     try {
         require_once dirname(__DIR__) . '/includes/widget-photo-publications.php';
         $publicationDb = getWebDatabaseConnection();
-        if (widgetPublicationsReady($publicationDb)) (new WidgetPhotoPublications($publicationDb))->tick();
+        if (widgetPublicationsReady($publicationDb)) {
+            (new WidgetPhotoPublications($publicationDb))->tick();
+            $publicationDb->exec("INSERT INTO scheduled_task_status (task_name,last_started_at,last_finished_at,last_success_at,last_status,last_error) VALUES ('widget_photo_publications',UTC_TIMESTAMP(),UTC_TIMESTAMP(),UTC_TIMESTAMP(),'success',NULL) ON DUPLICATE KEY UPDATE last_started_at=VALUES(last_started_at),last_finished_at=VALUES(last_finished_at),last_success_at=VALUES(last_success_at),last_status='success',last_error=NULL");
+        }
     } catch (Throwable $error) {
         error_log('Widget photo publication scheduler unavailable [' . get_debug_type($error) . '].');
     }

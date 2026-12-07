@@ -128,6 +128,29 @@ final class WidgetPhotoPublications
     {
         return $this->locked(fn(DateTimeImmutable $now, array $state): ?array => $this->reconcile($now, $state), $clock);
     }
+    /** Indexed public snapshot. Reconcile only a due transition or invalid selection, never return the catalog. */
+    public function currentSnapshot(?DateTimeImmutable $clock = null): ?array
+    {
+        $now = $clock ?? new DateTimeImmutable('now', new DateTimeZone('UTC'));
+        $read = function (): ?array {
+            $row = $this->db->query("SELECT h.id,h.photo_id,h.mode,h.publication_id,h.started_at_utc,p.is_active,p.deleted_at_utc,p.optimized_sha256,p.width,p.height,p.bytes,s.status AS plan_status,s.ends_at_utc AS planned_end_utc FROM widget_photo_publication_history h JOIN widget_photos p ON p.id=h.photo_id LEFT JOIN widget_photo_publications s ON s.id=h.publication_id WHERE h.open_slot=1")->fetch(PDO::FETCH_ASSOC);
+            return is_array($row) ? $row : null;
+        };
+        $row = $read();
+        $due = $this->db->prepare("SELECT id FROM widget_photo_publications WHERE status='ready' AND starts_at_utc<=? AND (ends_at_utc IS NULL OR ends_at_utc>?) LIMIT 1");
+        $at = widgetPublicationUtc($now); $due->execute([$at,$at]); $special = $due->fetchColumn();
+        if ($row !== null && $row['started_at_utc'] > $at) throw new RuntimeException('Publication clock is ahead of the server');
+        $end = $row === null ? null : ($row['mode'] === 'automatic' ? widgetPublicationNextDay(widgetPublicationTime($row['started_at_utc'])) : ($row['planned_end_utc'] === null ? null : widgetPublicationTime($row['planned_end_utc'])));
+        $invalid = $row !== null && (!(bool)$row['is_active'] || $row['deleted_at_utc'] !== null || ($row['publication_id'] !== null && $row['plan_status'] !== 'ready') || ($end !== null && $end <= $now) || ($special !== false && $row['publication_id'] !== $special));
+        $active = $row === null && $this->db->query('SELECT id FROM widget_photos WHERE is_active=1 AND deleted_at_utc IS NULL LIMIT 1')->fetchColumn() !== false;
+        if ($invalid || $active) { $this->tick($now); $row = $read(); }
+        if ($row === null) return null;
+        $end = $row['mode'] === 'automatic' ? widgetPublicationNextDay(widgetPublicationTime($row['started_at_utc'])) : ($row['planned_end_utc'] === null ? null : widgetPublicationTime($row['planned_end_utc']));
+        $next = $this->db->prepare("SELECT starts_at_utc FROM widget_photo_publications WHERE status='ready' AND starts_at_utc>? ORDER BY starts_at_utc LIMIT 1"); $next->execute([$at]); $next = $next->fetchColumn();
+        if (is_string($next) && ($end === null || widgetPublicationTime($next) < $end)) $end = widgetPublicationTime($next);
+        $row['effective_end_utc'] = $end === null ? null : widgetPublicationUtc($end);
+        return $row;
+    }
     public function photoChange(Closure $change, ?DateTimeImmutable $clock = null): void
     {
         $this->locked(function (DateTimeImmutable $now, array $state) use ($change): void { $change(); $this->reconcile($now, $state); }, $clock);
