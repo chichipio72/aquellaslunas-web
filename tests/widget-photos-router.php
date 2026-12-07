@@ -8,7 +8,7 @@ $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
 if (!is_string($path) || !str_starts_with($path, '/astro/')) { http_response_code(404); exit; }
 $relative = substr($path, 7);
 if ($relative === 'admin/widget-photos/') $relative .= 'index.php';
-if (!preg_match('#\A(?:admin/widget-photos/(?:index|api|upload|image)\.php|admin/widget-photos/photos\.(?:js|css)|admin/contenidos/editor\.css|assets/css/(?:styles|android-admin)\.css|assets/js/install-prompt\.js|assets/images/favicon/[a-zA-Z0-9.-]+|manifest\.webmanifest)\z#', $relative)) {
+if (!preg_match('#\A(?:admin/widget-photos/(?:index|api|upload|image|publications)\.php|admin/widget-photos/photos\.(?:js|css)|admin/contenidos/editor\.css|assets/css/(?:styles|android-admin)\.css|assets/js/install-prompt\.js|assets/images/favicon/[a-zA-Z0-9.-]+|manifest\.webmanifest)\z#', $relative)) {
     http_response_code(404); exit;
 }
 $file = dirname(__DIR__).'/'.$relative;

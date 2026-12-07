@@ -54,7 +54,19 @@
       element('p', photo.active ? 'Activa' : 'Inactiva', 'store-admin-status'), actions);
     return card;
   }
+  let publicationRefresh;
+  async function refreshPublications() {
+    const panel = root.querySelector('[data-publications-panel]');
+    if (!panel) return;
+    publicationRefresh?.abort(); publicationRefresh = new AbortController();
+    try {
+      const response = await fetch('publications.php?fragment=1', {cache: 'no-store', signal: publicationRefresh.signal});
+      if (!response.ok) throw new Error('Recargá la página para consultar las publicaciones actualizadas.');
+      panel.innerHTML = await response.text();
+    } catch (error) { if (error.name !== 'AbortError') libraryStatus.textContent = error.message; }
+  }
   function displayLibrary(state) {
+    void refreshPublications();
     gallery.replaceChildren(...state.photos.map(photoCard));
     root.querySelector('[data-gallery-empty]').hidden = state.photos.length !== 0;
     const stats = state.stats;

@@ -4,6 +4,16 @@ declare(strict_types=1);
 
 return [
     [
+        'id'=>'20261206_widget_photo_publications',
+        'mode'=>'manual',
+        'blocks_tasks'=>false,
+        'checksum_file'=>__DIR__.'/widget-photo-publications.sql',
+        'run'=>static function(PDO $connection): void {
+            require_once __DIR__.'/create-widget-photo-publications.php';
+            runWidgetPhotoPublicationsMigration($connection);
+        },
+    ],
+    [
         'id'=>'20261206_widget_photos',
         'mode'=>'manual',
         'blocks_tasks'=>false,

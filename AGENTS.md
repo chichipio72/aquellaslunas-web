@@ -1356,10 +1356,15 @@ La biblioteca `admin/widget-photos/` es independiente de las galerías y de
 `STORE_DB.fotos`. Sólo conserva WebP optimizados y miniaturas, nunca originales.
 Su carpeta debe quedar fuera del árbol web, incluidos symlinks y aliases de bind
 mounts; las imágenes y el catálogo sólo se sirven a una sesión administrativa.
-No convertir el estado activo en publicación ni abrir acceso público como efecto
-de otra tarea. Los IDs estables y las marcas de eliminación se reservan para
-referencias futuras; todavía no hay publicaciones, programación o URLs firmadas.
-Operación y límites: `docs/fotografias-widget.md`.
+El estado activo es elegibilidad, no una publicación. Las publicaciones se gestionan
+por separado bajo el lock transaccional único de `widget_photo_publication_state`;
+cron, administración y cambios de disponibilidad deben conservar ese orden de lock.
+No abrir acceso público ni generar URLs firmadas como efecto de esta gestión.
+Rotación a las 00:00 de Buenos Aires, persistencia UTC y recuperación sin inventar
+publicaciones omitidas. Las especiales no se solapan: advertir antes de guardar.
+La tarea usa el cron común, nunca un cron paralelo. No activar la migración ni
+desplegar sobre el hosting por el mero hecho de compilar/probar esta etapa.
+Operación: `docs/fotografias-widget.md` y `docs/fotografias-widget-publicaciones.md`.
 
 ## Asistente astronómico experimental
 

@@ -246,11 +246,19 @@ final class WidgetPhotoLibrary
             });
         } finally { foreach ($optimized['paths'] as $path) if (is_file($path)) unlink($path); }
     }
+    private function eligibilityChange(Closure $change): void
+    {
+        require_once __DIR__.'/widget-photo-publications.php';
+        if (widgetPublicationsReady($this->db)) (new WidgetPhotoPublications($this->db))->photoChange($change);
+        else $change(); // Stage-one gallery remains usable before the explicit publication migration.
+    }
     public function setActive(string $id, bool $active): void
     {
-        $q = $this->db->prepare('UPDATE widget_photos SET is_active=?,updated_at_utc=UTC_TIMESTAMP(6) WHERE id=? AND deleted_at_utc IS NULL');
-        $q->execute([$active ? 1 : 0, widgetPhotoId($id)]);
-        if ($q->rowCount() === 0 && $this->find($id) === null) throw new WidgetPhotoException('not_found', 'La fotografía ya no está disponible.', 404);
+        $this->eligibilityChange(function () use ($id, $active): void {
+            $q = $this->db->prepare('UPDATE widget_photos SET is_active=?,updated_at_utc=UTC_TIMESTAMP(6) WHERE id=? AND deleted_at_utc IS NULL');
+            $q->execute([$active ? 1 : 0, widgetPhotoId($id)]);
+            if ($q->rowCount() === 0 && $this->find($id) === null) throw new WidgetPhotoException('not_found', 'La fotografía ya no está disponible.', 404);
+        });
     }
     public function delete(string $id): void
     {
@@ -260,7 +268,9 @@ final class WidgetPhotoLibrary
             if ($row === null) throw new WidgetPhotoException('not_found', 'La fotografía ya no está disponible.', 404);
             if ($row['purged_at_utc'] !== null) return;
             // First make the asset unavailable. A failed unlink remains private and can be retried.
-            $this->db->prepare('UPDATE widget_photos SET is_active=0,source_sha256=NULL,optimized_sha256=NULL,deleted_at_utc=COALESCE(deleted_at_utc,UTC_TIMESTAMP(6)),updated_at_utc=UTC_TIMESTAMP(6) WHERE id=?')->execute([$id]);
+            $this->eligibilityChange(function () use ($id): void {
+                $this->db->prepare('UPDATE widget_photos SET is_active=0,source_sha256=NULL,optimized_sha256=NULL,deleted_at_utc=COALESCE(deleted_at_utc,UTC_TIMESTAMP(6)),updated_at_utc=UTC_TIMESTAMP(6) WHERE id=?')->execute([$id]);
+            });
             foreach (['.webp', '.thumb.webp'] as $suffix) {
                 $path = $this->directory.'/'.$id.$suffix;
                 if (is_link($path) || (is_file($path) && !unlink($path))) {

@@ -35,6 +35,14 @@ try {
         scheduledTasksOutput('Ejecución omitida: otra instancia conserva el lock.');
         exit(0);
     }
+    // Independent private publication cycle; failures never block reminders or FCM.
+    try {
+        require_once dirname(__DIR__) . '/includes/widget-photo-publications.php';
+        $publicationDb = getWebDatabaseConnection();
+        if (widgetPublicationsReady($publicationDb)) (new WidgetPhotoPublications($publicationDb))->tick();
+    } catch (Throwable $error) {
+        error_log('Widget photo publication scheduler unavailable [' . get_debug_type($error) . '].');
+    }
     // La cola de comentarios no depende del éxito de migraciones/jobs ajenos.
     try {
         require_once dirname(__DIR__) . '/includes/android-comments/fcm.php';

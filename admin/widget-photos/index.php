@@ -2,6 +2,7 @@
 declare(strict_types=1);
 define('STORE_ADMIN_LOGIN_PATH', '../login.php');
 require_once __DIR__.'/../../includes/widget-photos-admin.php';
+require_once __DIR__.'/../../includes/widget-photo-publications-view.php';
 require_once __DIR__.'/../../includes/store-admin-navigation.php';
 require_once __DIR__.'/../../includes/asset-url.php';
 require_once __DIR__.'/../../includes/favicon-links.php';
@@ -11,6 +12,12 @@ $html = static fn(mixed $v): string => htmlspecialchars((string) $v, ENT_QUOTES 
 $state = null; $error = null;
 try { $state = widgetPhotoLibrary()->overview(widgetPhotoRequestedPage($_GET['page'] ?? '1')); }
 catch (Throwable) { http_response_code(503); $error = 'La biblioteca todavía no está preparada. Revisá la base de datos y la carpeta privada antes de cargar fotografías.'; }
+$publicationState = null;
+try {
+    $db = getWebDatabaseConnection();
+    if (widgetPublicationsReady($db)) $publicationState = (new WidgetPhotoPublications($db))->overview(widgetPhotoRequestedPage($_GET['history_page'] ?? '1'), null, widgetPhotoRequestedPage($_GET['plan_page'] ?? '1'));
+} catch (Throwable) { /* Preserve the stage-one gallery when publications are not prepared. */ }
+$publicationFlash = $_SESSION['widget_publication_flash'] ?? null; unset($_SESSION['widget_publication_flash']);
 $processor = widgetPhotoProcessorAvailable(); $csrf = storeAdminCsrfToken();
 ?>
 <!doctype html><html lang="es"><head>
@@ -23,9 +30,10 @@ $processor = widgetPhotoProcessorAvailable(); $csrf = storeAdminCsrfToken();
 <script src="<?= $html('../../'.versionedAssetUrl('admin/widget-photos/photos.js')) ?>" defer></script>
 </head><body class="store-admin widget-photos-page"><?php renderStoreAdminNavigation('widget_photos', 'Fotografías del widget'); ?>
 <main class="store-admin-main android-admin" data-widget-photos data-csrf="<?= $html($csrf) ?>">
-<section class="card"><h2>Fotografías del widget</h2><p>Biblioteca privada e independiente de las galerías. Activar una fotografía la deja disponible para el futuro widget; todavía no la publica.</p>
+<section class="card"><h2>Fotografías del widget</h2><p>Biblioteca privada e independiente de las galerías. Activar una fotografía la habilita para la selección. La publicación vigente se gestiona por separado.</p>
 <p data-photo-stats><?php if ($state !== null): ?><?= $html($state['stats']['active']) ?> disponibles · <?= $html($state['stats']['inactive']) ?> inactivas · <?= $html($state['stats']['total']) ?> en total · <?= $html($state['stats']['size_text']) ?> utilizados<?php endif; ?></p>
 <p role="status" data-library-status><?= $html($error ?? (isset($_GET['saved']) ? 'Cambio guardado.' : '')) ?></p></section>
+<div data-publications-panel><?php widgetPublicationPanel($publicationState, $csrf, $publicationFlash); ?></div>
 <section class="card"><h2>Cargar fotografías</h2><p id="photo-upload-help">JPEG, PNG o WebP, hasta <?= $html(widgetPhotoSizeText(widgetPhotoUploadLimit())) ?> por archivo en este servidor. Se conservan las marcas de agua y la imagen completa, con un máximo de 1080 × 1920 píxeles, sin ampliación. Sólo se guardan versiones WebP optimizadas.</p>
 <?php if (!$processor): ?><p role="alert">El procesamiento de imágenes no está disponible en este servidor.</p><?php endif; ?>
 <form data-upload-form class="store-admin-form android-admin__form" data-ready="<?= $state !== null && $processor ? 'true' : 'false' ?>" data-limit="<?= $html(widgetPhotoUploadLimit()) ?>">

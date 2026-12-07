@@ -1,5 +1,10 @@
 # Fotografías del widget — primera etapa
 
+La segunda etapa está implementada y validada localmente, **sin desplegar todavía**:
+[gestión de publicaciones](fotografias-widget-publicaciones.md). Los límites que
+siguen describen la primera entrega y su instalación histórica; los IDs, imágenes
+y control de acceso privados se reutilizan sin migrar ni copiar los archivos.
+
 Implementación del 06/12/2026. Sección privada en
 `/astro/admin/widget-photos/`, titulada **Fotografías del widget**. Tiene acceso
 desde el panel general y el menú administrativo. Es independiente de Galería,

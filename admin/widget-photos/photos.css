@@ -23,3 +23,13 @@
 [data-photo-files]::file-selector-button:hover { border-color: #9fb7e6; color: #fff; }
 [data-photo-files]:disabled::file-selector-button { opacity: .5; cursor: default; }
 [data-widget-photos] [hidden] { display: none !important; }
+
+.widget-publication-current { display: grid; grid-template-columns: minmax(8rem, 14rem) minmax(0, 1fr); gap: 1rem; }
+.widget-publication-current > div, .widget-publication-form label { min-width: 0; overflow-wrap: anywhere; }
+.widget-publication-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .8rem; align-items: end; }
+.widget-publication-form label { display: grid; gap: .4rem; }
+.widget-publication-form input, .widget-publication-form select { width: 100%; max-width: 100%; min-width: 0; box-sizing: border-box; }
+.widget-publication-list { display: grid; gap: .8rem; }
+.widget-photo-card summary { cursor: pointer; color: var(--text); padding: .5rem 0; }
+.widget-photo-card summary:focus-visible { outline: 2px solid #9fb7e6; outline-offset: 2px; }
+@media (max-width: 480px) { .widget-publication-current { grid-template-columns: 1fr; } }

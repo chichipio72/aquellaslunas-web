@@ -127,6 +127,12 @@ acredita reglas internas de Cloudflare ni sustituye la auditoría de su cuenta.
 
 ## Scheduler y migraciones
 
+La segunda etapa privada de [fotografías del widget](fotografias-widget-publicaciones.md)
+reutiliza este mismo cron: concilia publicaciones después del lock común, con
+migración manual no bloqueante y fallo independiente de FCM/avisos. Su despliegue
+está pendiente; no agregar otro cron. Confirmar cadencia de un minuto para la
+puntualidad esperada de inicios, vencimientos y medianoche Buenos Aires.
+
 El cron debe invocar por CLI `scripts/run-scheduled-tasks.php`. El comando exacto
 documentado para cPanel usa el PHP 8.5 de CloudLinux y timezone
 `America/Argentina/Buenos_Aires`, pero debe confirmarse en producción. El script:

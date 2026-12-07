@@ -19,6 +19,8 @@ readonly -a DEPLOY_EXPLICIT_FILES=(
     'scripts/run-scheduled-tasks.php'
     'scripts/update-comets.php'
     'scripts/update-satellite-tles.php'
+    'scripts/migrations/widget-photo-publications.sql'
+    'scripts/migrations/create-widget-photo-publications.php'
     'scripts/migrations/registry.php'
     'scripts/migrations/create-web-push-local-slots.php'
     'scripts/migrations/web-push-astronomy-config.sql'
@@ -277,6 +279,8 @@ put "${local_root}/scripts/migrations/publish-lunar-nodes.sql" -o "/scripts/migr
 put "${local_root}/scripts/migrations/publish-lunar-nodes.php" -o "/scripts/migrations/publish-lunar-nodes.php"
 put "${local_root}/scripts/migrations/update-moonrise-title-template.sql" -o "/scripts/migrations/update-moonrise-title-template.sql"
 put "${local_root}/scripts/migrations/update-moonrise-title-template.php" -o "/scripts/migrations/update-moonrise-title-template.php"
+put "${local_root}/scripts/migrations/widget-photo-publications.sql" -o "/scripts/migrations/widget-photo-publications.sql"
+put "${local_root}/scripts/migrations/create-widget-photo-publications.php" -o "/scripts/migrations/create-widget-photo-publications.php"
 put "${local_root}/scripts/migrations/registry.php" -o "/scripts/migrations/registry.php"
 put "${local_root}/scripts/run-scheduled-tasks.php" -o "/scripts/run-scheduled-tasks.php"
 put "${local_root}/scripts/update-comets.php" -o "/scripts/update-comets.php"
